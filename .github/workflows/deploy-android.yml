@@ -1,0 +1,91 @@
+name: Build & Publish Android to Google Play
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Google Play release track"
+        required: true
+        default: "internal"
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+
+jobs:
+  test_build_and_publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run unit & Compose Robolectric tests
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: Decode upload keystore
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
+
+      - name: Build signed release App Bundle (.aab)
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('1.0.{0}', github.run_number) }}
+        run: |
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            echo "KEYSTORE_BASE64 secret not configured yet. Skipping signed Play bundle build."
+            exit 0
+          fi
+          ./gradlew :app:bundleRelease --console=plain
+
+      - name: Determine target Google Play track
+        id: track
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.track }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "name=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=internal" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload App Bundle to Google Play Console
+        if: env.READY_FOR_PLAY == 'true'
+        env:
+          READY_FOR_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' && secrets.KEYSTORE_BASE64 != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.aistudio.astrolabe.celest
+          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          track: ${{ steps.track.outputs.name }}
+          status: completed
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "${{ github.workspace }}/my-upload-key.jks"

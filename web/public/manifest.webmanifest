@@ -1,0 +1,26 @@
+{
+  "name": "Astrolab△E — Triangle of Life",
+  "short_name": "Astrolabe",
+  "description": "Precision Vedic Astrology, Vastu 16/32 Audit, Natural-Hand 108 Naam Jaap & Daily Utilities.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#5C3522",
+  "categories": ["lifestyle", "education", "utilities"],
+  "icons": [
+    {
+      "src": "/images/app-icon.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/app-icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

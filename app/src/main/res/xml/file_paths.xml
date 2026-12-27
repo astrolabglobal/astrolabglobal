@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="palm_photos"
+        path="palms/" />
+    <cache-path
+        name="exports"
+        path="exports/" />
+    <files-path
+        name="vastu_videos"
+        path="vastu_videos/" />
+</paths>

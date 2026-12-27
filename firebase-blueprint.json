@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "SharedChart": {
+      "title": "SharedChart",
+      "description": "A natal chart saved by any signed-in user and synced to the Parent admin software.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this chart."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified Google account email of the chart creator."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the chart creator."
+        },
+        "localChartId": {
+          "type": "integer",
+          "description": "Local Room database ID on the user's device."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the person for this Kundli."
+        },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "day": { "type": "integer" },
+        "hour": { "type": "integer" },
+        "minute": { "type": "integer" },
+        "utcOffsetMinutes": { "type": "integer" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "locationName": { "type": "string" },
+        "notes": { "type": "string" },
+        "seenByParent": {
+          "type": "boolean",
+          "description": "False when newly created or updated by a user; true after Parent syncs/reviews it."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "ownerEmail",
+        "ownerName",
+        "localChartId",
+        "name",
+        "year",
+        "month",
+        "day",
+        "hour",
+        "minute",
+        "utcOffsetMinutes",
+        "latitude",
+        "longitude",
+        "locationName",
+        "notes",
+        "seenByParent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MasterDbEntry": {
+      "title": "MasterDbEntry",
+      "description": "Package registration and solution clock record managed in the Parent Master DB.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "personName": { "type": "string" },
+        "birthDetails": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageTitle": { "type": "string" },
+        "priceLabel": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "phoneNumber": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "emailAddress": { "type": "string" },
+        "concernsSummary": { "type": "string" },
+        "notes": { "type": "string" },
+        "paymentReference": { "type": "string" },
+        "gpayNumber": { "type": "string" },
+        "paymentConfirmed": { "type": "boolean" },
+        "paymentConfirmedAtMillis": { "type": "integer" },
+        "confirmed": { "type": "boolean" },
+        "confirmedAtMillis": { "type": "integer" },
+        "registeredAtMillis": { "type": "integer" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "ownerEmail",
+        "personName",
+        "birthDetails",
+        "packageId",
+        "packageTitle",
+        "priceLabel",
+        "durationDays",
+        "phoneNumber",
+        "whatsappNumber",
+        "emailAddress",
+        "concernsSummary",
+        "notes",
+        "paymentReference",
+        "gpayNumber",
+        "paymentConfirmed",
+        "paymentConfirmedAtMillis",
+        "confirmed",
+        "confirmedAtMillis",
+        "registeredAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ManualUpiRecord": {
+      "title": "ManualUpiRecord",
+      "description": "Parent-only UPI reference record copied from the GPay payment PDF.",
+      "type": "object",
+      "properties": {
+        "upiReference": { "type": "string" },
+        "normalizedRef": { "type": "string" },
+        "payerName": { "type": "string" },
+        "amountLabel": { "type": "string" },
+        "paymentDate": { "type": "string" },
+        "sourcePdfName": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "upiReference",
+        "normalizedRef",
+        "payerName",
+        "amountLabel",
+        "paymentDate",
+        "sourcePdfName",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/shared_charts/{chartDocId}": {
+      "schema": { "$ref": "#/entities/SharedChart" },
+      "description": "User-owned natal charts synced in real time to the Parent admin software."
+    },
+    "/master_db/{entryId}": {
+      "schema": { "$ref": "#/entities/MasterDbEntry" },
+      "description": "Package purchaser records accessible globally only to Parent admin and per-record to the owning user."
+    },
+    "/manual_upi_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ManualUpiRecord" },
+      "description": "Parent-only manual UPI reference records from GPay payment PDFs."
+    }
+  }
+}

@@ -1,0 +1,1055 @@
+package com.example.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.example.astrology.AstroChart
+import com.example.astrology.AstroSettings
+import com.example.astrology.BirthChartMeta
+import com.example.astrology.BoundReferralLink
+import com.example.astrology.ChartAspect
+import com.example.astrology.DiscountClockCalculator
+import com.example.astrology.DiscountState
+import com.example.astrology.EphemerisEngine
+import com.example.astrology.GiftBonusTicket
+import com.example.astrology.GiftBonusTicketStatus
+import com.example.astrology.GroupPromoterEngine
+import com.example.astrology.MasterDbBackupHelper
+import com.example.astrology.MasterDbTestDataSeeder
+import com.example.astrology.PlanetPosition
+import com.example.astrology.SavedPredictiveReport
+import com.example.astrology.SynastryResult
+import android.util.Log
+import com.example.astrology.PdfStatementMatcher
+import com.example.cloud.CloudSyncRepository
+import com.example.cloud.SharedChartDoc
+import com.example.data.AstroRepository
+import com.example.data.ManualUpiRecordEntity
+import com.example.data.UploadedPdfEntity
+import com.example.data.VastuRecordEntity
+import com.example.data.WaitingListEntity
+import com.example.vastu.VastuFormData
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.util.Calendar
+
+data class AstroUiState(
+  val settings: AstroSettings = AstroSettings(),
+  val savedCharts: List<BirthChartMeta> = emptyList(),
+  val activeChartMeta: BirthChartMeta = EphemerisEngine.currentSkyMeta(),
+  val activeChart: AstroChart = EphemerisEngine.calculateChart(activeChartMeta, settings),
+  val transitEpochMillis: Long = System.currentTimeMillis(),
+  val transitChart: AstroChart = activeChart,
+  val transitAspectsToActive: List<ChartAspect> = emptyList(),
+  val synastryChartAId: Long = -1L,
+  val synastryChartBId: Long = -1L,
+  val synastryResult: SynastryResult? = null,
+  val selectedPlanet: PlanetPosition? = null,
+  val selectedAspect: ChartAspect? = null,
+  val editorTarget: BirthChartMeta? = null,
+  val showChartEditor: Boolean = false,
+  val showSettingsSheet: Boolean = false,
+  val postSavePromptName: String? = null,
+  val showDiagnosisSheet: Boolean = false,
+  val searchQuery: String = "",
+  val waitingListEntries: List<WaitingListEntity> = emptyList(),
+  val manualUpiRecords: List<ManualUpiRecordEntity> = emptyList(),
+  val uploadedPdfs: List<UploadedPdfEntity> = emptyList(),
+  val merchantUpiId: String = "",
+  val paymentPdfUri: String = "",
+  val paymentPdfName: String = "",
+  val isParentMode: Boolean = false,
+  val currentUserEmail: String = "",
+  val sharedCharts: List<SharedChartDoc> = emptyList(),
+  val unseenUserChartsCount: Int = 0,
+  val cloudError: String? = null,
+  val syncStatusMessage: String? = null,
+  val discountState: DiscountState = DiscountState(),
+  val vastuRecords: List<VastuRecordEntity> = emptyList(),
+  val boundReferralLink: BoundReferralLink? = null,
+  val giftBonusTickets: List<GiftBonusTicket> = emptyList(),
+  val lockedUpiRefs: Set<String> = emptySet(),
+  val savedPredictiveReports: List<SavedPredictiveReport> = emptyList(),
+)
+
+class AstroViewModel(
+  private val repository: AstroRepository,
+  private val cloudSync: CloudSyncRepository? = null,
+  private val currentUserId: String = "",
+  private val currentUserEmail: String = "",
+  private val isParentMode: Boolean = false,
+) : ViewModel() {
+
+  private val transitEpochMillis = MutableStateFlow(System.currentTimeMillis())
+  private val synastryAId = MutableStateFlow(-1L)
+  private val synastryBId = MutableStateFlow(-1L)
+  private val selectedPlanet = MutableStateFlow<PlanetPosition?>(null)
+  private val selectedAspect = MutableStateFlow<ChartAspect?>(null)
+  private val editorTarget = MutableStateFlow<BirthChartMeta?>(null)
+  private val showChartEditor = MutableStateFlow(false)
+  private val showSettingsSheet = MutableStateFlow(false)
+  private val postSavePromptName = MutableStateFlow<String?>(null)
+  private val showDiagnosisSheet = MutableStateFlow(false)
+  private val searchQuery = MutableStateFlow("")
+  private val sharedChartsFlow = MutableStateFlow<List<SharedChartDoc>>(emptyList())
+  private val cloudErrorFlow = MutableStateFlow<String?>(null)
+  private val syncStatusFlow = MutableStateFlow<String?>(null)
+
+  init {
+    if (cloudSync != null && currentUserId.isNotBlank()) {
+      viewModelScope.launch {
+        cloudSync.observeSharedCharts(currentUserId, isParentMode)
+          .catch { error ->
+            val firestoreError = generateSequence(error) { it.cause }
+              .filterIsInstance<FirebaseFirestoreException>()
+              .firstOrNull()
+            if (firestoreError == null && error is CancellationException) throw error
+            val rootError = firestoreError ?: error
+            Log.w("AstroVM", "Cloud chart sync listener error", rootError)
+            cloudErrorFlow.value = rootError.message ?: "Cloud sync unavailable"
+          }
+          .collect { docs ->
+            sharedChartsFlow.value = docs
+            cloudErrorFlow.value = null
+          }
+      }
+    }
+  }
+
+  private val chartsFlow = when {
+    isParentMode -> repository.savedCharts
+    currentUserId.isNotBlank() -> repository.savedChartsForUser(currentUserId)
+    else -> flowOf(emptyList())
+  }
+
+  private val vastuRecordsFlow = when {
+    isParentMode -> repository.vastuRecords
+    currentUserId.isNotBlank() -> repository.vastuRecordsForUser(currentUserId)
+    else -> flowOf(emptyList())
+  }
+
+  private val coreFlow = combine(
+    repository.settings,
+    chartsFlow,
+    repository.activeChartId,
+    transitEpochMillis,
+    combine(synastryAId, synastryBId) { a, b -> a to b },
+  ) { settings, savedCharts, activeId, transitMillis, synPair ->
+    val currentSkyMeta = EphemerisEngine.currentSkyMeta(transitMillis)
+    val activeMeta = savedCharts.firstOrNull { it.id == activeId } ?: currentSkyMeta
+    val activeChart = EphemerisEngine.calculateChart(activeMeta, settings)
+    val transitChart = EphemerisEngine.calculateChart(currentSkyMeta, settings)
+    val transitAspects = if (!activeMeta.isCurrentSky) {
+      EphemerisEngine.calculateTransitAspectsToNatal(transitChart, activeChart, settings)
+    } else {
+      transitChart.aspects
+    }
+
+    val chartAMeta = savedCharts.firstOrNull { it.id == synPair.first }
+      ?: savedCharts.firstOrNull()
+      ?: currentSkyMeta
+    val chartBMeta = savedCharts.firstOrNull { it.id == synPair.second && it.id != chartAMeta.id }
+      ?: savedCharts.firstOrNull { it.id != chartAMeta.id }
+      ?: currentSkyMeta
+
+    val synResult = if (chartAMeta.id != chartBMeta.id || savedCharts.isNotEmpty()) {
+      val cA = EphemerisEngine.calculateChart(chartAMeta, settings)
+      val cB = EphemerisEngine.calculateChart(chartBMeta, settings)
+      EphemerisEngine.calculateSynastry(cA, cB, settings)
+    } else {
+      null
+    }
+
+    AstroUiState(
+      settings = settings,
+      savedCharts = savedCharts,
+      activeChartMeta = activeMeta,
+      activeChart = activeChart,
+      transitEpochMillis = transitMillis,
+      transitChart = transitChart,
+      transitAspectsToActive = transitAspects,
+      synastryChartAId = chartAMeta.id,
+      synastryChartBId = chartBMeta.id,
+      synastryResult = synResult,
+    )
+  }.flowOn(Dispatchers.Default)
+
+  private data class DbExtras(
+    val entries: List<WaitingListEntity>,
+    val manualRecords: List<ManualUpiRecordEntity>,
+    val uploadedPdfs: List<UploadedPdfEntity>,
+    val merchantUpiId: String,
+    val pdf: Pair<String, String>,
+  )
+
+  private data class CloudUiExtras(
+    val sharedCharts: List<SharedChartDoc>,
+    val cloudError: String?,
+    val syncStatus: String?,
+    val discountState: DiscountState,
+    val vastuRecords: List<VastuRecordEntity>,
+    val boundReferralLink: BoundReferralLink?,
+    val giftBonusTickets: List<GiftBonusTicket>,
+    val lockedUpiRefs: Set<String>,
+    val savedPredictiveReports: List<SavedPredictiveReport>,
+  )
+
+  val uiState: StateFlow<AstroUiState> = combine(
+    combine(
+      coreFlow,
+      combine(
+        repository.waitingListEntries,
+        repository.manualUpiRecords,
+        repository.uploadedPdfs,
+        repository.merchantUpiId,
+        repository.paymentPdf,
+      ) { entries, manualRecords, uploadedPdfs, upi, pdf ->
+        DbExtras(entries, manualRecords, uploadedPdfs, upi, pdf)
+      },
+      combine(selectedPlanet, selectedAspect) { p, a -> p to a },
+      combine(editorTarget, showChartEditor, showSettingsSheet) { t, e, s -> Triple(t, e, s) },
+      combine(postSavePromptName, showDiagnosisSheet, searchQuery) { p, d, q -> Triple(p, d, q) },
+    ) { core, dbExtras, sel, modal, extra ->
+      core.copy(
+        waitingListEntries = dbExtras.entries,
+        manualUpiRecords = dbExtras.manualRecords,
+        uploadedPdfs = if (isParentMode) dbExtras.uploadedPdfs else emptyList(),
+        merchantUpiId = dbExtras.merchantUpiId,
+        paymentPdfUri = if (isParentMode) dbExtras.pdf.first else "",
+        paymentPdfName = if (isParentMode) dbExtras.pdf.second else "",
+        selectedPlanet = sel.first,
+        selectedAspect = sel.second,
+        editorTarget = modal.first,
+        showChartEditor = modal.second,
+        showSettingsSheet = modal.third,
+        postSavePromptName = extra.first,
+        showDiagnosisSheet = extra.second,
+        searchQuery = extra.third,
+      )
+    },
+    combine(
+      sharedChartsFlow,
+      cloudErrorFlow,
+      syncStatusFlow,
+      combine(
+        repository.discountState,
+        repository.boundReferralLink,
+        repository.giftBonusTickets,
+        repository.lockedUpiRefs,
+        repository.savedPredictiveReports,
+      ) { disc, refLink, tickets, lockedRefs, reports ->
+        listOf(disc, refLink, tickets, lockedRefs, reports)
+      },
+      vastuRecordsFlow,
+    ) { docs, err, msg, packed, vastuRecords ->
+      @Suppress("UNCHECKED_CAST")
+      CloudUiExtras(
+        sharedCharts = docs,
+        cloudError = err,
+        syncStatus = msg,
+        discountState = packed[0] as DiscountState,
+        vastuRecords = vastuRecords,
+        boundReferralLink = packed[1] as BoundReferralLink?,
+        giftBonusTickets = packed[2] as List<GiftBonusTicket>,
+        lockedUpiRefs = packed[3] as Set<String>,
+        savedPredictiveReports = packed[4] as List<SavedPredictiveReport>,
+      )
+    },
+  ) { base, cloud ->
+    val unseen = if (isParentMode) {
+      cloud.sharedCharts.count { !it.seenByParent }
+    } else {
+      0
+    }
+    val myGroupId = if (currentUserEmail.isNotBlank()) {
+      GroupPromoterEngine.groupIdFromEmail(currentUserEmail)
+    } else ""
+    val myPromoterId = if (myGroupId.isNotBlank() && myGroupId != GroupPromoterEngine.UNASSIGNED_GROUP_ID) {
+      GroupPromoterEngine.promoterIdForGroup(myGroupId)
+    } else ""
+
+    val visibleWaitingEntries = if (isParentMode) {
+      base.waitingListEntries
+    } else {
+      val ownedChartIds = base.savedCharts.mapTo(mutableSetOf()) { it.id }
+      val ownedVastuIds = cloud.vastuRecords.mapTo(mutableSetOf()) { it.id }
+      base.waitingListEntries.filter { entry ->
+        val entryGid = GroupPromoterEngine.resolveEntryGroupId(entry)
+        val entryRef = GroupPromoterEngine.resolveEntryPromoterRef(entry)
+        (entry.chartId > 0L && entry.chartId in ownedChartIds) ||
+          (entry.vastuRecordId > 0L && entry.vastuRecordId in ownedVastuIds) ||
+          (myGroupId.isNotBlank() && entryGid.equals(myGroupId, ignoreCase = true)) ||
+          (myPromoterId.isNotBlank() && entryRef.equals(myPromoterId, ignoreCase = true))
+      }
+    }
+    val visibleTickets = if (isParentMode) {
+      cloud.giftBonusTickets
+    } else {
+      cloud.giftBonusTickets.filter { t ->
+        (myGroupId.isNotBlank() && t.groupId.equals(myGroupId, ignoreCase = true)) ||
+          (myPromoterId.isNotBlank() && t.promoterId.equals(myPromoterId, ignoreCase = true)) ||
+          (currentUserEmail.isNotBlank() && t.clientEmail.equals(currentUserEmail, ignoreCase = true))
+      }
+    }
+    val visibleReports = if (isParentMode) {
+      cloud.savedPredictiveReports
+    } else {
+      cloud.savedPredictiveReports.filter { r ->
+        myGroupId.isNotBlank() && r.groupId.equals(myGroupId, ignoreCase = true)
+      }
+    }
+    base.copy(
+      waitingListEntries = visibleWaitingEntries,
+      isParentMode = isParentMode,
+      currentUserEmail = currentUserEmail,
+      sharedCharts = cloud.sharedCharts,
+      unseenUserChartsCount = unseen,
+      cloudError = cloud.cloudError,
+      syncStatusMessage = cloud.syncStatus,
+      discountState = cloud.discountState,
+      vastuRecords = cloud.vastuRecords,
+      boundReferralLink = cloud.boundReferralLink,
+      giftBonusTickets = visibleTickets,
+      lockedUpiRefs = cloud.lockedUpiRefs,
+      savedPredictiveReports = visibleReports,
+    )
+  }.stateIn(
+    scope = viewModelScope,
+    started = SharingStarted.WhileSubscribed(5000),
+    initialValue = AstroUiState(
+      isParentMode = isParentMode,
+      currentUserEmail = currentUserEmail,
+    ),
+  )
+
+  fun selectChart(id: Long) {
+    viewModelScope.launch {
+      repository.setActiveChartId(id)
+    }
+  }
+
+  fun selectSynastryA(id: Long) {
+    synastryAId.value = id
+  }
+
+  fun selectSynastryB(id: Long) {
+    synastryBId.value = id
+  }
+
+  fun swapSynastryCharts() {
+    val a = uiState.value.synastryChartAId
+    val b = uiState.value.synastryChartBId
+    synastryAId.value = b
+    synastryBId.value = a
+  }
+
+  fun stepTransitDays(days: Int) {
+    val cal = Calendar.getInstance().apply {
+      timeInMillis = transitEpochMillis.value
+      add(Calendar.DAY_OF_YEAR, days)
+    }
+    transitEpochMillis.value = cal.timeInMillis
+  }
+
+  fun stepTransitMonths(months: Int) {
+    val cal = Calendar.getInstance().apply {
+      timeInMillis = transitEpochMillis.value
+      add(Calendar.MONTH, months)
+    }
+    transitEpochMillis.value = cal.timeInMillis
+  }
+
+  fun resetTransitToNow() {
+    transitEpochMillis.value = System.currentTimeMillis()
+  }
+
+  fun setTransitDate(year: Int, month: Int, day: Int) {
+    val cal = Calendar.getInstance().apply {
+      timeInMillis = transitEpochMillis.value
+      set(Calendar.YEAR, year)
+      set(Calendar.MONTH, month - 1)
+      set(Calendar.DAY_OF_MONTH, day)
+    }
+    transitEpochMillis.value = cal.timeInMillis
+  }
+
+  fun openPlanetDetail(position: PlanetPosition) {
+    selectedAspect.value = null
+    selectedPlanet.value = position
+  }
+
+  fun openAspectDetail(aspect: ChartAspect) {
+    selectedPlanet.value = null
+    selectedAspect.value = aspect
+  }
+
+  fun dismissDetailSheet() {
+    selectedPlanet.value = null
+    selectedAspect.value = null
+  }
+
+  fun openNewChartEditor() {
+    editorTarget.value = null
+    showChartEditor.value = true
+  }
+
+  fun openEditChartEditor(meta: BirthChartMeta) {
+    val isLocked = uiState.value.waitingListEntries.any { it.chartId == meta.id && it.isConfirmed }
+    if (isLocked) return
+    editorTarget.value = meta
+    showChartEditor.value = true
+  }
+
+  fun closeChartEditor() {
+    showChartEditor.value = false
+    editorTarget.value = null
+  }
+
+  fun saveBirthChart(meta: BirthChartMeta, makeActive: Boolean = true) {
+    viewModelScope.launch {
+      val isNewChart = meta.id == 0L
+      val savedId = repository.saveChart(meta, ownerUserId = currentUserId)
+      if (isNewChart) {
+        val nextDiscount = DiscountClockCalculator.onDataSaved(
+          state = uiState.value.discountState,
+          nowMillis = System.currentTimeMillis(),
+        )
+        repository.saveDiscountState(nextDiscount)
+      }
+      if (makeActive) {
+        repository.setActiveChartId(savedId)
+      }
+      if (synastryAId.value == -1L) {
+        synastryAId.value = savedId
+      } else if (synastryBId.value == -1L && synastryAId.value != savedId) {
+        synastryBId.value = savedId
+      }
+      showChartEditor.value = false
+      editorTarget.value = null
+      postSavePromptName.value = meta.name.trim()
+
+      // Sync saved natal chart to Cloud Firestore so Parent software receives a live update
+      if (cloudSync != null && currentUserId.isNotBlank()) {
+        val syncResult = cloudSync.upsertSharedChart(meta.copy(id = savedId), savedId)
+        if (syncResult.isSuccess) {
+          syncStatusFlow.value = if (isParentMode) {
+            "Saved & synced \"${meta.name.trim()}\" to cloud."
+          } else {
+            "Saved & synced to Parent software."
+          }
+        } else {
+          cloudErrorFlow.value = syncResult.exceptionOrNull()?.message ?: "Could not sync chart to cloud."
+        }
+      }
+    }
+  }
+
+  fun dismissPostSavePrompt() {
+    postSavePromptName.value = null
+  }
+
+  fun openDiagnosisSheet() {
+    postSavePromptName.value = null
+    val meta = uiState.value.activeChartMeta
+    val activeLock = com.example.astrology.PackageLockHelper.kundliLockForChart(
+      chartId = meta.id,
+      isCurrentSky = meta.isCurrentSky,
+      waitingListEntries = uiState.value.waitingListEntries,
+      nowMillis = System.currentTimeMillis(),
+    )
+    if (activeLock != null) return
+    showDiagnosisSheet.value = true
+  }
+
+  fun closeDiagnosisSheet() {
+    showDiagnosisSheet.value = false
+  }
+
+  fun deleteBirthChart(id: Long) {
+    val hasConfirmedPayment = uiState.value.waitingListEntries.any { it.chartId == id && it.paymentConfirmed }
+    if (hasConfirmedPayment) return
+    viewModelScope.launch {
+      if (isParentMode) {
+        repository.deleteChart(id)
+      } else {
+        repository.deleteChartForUser(id, currentUserId)
+      }
+      if (uiState.value.activeChartMeta.id == id) {
+        repository.setActiveChartId(-1L)
+      }
+      if (synastryAId.value == id) synastryAId.value = -1L
+      if (synastryBId.value == id) synastryBId.value = -1L
+    }
+  }
+
+  fun recordDiscountEligibleSave() {
+    viewModelScope.launch {
+      val nextDiscount = DiscountClockCalculator.onDataSaved(
+        state = uiState.value.discountState,
+        nowMillis = System.currentTimeMillis(),
+      )
+      repository.saveDiscountState(nextDiscount)
+    }
+  }
+
+  fun recordDiscountedPaymentCompleted() {
+    viewModelScope.launch {
+      val nextDiscount = DiscountClockCalculator.onDiscountedPaymentCompleted(
+        state = uiState.value.discountState,
+        nowMillis = System.currentTimeMillis(),
+      )
+      repository.saveDiscountState(nextDiscount)
+    }
+  }
+
+  fun bindReferralLink(link: BoundReferralLink) {
+    val current = uiState.value.boundReferralLink
+    val mySummary = GroupPromoterEngine.summaryForUser(uiState.value.waitingListEntries, currentUserEmail)
+    if (mySummary.promoterId != null && mySummary.promoterId.equals(link.senderPromoterId, ignoreCase = true)) {
+      return
+    }
+    if (GroupPromoterEngine.isLinkReceiverLocked(current, mySummary.isQualifiedPromoter)) {
+      return
+    }
+    viewModelScope.launch {
+      repository.saveBoundReferralLink(link)
+    }
+  }
+
+  fun saveVastuRecord(
+    formData: VastuFormData,
+    countForDiscount: Boolean = false,
+    onSaved: (Long) -> Unit = {},
+  ) {
+    if (formData.id > 0L) {
+      val isLocked = uiState.value.waitingListEntries.any { it.vastuRecordId == formData.id && it.isConfirmed }
+      if (isLocked) return
+    }
+    viewModelScope.launch {
+      val entity = VastuRecordEntity.fromFormData(formData, ownerUserId = currentUserId)
+      val savedId = repository.saveVastuRecord(entity)
+      if (countForDiscount) {
+        val nextDiscount = DiscountClockCalculator.onDataSaved(
+          state = uiState.value.discountState,
+          nowMillis = System.currentTimeMillis(),
+        )
+        repository.saveDiscountState(nextDiscount)
+      }
+      onSaved(savedId)
+    }
+  }
+
+  fun deleteVastuRecord(id: Long) {
+    val hasConfirmedPayment = uiState.value.waitingListEntries.any { it.vastuRecordId == id && it.paymentConfirmed }
+    if (hasConfirmedPayment) return
+    viewModelScope.launch {
+      if (isParentMode) {
+        repository.deleteVastuRecord(id)
+      } else {
+        repository.deleteVastuRecordForUser(id, currentUserId)
+      }
+    }
+  }
+
+  fun addWaitingListEntry(entry: WaitingListEntity) {
+    viewModelScope.launch {
+      repository.addWaitingListEntry(entry)
+      if (cloudSync != null && currentUserId.isNotBlank()) {
+        cloudSync.submitMasterDbEntry(entry)
+      }
+    }
+  }
+
+  fun syncUserChartsToParentDb() {
+    if (!isParentMode || cloudSync == null) return
+    viewModelScope.launch {
+      val unseenDocs = sharedChartsFlow.value.filter { !it.seenByParent }
+      if (unseenDocs.isEmpty()) {
+        syncStatusFlow.value = "Parent database is already up to date."
+        return@launch
+      }
+      var importedCount = 0
+      val existingCharts = uiState.value.savedCharts
+      for (doc in unseenDocs) {
+        val alreadyExists = existingCharts.any {
+          it.name.equals(doc.name, ignoreCase = true) &&
+            it.year == doc.year.toInt() &&
+            it.month == doc.month.toInt() &&
+            it.day == doc.day.toInt() &&
+            it.hour == doc.hour.toInt() &&
+            it.minute == doc.minute.toInt()
+        }
+        if (!alreadyExists) {
+          repository.saveChart(doc.toBirthChartMeta(localId = 0L), ownerUserId = doc.userId)
+          importedCount++
+        }
+        cloudSync.markChartSeenByParent(doc.id)
+      }
+      syncStatusFlow.value = "Updated Parent DB: $importedCount new user chart(s) saved."
+    }
+  }
+
+  fun dismissSyncStatus() {
+    syncStatusFlow.value = null
+    cloudErrorFlow.value = null
+  }
+
+  fun setWaitingListConfirmation(id: Long, confirmed: Boolean, confirmedAtMillis: Long?) {
+    if (!isParentMode) return
+    val alreadyConfirmed = uiState.value.waitingListEntries.any { it.id == id && it.isConfirmed }
+    if (alreadyConfirmed && !confirmed) return
+    viewModelScope.launch {
+      repository.setWaitingListConfirmation(id, confirmed, confirmedAtMillis)
+    }
+  }
+
+  fun deleteWaitingListEntry(id: Long) {
+    if (!isParentMode) return
+    val hasConfirmedPayment = uiState.value.waitingListEntries.any { it.id == id && it.paymentConfirmed }
+    if (hasConfirmedPayment) return
+    viewModelScope.launch {
+      repository.deleteWaitingListEntry(id)
+    }
+  }
+
+  fun saveMerchantUpiId(upiId: String) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.setMerchantUpiId(upiId)
+    }
+  }
+
+  fun savePaymentPdf(uriString: String, displayName: String) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.addUploadedPdf(
+        uriString = uriString,
+        displayName = displayName,
+        uploadedAtMillis = System.currentTimeMillis(),
+      )
+      repository.setPaymentPdf(uriString, displayName)
+    }
+  }
+
+  fun deleteUploadedPdf(id: Long) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.deleteUploadedPdf(id)
+    }
+  }
+
+  fun confirmPaymentFromPdf(id: Long, confirmedAtMillis: Long, serialNumber: Int? = null) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      val assignedSerial = serialNumber
+        ?: PdfStatementMatcher.nextGreenSerialNumber(repository.getMaxPackageSerialNumber())
+      repository.confirmPaymentWithSerial(
+        id = id,
+        confirmedAtMillis = confirmedAtMillis,
+        serialNumber = assignedSerial,
+      )
+      // Lock the 100%-matched UPI reference number against all future searches
+      val entry = uiState.value.waitingListEntries.firstOrNull { it.id == id }
+      if (entry != null) {
+        val norm = PdfStatementMatcher.normalizeForSearch(
+          PdfStatementMatcher.extractReferenceToken(entry.paymentReference),
+        )
+        if (norm.length >= 4) {
+          repository.addLockedUpiRef(norm)
+        }
+      }
+    }
+  }
+
+  fun lockUpiRef(rawRef: String) {
+    if (!isParentMode) return
+    val norm = PdfStatementMatcher.normalizeForSearch(
+      PdfStatementMatcher.extractReferenceToken(rawRef),
+    )
+    if (norm.length < 4) return
+    viewModelScope.launch {
+      repository.addLockedUpiRef(norm)
+    }
+  }
+
+  fun markPaymentDuplicate(id: Long) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.markPaymentDuplicate(id)
+    }
+  }
+
+  fun updateContactDetails(
+    id: Long,
+    phoneNumber: String,
+    whatsappNumber: String,
+    emailAddress: String,
+  ) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.updateContactDetails(id, phoneNumber, whatsappNumber, emailAddress)
+    }
+  }
+
+  fun addManualUpiRecord(
+    record: ManualUpiRecordEntity,
+    onMatchedPurchasers: (List<String>) -> Unit = {},
+  ) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.addManualUpiRecord(record)
+      val matchedNames = mutableListOf<String>()
+      val now = System.currentTimeMillis()
+      val fcfsEntries = uiState.value.waitingListEntries.sortedWith(
+        compareBy<WaitingListEntity> { it.registeredAtMillis }.thenBy { it.id },
+      )
+      val recordNorm = PdfStatementMatcher.normalizeForSearch(
+        PdfStatementMatcher.extractReferenceToken(record.upiReference),
+      )
+      val isAlreadyLocked = recordNorm in uiState.value.lockedUpiRefs
+      var alreadyClaimed = isAlreadyLocked || fcfsEntries.any {
+        it.paymentConfirmed &&
+          PdfStatementMatcher.matchesReference(it.paymentReference, record.upiReference)
+      }
+      var nextSerial = PdfStatementMatcher.nextGreenSerialNumber(repository.getMaxPackageSerialNumber())
+      for (entry in fcfsEntries) {
+        if (!entry.paymentConfirmed &&
+          recordNorm.length >= 4 &&
+          PdfStatementMatcher.matchesReference(entry.paymentReference, record.upiReference)
+        ) {
+          if (alreadyClaimed) {
+            repository.markPaymentDuplicate(entry.id)
+          } else {
+            alreadyClaimed = true
+            val assigned = nextSerial++
+            repository.confirmPaymentWithSerial(entry.id, now, assigned)
+            repository.addLockedUpiRef(recordNorm)
+            matchedNames.add("${entry.personName} (#$assigned)")
+          }
+        }
+      }
+      onMatchedPurchasers(matchedNames)
+    }
+  }
+
+  fun deleteManualUpiRecord(id: Long) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      repository.deleteManualUpiRecord(id)
+    }
+  }
+
+  fun matchManualRecordsAgainstMasterDb(onResult: (List<String>) -> Unit) {
+    if (!isParentMode) return
+    viewModelScope.launch {
+      val lockedSet = uiState.value.lockedUpiRefs
+      val manualNorms = uiState.value.manualUpiRecords
+        .map { it.normalizedRef }
+        .filter { it !in lockedSet }
+      val matchedNames = mutableListOf<String>()
+      val now = System.currentTimeMillis()
+      val fcfsEntries = uiState.value.waitingListEntries.sortedWith(
+        compareBy<WaitingListEntity> { it.registeredAtMillis }.thenBy { it.id },
+      )
+      val claimedNorms = lockedSet.toMutableSet()
+      for (entry in fcfsEntries) {
+        if (entry.paymentConfirmed) {
+          val norm = PdfStatementMatcher.normalizeForSearch(
+            PdfStatementMatcher.extractReferenceToken(entry.paymentReference),
+          )
+          if (norm.length >= 4) claimedNorms.add(norm)
+        }
+      }
+      var nextSerial = PdfStatementMatcher.nextGreenSerialNumber(repository.getMaxPackageSerialNumber())
+      for (entry in fcfsEntries) {
+        if (entry.paymentConfirmed) continue
+        val matchedNorm = PdfStatementMatcher.findMatchingNormalizedRef(entry.paymentReference, manualNorms)
+        if (matchedNorm != null) {
+          if (claimedNorms.contains(matchedNorm)) {
+            repository.markPaymentDuplicate(entry.id)
+          } else {
+            claimedNorms.add(matchedNorm)
+            val assigned = nextSerial++
+            repository.confirmPaymentWithSerial(entry.id, now, assigned)
+            repository.addLockedUpiRef(matchedNorm)
+            matchedNames.add("${entry.personName} (#$assigned)")
+          }
+        }
+      }
+      onResult(matchedNames)
+    }
+  }
+
+  fun submitGiftBonusTicket(
+    clientName: String,
+    groupId: String,
+    promoterId: String,
+    whatsappNumber: String,
+    requestedAmountInr: Int,
+    couponCodesSummary: String,
+    clientUpiId: String,
+    clientNote: String,
+    onCreated: (GiftBonusTicket) -> Unit = {},
+  ) {
+    viewModelScope.launch {
+      val existing = repository.giftBonusTickets.first()
+      val ticket = GiftBonusTicket(
+        ticketNumber = GiftBonusTicket.generateTicketNumber(existing.size),
+        clientName = clientName.trim(),
+        groupId = groupId.trim(),
+        promoterId = promoterId.trim(),
+        clientEmail = currentUserEmail.trim(),
+        whatsappNumber = whatsappNumber.trim(),
+        requestedAmountInr = requestedAmountInr,
+        couponCodesSummary = couponCodesSummary.trim(),
+        clientUpiId = clientUpiId.trim(),
+        clientNote = clientNote.trim(),
+        status = GiftBonusTicketStatus.PENDING,
+      )
+      val updated = listOf(ticket) + existing
+      repository.saveGiftBonusTickets(updated)
+      onCreated(ticket)
+    }
+  }
+
+  fun resolveGiftBonusTicket(
+    ticketId: String,
+    paymentUpiRefNo: String,
+    onResolved: (GiftBonusTicket) -> Unit = {},
+  ) {
+    if (!isParentMode) return
+    val cleanRef = paymentUpiRefNo.trim()
+    val normRef = PdfStatementMatcher.normalizeForSearch(
+      PdfStatementMatcher.extractReferenceToken(cleanRef),
+    )
+    val now = System.currentTimeMillis()
+    val existing = uiState.value.giftBonusTickets
+    var resolvedTicket: GiftBonusTicket? = null
+    val updated = existing.map { t ->
+      if (t.id == ticketId) {
+        val next = t.copy(
+          status = GiftBonusTicketStatus.RESOLVED,
+          paymentUpiRefNo = cleanRef,
+          resolvedAtMillis = now,
+        )
+        resolvedTicket = next
+        next
+      } else {
+        t
+      }
+    }
+    if (resolvedTicket == null) return
+    viewModelScope.launch {
+      repository.saveGiftBonusTickets(updated)
+      if (normRef.length >= 4) {
+        repository.addLockedUpiRef(normRef)
+      }
+      resolvedTicket.let(onResolved)
+    }
+  }
+
+  fun savePredictiveReport(
+    report: SavedPredictiveReport,
+    onSaved: () -> Unit = {},
+  ) {
+    viewModelScope.launch {
+      val existing = repository.savedPredictiveReports.first()
+      val updated = listOf(report) + existing.filterNot { it.id == report.id }
+      repository.savePredictiveReports(updated)
+      onSaved()
+    }
+  }
+
+  fun exportMasterDbBackupJson(): String {
+    if (!isParentMode) return ""
+    val state = uiState.value
+    return MasterDbBackupHelper.exportToJson(
+      entries = state.waitingListEntries,
+      manualUpiRecords = state.manualUpiRecords,
+      giftBonusTickets = state.giftBonusTickets,
+      lockedUpiRefs = state.lockedUpiRefs,
+      savedPredictiveReports = state.savedPredictiveReports,
+    )
+  }
+
+  fun restoreMasterDbFromBackupJson(
+    rawJson: String,
+    onResult: (Result<String>) -> Unit,
+  ) {
+    if (!isParentMode) {
+      onResult(Result.failure(SecurityException("Only Master DB admin can restore backups.")))
+      return
+    }
+    val parsed = MasterDbBackupHelper.parseFromJson(rawJson)
+    if (parsed.isFailure) {
+      onResult(Result.failure(parsed.exceptionOrNull() ?: IllegalArgumentException("Invalid backup file.")))
+      return
+    }
+    val payload = parsed.getOrThrow()
+    viewModelScope.launch {
+      var addedEntries = 0
+      val existingEntries = uiState.value.waitingListEntries
+      val entryKeys = existingEntries.mapTo(mutableSetOf()) {
+        "${it.personName.trim().lowercase()}|${it.registeredAtMillis}|${it.paymentReference.trim()}"
+      }
+      for (entry in payload.waitingListEntries) {
+        val key = "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}|${entry.paymentReference.trim()}"
+        if (key !in entryKeys) {
+          repository.addWaitingListEntry(entry)
+          entryKeys.add(key)
+          addedEntries++
+        }
+      }
+
+      var addedUpi = 0
+      val existingUpiNorms = uiState.value.manualUpiRecords.mapTo(mutableSetOf()) { it.normalizedRef }
+      for (rec in payload.manualUpiRecords) {
+        if (rec.normalizedRef !in existingUpiNorms) {
+          repository.addManualUpiRecord(rec)
+          existingUpiNorms.add(rec.normalizedRef)
+          addedUpi++
+        }
+      }
+
+      val existingTicketsById = uiState.value.giftBonusTickets.associateBy { it.id }.toMutableMap()
+      var addedTickets = 0
+      for (t in payload.giftBonusTickets) {
+        if (t.id !in existingTicketsById) {
+          existingTicketsById[t.id] = t
+          addedTickets++
+        }
+      }
+      val mergedTickets = existingTicketsById.values.sortedByDescending { it.createdAtMillis }
+      repository.saveGiftBonusTickets(mergedTickets)
+
+      val mergedLocked = uiState.value.lockedUpiRefs + payload.lockedUpiRefs
+      repository.saveLockedUpiRefs(mergedLocked)
+
+      val existingReportsById = uiState.value.savedPredictiveReports.associateBy { it.id }.toMutableMap()
+      var addedReports = 0
+      for (r in payload.savedPredictiveReports) {
+        if (r.id !in existingReportsById) {
+          existingReportsById[r.id] = r
+          addedReports++
+        }
+      }
+      val mergedReports = existingReportsById.values.sortedByDescending { it.savedAtMillis }
+      repository.savePredictiveReports(mergedReports)
+
+      onResult(
+        Result.success(
+          "Restored $addedEntries record(s), $addedUpi UPI record(s), $addedTickets ticket(s), $addedReports report(s), ${payload.lockedUpiRefs.size} locked ref(s).",
+        ),
+      )
+    }
+  }
+
+  private val isSeedingTestData = MutableStateFlow(false)
+
+  fun clearAllMasterDbRecords(onDone: (String) -> Unit = {}) {
+    if (!isParentMode) return
+    if (isSeedingTestData.value) return
+    viewModelScope.launch {
+      isSeedingTestData.value = true
+      try {
+        repository.clearAllMasterDbRecords()
+        onDone("All Master DB, Chart, Vastu, PDF, Ticket, and Report records cleared.")
+      } finally {
+        isSeedingTestData.value = false
+      }
+    }
+  }
+
+  fun clearAndSeedFullTestData(onDone: (String) -> Unit = {}) {
+    if (!isParentMode) return
+    if (isSeedingTestData.value) return
+    viewModelScope.launch {
+      isSeedingTestData.value = true
+      try {
+        repository.clearAllMasterDbRecords()
+        val dataset = MasterDbTestDataSeeder.buildFullDataset(adminOwnerUserId = currentUserId)
+        for (entry in dataset.waitingListEntries) {
+          repository.addWaitingListEntry(entry)
+        }
+        for (chart in dataset.birthCharts) {
+          repository.saveChart(chart.toMeta(), ownerUserId = currentUserId)
+        }
+        for (vastu in dataset.vastuRecords) {
+          repository.saveVastuRecord(vastu.copy(ownerUserId = currentUserId))
+        }
+        for (upi in dataset.manualUpiRecords) {
+          repository.addManualUpiRecord(upi)
+        }
+        for (pdf in dataset.uploadedPdfs) {
+          repository.addUploadedPdf(
+            uriString = pdf.uriString,
+            displayName = pdf.displayName,
+            uploadedAtMillis = pdf.uploadedAtMillis,
+          )
+        }
+        dataset.uploadedPdfs.lastOrNull()?.let { latest ->
+          repository.setPaymentPdf(latest.uriString, latest.displayName)
+        }
+        repository.saveGiftBonusTickets(dataset.giftBonusTickets)
+        repository.saveLockedUpiRefs(dataset.lockedUpiRefs)
+        repository.savePredictiveReports(dataset.savedReports)
+        onDone(
+          "Seeded ${dataset.waitingListEntries.size} records, ${dataset.birthCharts.size} charts, " +
+            "${dataset.vastuRecords.size} Vastu audits, ${dataset.manualUpiRecords.size} UPI rows, " +
+            "${dataset.uploadedPdfs.size} PDFs, ${dataset.giftBonusTickets.size} tickets & " +
+            "${dataset.savedReports.size} reports. Top rank: ${MasterDbTestDataSeeder.TEST_CLIENT_EMAIL} (Life Changer 30%).",
+        )
+      } finally {
+        isSeedingTestData.value = false
+      }
+    }
+  }
+
+  fun updateSettings(settings: AstroSettings) {
+    viewModelScope.launch {
+      repository.updateSettings(settings)
+    }
+  }
+
+  fun setShowSettingsSheet(show: Boolean) {
+    if (show && !isParentMode) return
+    showSettingsSheet.value = show
+  }
+
+  fun updateSearchQuery(q: String) {
+    searchQuery.value = q
+  }
+
+  companion object {
+    fun factory(
+      repository: AstroRepository,
+      cloudSync: CloudSyncRepository? = null,
+      currentUserId: String = "",
+      currentUserEmail: String = "",
+      isParentMode: Boolean = false,
+    ): ViewModelProvider.Factory =
+      object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+          return AstroViewModel(
+            repository = repository,
+            cloudSync = cloudSync,
+            currentUserId = currentUserId,
+            currentUserEmail = currentUserEmail,
+            isParentMode = isParentMode,
+          ) as T
+        }
+      }
+  }
+}

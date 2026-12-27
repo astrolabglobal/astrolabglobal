@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f</string>
+    <string name="recaptcha_site_key" translatable="false">6LcSpk0uAAAAANXK8LI4qhbWDaHuDdxz3csI9QxE</string>
+</resources>
