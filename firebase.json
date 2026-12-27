@@ -6,7 +6,7 @@
     }
   ],
   "hosting": {
-    "public": "web/dist",
+    "public": "app/src/main/assets/website",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -32,20 +32,11 @@
     ],
     "headers": [
       {
-        "source": "/@(index.html|sw.js|manifest.webmanifest)",
+        "source": "/@(index.html|privacy.html|terms.html|delete-account.html)",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "no-cache, no-store, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "/assets/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
           }
         ]
       },

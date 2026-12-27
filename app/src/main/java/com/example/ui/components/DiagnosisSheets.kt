@@ -527,7 +527,7 @@ fun DiagnosisBottomSheet(
               .testTag("sure_shot_package_button"),
           ) {
             Text(
-              text = "Choose our sure shot solution package",
+              text = "Choose our Astrolabe solution package",
               style = MaterialTheme.typography.titleSmall,
               textAlign = TextAlign.Center,
             )

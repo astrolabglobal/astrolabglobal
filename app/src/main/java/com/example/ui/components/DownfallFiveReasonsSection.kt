@@ -1223,7 +1223,7 @@ fun DownfallFiveReasonsSection(
           )
         }
         Text(
-          text = "We suggest you to go for 50% discounted family package (4 Kundli and 1 Vastu package). Before you were going for 1 person Rs 200, but now you are paying Rs 500 for 5 packages. When you pay for sample package Rs 500 by GPay & confirmed by us, our system will put you in waiting. When we do your solution of 9 planets in 12 rashis and 9 planets in 108 steps and Vastu treatment of your home, we will send you confirmation by SMS and WhatsApp number, and your time will start for 14 days. After completion of your time frame, your solution strategy will be finished by us. Carefully watch your 14 days solution time — after the solution days end, you will surely feel the difference. Rs 500 is a very nominal amount to check my research and solution with the grace of the Omnipresent.",
+          text = "We suggest you to go for 50% discounted family package (4 Kundli and 1 Vastu package). Before you were going for 1 person Rs 200, but now you are paying Rs 500 for 5 packages. When you pay for sample package Rs 500 by GPay & confirmed by us, our system will put you in waiting. When we do your solution of 9 planets in 12 rashis and 9 planets in 108 steps and Vastu treatment of your home, we will send you confirmation by SMS and WhatsApp number, and your time will start for 14 days. After completion of your time frame, your guidance cycle will be finished by us. Observe this 14-day guidance period calmly and reflect on your experience. Rs 500 is a nominal consultation fee to experience our research and guidance with the grace of the Omnipresent.",
           style = MaterialTheme.typography.bodySmall,
           color = VividDarkRedStyle.BodyWhite,
         )

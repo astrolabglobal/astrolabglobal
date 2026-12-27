@@ -225,6 +225,13 @@ fun GPayPaymentDialog(
           textAlign = TextAlign.Center,
         )
 
+        Text(
+          text = "Personalized human astrology & Vastu consultation service · व्यक्तिगत ज्योतिष एवं वास्तु परामर्श सेवा",
+          style = MaterialTheme.typography.bodySmall,
+          color = StarlightMuted,
+          textAlign = TextAlign.Center,
+        )
+
         // Package summary strip
         Surface(
           shape = RoundedCornerShape(14.dp),

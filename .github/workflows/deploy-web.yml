@@ -1,16 +1,16 @@
-name: Deploy Web PWA to Firebase Hosting
+name: Deploy Website to Firebase Hosting
 
 on:
   push:
     branches:
       - main
     paths:
-      - "web/**"
+      - "app/src/main/assets/website/**"
       - "firebase.json"
       - ".github/workflows/deploy-web.yml"
   pull_request:
     paths:
-      - "web/**"
+      - "app/src/main/assets/website/**"
       - "firebase.json"
   workflow_dispatch:
 
@@ -19,35 +19,17 @@ permissions:
   pull-requests: write
 
 jobs:
-  build_and_deploy:
+  deploy_website:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Type-check & build Web PWA
-        env:
-          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: gen-lang-client-0521164729
-          VITE_FIREBASE_STORAGE_BUCKET: gen-lang-client-0521164729.firebasestorage.app
-          VITE_FIREBASE_MESSAGING_SENDER_ID: "982144797901"
-          VITE_FIREBASE_WEB_APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
-          VITE_FIRESTORE_DATABASE_ID: ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f
-        run: npm run build
+      - name: Verify website files exist
+        run: |
+          test -f app/src/main/assets/website/index.html
+          test -f app/src/main/assets/website/privacy.html
+          test -f app/src/main/assets/website/delete-account.html
 
       - name: Check Firebase Hosting secret
         id: check_secret
@@ -55,7 +37,7 @@ jobs:
           HAS_FIREBASE_SECRET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         run: |
           if [ "$HAS_FIREBASE_SECRET" != "true" ]; then
-            echo "::warning title=Firebase Hosting Deploy Skipped::Add FIREBASE_SERVICE_ACCOUNT in GitHub Settings → Secrets and variables → Actions to enable automatic Firebase Hosting deploys."
+            echo "::warning title=Firebase Hosting Deploy Skipped::Add FIREBASE_SERVICE_ACCOUNT in GitHub Settings → Secrets and variables → Actions to deploy your website live."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"

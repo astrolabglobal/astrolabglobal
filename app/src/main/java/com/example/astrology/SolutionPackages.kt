@@ -169,7 +169,7 @@ object SolutionClockCalculator {
     return buildString {
       appendLine("Namaste ${entry.personName},")
       appendLine()
-      appendLine("Your Sure Shot Solution Package (${entry.packageTitle} · ${entry.priceLabel}) has been CONFIRMED.")
+      appendLine("Your Astrolabe Solution Package (${entry.packageTitle} · ${entry.priceLabel}) has been CONFIRMED.")
       if (entry.paymentConfirmed) {
         val refPart = if (entry.paymentReference.isNotBlank()) " (${entry.paymentReference})" else ""
         appendLine("GPay Payment: Confirmed at $RECIPIENT_UPI_ID / ${entry.gpayNumber}$refPart")
@@ -183,7 +183,7 @@ object SolutionClockCalculator {
       appendLine("Start Time: ${formatDateTime(startMillis)}")
       appendLine("Completion Time: ${formatDateTime(endMillis)} (${entry.durationDays} days)")
       appendLine()
-      appendLine("Your ${entry.durationDays}-day solution clock has started now. Carefully watch this time period — after completion you will surely feel the difference.")
+      appendLine("Your ${entry.durationDays}-day guidance clock has started now. Observe this period calmly and reflect on your experience upon completion.")
       appendLine()
       appendLine("With the grace of the Omnipresent,")
       appendLine("Dr. Bhuvnesh Gupta")
