@@ -69,6 +69,17 @@ jobs:
       - name: Run unit & Compose Robolectric tests
         run: ./gradlew :app:testDebugUnitTest --console=plain
 
+      - name: Build downloadable debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AstrolabE-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Check signing & Play secrets
         id: check_secrets
         env:
