@@ -677,6 +677,74 @@
       .btn { width: 100%; }
       .hero-cta { flex-direction: column; }
     }
+    /* Interactive Tutorial Video, Jaap, Sample PDF Reports & Utilities Modals */
+    .video-shell {
+      background: linear-gradient(155deg, #130b24 0%, #24133d 55%, #122147 100%);
+      border: 2.5px solid #ffd54f;
+      border-radius: 26px;
+      padding: 24px;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+    }
+    .video-stage {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 213, 79, 0.28);
+      margin: 14px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .scene-dots { display: flex; gap: 8px; margin-bottom: 12px; }
+    .scene-dot { flex: 1; height: 9px; border-radius: 999px; border: none; background: rgba(255,255,255,0.22); cursor: pointer; }
+    .scene-dot.done { background: #ffd54f; }
+    .scene-dot.active { background: #00e676; }
+    .remedy-grid-anim { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .remedy-anim-box { padding: 11px 13px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.07); font-size: 0.84rem; text-align: left; transition: all 0.45s ease; }
+    .remedy-anim-box.lit { border-color: #00e676; background: rgba(27,138,78,0.42); box-shadow: 0 0 18px rgba(0,230,118,0.35); }
+    .spin-zodiac { animation: spinZodiac 24s linear infinite; transform-origin: 120px 120px; }
+    .spin-rev { animation: spinZodiac 14s linear infinite reverse; transform-origin: 140px 115px; }
+    @keyframes spinZodiac { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .hero-actor-enter { animation: actorEnter 0.8s cubic-bezier(0.22,1,0.36,1) both; }
+    @keyframes actorEnter { 0% { opacity: 0; transform: scale(0.45) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .ray-dash { stroke-dasharray: 9 7; animation: rayFlow 1.1s linear infinite; }
+    @keyframes rayFlow { to { stroke-dashoffset: -32; } }
+    .p108-grid { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; max-width: 460px; margin: 10px auto; }
+    .p108-cell { height: 7px; border-radius: 2px; background: #ef5350; transition: background 0.4s ease; }
+    .p108-cell.gold { background: #ffd54f; }
+    .p108-cell.green { background: #00e676; }
+    .jaap-layout { display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
+    .jaap-ring { width: 142px; height: 142px; border-radius: 50%; margin: 10px auto; border: 8px solid #ffe7c2; background: radial-gradient(circle, #fffdf9 0%, #ffe8d6 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: var(--shadow-md); }
+    .jaap-points-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .jaap-pt-btn { padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; color: var(--ink); text-align: left; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .jaap-pt-btn.current { border-color: var(--green); background: var(--green-soft); color: #0d5a31; box-shadow: 0 0 0 2px rgba(27,138,78,0.18); }
+    .jaap-pt-btn.done { border-color: var(--gold); background: var(--gold-soft); }
+    .report-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .report-trigger { text-align: left; cursor: pointer; background: #fff; border: 2px solid var(--border-strong); border-radius: 18px; padding: 18px; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; display: flex; flex-direction: column; gap: 8px; }
+    .report-trigger:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-md); }
+    .sci-btn { text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+    .sci-btn:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-md); }
+    .modal-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(20, 12, 8, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .pdf-dialog { width: 100%; max-width: 820px; max-height: 92vh; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #e8e9ed; box-shadow: 0 28px 70px rgba(0,0,0,0.45); }
+    .pdf-bar { background: #b71c1c; color: #fff; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pdf-bar.tool-bar { background: var(--primary); }
+    .pdf-body { background: #fff; margin: 14px; padding: 24px; border-radius: 8px; overflow-y: auto; box-shadow: 0 2px 14px rgba(0,0,0,0.14); color: #1f1f1f; }
+    .sample-stamp { border: 2.5px dashed #c62828; background: #fff5f5; color: #c62828; text-align: center; font-weight: 900; font-size: 0.94rem; letter-spacing: 0.06em; padding: 8px 12px; border-radius: 10px; margin-bottom: 16px; }
+    .pdf-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem; }
+    .pdf-table th, .pdf-table td { border: 1px solid #d4d4d8; padding: 8px 10px; text-align: left; }
+    .pdf-table th { background: #f8f1e6; color: var(--primary); }
+    .loshu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 250px; margin: 12px auto; }
+    .loshu-cell { aspect-ratio: 1/1; border: 2px solid var(--gold); border-radius: 12px; background: #fffaf2; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.35rem; color: var(--primary); }
+    .loshu-cell.missing { background: #f4f4f5; border-color: #d4d4d8; color: #a1a1aa; }
+    .ctrl-select { min-height: 40px; border-radius: 10px; border: 1.5px solid #ffd54f; background: #1e1233; color: #fff; padding: 0 12px; font-weight: 700; cursor: pointer; }
+    @media (max-width: 960px) { .jaap-layout { grid-template-columns: 1fr; } .report-cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .jaap-points-grid, .remedy-grid-anim, .report-cards-grid { grid-template-columns: 1fr; } .video-stage { min-height: 300px; } }
   </style>
 </head>
 <body class="lang-both">
@@ -699,11 +767,12 @@
 
       <ul class="nav-links">
         <li><a href="#triangle">Triangle</a></li>
-        <li><a href="#kundli-vastu">Kundli &amp; Vastu</a></li>
+        <li><a href="#video-tutorial">Video</a></li>
+        <li><a href="#jaap-tutorial">108 Jaap</a></li>
+        <li><a href="#sample-reports">Sample Reports</a></li>
         <li><a href="#packages">Packages</a></li>
         <li><a href="#good-news">Good News</a></li>
         <li><a href="#sciences">Utilities</a></li>
-        <li><a href="#faq">FAQ</a></li>
       </ul>
 
       <div class="nav-actions">
@@ -739,13 +808,18 @@
           </div>
 
           <div class="hero-cta">
-            <a href="https://ais-pre-7uwcytu4if7lhrkk5as5ny-671337399863.asia-southeast1.run.app/" target="_blank" rel="noopener" class="btn btn-primary">
-              Launch Astrolab△E App ↗
+            <a href="#video-tutorial" onclick="setTimeout(()=>startTutorialVideo(),250)" class="btn btn-primary">
+              ▶ Watch How It Works Video
+            </a>
+            <a href="#jaap-tutorial" class="btn btn-saffron">
+              108 Naam Jaap Tutorial
+            </a>
+            <a href="#sample-reports" class="btn btn-outline">
+              Sample PDF Reports
             </a>
             <a href="https://wa.me/919855892912?text=Namaste%20Astrolabe%20Team%2C%20I%20want%20details%20about%20Kundli%20%26%20Vastu%20Solution%20Packages%20and%20the%2050%25%20Family%20Offer." target="_blank" rel="noopener" class="btn btn-green">
               WhatsApp Consultation
             </a>
-            <a href="#good-news" class="btn btn-saffron">50% Off Offer</a>
           </div>
 
           <div class="hero-stats">
@@ -915,6 +989,118 @@
           </div>
         </div>
 
+        <!-- Working 12-Language Animated Video Tutorial (Same Flow as Software) -->
+        <div id="video-tutorial" style="margin-top:34px;">
+          <div class="video-shell">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <span class="badge-pill badge-gold" style="margin-bottom:6px;">What? How? · Animated Tutorial Video</span>
+                <h3 style="font-size:1.5rem;color:#ffd54f;margin:0;">How Astrolab△E Works — 5 Animated Scenes</h3>
+                <p style="font-size:0.86rem;color:#e5d8f3;margin-top:2px;">12 languages · Default Hindi · Voice narration synced with each scene</p>
+              </div>
+              <select id="tutLangSelect" class="ctrl-select" aria-label="Select tutorial language" onchange="changeTutLang(this.value)"></select>
+            </div>
+
+            <div class="scene-dots" id="tutSceneDots"></div>
+
+            <div class="video-stage" id="tutStage"></div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="prevTutScene()">◀ Prev</button>
+                <button type="button" class="btn btn-saffron btn-sm" id="tutPlayBtn" onclick="toggleTutPlay()">▶ Play Video</button>
+                <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="nextTutScene()">Next ▶</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" id="tutVoiceBtn" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="toggleTutVoice()">🔊 Voice On</button>
+                <button type="button" class="btn btn-green btn-sm" onclick="replayTutVideo()">↻ Replay All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Working Natural-Hand 108 Naam Jaap Tutorial & Live Counter -->
+        <div id="jaap-tutorial" class="vastu-wrap" style="margin-top:28px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+            <div>
+              <span class="badge-pill badge-gold" style="margin-bottom:6px;">Unique 18-Point Hand Method · 108 Chants</span>
+              <h3 style="font-size:1.45rem;">Natural-Hand 108 Naam Jaap Tutorial &amp; Counter</h3>
+              <p style="font-size:0.88rem;color:var(--ink-muted);">12 finger segments + 3 thumb parts + 3 wrist/forearm points = 18/hand × 2 hands × 3 cycles = 108 chants</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="jaapModeNaam" onclick="setJaapMode('naam')">Naam Jaap</button>
+              <button type="button" class="btn btn-outline btn-sm" id="jaapModeKarma" onclick="setJaapMode('karma')">Karma Jaap</button>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#fffaf0,#ffe7c2);border:1.5px solid #d97706;border-radius:14px;padding:12px 16px;margin-bottom:16px;">
+            <strong style="color:#5c3522;font-size:0.78rem;">श्री गुरु ग्रंथ साहिब जी · Gurbani Anchor Quote</strong>
+            <div style="font-weight:900;font-size:1.05rem;color:#2b1810;margin:4px 0;">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
+            <div style="font-size:0.84rem;color:#5d3e2e;">नानक दुखिया सब संसार, सो सुखिया जिस नाम अधार — True peace dwells in the remembrance of the Divine Name.</div>
+          </div>
+
+          <div class="jaap-layout">
+            <div style="text-align:center;">
+              <img src="images/natural-palm-jaap.jpg" alt="Natural palm 18-point 108 Naam Jaap guide" style="width:100%;max-width:340px;border-radius:16px;border:2px solid var(--gold);box-shadow:var(--shadow-sm);" />
+              <div class="jaap-ring">
+                <div id="jaapCountNum" style="font-size:2.4rem;font-weight:900;color:var(--primary);line-height:1;font-family:ui-monospace,monospace;">0</div>
+                <div style="font-size:0.78rem;font-weight:700;color:var(--ink-dim);margin-top:4px;">/ 108 Chants</div>
+              </div>
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <span class="badge-pill badge-gold" id="jaapCyclePill">Cycle 1 / 3</span>
+                <span class="badge-pill" id="jaapHandPill" style="background:var(--green-soft);color:#0d5a31;border:1px solid var(--green);">Right Hand</span>
+              </div>
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="tapJaapPoint()">Tap Next Point</button>
+                <button type="button" class="btn btn-saffron btn-sm" id="jaapAutoBtn" onclick="toggleJaapAuto()">▶ Play Tutorial</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetJaap()">Reset</button>
+              </div>
+              <button type="button" class="btn btn-green btn-sm" style="margin-top:10px;width:100%;" onclick="downloadJaapIcs()">📅 Download Daily 9 AM &amp; 7 PM Reminder (.ics)</button>
+            </div>
+            <div>
+              <div id="jaapActiveCaption" style="background:var(--green-soft);border:1.5px solid var(--green);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:700;color:#0d5a31;font-size:0.9rem;"></div>
+              <div class="jaap-points-grid" id="jaapPointsGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Working Realistic PDF Sample Reports (Same Detailed Format as Software) -->
+        <div id="sample-reports" class="vastu-wrap" style="margin-top:28px;border-color:#c62828;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+            <div>
+              <span class="badge-pill" style="background:#ffebee;color:#c62828;border:1px solid #c62828;margin-bottom:6px;">★ SAMPLE FILE · नमूना फ़ाइल ★</span>
+              <h3 style="font-size:1.45rem;">Preview Generated PDF Reports — Just Like Software</h3>
+              <p style="font-size:0.88rem;color:var(--ink-muted);">Click any report button below to inspect the detailed sample PDF sheet output (actual personalized reports unlock with active 3M+ Family Package).</p>
+            </div>
+          </div>
+          <div class="report-cards-grid">
+            <button type="button" class="report-trigger" onclick="openSampleReport('KUNDLI')">
+              <span class="badge-pill badge-gold" style="width:fit-content;">1st Pt · PDF Sample</span>
+              <strong style="font-size:1rem;">Weak Kundli &amp; 108-Step Report</strong>
+              <span style="font-size:0.82rem;color:var(--ink-muted);">9 planets, Shadbala, Ashtakvarga, 10-Yr Dasha &amp; KP 2-7-11 table.</span>
+              <span style="margin-top:auto;font-weight:800;color:#c62828;font-size:0.82rem;">Open Sample PDF →</span>
+            </button>
+            <button type="button" class="report-trigger" onclick="openSampleReport('VASTU')">
+              <span class="badge-pill badge-gold" style="width:fit-content;">2nd Pt · PDF Sample</span>
+              <strong style="font-size:1rem;">Weak Vastu 16-Zone &amp; 32-Gate Audit</strong>
+              <span style="font-size:0.82rem;color:var(--ink-muted);">Bed, Toilet, Corner Cut/Extended, White N/NE &amp; MahaVastu remedies.</span>
+              <span style="margin-top:auto;font-weight:800;color:#c62828;font-size:0.82rem;">Open Sample PDF →</span>
+            </button>
+            <button type="button" class="report-trigger" onclick="openSampleReport('PALMISTRY')">
+              <span class="badge-pill badge-gold" style="width:fit-content;">Palmistry · PDF Sample</span>
+              <strong style="font-size:1rem;">Palmistry &amp; Lal Kitab Report</strong>
+              <span style="font-size:0.82rem;color:var(--ink-muted);">5 Mounts, major lines, Manibandh analysis &amp; Lal Kitab remedies.</span>
+              <span style="margin-top:auto;font-weight:800;color:#c62828;font-size:0.82rem;">Open Sample PDF →</span>
+            </button>
+            <button type="button" class="report-trigger" onclick="openSampleReport('NUMEROLOGY')">
+              <span class="badge-pill badge-gold" style="width:fit-content;">Numerology · PDF Sample</span>
+              <strong style="font-size:1rem;">Numerology &amp; 3×3 Lo Shu Grid</strong>
+              <span style="font-size:0.82rem;color:var(--ink-muted);">Mulank, Bhagyank, Kua, missing numbers &amp; full 3×3 Lo Shu Grid.</span>
+              <span style="margin-top:auto;font-weight:800;color:#c62828;font-size:0.82rem;">Open Sample PDF →</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Upgraded Vastu Checklist -->
         <div class="vastu-wrap" style="margin-top:26px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
@@ -1064,20 +1250,8 @@
             ★ GOOD NEWS · खुशखबरी ★
           </span>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px;margin-bottom:18px;">
-            <!-- Smiling thumbs-up cartoon graphic (no circle border) -->
-            <svg width="96" height="96" viewBox="0 0 120 120" aria-label="Smiling cartoon face raising thumb up" style="flex-shrink:0;">
-              <circle cx="54" cy="60" r="36" fill="#ffd54f" />
-              <circle cx="40" cy="52" r="5" fill="#2b1810" />
-              <circle cx="68" cy="52" r="5" fill="#2b1810" />
-              <circle cx="38" cy="50" r="1.8" fill="#fff" />
-              <circle cx="66" cy="50" r="1.8" fill="#fff" />
-              <ellipse cx="33" cy="63" rx="6" ry="3.5" fill="#ff8a80" opacity="0.7" />
-              <ellipse cx="75" cy="63" rx="6" ry="3.5" fill="#ff8a80" opacity="0.7" />
-              <path d="M36 67 Q54 88 72 67" stroke="#2b1810" stroke-width="4.5" stroke-linecap="round" fill="none" />
-              <path d="M84 74 C84 58 92 48 97 48 C101 48 102 53 100 62 L108 62 C112 62 114 66 112 72 L108 86 C106 90 103 92 98 92 L85 92 Z" fill="#ffd54f" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round" />
-              <path d="M18 28 L20 22 L22 28 L28 30 L22 32 L20 38 L18 32 L12 30 Z" fill="#69f0ae" />
-              <path d="M92 24 L94 19 L96 24 L101 26 L96 28 L94 33 L92 28 L87 26 Z" fill="#ffd54f" />
-            </svg>
+            <!-- Smiling thumbs-up cartoon image (no circle border, seamless background) -->
+            <img src="images/good-news-thumbsup.jpg" alt="Smiling cartoon face raising thumb up" style="width:108px;height:108px;object-fit:contain;border:none;border-radius:0;flex-shrink:0;" />
             <div style="text-align:left;max-width:560px;">
               <div style="font-size:clamp(1.75rem,3.6vw,2.6rem);font-weight:900;color:#ffd54f;line-height:1.12;">
                 50% DISCOUNT
@@ -1115,54 +1289,62 @@
         </div>
 
         <div class="sciences-grid">
-          <div class="sci-card">
+          <button type="button" class="sci-card sci-btn" onclick="location.hash='#video-tutorial';startTutorialVideo();">
             <div class="sci-icon" style="background:#fff3e0;color:#e65100;">▶</div>
             <h3>What? How? Tutorial Video</h3>
             <div class="hi-text">12 भाषाओं में एनिमेटेड वीडियो</div>
             <p style="font-size:0.85rem;color:var(--ink-muted);">5-scene audio-synced animated guide explaining 108 zodiac steps, our remedies system, and all 5 packages (defaults to Hindi).</p>
-          </div>
-          <div class="sci-card">
+            <span style="font-size:0.78rem;font-weight:800;color:#e65100;">Watch Video Now →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="openSampleReport('PALMISTRY')">
             <div class="sci-icon" style="background:#e8eaf6;color:#3949ab;">✋</div>
             <h3>Palmistry &amp; Lal Kitab</h3>
             <div class="hi-text">हस्तरेखा एवं लाल किताब</div>
             <p style="font-size:0.85rem;color:var(--ink-muted);">Both hands photo report, Manibandh analysis &amp; realistic PDF sample preview until unlocked.</p>
-          </div>
-          <div class="sci-card">
+            <span style="font-size:0.78rem;font-weight:800;color:#3949ab;">Open Sample PDF →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="openUtility('numerology')">
             <div class="sci-icon" style="background:#f3e5f5;color:#6a1b9a;">#</div>
             <h3>Numerology &amp; Lo Shu Grid</h3>
             <div class="hi-text">अंक ज्योतिष एवं लाइफ पाथ</div>
-            <p style="font-size:0.85rem;color:var(--ink-muted);">Driver, Conductor, Kua, 3×3 Lo Shu Grid, name &amp; mobile suggestions with PDF sample preview.</p>
-          </div>
-          <div class="sci-card">
+            <p style="font-size:0.85rem;color:var(--ink-muted);">Live calculator for Driver, Conductor, missing digits &amp; 3×3 Lo Shu Grid from your birth date.</p>
+            <span style="font-size:0.78rem;font-weight:800;color:#6a1b9a;">Open Calculator →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="openUtility('tarot')">
             <div class="sci-icon" style="background:#fce4ec;color:#b83254;">🃏</div>
-            <h3>Tarot Card</h3>
+            <h3>Tarot Card Reading</h3>
             <div class="hi-text">टैरो कार्ड</div>
-            <p style="font-size:0.85rem;color:var(--ink-muted);">Full 78-card spread &amp; intuitive reading for quick clarity.</p>
-          </div>
-          <div class="sci-card">
+            <p style="font-size:0.85rem;color:var(--ink-muted);">Draw a live 3-card Past / Present / Future intuitive reading with bilingual meanings.</p>
+            <span style="font-size:0.78rem;font-weight:800;color:#b83254;">Draw 3 Cards →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="openUtility('panchang')">
             <div class="sci-icon" style="background:#ffe8d6;color:#e65100;">☀</div>
             <h3>Daily Panchang</h3>
             <div class="hi-text">दैनिक पंचांग</div>
-            <p style="font-size:0.85rem;color:var(--ink-muted);">Accurate Tithi, Nakshatra, Yoga, Karana &amp; auspicious Muhurta.</p>
-          </div>
-          <div class="sci-card">
+            <p style="font-size:0.85rem;color:var(--ink-muted);">View today's Weekday, Paksha, Tithi &amp; Rahu Kaal timing right on this page.</p>
+            <span style="font-size:0.78rem;font-weight:800;color:#e65100;">View Today's Panchang →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="openUtility('suvichar')">
             <div class="sci-icon" style="background:#e3f7ec;color:#1b8a4e;">📖</div>
             <h3>Today Suvichar</h3>
             <div class="hi-text">आज का सुविचार</div>
-            <p style="font-size:0.85rem;color:var(--ink-muted);">Daily wisdom drawn from Gita, Ramayana, Bible &amp; sacred texts.</p>
-          </div>
-          <div class="sci-card">
+            <p style="font-size:0.85rem;color:var(--ink-muted);">Browse daily wisdom from Guru Granth Sahib Ji, Gita, Ramayana, Kabir &amp; positive affirmations.</p>
+            <span style="font-size:0.78rem;font-weight:800;color:#1b8a4e;">Read Suvichar →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="location.hash='#jaap-tutorial'">
             <div class="sci-icon" style="background:#e0f7fa;color:#00695c;">🕉</div>
             <h3>Natural-Hand 108 Jaap</h3>
             <div class="hi-text">108 हस्त जाप एवं रिमाइंडर</div>
-            <p style="font-size:0.85rem;color:var(--ink-muted);">Guided audio tutorial with daily 9 AM &amp; 7 PM reminders and saved chant records.</p>
-          </div>
-          <div class="sci-card">
+            <p style="font-size:0.85rem;color:var(--ink-muted);">Guided 18-point natural hand tutorial, live counter &amp; daily 9 AM / 7 PM .ics reminders.</p>
+            <span style="font-size:0.78rem;font-weight:800;color:#00695c;">Open Jaap Tutorial →</span>
+          </button>
+          <button type="button" class="sci-card sci-btn" onclick="openUtility('vastu_catalogue')">
             <div class="sci-icon" style="background:#fff8e1;color:#7a4e00;">🧭</div>
             <h3>Vastu Products Catalogue</h3>
             <div class="hi-text">13 वास्तु उपाय उत्पाद श्रेणियाँ</div>
             <p style="font-size:0.85rem;color:var(--ink-muted);">Swastik, Vastu Strips, Wires, Pyramids, Metal Helix, Virtual Entry Opener, Door Protector &amp; Digbandan Keelan.</p>
-          </div>
+            <span style="font-size:0.78rem;font-weight:800;color:#7a4e00;">Open 13 Categories →</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1278,6 +1460,28 @@
     </div>
   </footer>
 
+  <!-- Sample PDF Report Sheet Modal -->
+  <div class="modal-overlay" id="samplePdfModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('samplePdfModal')">
+    <div class="pdf-dialog">
+      <div class="pdf-bar">
+        <strong id="pdfFileName" style="font-size:0.9rem;">Astrolabe_Sample_Report.pdf</strong>
+        <button type="button" onclick="closeModal('samplePdfModal')" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;">✕ Close</button>
+      </div>
+      <div class="pdf-body" id="pdfModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Utility Tool Modal -->
+  <div class="modal-overlay" id="utilityModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('utilityModal')">
+    <div class="pdf-dialog">
+      <div class="pdf-bar tool-bar">
+        <strong id="utilTitle" style="font-size:0.94rem;">Astrolab△E Utility</strong>
+        <button type="button" onclick="closeModal('utilityModal')" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;">✕ Close</button>
+      </div>
+      <div class="pdf-body" id="utilBody"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">Copied!</div>
 
   <script>
@@ -1292,57 +1496,358 @@
       },
       karma: {
         title: "ॐ Karma Bandhan (Road) · कर्म जाप",
-        body: "Universal multi-faith Jaap & mantra companion paired with rechargeable solution package countdown clocks and repeat-cycle testimonies to harmonize past and present karma."
+        body: "Natural-hand 18-point 108 Naam Jaap tutorial & daily reminder companion paired with rechargeable solution package countdown clocks to harmonize past and present karma."
       }
     };
-
     function selectTriangle(key) {
       const info = triData[key];
       if (!info) return;
       document.getElementById("triInfo").innerHTML = "<h4>" + info.title + "</h4><p>" + info.body + "</p>";
     }
-
     function setLang(mode) {
       document.body.classList.remove("lang-en", "lang-hi", "lang-both");
       document.body.classList.add("lang-" + mode);
-      document.querySelectorAll(".lang-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.lang === mode);
-      });
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === mode));
     }
-
-    function toggleFaq(btn) {
-      const item = btn.closest(".faq-item");
-      item.classList.toggle("open");
-    }
-
+    function toggleFaq(btn) { btn.closest(".faq-item").classList.toggle("open"); }
     let toastTimer;
     function copyText(val, msg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).catch(() => fallbackCopy(val));
-      } else {
-        fallbackCopy(val);
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(() => fallbackCopy(val));
+      else fallbackCopy(val);
       showToast(msg || "Copied!");
     }
-
     function fallbackCopy(val) {
       const ta = document.createElement("textarea");
-      ta.value = val;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
+      ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
     }
-
     function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
+      el.textContent = msg; el.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    /* ===== 12-Language Animated How It Works Video Engine ===== */
+    const TUT_LANGS = [
+      { code: "hi", bcp: "hi-IN", label: "हिंदी (Default)", remHead: "हमारी विशेष उपाय प्रणाली · Our Unique Remedies System",
+        boxes: ["12 राशियों में 9 ग्रहों का मजबूत समायोजन", "नियमित सामूहिक नाम जाप प्रणाली", "हवन सामग्री व कीमती धातुओं संग सामूहिक हवन", "16 दिशात्मक वास्तु + 32 प्रवेश द्वार सुधार"],
+        scenes: [
+          ["दृश्य 1 · 108 कदमों का राशि चक्र", "9 ग्रह और लग्न 108 भागों में घूमते हैं", "पूरा राशि चक्र 12 राशियों और 27 नक्षत्रों से मिलकर कुल 108 चरणों में बँटा है। 9 ग्रह और लग्न हर पल इन 108 घरों में आगे बढ़ते रहते हैं।"],
+          ["दृश्य 2 · वैज्ञानिक समय व मकान मालिक नियम", "800 सेकंड, 400 मिनट, 80 घंटे का गणित", "लग्न 1 भाग में 800 सेकंड रहकर 1 दिन, चंद्रमा 400 मिनट रहकर 1 महीना, और सूर्य 80 घंटे रहकर 1 वर्ष बनाता है। ग्रह किराएदार और स्वामी मकान मालिक होते हैं।"],
+          ["दृश्य 3 · Astrolab△E की महा-एंट्री", "यहीं शुरू होती है Astrolab△E की भूमिका", "हमारी विशेष उपाय प्रणाली से हम सभी 108 घरों में किराएदार और मकान मालिक के संबंध को मज़बूत, शांत और सकारात्मक बनाते हैं।"],
+          ["दृश्य 4 · ईश्वर का सैटेलाइट व Astrolab टावर", "खुशहाल घर को जोड़ें जीवन बदलने वाले रिचार्ज से", "Astrolab△E टावर पहले से ही ईश्वर के सहायक सैटेलाइट से जुड़ा है — ऊर्जा तरंगें सीधे परिवार प्रमुख के मोबाइल व घर तक पहुँचती हैं।"],
+          ["दृश्य 5 · हमारे सभी 5 पैकेज", "हमारे सभी 5 पैकेज — 2 सप्ताह से 1 वर्ष तक", "नीचे दिए गए सभी 5 पैकेज देखें। हम पर और उस ईश्वर पर भरोसा रखें जिनकी कृपा से आप यह देख रहे हैं।"]
+        ] },
+      { code: "en", bcp: "en-IN", label: "English", remHead: "Our Unique Remedies System",
+        boxes: ["Strong Adjustment of 9 Planets in 12 Rashis", "Regular Group Jaap System", "Group Havan System with Samagris & Precious Metals", "16 Directional Vastu + 32 Types Entry Gates Correction"],
+        scenes: [
+          ["Scene 1 · 108-Step Zodiac", "9 Planets & Lagna Move Through 108 Steps", "The Zodiac divides into 12 Rashis and 27 Nakshatras — 108 cosmic homes traveled continuously by 9 planets and Lagna."],
+          ["Scene 2 · Scientific Timing & Tenant–Landlord", "800 Sec, 400 Min, 80 Hrs — Pure Science", "Lagna stays 800s (1 Day), Moon 400m (1 Month), Sun 80h (1 Year) per part. Planets are tenants; part rulers are landlords."],
+          ["Scene 3 · Astrolab△E Enters", "Here Comes Our Role", "Our unique remedies system turns all 108 Tenant–Landlord relationships strong, harmonious, and positive."],
+          ["Scene 4 · GOD Satellite & Astrolab Tower", "Connect Your Home With Recharge Plans", "Energy rays flow from GOD's helping satellite through the Astrolab△E tower straight into the family head's mobile and home."],
+          ["Scene 5 · All 5 Packages", "All 5 Recharge Plans — 2 Weeks to 1 Year", "Explore all 5 plans below. Trust in us and in GOD, by whose grace you are watching this video."]
+        ] },
+      { code: "pa", bcp: "pa-IN", label: "ਪੰਜਾਬੀ", remHead: "ਸਾਡੀ ਵਿਸ਼ੇਸ਼ ਉਪਾਅ ਪ੍ਰਣਾਲੀ", boxes: ["12 ਰਾਸ਼ੀਆਂ ਵਿੱਚ 9 ਗ੍ਰਹਿ ਸੰਤੁਲਨ","ਨਿਯਮਿਤ ਸਮੂਹਿਕ ਜਾਪ","ਹਵਨ ਸਮੱਗਰੀ ਤੇ ਧਾਤਾਂ ਨਾਲ ਹਵਨ","16 ਦਿਸ਼ਾ ਵਾਸਤੂ + 32 ਗੇਟ ਸੁਧਾਰ"], scenes: [["ਦ੍ਰਿਸ਼ 1","9 ਗ੍ਰਹਿ ਅਤੇ ਲਗਨ 108 ਕਦਮਾਂ ਵਿੱਚ ਚਲਦੇ ਹਨ","ਰਾਸ਼ੀ ਚੱਕਰ 12 ਰਾਸ਼ੀਆਂ ਅਤੇ 108 ਪਦਾਂ ਵਿੱਚ ਵੰਡਿਆ ਹੈ।"],["ਦ੍ਰਿਸ਼ 2","800 ਸਕਿੰਟ, 400 ਮਿੰਟ, 80 ਘੰਟੇ","ਲਗਨ 1 ਦਿਨ, ਚੰਦਰਮਾ 1 ਮਹੀਨਾ ਤੇ ਸੂਰਜ 1 ਸਾਲ ਬਣਾਉਂਦਾ ਹੈ।"],["ਦ੍ਰਿਸ਼ 3","Astrolab△E ਦੀ ਭੂਮਿਕਾ","ਅਸੀਂ 108 ਘਰਾਂ ਦੇ ਸਬੰਧ ਨੂੰ ਸਕਾਰਾਤਮਕ ਬਣਾਉਂਦੇ ਹਾਂ।"],["ਦ੍ਰਿਸ਼ 4","Astrolab ਟਾਵਰ ਨਾਲ ਜੁੜੋ","ਰੱਬ ਦੇ ਸੈਟੇਲਾਈਟ ਦੀਆਂ ਤਰੰਗਾਂ ਸਿੱਧੀਆਂ ਘਰ ਤੱਕ ਪਹੁੰਚਦੀਆਂ ਹਨ।"],["ਦ੍ਰਿਸ਼ 5","ਸਾਡੇ ਸਾਰੇ 5 ਪੈਕੇਜ","ਸਾਡੇ ਅਤੇ ਵਾਹਿਗੁਰੂ ਉੱਤੇ ਭਰੋਸਾ ਰੱਖੋ।"]] },
+      { code: "mr", bcp: "mr-IN", label: "मराठी", remHead: "आमची विशेष उपाय प्रणाली", boxes: ["12 राशींत 9 ग्रह संतुलन","नियमित समूह जाप","हवन साहित्य व धातूंसह हवन","16 दिशा वास्तू + 32 दरवाजे दुरुस्ती"], scenes: [["दृश्य 1","9 ग्रह आणि लग्न 108 टप्प्यांत फिरतात","राशिचक्र 108 चरणांमध्ये विभागलेले आहे."],["दृश्य 2","800 सेकंद, 400 मिनिटे, 80 तास","लग्न 1 दिवस, चंद्र 1 महिना व सूर्य 1 वर्ष."],["दृश्य 3","Astrolab△E ची भूमिका","108 संबंध सकारात्मक करतो."],["दृश्य 4","देवाच्या सॅटेलाइटशी जोडा","सकारात्मक लहरी थेट कुटुंबापर्यंत पोहोचतात."],["दृश्य 5","सर्व 5 पॅकेजेस","आमच्यावर आणि देवावर विश्वास ठेवा."]] },
+      { code: "gu", bcp: "gu-IN", label: "ગુજરાતી", remHead: "અમારી વિશેષ ઉપાય પ્રણાલી", boxes: ["12 રાશિમાં 9 ગ્રહ સંતુલન","નિયમિત સામૂહિક જાપ","હવન સામગ્રી અને ધાતુ","16 દિશા વાસ્તુ + 32 પ્રવેશદ્વાર"], scenes: [["દ્રશ્ય 1","9 ગ્રહો અને લગ્ન 108 પગલાંમાં ફરે છે","રાશિચક્ર 108 પદોમાં વહેંચાયેલું છે."],["દ્રશ્ય 2","800 સેકંડ, 400 મિનિટ, 80 કલાક","લગ્ન 1 દિવસ, ચંદ્ર 1 મહિનો, સૂર્ય 1 વર્ષ."],["દ્રશ્ય 3","Astrolab△E ની ભૂમિકા","108 સંબંધ સકારાત્મક બનાવીએ છીએ."],["દ્રશ્ય 4","Astrolab ટાવર સાથે જોડાઓ","સકારાત્મક તરંગો ઘર સુધી પહોંચે છે."],["દ્રશ્ય 5","તમામ 5 પેકેજ","અમારા પર અને ઈશ્વર પર વિશ્વાસ રાખો."]] },
+      { code: "bn", bcp: "bn-IN", label: "বাংলা", remHead: "আমাদের বিশেষ প্রতিকার ব্যবস্থা", boxes: ["১২ রাশিতে ৯ গ্রহ সমন্বয়","দলগত জপ","হবন সামগ্রী ও ধাতুসহ যজ্ঞ","১৬ দিক বাস্তু + ৩২ প্রবেশদ্বার"], scenes: [["দৃশ্য ১","৯ গ্রহ ও লগ্ন ১০৮ ধাপে ঘোরে","রাশিচক্র ১০৮টি পদে বিভক্ত।"],["দৃশ্য ২","৮০০ সেকেন্ড, ৪০০ মিনিট, ৮০ ঘণ্টা","লগ্ন ১ দিন, চন্দ্র ১ মাস, সূর্য ১ বছর।"],["দৃশ্য ৩","Astrolab△E এর ভূমিকা","১০৮টি ঘরের সম্পর্ক ইতিবাচক করি।"],["দৃশ্য ৪","ঈশ্বরের স্যাটেলাইটে যুক্ত হোন","রিচার্জ প্ল্যানে পরিবারের সুরক্ষা।"],["দৃশ্য ৫","সমস্ত ৫টি প্যাকেজ","আমাদের ও ঈশ্বরের ওপর বিশ্বাস রাখুন।"]] },
+      { code: "ta", bcp: "ta-IN", label: "தமிழ்", remHead: "எங்கள் தனித்துவமான பரிகார முறை", boxes: ["12 ராசிகளில் 9 கிரக சமநிலை","குழு ஜபம்","ஹோம பொருட்கள் & உலோகங்கள்","16 திசை வாஸ்து + 32 நுழைவாயில்"], scenes: [["காட்சி 1","9 கிரகங்களும் 108 படிகளில் நகர்கின்றன","ராசிச் சக்கரம் 108 பிரிவுகள்."],["காட்சி 2","800 வினாடி, 400 நிமிடம், 80 மணி","லக்னம் 1 நாள், சந்திரன் 1 மாதம், சூரியன் 1 ஆண்டு."],["காட்சி 3","Astrolab△E பங்கு","108 உறவுகளை நேர்மறையாக மாற்றுகிறோம்."],["காட்சி 4","Astrolab டவருடன் இணையுங்கள்","நேர்மறை கதிர்கள் குடும்பத்தை அடையும்."],["காட்சி 5","அனைத்து 5 திட்டங்கள்","எம்மையும் இறைவனையும் நம்புங்கள்."]] },
+      { code: "te", bcp: "te-IN", label: "తెలుగు", remHead: "మా ప్రత్యేక పరిహార వ్యవస్థ", boxes: ["12 రాశుల్లో 9 గ్రహ సమతుల్యత","గ్రూప్ జపం","హోమ సామగ్రి & లోహాలు","16 దిశల వాస్తు + 32 గేట్లు"], scenes: [["దృశ్యం 1","9 గ్రహాలు 108 అడుగుల్లో తిరుగుతాయి","రాశిచక్రం 108 భాగాలు."],["దృశ్యం 2","800 సెకన్లు, 400 నిమిషాలు, 80 గంటలు","లగ్నం 1 రోజు, చంద్రుడు 1 నెల, సూర్యుడు 1 సంవత్సరం."],["దృశ్యం 3","Astrolab△E పాత్ర","108 సంబంధాలను సానుకూలంగా చేస్తాము."],["దృశ్యం 4","Astrolab టవర్‌తో కనెక్ట్ అవ్వండి","కుటుంబ రక్షణ కోసం రీఛార్జ్ ప్లాన్స్."],["దృశ్యం 5","మొత్తం 5 ప్యాకేజీలు","మాపై మరియు భగవంతునిపై నమ్మకం ఉంచండి."]] },
+      { code: "kn", bcp: "kn-IN", label: "ಕನ್ನಡ", remHead: "ನಮ್ಮ ವಿಶೇಷ ಪರಿಹಾರ ವ್ಯವಸ್ಥೆ", boxes: ["12 ರಾಶಿಗಳಲ್ಲಿ 9 ಗ್ರಹ ಸಮತೋಲನ","ಗುಂಪು ಜಪ","ಹವನ ಸಾಮಗ್ರಿ ಮತ್ತು ಲೋಹಗಳು","16 ದಿಕ್ಕು ವಾಸ್ತು + 32 ಬಾಗಿಲುಗಳು"], scenes: [["ದೃಶ್ಯ 1","9 ಗ್ರಹಗಳು 108 ಹಂತಗಳಲ್ಲಿ ಚಲಿಸುತ್ತವೆ","ರಾಶಿಚಕ್ರ 108 ಭಾಗಗಳು."],["ದೃಶ್ಯ 2","800 ಸೆಕೆಂಡ್, 400 ನಿಮಿಷ, 80 ಗಂಟೆ","ಲಗ್ನ 1 ದಿನ, ಚಂದ್ರ 1 ತಿಂಗಳು, ಸೂರ್ಯ 1 ವರ್ಷ."],["ದೃಶ್ಯ 3","Astrolab△E ಪಾತ್ರ","108 ಸಂಬಂಧಗಳನ್ನು ಸಕಾರಾತ್ಮಕಗೊಳಿಸುತ್ತೇವೆ."],["ದೃಶ್ಯ 4","Astrolab ಟವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ","ಕುಟುಂಬಕ್ಕೆ ಸಕಾರಾತ್ಮಕ ಶಕ್ತಿ."],["ದೃಶ್ಯ 5","ಎಲ್ಲಾ 5 ಪ್ಯಾಕೇಜುಗಳು","ನಮ್ಮಲ್ಲಿ ಮತ್ತು ದೇವರಲ್ಲಿ ನಂಬಿಕೆ ಇಡಿ."]] },
+      { code: "ml", bcp: "ml-IN", label: "മലയാളം", remHead: "ഞങ്ങളുടെ പ്രത്യേക പരിഹാര സംവിധാനം", boxes: ["12 രാശികളിൽ 9 ഗ്രഹ സന്തുലനം","സംഘ ജപം","ഹോമ സാമഗ്രികളും ലോഹങ്ങളും","16 ദിശാ വാസ്തു + 32 കവാടങ്ങൾ"], scenes: [["രംഗം 1","9 ഗ്രഹങ്ങളും 108 പടികളിൽ ചലിക്കുന്നു","രാശിചക്രം 108 ഭാഗങ്ങൾ."],["രംഗം 2","800 സെക്കന്റ്, 400 മിനിറ്റ്, 80 മണിക്കൂർ","ലഗ്നം 1 ദിവസം, ചന്ദ്രൻ 1 മാസം, സൂര്യൻ 1 വർഷം."],["രംഗം 3","Astrolab△E പങ്ക്","108 ബന്ധങ്ങളും ശക്തിപ്പെടുത്തുന്നു."],["രംഗം 4","Astrolab ടവറുമായി ബന്ധിപ്പിക്കൂ","കുടുംബത്തിന് പോസിറ്റീവ് ഊർജ്ജം."],["രംഗം 5","എല്ലാ 5 പാക്കേജുകളും","ഞങ്ങളിലും ദൈവത്തിലും വിശ്വസിക്കൂ."]] },
+      { code: "ur", bcp: "ur-IN", label: "اردو", remHead: "ہمارا منفرد علاجی نظام", boxes: ["12 برجوں میں 9 سیاروں کا توازن","اجتماعی جاپ","ہون سامگری اور دھاتیں","16 سمت واستو + 32 دروازے"], scenes: [["منظر 1","9 سیارے 108 مراحل میں گھومتے ہیں","راشی چکر 108 حصوں میں تقسیم ہے۔"],["منظر 2","800 سیکنڈ، 400 منٹ، 80 گھنٹے","لگن 1 دن، چاند 1 مہینہ، سورج 1 سال۔"],["منظر 3","Astrolab△E کا کردار","108 گھروں کے تعلق کو مثبت بناتے ہیں۔"],["منظر 4","Astrolab ٹاور سے جڑیں","خاندان کے لیے مثبت لہریں۔"],["منظر 5","تمام 5 پیکجز","ہم پر اور خدا پر بھروسہ رکھیں۔"]] },
+      { code: "es", bcp: "es-ES", label: "Español", remHead: "Nuestro Sistema Único de Remedios", boxes: ["Ajuste de 9 planetas en 12 signos","Jaap en grupo","Havan con samagris y metales","Vastu 16 direcciones + 32 puertas"], scenes: [["Escena 1","9 Planetas y Lagna en 108 pasos","El zodiaco tiene 108 pasos cósmicos exactos."],["Escena 2","800 seg, 400 min, 80 horas","Lagna 1 día, Luna 1 mes, Sol 1 año."],["Escena 3","Entra Astrolab△E","Fortalecemos las 108 relaciones."],["Escena 4","Torre Astrolab y Satélite","Vibraciones positivas hacia tu hogar."],["Escena 5","Todos los 5 paquetes","Confía en nosotros y en Dios."]] }
+    ];
+    let tutLang = "hi", tutScene = 0, tutPlaying = false, tutVoice = true, tutTimer = null, remLit = 0, remTimers = [];
+
+    function initTut() {
+      const sel = document.getElementById("tutLangSelect");
+      sel.innerHTML = TUT_LANGS.map(l => `<option value="${l.code}">${l.label}</option>`).join("");
+      sel.value = tutLang;
+      renderTutScene();
+    }
+    function stopTutSpeech() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+    function speakTut(txt, bcp) {
+      if (!tutVoice || !window.speechSynthesis) return;
+      try {
+        stopTutSpeech();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = bcp; u.rate = 0.96;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function renderTutScene() {
+      const pack = TUT_LANGS.find(l => l.code === tutLang) || TUT_LANGS[0];
+      const sc = pack.scenes[tutScene];
+      document.getElementById("tutSceneDots").innerHTML = pack.scenes.map((_, i) =>
+        `<button type="button" class="scene-dot ${i < tutScene ? 'done' : i === tutScene ? 'active' : ''}" onclick="goTutScene(${i})" aria-label="Scene ${i+1}"></button>`
+      ).join("");
+
+      remTimers.forEach(clearTimeout); remTimers = [];
+      let visual = "";
+      if (tutScene === 0) {
+        const planets = ["Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Lg"];
+        const nodes = planets.map((p,i) => {
+          const a = i * 36 * Math.PI / 180;
+          const x = (120 + 88 * Math.cos(a)).toFixed(1), y = (120 + 88 * Math.sin(a)).toFixed(1);
+          return `<circle cx="${x}" cy="${y}" r="13" fill="${i===9?'#e65100':'#3949ab'}" stroke="#ffd54f" stroke-width="1.8"/><text x="${x}" y="${Number(y)+4}" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="bold">${p}</text>`;
+        }).join("");
+        visual = `<svg viewBox="0 0 240 240" width="215" height="215" style="margin:0 auto;display:block;"><circle cx="120" cy="120" r="102" fill="none" stroke="#ffd54f" stroke-width="2" stroke-dasharray="4 4"/><circle cx="120" cy="120" r="70" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/><g class="spin-zodiac">${nodes}</g><text x="120" y="116" text-anchor="middle" fill="#ffd54f" font-size="16" font-weight="900">108 Steps</text><text x="120" y="135" text-anchor="middle" fill="#fff" font-size="10">12 Rashis × 9 Padas</text></svg>`;
+      } else if (tutScene === 1) {
+        visual = `<svg viewBox="0 0 280 230" width="270" height="220" style="margin:0 auto;display:block;"><circle cx="140" cy="115" r="96" fill="none" stroke="#00e676" stroke-width="2.5" stroke-dasharray="6 6" class="spin-zodiac" style="transform-origin:140px 115px"/><circle cx="140" cy="115" r="68" fill="none" stroke="#ffd54f" stroke-width="2.5" stroke-dasharray="5 5" class="spin-rev"/><circle cx="140" cy="115" r="40" fill="none" stroke="#ff8a80" stroke-width="2.5"/><circle cx="52" cy="76" r="7" fill="#ef5350"/><circle cx="226" cy="78" r="7" fill="#00e676"/><circle cx="140" cy="19" r="7" fill="#ffd54f"/><circle cx="72" cy="178" r="7" fill="#00e676"/><circle cx="212" cy="170" r="7" fill="#ef5350"/><circle cx="140" cy="211" r="7" fill="#ffd54f"/><text x="140" y="106" text-anchor="middle" fill="#ffd54f" font-size="11" font-weight="900">Lagna: 800s = 1 Day</text><text x="140" y="122" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Moon: 400m = 1 Month</text><text x="140" y="138" text-anchor="middle" fill="#ffab91" font-size="11" font-weight="700">Sun: 80h = 1 Year</text></svg>`;
+      } else if (tutScene === 2) {
+        remLit = 0;
+        const cells = Array.from({length: 54}, (_, i) => `<div class="p108-cell" id="pcell${i}"></div>`).join("");
+        visual = `<div class="hero-actor-enter" style="text-align:center;"><div style="font-size:1.65rem;font-weight:900;color:#ffd54f;letter-spacing:0.06em;">ASTROLAB△E</div><div class="p108-grid">${cells}</div><div style="font-size:0.9rem;font-weight:900;color:#69f0ae;margin:8px 0 4px;">${pack.remHead}</div><div style="width:3px;height:18px;background:#00e676;margin:0 auto 4px;border-radius:99px;"></div><div class="remedy-grid-anim">${pack.boxes.map((b,i)=>`<div class="remedy-anim-box" id="rembox${i}">• ${b}</div>`).join("")}</div></div>`;
+        [0,1,2,3].forEach(i => remTimers.push(setTimeout(() => {
+          const el = document.getElementById("rembox"+i);
+          if (el) { el.classList.add("lit"); el.textContent = "✓ " + pack.boxes[i]; }
+          for (let k = i*13; k < Math.min(54, (i+1)*14); k++) {
+            const c = document.getElementById("pcell"+k);
+            if (c) c.classList.add(k % 3 === 0 ? "gold" : "green");
+          }
+        }, (i+1)*550)));
+      } else if (tutScene === 3) {
+        visual = `<div style="text-align:center;"><img src="images/god-signal.jpg" alt="GOD satellite and Astrolab tower sending rays to family home" style="width:100%;max-width:440px;border-radius:14px;border:2px solid #ffd54f;display:block;margin:0 auto;" /><svg viewBox="0 0 360 30" width="320" height="28" style="display:block;margin:8px auto 0;"><line x1="20" y1="15" x2="330" y2="15" stroke="#ffd54f" stroke-width="4" class="ray-dash"/><circle cx="336" cy="15" r="7" fill="#00e676"/></svg></div>`;
+      } else {
+        const pkgs = [["1. Starter · 2W","₹200"],["2. 1 Month","₹400"],["3. 3 Months","₹1,000"],["4. 6 Months","₹1,800"],["5. 1 Year","₹3,000"]];
+        visual = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:8px 0;">${pkgs.map((p,i)=>`<div style="background:rgba(255,255,255,0.1);border:1.5px solid ${i>=2?'#00e676':'#ffd54f'};border-radius:12px;padding:12px;text-align:center;"><div style="font-size:0.78rem;font-weight:800;">${p[0]}</div><div style="font-size:1.3rem;font-weight:900;color:#ffd54f;margin-top:4px;">${p[1]}</div></div>`).join("")}</div>`;
+      }
+
+      document.getElementById("tutStage").innerHTML = `
+        <div style="font-size:0.76rem;font-weight:800;color:#ffd54f;letter-spacing:0.05em;">${sc[0]}</div>
+        <div>${visual}</div>
+        <div><h4 style="font-size:1.22rem;font-weight:900;color:#fff;margin-bottom:4px;">${sc[1]}</h4><p style="font-size:0.92rem;color:#eef2ff;margin:0;">${sc[2]}</p></div>
+      `;
+      document.getElementById("tutPlayBtn").textContent = tutPlaying ? "⏸ Pause" : "▶ Play Video";
+      document.getElementById("tutVoiceBtn").textContent = tutVoice ? "🔊 Voice On" : "🔇 Voice Off";
+    }
+    function runTutTimer() {
+      clearInterval(tutTimer);
+      if (!tutPlaying) return;
+      const pack = TUT_LANGS.find(l => l.code === tutLang) || TUT_LANGS[0];
+      speakTut(pack.scenes[tutScene][1] + ". " + pack.scenes[tutScene][2], pack.bcp);
+      tutTimer = setInterval(() => {
+        if (tutScene >= 4) { tutPlaying = false; clearInterval(tutTimer); renderTutScene(); return; }
+        tutScene++; renderTutScene();
+        const pk = TUT_LANGS.find(l => l.code === tutLang) || TUT_LANGS[0];
+        speakTut(pk.scenes[tutScene][1] + ". " + pk.scenes[tutScene][2], pk.bcp);
+      }, 9500);
+    }
+    function startTutorialVideo() { tutPlaying = true; renderTutScene(); runTutTimer(); }
+    function toggleTutPlay() { tutPlaying = !tutPlaying; if (!tutPlaying) { clearInterval(tutTimer); stopTutSpeech(); } renderTutScene(); runTutTimer(); }
+    function goTutScene(i) { tutScene = i; stopTutSpeech(); renderTutScene(); if (tutPlaying) runTutTimer(); }
+    function prevTutScene() { if (tutScene > 0) goTutScene(tutScene - 1); }
+    function nextTutScene() { if (tutScene < 4) goTutScene(tutScene + 1); }
+    function replayTutVideo() { tutScene = 0; tutPlaying = true; renderTutScene(); runTutTimer(); }
+    function changeTutLang(c) { tutLang = c; stopTutSpeech(); renderTutScene(); if (tutPlaying) runTutTimer(); }
+    function toggleTutVoice() { tutVoice = !tutVoice; if (!tutVoice) stopTutSpeech(); renderTutScene(); }
+
+    /* ===== Natural-Hand 108 Naam Jaap Tutorial & Counter ===== */
+    const JAAP_PTS = [
+      ["Index Top","तर्जनी ऊपरी","Same thumb"],["Index Mid","तर्जनी मध्य","Same thumb"],["Index Base","तर्जनी निचला","Same thumb"],
+      ["Middle Top","मध्यमा ऊपरी","Same thumb"],["Middle Mid","मध्यमा मध्य","Same thumb"],["Middle Base","मध्यमा निचला","Same thumb"],
+      ["Ring Top","अनामिका ऊपरी","Same thumb"],["Ring Mid","अनामिका मध्य","Same thumb"],["Ring Base","अनामिका निचला","Same thumb"],
+      ["Little Top","कनिष्ठा ऊपरी","Same thumb"],["Little Mid","कनिष्ठा मध्य","Same thumb"],["Little Base","कनिष्ठा निचला","Same thumb"],
+      ["Thumb Top","अंगूठा ऊपरी","Other thumb"],["Thumb Mid","अंगूठा मध्य","Other thumb"],["Thumb Base","अंगूठा निचला","Other thumb"],
+      ["Wrist 1st Line","कलाई प्रथम रेखा","Other thumb"],["Forearm +2 Fingers","2 अंगुल ऊपर","Other thumb"],["Forearm +4 Fingers","4 अंगुल ऊपर","Other thumb"]
+    ];
+    let jaapCount = Number(localStorage.getItem("astrolabe_web_jaap") || 0) || 0;
+    let jaapAutoTimer = null, jaapMode = "naam";
+    function renderJaap() {
+      const cycle = Math.min(3, Math.floor(jaapCount / 36) + 1);
+      const inCycle = jaapCount % 36;
+      const hand = inCycle < 18 ? "Right Hand · दायाँ हाथ" : "Left Hand · बायाँ हाथ";
+      const step = (inCycle % 18) + 1;
+      document.getElementById("jaapCountNum").textContent = String(jaapCount);
+      document.getElementById("jaapCyclePill").textContent = `Cycle ${cycle} / 3`;
+      document.getElementById("jaapHandPill").textContent = hand;
+      const pt = JAAP_PTS[step - 1];
+      document.getElementById("jaapActiveCaption").textContent =
+        `${jaapMode === 'karma' ? 'Karma Jaap' : 'Naam Jaap'} — Step ${step}/18: ${pt[0]} (${pt[1]}) · Press with: ${pt[2]}`;
+      document.getElementById("jaapPointsGrid").innerHTML = JAAP_PTS.map((p, idx) => {
+        const s = idx + 1;
+        const cls = s === step ? "current" : s < step ? "done" : "";
+        return `<button type="button" class="jaap-pt-btn ${cls}" onclick="jumpJaapStep(${idx})"><strong>${s}. ${p[0]}</strong><div style="font-size:0.7rem;color:var(--ink-dim);">${p[1]} · ${p[2]}</div></button>`;
+      }).join("");
+      localStorage.setItem("astrolabe_web_jaap", String(jaapCount));
+    }
+    function tapJaapPoint() {
+      if (jaapCount + 1 >= 108) { jaapCount = 0; showToast("108 Chants Complete! May God Bless You."); }
+      else jaapCount++;
+      renderJaap();
+    }
+    function jumpJaapStep(idx) {
+      const base = Math.floor(jaapCount / 18) * 18;
+      jaapCount = (base + idx) % 108;
+      renderJaap();
+    }
+    function resetJaap() { jaapCount = 0; renderJaap(); showToast("Jaap counter reset."); }
+    function toggleJaapAuto() {
+      if (jaapAutoTimer) { clearInterval(jaapAutoTimer); jaapAutoTimer = null; document.getElementById("jaapAutoBtn").textContent = "▶ Play Tutorial"; return; }
+      document.getElementById("jaapAutoBtn").textContent = "⏸ Pause Tutorial";
+      jaapAutoTimer = setInterval(tapJaapPoint, 1600);
+    }
+    function setJaapMode(m) {
+      jaapMode = m;
+      document.getElementById("jaapModeNaam").className = "btn btn-sm " + (m === "naam" ? "btn-primary" : "btn-outline");
+      document.getElementById("jaapModeKarma").className = "btn btn-sm " + (m === "karma" ? "btn-primary" : "btn-outline");
+      renderJaap();
+    }
+    function downloadJaapIcs() {
+      const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Astrolabe//Daily Jaap//EN","BEGIN:VEVENT",`UID:jaap-9am-${stamp}@astrolabe`,`DTSTAMP:${stamp}T033000Z`,`DTSTART:${stamp}T090000`,`DTEND:${stamp}T091500`,"RRULE:FREQ=DAILY","SUMMARY:Astrolab△E Morning 108 Naam Jaap","END:VEVENT","BEGIN:VEVENT",`UID:jaap-7pm-${stamp}@astrolabe`,`DTSTAMP:${stamp}T133000Z`,`DTSTART:${stamp}T190000`,`DTEND:${stamp}T191500`,"RRULE:FREQ=DAILY","SUMMARY:Astrolab△E Evening 108 Naam Jaap","END:VEVENT","END:VCALENDAR"].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
+      a.download = "astrolabe-daily-jaap-9am-7pm.ics";
+      a.click();
+      showToast("Daily 9 AM & 7 PM reminder downloaded!");
+    }
+
+    /* ===== Realistic PDF Sample Report Viewer ===== */
+    const SAMPLE_REPORTS = {
+      KUNDLI: {
+        file: "Astrolabe_Weak_Kundli_Sample_Report.pdf",
+        title: "1st Pt — Weak Kundli, Shadbala, Dasha & KP 2-7-11 Report",
+        rows: [
+          ["Lagna (Ascendant)","Virgo 14°22′ · Hasta-2","Lord Mercury — Balanced"],
+          ["Moon (Chandra)","Capricorn 08°10′ · U. Ashadha","Needs Support (Red → Green)"],
+          ["Saturn (Shani) Dasha","Sade Sati Phase · House 6","Saturday lamp + Group Jaap"],
+          ["Shadbala Summary","Sun 1.24 · Moon 0.88 · Jup 1.15","Strengthen Moon & Venus"],
+          ["KP 2-7-11 Significators","Wealth & Family Harmony","Positive after 84-day cycle"]
+        ]
+      },
+      VASTU: {
+        file: "Astrolabe_Weak_Vastu_16_32_Sample.pdf",
+        title: "2nd Pt — Weak Vastu 16-Zone & 32-Entry Gate Audit",
+        img: "images/vastu-chakra.jpg",
+        rows: [
+          ["Main Entry Gate","S3 / S4 Audit (32 Padas)","Balance with brass Swastika strip"],
+          ["Bed Placement","Master Bedroom SW / S","Avoid North-facing head"],
+          ["Toilet Seat Zone","NE / SW / SE Check","White/Blue (N-NE), Yellow (SW), Red (SE)"],
+          ["Corner Cut / Extended","16-Zone Geometry Check","Zinc/brass strip & pyramid balance"],
+          ["North / North-East","White Colour Balance","Clear clutter, remove red/black paint"]
+        ]
+      },
+      PALMISTRY: {
+        file: "Astrolabe_Palmistry_LalKitab_Sample.pdf",
+        title: "Palmistry & Lal Kitab 5-Mount Analysis Report",
+        img: "images/palmistry-hand.jpg",
+        rows: [
+          ["Jupiter Mount (Guru)","Career & Leadership","Thursday saffron tilak"],
+          ["Sun Mount (Surya)","Respect & Recognition","Morning water offering"],
+          ["Mercury Mount (Budh)","Business & Speech","Green fodder on Wednesday"],
+          ["Venus Mount (Shukra)","Family Peace & Comfort","Clean home & light fragrances"],
+          ["Moon Mount (Chandra)","Mind Calm & Travel","Silver square piece remedy"]
+        ]
+      },
+      NUMEROLOGY: {
+        file: "Astrolabe_Numerology_LoShu_Grid_Sample.pdf",
+        title: "Numerology & 3×3 Lo Shu Grid Report",
+        img: "images/numerology-banner.jpg",
+        rows: [
+          ["Driver (Mulank)","3 (Jupiter)","Growth, wisdom & teaching"],
+          ["Destiny (Bhagyank)","6 (Venus)","Harmony, family & stability"],
+          ["Missing Numbers","4, 8","Balance with Vastu & remedies"],
+          ["Favourable Colour / Day","Yellow / Thursday","Aligned personal vibration"]
+        ],
+        loshu: ["—","9","2","3","5","7","—","1","6"]
+      }
+    };
+    function openSampleReport(key) {
+      const r = SAMPLE_REPORTS[key];
+      if (!r) return;
+      document.getElementById("pdfFileName").textContent = r.file;
+      document.getElementById("pdfModalBody").innerHTML = `
+        <div class="sample-stamp">★ SAMPLE FILE · नमूना फ़ाइल ★</div>
+        <div style="border-bottom:2px solid #5c3522;padding-bottom:10px;margin-bottom:12px;">
+          <div style="font-size:1.18rem;font-weight:900;color:#5c3522;">ASTROLAB△E — TRIANGLE OF LIFE</div>
+          <div style="font-weight:800;font-size:0.96rem;">${r.title}</div>
+          <div style="font-size:0.78rem;color:#6b7280;margin-top:4px;">Preview only — actual personalized reports unlock automatically for eligible active 3M+ Family Package (5 packages) holders.</div>
+        </div>
+        ${r.img ? `<img src="${r.img}" alt="${r.title}" style="width:100%;max-width:340px;display:block;margin:10px auto 14px;border-radius:12px;border:1px solid #d4d4d8;" />` : ""}
+        <table class="pdf-table"><thead><tr><th>Parameter</th><th>Sample Reading</th><th>Guidance / Action</th></tr></thead><tbody>
+          ${r.rows.map(x => `<tr><td><strong>${x[0]}</strong></td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("")}
+        </tbody></table>
+        ${r.loshu ? `<div style="text-align:center;font-weight:800;color:#5c3522;margin-top:12px;">Sample 3×3 Lo Shu Grid</div><div class="loshu-grid">${r.loshu.map(v=>`<div class="loshu-cell ${v==='—'?'missing':''}">${v}</div>`).join("")}</div>` : ""}
+        <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:0.76rem;color:#6b7280;text-align:center;">Astrolab△E Sample Output · Non-downloadable preview · WhatsApp +91 98558 92912</div>
+      `;
+      document.getElementById("samplePdfModal").classList.add("open");
+    }
+
+    /* ===== Live Interactive Utility Tools Modal ===== */
+    const SUVICHARS = [
+      ["Guru Granth Sahib Ji","ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥","Truly peaceful is the one whose anchor is the Divine Name."],
+      ["Bhagavad Gita 2.47","कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।","Perform your duty sincerely; leave the fruits to the Divine."],
+      ["Ramcharitmanas","कलिजुग केवल नाम अधारा। सुमिरि सुमिरि नर उतरहिं पारा॥","Sincere remembrance of the Divine Name carries every soul across hardship."],
+      ["Kabir Doha","दुख में सुमिरन सब करे, सुख में करे न कोय।","Remember God in joy and sorrow shall never dwell near you."],
+      ["Affirmation","He is King and Kind.","Today I move forward with calm faith, discipline, and gratitude."]
+    ];
+    let suvIdx = 0;
+    const TAROT = [
+      ["The Sun","Success, warmth & joyful clarity","Temporary delay; stay steady"],
+      ["The Star","Healing, hope & divine guidance","Re-centre with quiet Jaap"],
+      ["Wheel of Fortune","Positive cycle turning in your favour","Adapt calmly to timing"],
+      ["The Empress","Abundance & home harmony","Care for Vastu & rest"],
+      ["Strength","Inner courage & gentle mastery","Avoid impatience; stay calm"],
+      ["Temperance","Balance & peaceful remedies","Restore steady daily routine"]
+    ];
+    function reduceD(n){ n=Math.abs(n); while(n>9) n=String(n).split('').reduce((a,b)=>a+Number(b),0); return n||1; }
+    function calcNumerology() {
+      const dob = document.getElementById("numDobInput").value || "1995-05-15";
+      const day = Number(dob.split("-")[2] || 1);
+      const digs = dob.replace(/-/g,"").split("").map(Number).filter(x=>x>0);
+      const m = reduceD(day), b = reduceD(digs.reduce((x,y)=>x+y,0));
+      const miss = [1,2,3,4,5,6,7,8,9].filter(i=>!digs.includes(i));
+      const order = [4,9,2,3,5,7,8,1,6];
+      document.getElementById("numResult").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;">
+          <span class="badge-pill badge-gold">Driver (Mulank): ${m}</span>
+          <span class="badge-pill" style="background:var(--green-soft);color:#0d5a31;border:1px solid var(--green);">Destiny (Bhagyank): ${b}</span>
+          <span class="badge-pill" style="background:#ffebee;color:#c62828;border:1px solid #c62828;">Missing: ${miss.join(", ") || "None"}</span>
+        </div>
+        <div class="loshu-grid">${order.map(n=>{const c=digs.filter(x=>x===n).length;return `<div class="loshu-cell ${c===0?'missing':''}">${c?String(n).repeat(c):'—'}</div>`;}).join("")}</div>`;
+    }
+    function drawTarot() {
+      const picks = [...TAROT].sort(()=>Math.random()-0.5).slice(0,3);
+      const slots = ["Past · भूत","Present · वर्तमान","Future · भविष्य"];
+      document.getElementById("tarotRes").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px;">${picks.map((p,i)=>{const rev=Math.random()<0.3;return `<div style="border:2px solid ${rev?'#c62828':'#d97706'};border-radius:14px;padding:12px;background:#fffaf2;"><div style="font-size:0.74rem;font-weight:800;color:#7d5a44;">${slots[i]}</div><div style="font-size:1.05rem;font-weight:900;color:#5c3522;margin:4px 0;">${p[0]}</div><div style="font-size:0.74rem;font-weight:800;color:${rev?'#c62828':'#1b8a4e'};">${rev?'Reversed':'Upright'}</div><p style="font-size:0.84rem;margin:6px 0 0;">${rev?p[2]:p[1]}</p></div>`;}).join("")}</div>`;
+    }
+    function openUtility(kind) {
+      const t = document.getElementById("utilTitle"), b = document.getElementById("utilBody");
+      if (kind === "numerology") {
+        t.textContent = "Numerology & 3×3 Lo Shu Grid Calculator";
+        b.innerHTML = `<label style="font-weight:700;display:block;margin-bottom:6px;">Enter Date of Birth:</label><input id="numDobInput" type="date" value="1995-05-15" oninput="calcNumerology()" style="padding:10px 12px;border-radius:10px;border:1.5px solid #d3c2ad;font-size:1rem;" /><div id="numResult"></div>`;
+        calcNumerology();
+      } else if (kind === "tarot") {
+        t.textContent = "3-Card Tarot Reading";
+        b.innerHTML = `<button type="button" class="btn btn-saffron btn-sm" onclick="drawTarot()">🔀 Draw 3 New Cards</button><div id="tarotRes"></div>`;
+        drawTarot();
+      } else if (kind === "panchang") {
+        const now = new Date();
+        const days = ["Sunday / रविवार","Monday / सोमवार","Tuesday / मंगलवार","Wednesday / बुधवार","Thursday / गुरुवार","Friday / शुक्रवार","Saturday / शनिवार"];
+        const rahu = ["04:30 – 06:00 PM","07:30 – 09:00 AM","03:00 – 04:30 PM","12:00 – 01:30 PM","01:30 – 03:00 PM","10:30 – 12:00 PM","09:00 – 10:30 AM"];
+        const tithi = ((Math.floor((now.getTime()/86400000+2440587.5-2451550.1)%29.53)+30)%30)+1;
+        t.textContent = "Daily Panchang · दैनिक पंचांग";
+        b.innerHTML = `<table class="pdf-table"><tbody><tr><th>Date</th><td>${now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td></tr><tr><th>Weekday</th><td>${days[now.getDay()]}</td></tr><tr><th>Paksha / Tithi</th><td>${tithi<=15?"Shukla Paksha":"Krishna Paksha"} · Tithi ${((tithi-1)%15)+1}</td></tr><tr><th>Rahu Kaal</th><td>${rahu[now.getDay()]}</td></tr></tbody></table>`;
+      } else if (kind === "suvichar") {
+        const q = SUVICHARS[suvIdx % SUVICHARS.length];
+        t.textContent = "Today Suvichar · आज का सुविचार";
+        b.innerHTML = `<div style="text-align:center;padding:10px;"><span class="badge-pill badge-gold">${q[0]}</span><div style="font-size:1.3rem;font-weight:900;color:#5c3522;margin:14px 0 8px;">${q[1]}</div><p style="font-size:0.96rem;color:#5d3e2e;margin-bottom:16px;">${q[2]}</p><button type="button" class="btn btn-primary btn-sm" onclick="suvIdx++;openUtility('suvichar')">Next Suvichar →</button></div>`;
+      } else if (kind === "vastu_catalogue") {
+        t.textContent = "13 Vastu Products Catalogue · वास्तु उत्पाद सूची";
+        const cats = ["1. Brass & Copper Swastika","2. Colour Balance Vastu Strips","3. Copper, Brass, Aluminum & Steel Wires","4. Energy Pyramids (9×9 & Jiten)","5. Metal Helix (SE / SW / NW / NE)","6. Virtual Entry Openers","7. Main Door Protectors","8. Digbandan Keelan Pegs","9. Brass Sun / Surya Devta","10. Crystal & Sea Salt Bowls","11. Wind Chimes (6-rod / 5-rod)","12. Mirror Frame & Cut-Corner Remedies","13. Havan Samagri & Precious Metal Kits"];
+        b.innerHTML = `<p style="font-size:0.86rem;color:#5d3e2e;margin-bottom:10px;">Used across our 16-zone & 32-entry gate correction process:</p><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;list-style:none;">${cats.map(c=>`<li style="padding:10px 12px;border:1px solid #e5ddd2;border-radius:10px;background:#fffaf2;font-weight:700;font-size:0.86rem;">${c}</li>`).join("")}</ul>`;
+      }
+      document.getElementById("utilityModal").classList.add("open");
+    }
+
+    initTut();
+    renderJaap();
   </script>
 </body>
 </html>
