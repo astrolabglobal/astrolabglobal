@@ -14,6 +14,10 @@ on:
       - "firebase.json"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
@@ -41,12 +45,24 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: gen-lang-client-0521164729
           VITE_FIREBASE_STORAGE_BUCKET: gen-lang-client-0521164729.firebasestorage.app
           VITE_FIREBASE_MESSAGING_SENDER_ID: "982144797901"
-          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
+          VITE_FIREBASE_WEB_APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
           VITE_FIRESTORE_DATABASE_ID: ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f
         run: npm run build
 
+      - name: Check Firebase Hosting secret
+        id: check_secret
+        env:
+          HAS_FIREBASE_SECRET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ "$HAS_FIREBASE_SECRET" != "true" ]; then
+            echo "::warning title=Firebase Hosting Deploy Skipped::Add FIREBASE_SERVICE_ACCOUNT in GitHub Settings → Secrets and variables → Actions to enable automatic Firebase Hosting deploys."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy Preview Channel (PR)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.check_secret.outputs.ready == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -54,7 +70,7 @@ jobs:
           projectId: gen-lang-client-0521164729
 
       - name: Deploy Live (main branch)
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.check_secret.outputs.ready == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
