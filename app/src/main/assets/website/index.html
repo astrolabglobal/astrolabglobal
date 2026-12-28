@@ -7,6 +7,7 @@
   <meta name="description" content="Astrolab△E (Triangle of Life) by Dr. Bhuvnesh Gupta — Gold Medalist in Astro &amp; Vastu Sciences (15+ Years). Explore Kundli 108-step remedies, 16-Zone/32-Entry MahaVastu, Natural-Hand 108 Naam Jaap, live Numerology/Lo Shu Grid, Tarot, Panchang, Suvichar, and Sample Reports." />
   <meta name="theme-color" content="#26160E" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <script src="presentation-video.js"></script>
   <style>
     :root {
       --canvas: #ffffff;
@@ -1627,27 +1628,15 @@
          ================================================================ -->
     <section class="tab-panel" id="tab-video-jaap">
 
-      <!-- 12-Language Animated Video Player -->
-      <div class="video-shell" id="videoPlayerSection">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <div>
-            <span style="display:inline-block;background:var(--gold-bright);color:#2b1810;font-size:0.72rem;font-weight:900;padding:3px 10px;border-radius:999px;margin-bottom:4px;">What? How? · Animated Tutorial Video</span>
-            <h2 style="font-size:1.38rem;color:var(--gold-bright);">How Astrolab△E Works — 5 Animated Scenes</h2>
-          </div>
-          <select id="tutLangSelect" class="v-select" onchange="changeTutLang(this.value)" aria-label="Select tutorial language"></select>
-        </div>
-
-        <div class="video-stage" id="tutStage"></div>
-        <div class="scene-dots" id="tutSceneDots"></div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline-white" onclick="stepTut(-1)">← Prev</button>
-          <button type="button" class="btn btn-gold" id="tutPlayBtn" onclick="toggleTutPlay()">▶ Play Video</button>
-          <button type="button" class="btn btn-outline-white" onclick="stepTut(1)">Next →</button>
-          <button type="button" class="btn btn-outline-white" id="tutMuteBtn" onclick="toggleTutMute()">🔊 Sound On</button>
-          <button type="button" class="btn btn-outline-white" onclick="replayTut()">↻ Replay</button>
-        </div>
-        <div class="tut-audio-status" id="tutAudioStatus">🔊 Sound Ready — Tap Play Video for voice narration &amp; chime</div>
+      <!-- 12-Language Animated Video Player (Upgraded 60fps HTML5 Canvas) -->
+      <div id="videoPlayerSection"></div>
+      <div style="display:none;" aria-hidden="true">
+        <select id="tutLangSelect"></select>
+        <div id="tutStage"></div>
+        <div id="tutSceneDots"></div>
+        <button id="tutPlayBtn" type="button"></button>
+        <button id="tutMuteBtn" type="button"></button>
+        <div id="tutAudioStatus"></div>
       </div>
 
       <!-- 4-Step Multi-Faith Animation -->
@@ -2654,7 +2643,15 @@
         setTutAudioStatus("⏸ Paused — tap Play Video to resume narration");
       }
     }
-    function startTutAuto() { tutScene = 0; tutPlaying = false; clearInterval(tutTimer); stopSpeech(); renderTutScene(); toggleTutPlay(); }
+    let _pubCanvasVideo = null;
+    function ensurePubCanvasVideo() {
+      if (!_pubCanvasVideo && window.AstrolabeVideo) {
+        _pubCanvasVideo = window.AstrolabeVideo.mountPresentationPlayer("videoPlayerSection", { defaultLang: "hi" });
+      }
+      return _pubCanvasVideo;
+    }
+    function startTutAuto() { const v = ensurePubCanvasVideo(); if (v) v.startAuto(); }
+    document.addEventListener("DOMContentLoaded", () => { ensurePubCanvasVideo(); });
     function replayTut() { tutScene = 0; tutPlaying = false; clearInterval(tutTimer); stopSpeech(); renderTutScene(); toggleTutPlay(); }
     function toggleTutMute() {
       tutMuted = !tutMuted;

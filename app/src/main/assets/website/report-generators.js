@@ -1,0 +1,369 @@
+/* Astrolab△E — Printable A4 PDF Report Generators (HTML + Inline SVG)
+ * Mirrors Android Kundli, Vastu, Palmistry, Numerology/Lo Shu & 24-Label Sticker PDFs.
+ * All dynamic strings are strictly HTML-escaped.
+ */
+(function (global) {
+  "use strict";
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  function svgDonut(pct, color, label, sublabel, size) {
+    const sz = size || 128;
+    const r = sz * 0.36;
+    const c = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    const dash = (clamped / 100) * c;
+    return `
+      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg">
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="#EFE8E0" stroke-width="14" />
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${esc(color)}" stroke-width="14"
+          stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round"
+          transform="rotate(-90 ${sz / 2} ${sz / 2})" />
+        <text x="50%" y="48%" text-anchor="middle" font-size="20" font-weight="900" fill="#2B1810">${clamped}%</text>
+        <text x="50%" y="62%" text-anchor="middle" font-size="10" font-weight="700" fill="#5D3E2E">${esc(label)}</text>
+        ${sublabel ? `<text x="50%" y="73%" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7D5A44">${esc(sublabel)}</text>` : ""}
+      </svg>`;
+  }
+
+  function svgDualDonut(aPct, aColor, aLabel, bColor, bLabel, size) {
+    const sz = size || 136;
+    const r = sz * 0.36;
+    const c = 2 * Math.PI * r;
+    const aClamped = Math.max(0, Math.min(100, Number(aPct) || 0));
+    const aDash = (aClamped / 100) * c;
+    return `
+      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg">
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${esc(bColor)}" stroke-width="16" />
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${esc(aColor)}" stroke-width="16"
+          stroke-dasharray="${aDash.toFixed(1)} ${c.toFixed(1)}"
+          transform="rotate(-90 ${sz / 2} ${sz / 2})" />
+        <text x="50%" y="47%" text-anchor="middle" font-size="14" font-weight="900" fill="#2B1810">${aClamped}% / ${100 - aClamped}%</text>
+        <text x="50%" y="62%" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5D3E2E">${esc(aLabel)} vs ${esc(bLabel)}</text>
+      </svg>`;
+  }
+
+  function svgRadar(points, color, size) {
+    const sz = size || 210;
+    const cx = sz / 2, cy = sz / 2, maxR = sz * 0.35;
+    const n = points.length;
+    const angleAt = (i) => (i / n) * Math.PI * 2 - Math.PI / 2;
+    const rings = [0.33, 0.66, 1].map((f) => {
+      const pts = points.map((_, i) => `${(cx + Math.cos(angleAt(i)) * maxR * f).toFixed(1)},${(cy + Math.sin(angleAt(i)) * maxR * f).toFixed(1)}`).join(" ");
+      return `<polygon points="${pts}" fill="none" stroke="#E0D6CC" stroke-width="1" />`;
+    }).join("");
+    const axes = points.map((p, i) => {
+      const a = angleAt(i);
+      const x2 = cx + Math.cos(a) * maxR, y2 = cy + Math.sin(a) * maxR;
+      const lx = cx + Math.cos(a) * (maxR + 18), ly = cy + Math.sin(a) * (maxR + 18);
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#E0D6CC" stroke-width="1" />
+        <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2B1810">${esc(p.label)}</text>`;
+    }).join("");
+    const polyPts = points.map((p, i) => {
+      const f = Math.max(0.1, Math.min(1, (Number(p.val) || 0) / 100));
+      const a = angleAt(i);
+      return `${(cx + Math.cos(a) * maxR * f).toFixed(1)},${(cy + Math.sin(a) * maxR * f).toFixed(1)}`;
+    }).join(" ");
+    return `
+      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg">
+        ${rings}${axes}
+        <polygon points="${polyPts}" fill="${esc(color)}33" stroke="${esc(color)}" stroke-width="2.2" />
+      </svg>`;
+  }
+
+  function barHtml(label, pct, color, note) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    const col = color || (p >= 65 ? "#1B8A4E" : (p < 46 ? "#C62828" : "#D97706"));
+    return `<div class="rg-bar-row">
+      <div class="rg-bar-top"><span>${esc(label)}</span><strong>${p}%${note ? ` · ${esc(note)}` : ""}</strong></div>
+      <div class="rg-bar-bg"><div class="rg-bar-fill" style="width:${p}%;background:${esc(col)};"></div></div>
+    </div>`;
+  }
+
+  function reportHeader(title, subtitle, personName, metaLine) {
+    return `<div class="rg-hdr">
+      <div>
+        <div class="rg-brand">ASTROLAB△E · TRIANGLE OF LIFE</div>
+        <h2>${esc(title)}</h2>
+        <div class="rg-sub">${esc(subtitle)}</div>
+      </div>
+      <div class="rg-meta">
+        <div><strong>${esc(personName)}</strong></div>
+        <div>${esc(metaLine)}</div>
+        <div>Generated: ${esc(new Date().toLocaleDateString("en-IN"))}</div>
+      </div>
+    </div>`;
+  }
+
+  function injectReportStyles() {
+    if (document.getElementById("rg-styles")) return;
+    const st = document.createElement("style");
+    st.id = "rg-styles";
+    st.textContent = `
+      .rg-doc { background:#fff; color:#2B1810; border:1.5px solid #C4BDB6; border-radius:14px; padding:18px; font-family:inherit; display:flex; flex-direction:column; gap:14px; }
+      .rg-hdr { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:3px solid #D97706; padding-bottom:10px; }
+      .rg-brand { font-size:0.72rem; font-weight:900; letter-spacing:0.08em; color:#5C3522; }
+      .rg-hdr h2 { font-size:1.3rem; color:#2B1810; margin:2px 0; }
+      .rg-sub { font-size:0.8rem; color:#7D5A44; font-weight:700; }
+      .rg-meta { text-align:right; font-size:0.78rem; color:#5D3E2E; }
+      .rg-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; align-items:start; }
+      .rg-grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
+      .rg-box { background:#FAF7F2; border:1.2px solid #E5E1DC; border-radius:12px; padding:11px; }
+      .rg-box h4 { font-size:0.86rem; color:#5C3522; margin-bottom:7px; border-bottom:1px solid #E5E1DC; padding-bottom:4px; }
+      .rg-kpi { background:#FFF; border:1.4px solid #D97706; border-radius:11px; padding:9px; text-align:center; }
+      .rg-kpi small { font-size:0.68rem; font-weight:800; color:#7D5A44; text-transform:uppercase; }
+      .rg-kpi strong { display:block; font-size:1.25rem; color:#2B1810; }
+      .rg-bar-row { margin-bottom:7px; }
+      .rg-bar-top { display:flex; justify-content:space-between; font-size:0.76rem; font-weight:700; margin-bottom:2px; gap:8px; }
+      .rg-bar-bg { width:100%; height:9px; background:#EDE5DC; border-radius:999px; overflow:hidden; }
+      .rg-bar-fill { height:100%; border-radius:999px; }
+      .rg-pill-red { background:#FFEBEE; border:1px solid #EF9A9A; color:#B71C1C; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
+      .rg-pill-green { background:#E3F7EC; border:1px solid #81C784; color:#1B5E20; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
+      .rg-svg { display:block; margin:0 auto; max-width:100%; }
+      .rg-loshu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:260px; margin:6px auto; }
+      .rg-cell { aspect-ratio:1/1; border:2px solid #5C3522; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#FFFDF9; font-weight:900; }
+      .rg-cell.miss { background:#FFEBEE; border-color:#C62828; color:#C62828; }
+      .rg-cell.hit { background:#E3F7EC; border-color:#1B8A4E; color:#1B5E20; }
+      .rg-cell span { font-size:1.3rem; }
+      .rg-cell small { font-size:0.65rem; font-weight:700; }
+      .rg-list { margin-left:18px; font-size:0.8rem; display:flex; flex-direction:column; gap:4px; }
+      .rg-foot { border-top:1px dashed #C4BDB6; padding-top:8px; font-size:0.72rem; color:#7D5A44; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+      /* A4 24-Label Tan Sticker Sheet (3x8) */
+      .sticker-sheet { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#fff; padding:10px; }
+      .sticker-cell { background:#F5E6D3; border:1.5px solid #8D6E63; border-radius:8px; padding:9px; font-size:0.72rem; color:#2B1810; min-height:92px; display:flex; flex-direction:column; justify-content:space-between; }
+      .sticker-cell strong { font-size:0.82rem; color:#3E2723; }
+      .sticker-tag { display:inline-block; background:#5C3522; color:#FFD54F; font-size:0.62rem; font-weight:900; padding:1px 6px; border-radius:4px; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function renderKundliHtml(r) {
+    injectReportStyles();
+    return `<div class="rg-doc">
+      ${reportHeader("Kundli Predictive Report", "12-Bhava Energy Analysis · Lal Kitab Remedies", r.fullName, `${r.dob} · ${r.time} · ${r.place}`)}
+      <div class="rg-grid4">
+        <div class="rg-kpi"><small>Ascendant</small><strong>${esc(r.ascendant)}</strong></div>
+        <div class="rg-kpi"><small>Moon Sign</small><strong>${esc(r.moonSign)}</strong></div>
+        <div class="rg-kpi"><small>Supportive</small><strong style="color:#1B8A4E;">${r.supportiveCount} / 12</strong></div>
+        <div class="rg-kpi"><small>Needs Focus</small><strong style="color:#C62828;">${r.challengeCount} / 12</strong></div>
+      </div>
+      <div class="rg-box"><strong>Active Dasha:</strong> ${esc(r.dasha)}</div>
+      <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
+          <h4>Overall Planetary Balance</h4>
+          ${svgDonut(r.balancePct, r.balancePct >= 60 ? "#1B8A4E" : "#D97706", "Balance", "12 Bhavas", 136)}
+        </div>
+        <div class="rg-box">
+          <h4>4-Section Life Energy</h4>
+          ${r.sections.map((s) => barHtml(s.name, s.pct)).join("")}
+        </div>
+      </div>
+      <div class="rg-box">
+        <h4>12-Bhava (House) Strength Bar Chart</h4>
+        <div class="rg-grid2">
+          ${r.bhavas.map((b) => barHtml(`H${b.house} ${b.label} (${b.sign})`, b.score, null, b.planet)).join("")}
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4 style="color:#C62828;">Red Problem Areas (Weak Houses)</h4>
+          ${(r.problems.length ? r.problems : [{ title: "No severe red blockage", detail: "Maintain steady daily Naam Jaap." }]).map((p) =>
+            `<div class="rg-pill-red"><strong>${esc(p.title)}</strong><br/>${esc(p.detail)}</div>`).join("")}
+        </div>
+        <div class="rg-box">
+          <h4 style="color:#1B8A4E;">Green Supportive Areas</h4>
+          ${(r.strengths.length ? r.strengths : [{ title: "Balanced Baseline", detail: "Consistency amplifies gains." }]).map((s) =>
+            `<div class="rg-pill-green"><strong>${esc(s.title)}</strong><br/>${esc(s.detail)}</div>`).join("")}
+        </div>
+      </div>
+      <div class="rg-box">
+        <h4>Lal Kitab &amp; Daily Remedies</h4>
+        <ol class="rg-list">${r.remedies.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+      </div>
+      <div class="rg-foot"><span>Astrolab△E · Triangle of Life</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
+    </div>`;
+  }
+
+  function renderVastuHtml(r) {
+    injectReportStyles();
+    const radarPts = r.radar.map((d) => ({ label: d.dir, val: d.score }));
+    return `<div class="rg-doc">
+      ${reportHeader("Vastu 16-Zone & 32-Entry Report", "Panchtatva Balance · Non-Demolition Corrections", r.fullName, `${r.city} · Entry: ${r.entryCode} (${r.entryDir})`)}
+      <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
+          <h4>Home Harmony Score</h4>
+          ${svgDonut(r.harmonyPct, r.harmonyPct >= 62 ? "#1B8A4E" : "#D97706", "Harmony", `Entry ${r.entryCode}`, 136)}
+        </div>
+        <div class="rg-box" style="text-align:center;">
+          <h4>8-Direction Energy Radar</h4>
+          ${svgRadar(radarPts, "#D97706", 200)}
+        </div>
+      </div>
+      <div class="rg-box">
+        <h4>Panchtatva (5 Elements) Energy Bars</h4>
+        ${r.elements.map((e) => barHtml(e.name, e.pct, e.color)).join("")}
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>Audited Zones &amp; Status</h4>
+          ${r.auditedItems.map((it) =>
+            `<div class="${it.status === "Balanced" ? "rg-pill-green" : "rg-pill-red"}"><strong>${esc(it.room)}</strong> — ${esc(it.zone)} · <b>${esc(it.status)}</b></div>`
+          ).join("")}
+        </div>
+        <div class="rg-box">
+          <h4>Required Vastu Items &amp; Gate Swastiks</h4>
+          <ul class="rg-list">${r.requiredItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box"><h4>Vedic Vastu Note</h4><p style="font-size:0.8rem;">${esc(r.vedicNote)}</p></div>
+        <div class="rg-box"><h4>MahaVastu &amp; Feng Shui</h4><p style="font-size:0.8rem;">${esc(r.mahavastuNote)}<br/><strong>Feng Shui:</strong> ${esc(r.fengShuiNote)}</p></div>
+      </div>
+      <div class="rg-foot"><span>Astrolab△E Vastu Audit</span><span>Note: Zero-demolition scientific remedies</span></div>
+    </div>`;
+  }
+
+  function renderPalmistryHtml(r, photoDataUrl) {
+    injectReportStyles();
+    return `<div class="rg-doc">
+      ${reportHeader("Palmistry Reading Report", "Major Lines · Mounts · Career Balance · Lal Kitab Map", r.fullName, `Hand: ${r.handSide}`)}
+      <div class="rg-grid2">
+        ${photoDataUrl ? `<div class="rg-box" style="text-align:center;"><h4>Uploaded Palm Photo</h4><img src="${esc(photoDataUrl)}" alt="Uploaded palm" style="max-height:180px;border-radius:10px;border:1.5px solid #C4BDB6;" /></div>` : `<div class="rg-box" style="text-align:center;"><h4>Reference Palm Guide</h4><img src="images/palmistry-hand.jpg" alt="Palm reference" style="max-height:180px;border-radius:10px;border:1.5px solid #C4BDB6;" /></div>`}
+        <div class="rg-box" style="text-align:center;">
+          <h4>Job vs Business Affinity</h4>
+          ${svgDualDonut(r.jobPct, "#5C3522", "Job", "#D97706", "Business", 142)}
+          <div style="font-size:0.8rem;font-weight:800;color:#1B8A4E;margin-top:6px;">${esc(r.careerVerdict)}</div>
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>Major Lines Vitality</h4>
+          ${r.lines.map((l) => barHtml(l.name, l.pct)).join("")}
+        </div>
+        <div class="rg-box">
+          <h4>Planetary Mounts Graph</h4>
+          ${r.mounts.map((m) => barHtml(m.name, m.pct, "#5C3522")).join("")}
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>Marriage · Children · Bracelets</h4>
+          <ul class="rg-list">
+            <li><strong>Marriage:</strong> ${esc(r.marriageLines)}</li>
+            <li><strong>Children:</strong> ${esc(r.childrenLines)}</li>
+            <li><strong>Wrist Bracelets:</strong> ${esc(r.wristBracelets)}</li>
+          </ul>
+        </div>
+        <div class="rg-box">
+          <h4>Lal Kitab House Link &amp; Remedies</h4>
+          <p style="font-size:0.78rem;margin-bottom:6px;">${esc(r.lalKitabNote)}</p>
+          <ul class="rg-list">${r.remedies.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="rg-foot"><span>Astrolab△E Palmistry</span><span>Combined with Kundli &amp; 18-Point Hand Jaap</span></div>
+    </div>`;
+  }
+
+  function renderNumerologyHtml(r) {
+    injectReportStyles();
+    const order = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+    const gridCells = order.map((n) => {
+      const cnt = r.counts[n] || 0;
+      return `<div class="rg-cell ${cnt > 0 ? "hit" : "miss"}">
+        <span>${cnt > 0 ? String(n).repeat(Math.min(cnt, 4)) : "—"}</span>
+        <small>Pos ${n} (${cnt})</small>
+      </div>`;
+    }).join("");
+    const radarPts = r.radar.map((a) => ({ label: a.axis, val: a.val }));
+
+    return `<div class="rg-doc">
+      ${reportHeader("Numerology & Lo Shu Grid Report", "Driver · Conductor · Kua · Planes · Mobile & Name Synergy", r.fullName, `DOB: ${r.dob} · ${r.gender} · Mobile: ${r.mobile}`)}
+      <div class="rg-grid4">
+        <div class="rg-kpi"><small>Driver (Moolank)</small><strong style="color:#D97706;">${r.driver}</strong></div>
+        <div class="rg-kpi"><small>Conductor (Bhagyank)</small><strong style="color:#1B8A4E;">${r.conductor}</strong></div>
+        <div class="rg-kpi"><small>Kua Number</small><strong style="color:#5C3522;">${r.kua}</strong></div>
+        <div class="rg-kpi"><small>Personal Year</small><strong style="color:#C62828;">${r.personalYear}</strong></div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
+          <h4>3×3 Lo Shu Matrix</h4>
+          <div class="rg-loshu">${gridCells}</div>
+          <div style="font-size:0.74rem;color:#7D5A44;">Green = Present · Red = Missing</div>
+        </div>
+        <div class="rg-box" style="text-align:center;">
+          <h4>Core Synergy Donut &amp; 6-Axis Radar</h4>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${svgDonut(r.synergyPct, r.synergyPct >= 72 ? "#1B8A4E" : "#D97706", "Synergy", `Name ${r.nameCompound}→${r.nameSingle}`, 118)}
+            ${svgRadar(radarPts, "#5C3522", 185)}
+          </div>
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>1–9 Energy Spectrum</h4>
+          ${[1,2,3,4,5,6,7,8,9].map((n) => barHtml(`Number ${n}`, Math.min(100, (r.counts[n] || 0) * 38), (r.counts[n] || 0) > 0 ? "#1B8A4E" : "#C62828", `${r.counts[n] || 0}×`)).join("")}
+        </div>
+        <div class="rg-box">
+          <h4>8 Planes &amp; Yogs Completion</h4>
+          ${r.planes.map((p) => barHtml(p.name, p.pct)).join("")}
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>Mobile Compatibility &amp; Lucky Numbers</h4>
+          <p style="font-size:0.82rem;"><strong>Mobile Total:</strong> ${r.mobileTotal} (Compatibility: <strong>${r.mobileScore}%</strong>)</p>
+          <p style="font-size:0.82rem;"><strong>Lucky Numbers:</strong> ${r.luckyNums.join(", ")}</p>
+          <h4 style="margin-top:8px;">Name Spelling Suggestions</h4>
+          <ul class="rg-list">${r.nameSuggestions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        </div>
+        <div class="rg-box">
+          <h4 style="color:#C62828;">Missing Number Remedies (${r.missing.length ? r.missing.join(", ") : "None"})</h4>
+          ${r.missingRemedies.length ? r.missingRemedies.map((m) =>
+            `<div class="rg-pill-red"><strong>Missing ${m.num} (${esc(m.planet)} · ${esc(m.trait)})</strong><br/>${esc(m.remedy)}</div>`).join("")
+            : `<div class="rg-pill-green">Complete 1–9 grid — zero missing numbers!</div>`}
+        </div>
+      </div>
+      <div class="rg-foot"><span>Astrolab△E Lo Shu &amp; Chaldean Analysis</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
+    </div>`;
+  }
+
+  function renderLabelSheet24(entries) {
+    injectReportStyles();
+    const list = (entries || []).slice(0, 24);
+    const cells = [];
+    for (let i = 0; i < 24; i++) {
+      const e = list[i];
+      if (!e) {
+        cells.push(`<div class="sticker-cell" style="opacity:0.4;align-items:center;justify-content:center;"><span>Empty Label #${i + 1}</span></div>`);
+      } else {
+        cells.push(`<div class="sticker-cell">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span class="sticker-tag">${esc(e.id || "LBL")}</span>
+            <span style="font-size:0.65rem;font-weight:800;">${esc(e.durationDays || 14)}d · ${esc(e.priceLabel || "")}</span>
+          </div>
+          <div>
+            <strong>${esc(e.personName)}</strong><br/>
+            <span>📞 ${esc(e.phoneNumber || e.whatsappNumber || "")}</span><br/>
+            <span>${esc(e.birthPlace || e.birthDetails || "")}</span>
+          </div>
+          <div style="font-size:0.62rem;color:#5D3E2E;border-top:1px dashed #A1887F;padding-top:3px;">Astrolab△E · ${esc(e.packageTitle || "")}</div>
+        </div>`);
+      }
+    }
+    return `<div class="rg-doc">
+      ${reportHeader("A4 Courier / Remedy Label Sheet (24 Tan Stickers)", "3 × 8 Grid · Ready for Direct Printing", `${list.length} Selected Entries`, "Paper: A4 Portrait")}
+      <div class="sticker-sheet">${cells.join("")}</div>
+    </div>`;
+  }
+
+  global.AstrolabeReports = {
+    renderKundliHtml,
+    renderVastuHtml,
+    renderPalmistryHtml,
+    renderNumerologyHtml,
+    renderLabelSheet24,
+    svgDonut,
+    svgRadar
+  };
+})(typeof window !== "undefined" ? window : globalThis);
