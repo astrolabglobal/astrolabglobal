@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Astrolab△E — Web Software &amp; Master DB</title>
+  <title>Astrolab△E — Full Web Software &amp; Master DB</title>
   <meta name="theme-color" content="#26160E" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -12,253 +12,138 @@
   <script src="report-generators.js"></script>
   <style>
     :root {
-      --canvas: #ffffff;
-      --paper: #f6f2ec;
-      --espresso: #2b1810;
-      --espresso-deep: #26160e;
-      --brown: #5c3522;
-      --muted: #5d3e2e;
-      --dim: #7d5a44;
-      --border: #e5e1dc;
-      --border-strong: #c4bdb6;
-      --gold: #d97706;
-      --gold-bright: #ffd54f;
-      --gold-soft: #fff3d6;
-      --red: #c62828;
-      --red-soft: #ffebee;
-      --green: #1b8a4e;
-      --green-soft: #e3f7ec;
-      --yellow: #f5a623;
-      --yellow-soft: #fff6d6;
-      --orange: #e65100;
-      --shadow: 0 8px 24px rgba(43, 24, 16, 0.08);
-      --radius: 16px;
+      --canvas:#fff; --paper:#f6f2ec; --espresso:#2b1810; --deep:#26160e; --brown:#5c3522;
+      --muted:#5d3e2e; --dim:#7d5a44; --border:#e5e1dc; --border-strong:#c4bdb6;
+      --gold:#d97706; --gold-bright:#ffd54f; --red:#c62828; --red-soft:#ffebee;
+      --green:#1b8a4e; --green-soft:#e3f7ec; --yellow:#f5a623; --yellow-soft:#fff6d6;
+      --orange:#e65100; --blue:#0288d1; --shadow:0 8px 24px rgba(43,24,16,0.08); --radius:16px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--paper); color: var(--espresso); min-height: 100vh; line-height: 1.45;
-    }
-    button, input, select, textarea { font-family: inherit; }
-    button { cursor: pointer; }
-    a { color: var(--brown); }
-    .hidden { display: none !important; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--paper); color:var(--espresso); min-height:100vh; line-height:1.45; }
+    button,input,select,textarea { font-family:inherit; }
+    button { cursor:pointer; }
+    a { color:var(--brown); }
+    .hidden { display:none !important; }
 
-    /* Header */
-    .hdr {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--espresso-deep); color: #fff;
-      border-bottom: 3px solid var(--gold); padding: 10px 16px;
-    }
-    .hdr-inner {
-      max-width: 1180px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .brand { display: flex; flex-direction: column; color: #fff; text-decoration: none; }
-    .brand-title { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.04em; display: flex; align-items: center; gap: 5px; }
-    .brand-sub { font-size: 0.7rem; color: var(--gold-bright); font-weight: 700; }
-    .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
-      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,213,79,0.5); color: #fff;
-    }
-    .pill.admin { background: var(--green); border-color: #a5d6a7; }
-    .pill.client { background: var(--gold); color: var(--espresso-deep); }
-    .pill.seed { background: var(--orange); border-color: #ffcc80; }
+    .hdr { position:sticky; top:0; z-index:50; background:var(--deep); color:#fff; border-bottom:3px solid var(--gold); padding:10px 16px; }
+    .hdr-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .brand { display:flex; flex-direction:column; color:#fff; text-decoration:none; }
+    .brand-title { font-size:1.15rem; font-weight:900; letter-spacing:0.04em; }
+    .brand-sub { font-size:0.7rem; color:var(--gold-bright); font-weight:700; }
+    .hdr-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:0.73rem; font-weight:800; background:rgba(255,255,255,0.12); border:1px solid rgba(255,213,79,0.5); color:#fff; }
+    .pill.admin { background:var(--green); border-color:#a5d6a7; }
+    .pill.client { background:var(--gold); color:var(--deep); }
+    .pill.seed { background:var(--orange); border-color:#ffcc80; }
+    .pill.disc { background:#c62828; border-color:#ffab91; }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 44px; padding: 8px 14px; border-radius: 12px; border: none;
-      font-size: 0.84rem; font-weight: 800; text-decoration: none; transition: transform 0.08s ease;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 0.76rem; border-radius: 9px; }
-    .btn-xs { min-height: 32px; padding: 4px 8px; font-size: 0.72rem; border-radius: 8px; }
-    .btn-gold { background: var(--gold-bright); color: var(--espresso-deep); }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-orange { background: var(--orange); color: #fff; }
-    .btn-brown { background: var(--brown); color: #fff; }
-    .btn-outline { background: #fff; color: var(--espresso); border: 1.5px solid var(--border-strong); }
-    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1.2px solid rgba(255,255,255,0.4); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:42px; padding:8px 13px; border-radius:11px; border:none; font-size:0.82rem; font-weight:800; text-decoration:none; transition:transform .08s; }
+    .btn:active { transform:scale(0.98); }
+    .btn-sm { min-height:36px; padding:5px 10px; font-size:0.76rem; border-radius:9px; }
+    .btn-xs { min-height:30px; padding:3px 8px; font-size:0.71rem; border-radius:8px; }
+    .btn-gold { background:var(--gold-bright); color:var(--deep); }
+    .btn-green { background:var(--green); color:#fff; }
+    .btn-red { background:var(--red); color:#fff; }
+    .btn-orange { background:var(--orange); color:#fff; }
+    .btn-blue { background:var(--blue); color:#fff; }
+    .btn-brown { background:var(--brown); color:#fff; }
+    .btn-outline { background:#fff; color:var(--espresso); border:1.5px solid var(--border-strong); }
+    .btn-ghost { background:rgba(255,255,255,0.12); color:#fff; border:1.2px solid rgba(255,255,255,0.4); }
 
-    /* Shell & Cards */
-    .shell { max-width: 1180px; margin: 0 auto; padding: 16px 14px 72px; }
-    .card {
-      background: #fff; border: 1.4px solid var(--border-strong);
-      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
-    }
-    .notice {
-      width: 100%; border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; font-weight: 700;
-      border: 1.2px solid var(--gold); background: var(--yellow-soft); color: #5c3d00;
-    }
-    .notice.err { border-color: var(--red); background: var(--red-soft); color: var(--red); }
-    .notice.ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .shell { max-width:1200px; margin:0 auto; padding:16px 14px 72px; }
+    .card { background:#fff; border:1.4px solid var(--border-strong); border-radius:var(--radius); padding:15px; box-shadow:var(--shadow); }
+    .notice { width:100%; border-radius:11px; padding:9px 12px; font-size:0.82rem; font-weight:700; border:1.2px solid var(--gold); background:var(--yellow-soft); color:#5c3d00; }
+    .notice.err { border-color:var(--red); background:var(--red-soft); color:var(--red); }
+    .notice.ok { border-color:var(--green); background:var(--green-soft); color:var(--green); }
 
-    /* Auth Gate */
-    .auth-gate {
-      max-width: 540px; margin: 36px auto; text-align: center;
-      display: flex; flex-direction: column; gap: 14px; align-items: center; border: 2px solid var(--gold);
-    }
+    .auth-gate { max-width:540px; margin:34px auto; text-align:center; display:flex; flex-direction:column; gap:13px; align-items:center; border:2px solid var(--gold); }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px; }
+    .tab-btn { flex:0 0 auto; min-height:42px; padding:7px 13px; border-radius:999px; border:1.5px solid var(--border-strong); background:#fff; color:var(--espresso); font-size:0.82rem; font-weight:800; display:inline-flex; align-items:center; gap:5px; }
+    .tab-btn.active { background:var(--brown); border-color:var(--gold); color:var(--gold-bright); }
+    .tab-panel { display:none; flex-direction:column; gap:13px; }
+    .tab-panel.active { display:flex; }
 
-    /* Main Nav Tabs */
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
-    .tab-btn {
-      flex: 0 0 auto; min-height: 44px; padding: 8px 14px; border-radius: 999px;
-      border: 1.5px solid var(--border-strong); background: #fff; color: var(--espresso);
-      font-size: 0.83rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .tab-btn.active { background: var(--brown); border-color: var(--gold); color: var(--gold-bright); }
-    .tab-panel { display: none; flex-direction: column; gap: 14px; }
-    .tab-panel.active { display: flex; }
+    .hero-banner { border-radius:18px; overflow:hidden; border:2px solid var(--gold); background:linear-gradient(135deg,#2b1810,#5c3522); color:#fff; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); align-items:center; }
+    .hero-text { padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .hero-text h1 { font-size:1.48rem; color:var(--gold-bright); line-height:1.2; }
+    .hero-img-wrap { height:100%; min-height:185px; }
+    .hero-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
 
-    /* Home Page Android-Mirror Styles */
-    .hero-banner {
-      position: relative; border-radius: 18px; overflow: hidden; border: 2px solid var(--gold);
-      background: linear-gradient(135deg, #2b1810, #5c3522); color: #fff; min-height: 210px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: center;
-    }
-    .hero-text { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-    .hero-text h1 { font-size: 1.55rem; color: var(--gold-bright); line-height: 1.2; }
-    .hero-img-wrap { height: 100%; min-height: 190px; }
-    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:11px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:11px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+    .tile-btn { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:13px; border-radius:13px; border:1.5px solid var(--border-strong); background:#fff; color:var(--espresso); text-align:left; }
+    .tile-btn:hover { border-color:var(--gold); background:#fffdf8; }
+    .tile-btn .ti { font-size:1.45rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .tile-btn {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
-      padding: 14px; border-radius: 14px; border: 1.6px solid var(--border-strong);
-      background: #fff; color: var(--espresso); text-align: left; box-shadow: 0 4px 12px rgba(43,24,16,0.06);
-    }
-    .tile-btn:hover { border-color: var(--gold); background: #fffdf8; }
-    .tile-btn .ti { font-size: 1.55rem; }
-    .tile-btn strong { font-size: 0.92rem; }
-    .tile-btn small { font-size: 0.74rem; color: var(--muted); }
+    .rank-card { border:2px solid var(--border-strong); border-radius:15px; padding:13px; background:#fff; display:flex; flex-direction:column; gap:6px; }
+    .rank-card.life { border-color:#1b8a4e; background:linear-gradient(160deg,#f0fdf4,#fff); }
+    .rank-card.helper { border-color:#d97706; background:linear-gradient(160deg,#fffbeb,#fff); }
+    .rank-card.promoter { border-color:#0288d1; background:linear-gradient(160deg,#f0f9ff,#fff); }
 
-    .pkg-card {
-      border: 1.8px solid var(--border-strong); border-radius: 14px; padding: 14px; background: #fff;
-      display: flex; flex-direction: column; gap: 7px; justify-content: space-between;
-    }
-    .pkg-card.featured { border-color: var(--gold); background: linear-gradient(180deg, #fffaf0, #fff); }
-    .pkg-price { font-size: 1.35rem; font-weight: 900; color: var(--brown); }
+    .pkg-card { border:1.8px solid var(--border-strong); border-radius:14px; padding:13px; background:#fff; display:flex; flex-direction:column; gap:6px; justify-content:space-between; }
+    .pkg-card.featured { border-color:var(--gold); background:linear-gradient(180deg,#fffaf0,#fff); }
+    .pkg-price { font-size:1.3rem; font-weight:900; color:var(--brown); }
+    .pkg-strike { font-size:0.86rem; color:var(--red); text-decoration:line-through; font-weight:700; margin-right:6px; }
 
-    /* KPI & Clock Banner */
-    .clock-banner {
-      background: linear-gradient(135deg, #26160e, #4a2a18); color: #fff;
-      border: 2px solid var(--gold); border-radius: 16px; padding: 14px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    }
-    .clock-live { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15rem; font-weight: 900; color: var(--gold-bright); }
-    .kpi {
-      background: #fff; border: 1.6px solid var(--border-strong); border-radius: 14px; padding: 11px;
-      display: flex; flex-direction: column; gap: 2px;
-    }
-    .kpi small { font-size: 0.72rem; font-weight: 800; color: var(--dim); text-transform: uppercase; }
-    .kpi strong { font-size: 1.4rem; color: var(--espresso); }
+    .clock-banner { background:linear-gradient(135deg,#26160e,#4a2a18); color:#fff; border:2px solid var(--gold); border-radius:15px; padding:13px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .disc-banner { background:linear-gradient(135deg,#7f1d1d,#c62828); color:#fff; border:2px solid #ffd54f; border-radius:15px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .clock-live { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.1rem; font-weight:900; color:var(--gold-bright); }
+    .kpi { background:#fff; border:1.5px solid var(--border-strong); border-radius:13px; padding:10px; display:flex; flex-direction:column; gap:2px; }
+    .kpi small { font-size:0.7rem; font-weight:800; color:var(--dim); text-transform:uppercase; }
+    .kpi strong { font-size:1.35rem; color:var(--espresso); }
 
-    /* Action Grid in Master DB */
-    .mdb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .chip {
-      min-height: 36px; padding: 5px 12px; border-radius: 999px;
-      border: 1.4px solid var(--border-strong); background: #fff; color: var(--espresso);
-      font-size: 0.78rem; font-weight: 800;
-    }
-    .chip.active { background: var(--espresso); border-color: var(--gold); color: var(--gold-bright); }
+    .mdb-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .filter-row { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+    .chip { min-height:34px; padding:4px 11px; border-radius:999px; border:1.4px solid var(--border-strong); background:#fff; color:var(--espresso); font-size:0.76rem; font-weight:800; }
+    .chip.active { background:var(--espresso); border-color:var(--gold); color:var(--gold-bright); }
 
-    .input, select, textarea {
-      width: 100%; min-height: 42px; padding: 8px 11px; border-radius: 10px;
-      border: 1.5px solid var(--border-strong); background: #fff; color: var(--espresso); font-size: 0.88rem;
-    }
-    textarea { min-height: 76px; resize: vertical; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .field label { display: block; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-bottom: 3px; }
+    .input,select,textarea { width:100%; min-height:40px; padding:7px 10px; border-radius:10px; border:1.5px solid var(--border-strong); background:#fff; color:var(--espresso); font-size:0.86rem; }
+    textarea { min-height:68px; resize:vertical; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:9px; }
+    .field label { display:block; font-size:0.74rem; font-weight:800; color:var(--muted); margin-bottom:2px; }
 
-    /* Master DB Entry Cards */
-    .entry-list { display: flex; flex-direction: column; gap: 10px; }
-    .entry-card {
-      background: #fff; border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 12px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .entry-card.confirmed { border-left: 6px solid var(--green); }
-    .entry-card.paid { border-left: 6px solid var(--yellow); }
-    .entry-card.pending { border-left: 6px solid var(--red); }
-    .entry-card.expired { border-left: 6px solid var(--orange); background: #fffbf7; }
-    .entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 800;
-    }
-    .b-green { background: var(--green-soft); color: var(--green); }
-    .b-yellow { background: var(--yellow-soft); color: #8c5a00; }
-    .b-red { background: var(--red-soft); color: var(--red); }
-    .b-orange { background: #fff3e0; color: var(--orange); }
-    .b-brown { background: #efe7e1; color: var(--brown); }
-    .clock-chip {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem; font-weight: 900; padding: 3px 8px; border-radius: 8px;
-      background: #26160e; color: #ffd54f; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .clock-chip.exp { background: #c62828; color: #fff; }
-    .entry-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .entry-list { display:flex; flex-direction:column; gap:9px; }
+    .entry-card { background:#fff; border:1.4px solid var(--border-strong); border-radius:13px; padding:11px; display:flex; flex-direction:column; gap:7px; }
+    .entry-card.confirmed { border-left:6px solid var(--green); }
+    .entry-card.paid { border-left:6px solid var(--yellow); }
+    .entry-card.pending { border-left:6px solid var(--red); }
+    .entry-card.expired { border-left:6px solid var(--orange); background:#fffbf7; }
+    .entry-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+    .badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:0.69rem; font-weight:800; }
+    .b-green { background:var(--green-soft); color:var(--green); }
+    .b-yellow { background:var(--yellow-soft); color:#8c5a00; }
+    .b-red { background:var(--red-soft); color:var(--red); }
+    .b-orange { background:#fff3e0; color:var(--orange); }
+    .b-blue { background:#e0f2fe; color:#0369a1; }
+    .b-brown { background:#efe7e1; color:var(--brown); }
+    .clock-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.74rem; font-weight:900; padding:3px 8px; border-radius:8px; background:#26160e; color:#ffd54f; display:inline-flex; }
+    .clock-chip.exp { background:#c62828; color:#fff; }
+    .entry-btns { display:flex; flex-wrap:wrap; gap:5px; }
 
-    /* Hand Jaap */
-    .jaap-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
-    .palm-box { position: relative; max-width: 340px; width: 100%; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid var(--green); }
-    .palm-box img { width: 100%; display: block; }
-    .palm-dot {
-      position: absolute; transform: translate(-50%, -50%);
-      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
-      background: rgba(198, 40, 40, 0.85); color: #fff; font-size: 0.65rem; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .palm-dot.active { background: #d97706; transform: translate(-50%, -50%) scale(1.42); box-shadow: 0 0 0 4px rgba(255,213,79,0.65); z-index: 5; }
+    .jaap-wrap { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; align-items:start; }
+    .palm-box { position:relative; max-width:340px; width:100%; margin:0 auto; border-radius:14px; overflow:hidden; border:2px solid var(--green); }
+    .palm-box img { width:100%; display:block; }
+    .palm-dot { position:absolute; transform:translate(-50%,-50%); width:24px; height:24px; border-radius:50%; border:2px solid #fff; background:rgba(198,40,40,0.85); color:#fff; font-size:0.65rem; font-weight:900; display:flex; align-items:center; justify-content:center; }
+    .palm-dot.active { background:#d97706; transform:translate(-50%,-50%) scale(1.42); box-shadow:0 0 0 4px rgba(255,213,79,0.65); z-index:5; }
 
-    /* Compass */
-    .compass-ring {
-      width: 220px; height: 220px; border-radius: 50%; margin: 10px auto;
-      border: 4px solid var(--gold); background: radial-gradient(circle, #fffdf9, #f5e9dc);
-      position: relative; display: flex; align-items: center; justify-content: center;
-      box-shadow: inset 0 0 24px rgba(43,24,16,0.12);
-    }
-    .compass-needle {
-      width: 4px; height: 150px; background: linear-gradient(180deg, #c62828 50%, #2b1810 50%);
-      border-radius: 99px; transition: transform 0.12s linear;
-    }
+    .compass-ring { width:215px; height:215px; border-radius:50%; margin:10px auto; border:4px solid var(--gold); background:radial-gradient(circle,#fffdf9,#f5e9dc); position:relative; display:flex; align-items:center; justify-content:center; }
+    .compass-needle { width:4px; height:146px; background:linear-gradient(180deg,#c62828 50%,#2b1810 50%); border-radius:99px; transition:transform .12s linear; }
 
-    /* Modals */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 100; background: rgba(20, 10, 6, 0.72);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-card {
-      background: #fff; width: 100%; max-width: 960px; max-height: 92vh; overflow-y: auto;
-      border-radius: 18px; border: 2px solid var(--gold); padding: 16px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .modal-hdr {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      border-bottom: 1.5px solid var(--border); padding-bottom: 8px; flex-wrap: wrap;
-    }
-    .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      background: var(--espresso-deep); color: var(--gold-bright); border: 1.5px solid var(--gold);
-      padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
-      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
-    .toast.show { opacity: 1; }
+    .modal-bg { position:fixed; inset:0; z-index:100; background:rgba(20,10,6,0.74); display:flex; align-items:center; justify-content:center; padding:12px; }
+    .modal-card { background:#fff; width:100%; max-width:980px; max-height:92vh; overflow-y:auto; border-radius:18px; border:2px solid var(--gold); padding:15px; display:flex; flex-direction:column; gap:11px; }
+    .modal-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1.5px solid var(--border); padding-bottom:8px; flex-wrap:wrap; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--deep); color:var(--gold-bright); border:1.5px solid var(--gold); padding:10px 18px; border-radius:999px; font-size:0.83rem; font-weight:800; z-index:200; opacity:0; pointer-events:none; transition:opacity .2s; }
+    .toast.show { opacity:1; }
 
-    /* Print / A4 PDF Output */
     @media print {
-      body { background: #fff !important; }
-      .hdr, .tabs, .no-print, #toast, .auth-gate, .shell { display: none !important; }
-      .modal-bg { position: static !important; background: none !important; padding: 0 !important; }
-      .modal-card { max-width: none !important; max-height: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
-      .modal-hdr { display: none !important; }
-      .rg-doc { border: none !important; padding: 0 !important; }
-      .sticker-cell { page-break-inside: avoid; }
+      body { background:#fff !important; }
+      .hdr,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
+      .modal-bg { position:static !important; background:none !important; padding:0 !important; }
+      .modal-card { max-width:none !important; max-height:none !important; border:none !important; box-shadow:none !important; padding:0 !important; }
+      .modal-hdr { display:none !important; }
+      .rg-doc { border:none !important; padding:0 !important; }
+      .sticker-cell { page-break-inside:avoid; }
     }
   </style>
 </head>
@@ -267,11 +152,12 @@
     <div class="hdr-inner">
       <a class="brand" href="admin.html">
         <span class="brand-title">ASTROLAB<span style="color:#FFD54F;">△E</span></span>
-        <span class="brand-sub">Triangle of Life · Web Software &amp; Master DB</span>
+        <span class="brand-sub">Triangle of Life · Complete Web Software &amp; Master DB</span>
       </a>
       <div class="hdr-right">
-        <span id="rolePill" class="pill hidden">Signed Out</span>
+        <span id="discHeaderPill" class="pill disc hidden">Discount Active</span>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
+        <span id="rolePill" class="pill hidden">Signed Out</span>
         <a href="index.html" class="btn btn-sm btn-ghost">🌐 Public Site</a>
         <button id="signOutBtn" class="btn btn-sm btn-gold hidden" type="button">Sign Out</button>
       </div>
@@ -279,147 +165,127 @@
   </header>
 
   <main class="shell">
-    <!-- File protocol warning for offline WebView -->
-    <div id="fileProtoNotice" class="notice hidden" style="margin-bottom:14px;">
-      ℹ️ You opened this page from local device storage. Google Sign-In requires the live HTTPS URL:
+    <div id="fileProtoNotice" class="notice hidden" style="margin-bottom:12px;">
+      ℹ️ Local file mode: Google Sign-In works on the live HTTPS site:
       <a href="https://gen-lang-client-0521164729.web.app/admin" target="_blank" rel="noopener">Open Web Software Online →</a>
     </div>
 
-    <!-- REAL GOOGLE SIGN-IN GATE -->
     <section id="authGate" class="card auth-gate">
-      <img src="images/life-journey-success.jpg" alt="Astrolab Triangle of Life" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;border:1.5px solid var(--gold);" />
-      <h1 style="font-size:1.5rem;color:var(--espresso);">Astrolab△E Web Software</h1>
-      <p style="font-size:0.88rem;color:var(--muted);max-width:440px;">
-        Sign in with your Gmail / Google account to launch the exact Android-style Home Page, live PDF Report Generators (Kundli, Vastu, Palmistry, Numerology/Lo Shu), Presentation Videos, and Master DB.
+      <img src="images/life-journey-success.jpg" alt="Astrolab Triangle of Life" style="width:100%;max-height:185px;object-fit:cover;border-radius:12px;border:1.5px solid var(--gold);" />
+      <h1 style="font-size:1.48rem;">Astrolab△E Web Software</h1>
+      <p style="font-size:0.86rem;color:var(--muted);max-width:440px;">
+        Sign in with your Gmail / Google account to launch the complete Android-matched software — Home, Discount Clock &amp; Admin Scheme, Rank Achievers, 12-Language Audio-Synced Video, 108 Hand Jaap, 4 Printable A4 PDFs, and full Master DB.
       </p>
       <div id="authError" class="notice err hidden"></div>
-      <button id="googleSignInBtn" class="btn btn-brown" style="width:100%;max-width:320px;font-size:0.95rem;" type="button">
-        🔐 Continue with Google / Gmail
-      </button>
-      <div style="font-size:0.74rem;color:var(--dim);">
-        Verified Owner (<code>888healthcaresystems@gmail.com</code>) unlocks full Parent Mode &amp; Master DB.<br/>
-        Other Gmail accounts open Client Mode with their own private records.
-      </div>
+      <button id="googleSignInBtn" class="btn btn-brown" style="width:100%;max-width:320px;" type="button">🔐 Continue with Google / Gmail</button>
+      <div style="font-size:0.74rem;color:var(--dim);">Owner (<code>888healthcaresystems@gmail.com</code>) unlocks Parent Master DB &amp; all controls.</div>
     </section>
 
-    <!-- AUTHENTICATED APP WORKSPACE -->
     <div id="appWorkspace" class="hidden">
       <nav class="tabs no-print" id="mainTabs">
         <button class="tab-btn active" data-tab="home" type="button">🏠 Home</button>
-        <button class="tab-btn" data-tab="masterdb" id="tabBtnMasterDb" type="button">🗄 Master DB &amp; Clocks</button>
+        <button class="tab-btn" data-tab="ranks" type="button">🏆 Rank Achievers</button>
+        <button class="tab-btn" data-tab="masterdb" type="button">🗄 Master DB &amp; Clocks</button>
         <button class="tab-btn" data-tab="reports" type="button">📄 Reports &amp; PDFs</button>
-        <button class="tab-btn" data-tab="video" type="button">🎬 Presentation &amp; Jaap</button>
+        <button class="tab-btn" data-tab="video" type="button">🎬 Video (12-Lang Voice) &amp; Jaap</button>
         <button class="tab-btn" data-tab="utilities" type="button">🧭 Utilities</button>
         <button class="tab-btn" data-tab="packages" type="button">💎 5 Packages</button>
         <button class="tab-btn" data-tab="about" type="button">ℹ About</button>
       </nav>
 
-      <!-- TAB 1: HOME (MIRRORS Android FrontPageScreen.kt — NO DISCOUNTS) -->
+      <!-- TAB 1: HOME -->
       <section class="tab-panel active" id="panel-home">
+        <div id="homeDiscountBanner"></div>
         <div class="hero-banner">
           <div class="hero-text">
-            <span class="pill" style="align-self:flex-start;background:var(--gold-bright);color:#2B1810;border:none;">Scientific Astrology + Vastu + 108 Naam Jaap</span>
+            <span class="pill" style="align-self:flex-start;background:var(--gold-bright);color:#2B1810;border:none;">Astrology + Vastu + 108 Naam Jaap</span>
             <h1>Change Your Life Journey With Astrolab△E</h1>
-            <p style="font-size:0.88rem;color:#f5ebe0;">Complete web software mirroring our Android app — live Kundli, Vastu, Palmistry, Lo Shu Numerology PDFs, 60fps Animated Presentation Video, and live Master DB Solution Clocks.</p>
+            <p style="font-size:0.86rem;color:#f5ebe0;">Every Android module in your browser — Rank Achievers (10%/20%/30%), Discount Scheme &amp; 24h Clock, 12-language voice-synced Presentation Video, 4 A4 PDF Reports, and fully working Master DB commands.</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button class="btn btn-gold" type="button" onclick="openTab('video', () => window._webVideo && window._webVideo.startAuto())">▶ Watch Presentation Video</button>
-              <button class="btn btn-ghost" type="button" onclick="openTab('reports')">📄 Generate PDF Reports</button>
-              <button class="btn btn-green" id="heroMasterBtn" type="button" onclick="openTab('masterdb')">🗄 Open Master DB</button>
+              <button class="btn btn-gold" type="button" onclick="openTab('video', () => window._webVideo && window._webVideo.startAuto())">▶ Watch 12-Lang Video</button>
+              <button class="btn btn-green" type="button" onclick="openTab('ranks')">🏆 Rank Achievers</button>
+              <button class="btn btn-ghost" type="button" onclick="openTab('masterdb')">🗄 Master DB</button>
             </div>
           </div>
           <div class="hero-img-wrap"><img src="images/life-journey-success.jpg" alt="Success journey" /></div>
         </div>
 
-        <!-- 5 Downfall Reasons + Video Trigger -->
+        <!-- Live Top Rank Achievers Strip on Home -->
         <div class="card">
-          <h2 style="font-size:1.15rem;margin-bottom:8px;color:var(--red);">Why Most Families Face Repeated Downfalls</h2>
-          <div class="grid-3">
-            <div class="notice err">1. Unbalanced Tenant ↔ Landlord planets across the 108 cosmic steps.</div>
-            <div class="notice err">2. Hidden Vastu defects in Entrance, Kitchen, Toilet or North-East zone.</div>
-            <div class="notice err">3. Missing daily faith-aligned 108 Naam Jaap grounding discipline.</div>
-            <div class="notice err">4. Unmatched mobile / name vibrations draining steady savings.</div>
-            <div class="notice err">5. No structured Solution Clock tracking remedies day-by-day.</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h2 style="font-size:1.08rem;">🏆 Our Created Rank Achievers (Live Promoter Engine)</h2>
+            <button class="btn btn-sm btn-outline" type="button" onclick="openTab('ranks')">View Full Leaderboard →</button>
           </div>
+          <div class="grid-3" id="homeRankPreview"></div>
         </div>
 
-        <!-- Fate Matters / Safe Hands -->
-        <div class="grid-2">
-          <div class="card" style="border-left:5px solid var(--gold);">
-            <h3>🌟 Yes, Fate Matters — Read It Scientifically</h3>
-            <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Your Kundli is the Driver, your Home Vastu is the Vehicle, and your Palm shows Current Status. Combine all three for real clarity.</p>
-          </div>
-          <div class="card" style="border-left:5px solid var(--green);">
-            <h3>🛡 You Are in Safe Hands</h3>
-            <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Zero-demolition Vastu corrections, personalized Lal Kitab remedies, and faith-friendly 18-point Hand Naam Jaap.</p>
-          </div>
-        </div>
-
-        <!-- Android Utility Tiles -->
         <div class="card">
-          <h2 style="font-size:1.1rem;margin-bottom:10px;">Quick Software Tools</h2>
+          <h2 style="font-size:1.06rem;margin-bottom:9px;">Quick Software Tools</h2>
           <div class="grid-4">
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('kundli'))"><span class="ti">🪔</span><strong>Kundli Report</strong><small>12-Bhava + PDF</small></button>
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('vastu'))"><span class="ti">🏛</span><strong>Vastu 16-Zone</strong><small>Radar + 32-Entry PDF</small></button>
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('palmistry'))"><span class="ti">✋</span><strong>Palmistry</strong><small>Photo + Mounts PDF</small></button>
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('numerology'))"><span class="ti">🔢</span><strong>Numerology / Lo Shu</strong><small>Grid + Mobile PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('utilities', () => drawTarotCard())"><span class="ti">🃏</span><strong>Tarot Reading</strong><small>Instant guidance card</small></button>
+            <button class="tile-btn" type="button" onclick="openTab('utilities', () => drawTarotCard())"><span class="ti">🃏</span><strong>Tarot Reading</strong><small>Instant card</small></button>
             <button class="tile-btn" type="button" onclick="openTab('utilities')"><span class="ti">📅</span><strong>Daily Panchang</strong><small>Tithi · Rahu Kaal</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('utilities')"><span class="ti">✨</span><strong>Daily Suvichar</strong><small>Morning inspiration</small></button>
+            <button class="tile-btn" type="button" onclick="openTab('masterdb', () => openMasterModal('discount'))"><span class="ti">🏷</span><strong>Discount Scheme</strong><small>Admin % &amp; 24h Clock</small></button>
             <button class="tile-btn" type="button" onclick="openTab('video', () => document.getElementById('webJaapBox').scrollIntoView({behavior:'smooth'}))"><span class="ti">🙏</span><strong>108 Hand Jaap</strong><small>18 red zooming dots</small></button>
           </div>
         </div>
 
-        <!-- Group ID & Saved Reports Cards (NO DISCOUNT!) -->
-        <div class="grid-2">
-          <div class="card" style="background:linear-gradient(135deg,#fffaf0,#fff);border-color:var(--gold);">
-            <h3>👥 Group ID &amp; Promoter Circle</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin:6px 0;">Organize family &amp; referral circles under one Group ID inside Master DB with Promoter Rank tracking.</p>
-            <button class="btn btn-sm btn-brown" type="button" onclick="openTab('masterdb', () => openMasterModal('groups'))">Open Group &amp; Promoter DB →</button>
-          </div>
-          <div class="card" style="background:linear-gradient(135deg,#f0fdf4,#fff);border-color:var(--green);">
-            <h3>📚 Saved Reports &amp; Solution Clocks</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin:6px 0;">Open printable A4 PDF reports for every client entry or inspect live ticking Solution Clocks.</p>
-            <button class="btn btn-sm btn-green" type="button" onclick="openTab('reports')">Open Saved Reports →</button>
-          </div>
-        </div>
-
-        <!-- 5 Official Solution Packages Preview -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <h2 style="font-size:1.1rem;">5 Official Solution Packages</h2>
-            <button class="btn btn-sm btn-outline" type="button" onclick="openTab('packages')">View All Details →</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+            <h2 style="font-size:1.06rem;">5 Official Solution Packages</h2>
+            <button class="btn btn-sm btn-outline" type="button" onclick="openTab('packages')">All Details →</button>
           </div>
           <div class="grid-3" id="homePackagesGrid"></div>
         </div>
       </section>
 
-      <!-- TAB 2: MASTER DB (MIRRORS Android WaitingListScreen.kt — NO DISCOUNT SCHEME) -->
+      <!-- TAB 2: RANK ACHIEVERS (EXACT GroupPromoterSystem.kt!) -->
+      <section class="tab-panel" id="panel-ranks">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="font-size:1.22rem;">🏆 Rank Achievers &amp; Promoter Referral System</h2>
+              <p style="font-size:0.82rem;color:var(--muted);">Tiers: <strong>Member (0%)</strong> · <strong>Promoter (10% · 0–10 refs)</strong> · <strong>Society Helper (20% · 11–30 refs)</strong> · <strong>Life Changer (30% · 31+ refs)</strong></p>
+            </div>
+            <button class="btn btn-sm btn-green" type="button" onclick="handleSeed100()">🔄 Re-Seed Rank Achievers (100)</button>
+          </div>
+          <div class="notice" style="margin-top:10px;font-size:0.78rem;">
+            <strong>Disclaimer:</strong> This is a complementary gift coupon and can be cancelled or stopped without prior notice. / अस्वीकरण: यह एक मानार्थ गिफ्ट कूपन है और बिना पूर्व सूचना के रद्द या बंद किया जा सकता है।
+          </div>
+        </div>
+        <div class="grid-4" id="rankKpis"></div>
+        <div id="rankAchieversList" class="entry-list"></div>
+      </section>
+
+      <!-- TAB 3: MASTER DB (ALL ANDROID COMMANDS INTERACTIVE) -->
       <section class="tab-panel" id="panel-masterdb">
-        <!-- Live Solution Clock Banner -->
         <div class="clock-banner">
           <div>
-            <div style="font-size:0.72rem;font-weight:900;color:#FFD54F;letter-spacing:0.06em;">LIVE SOLUTION CLOCK ENGINE</div>
-            <div style="font-size:1.05rem;font-weight:800;" id="clockBannerSummary">0 Active Solution Clocks Running</div>
+            <div style="font-size:0.71rem;font-weight:900;color:#FFD54F;">LIVE SOLUTION CLOCK ENGINE</div>
+            <div style="font-size:1rem;font-weight:800;" id="clockBannerSummary">0 Active Solution Clocks Running</div>
           </div>
           <div class="clock-live" id="globalClockTick">--:--:--</div>
         </div>
 
-        <!-- KPI Summary -->
+        <div id="mdbDiscountBanner"></div>
         <div class="grid-4" id="mdbKpis"></div>
 
-        <!-- Seed / Unseed + All Android Master DB Action Buttons (NO Discount Scheme!) -->
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 style="font-size:1.05rem;">Master DB Actions</h2>
-            <span id="seedStatusNote" style="font-size:0.76rem;font-weight:800;color:var(--dim);">Live Cloud + Optional 100 Seeded Local Entries</span>
+            <h2 style="font-size:1.03rem;">Master DB Commands (All Interactive)</h2>
+            <span id="seedStatusNote" style="font-size:0.75rem;font-weight:800;color:var(--dim);"></span>
           </div>
           <div class="mdb-actions" id="adminOnlyBar">
             <button class="btn btn-sm btn-brown" type="button" onclick="openEntryModal()">➕ Add Entry</button>
-            <button class="btn btn-sm btn-green" id="seed100Btn" type="button" onclick="handleSeed100()">🌱 Seed 100 Entries</button>
+            <button class="btn btn-sm btn-green" id="seed100Btn" type="button" onclick="handleSeed100()">🌱 Seed 100 Fresh</button>
             <button class="btn btn-sm btn-red hidden" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Unseed 100</button>
+            <button class="btn btn-sm btn-gold" type="button" onclick="openMasterModal('discount')">🏷 Discount Scheme &amp; Clock</button>
+            <button class="btn btn-sm btn-blue" type="button" onclick="openMasterModal('groups')">🏆 Group ID &amp; Rank Achievers</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('tickets')">🎫 Tickets Pending</button>
-            <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('joint')">💳 Joint Payment</button>
-            <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('groups')">👥 Group ID &amp; Promoter</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('joint')">💳 Joint Payment (5×₹100)</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('gifts')">🎁 Gift Bonus Tickets</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('allReports')">📄 Kundli &amp; Vastu Reports</button>
             <button class="btn btn-sm btn-gold" type="button" onclick="openMasterModal('labels24')">🏷 Create Label (A4 · 24 Tan)</button>
@@ -433,28 +299,27 @@
             <button class="btn btn-sm btn-outline" type="button" onclick="exportCsv()">📑 Export CSV</button>
           </div>
           <div class="notice hidden" id="clientModeBanner">
-            You are signed in as a Client. You see only your own submitted records &amp; charts. Sign in as <code>888healthcaresystems@gmail.com</code> for full Master DB management.
+            Client Mode: Showing only your own records &amp; charts. Owner account (<code>888healthcaresystems@gmail.com</code>) unlocks full Master DB.
           </div>
         </div>
 
-        <!-- Search + Filters -->
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <input id="mdbSearch" class="input" type="search" placeholder="Search name, phone, email, UTR, group ID, package, city..." />
+        <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+          <input id="mdbSearch" class="input" type="search" placeholder="Search name, phone, email, UTR, group ID, promoter ref, package..." />
           <div class="filter-row" id="mdbFilters">
             <button class="chip active" data-f="all" type="button">All</button>
             <button class="chip" data-f="pending" type="button">Pending</button>
             <button class="chip" data-f="paid" type="button">Payment Confirmed</button>
             <button class="chip" data-f="confirmed" type="button">Confirmed (Active Clock)</button>
             <button class="chip" data-f="expired" type="button">Completed Duration</button>
+            <button class="chip" data-f="referred" type="button">Promoter Referred</button>
           </div>
         </div>
-
         <div class="entry-list" id="mdbList"></div>
       </section>
 
-      <!-- TAB 3: REPORTS & LIVE PDF GENERATORS -->
+      <!-- TAB 4: REPORT STUDIO -->
       <section class="tab-panel" id="panel-reports">
-        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:11px;">
           <h2 style="font-size:1.15rem;">Live Printable A4 PDF Report Studio</h2>
           <div class="filter-row" id="reportTypeTabs">
             <button class="chip active" data-rt="kundli" type="button">🪔 Kundli Predictive PDF</button>
@@ -462,65 +327,44 @@
             <button class="chip" data-rt="palmistry" type="button">✋ Palmistry PDF</button>
             <button class="chip" data-rt="numerology" type="button">🔢 Numerology / Lo Shu PDF</button>
           </div>
-          <div class="form-grid" id="reportFormGrid">
-            <div class="field"><label>Full Name</label><input id="rgName" class="input" value="Aarav Sharma" /></div>
-            <div class="field"><label>Date of Birth</label><input id="rgDob" class="input" type="date" value="1992-08-15" /></div>
-            <div class="field"><label>Birth Time</label><input id="rgTime" class="input" value="08:30 AM" /></div>
-            <div class="field"><label>City / Place</label><input id="rgPlace" class="input" value="Ludhiana, Punjab" /></div>
-            <div class="field"><label>Mobile Number</label><input id="rgMobile" class="input" value="9855892912" /></div>
+          <div class="form-grid">
+            <div class="field"><label>Full Name</label><input id="rgName" class="input" value="Bhuvnesh Gupta" /></div>
+            <div class="field"><label>Date of Birth</label><input id="rgDob" class="input" type="date" value="1984-08-19" /></div>
+            <div class="field"><label>Birth Time</label><input id="rgTime" class="input" value="09:30 AM" /></div>
+            <div class="field"><label>City / Place</label><input id="rgPlace" class="input" value="Chandigarh" /></div>
+            <div class="field"><label>Mobile Number</label><input id="rgMobile" class="input" value="9876543210" /></div>
             <div class="field"><label>Gender</label><select id="rgGender" class="input"><option>Male</option><option>Female</option></select></div>
-            <div class="field"><label>Main Entry Direction</label><select id="rgEntry" class="input"><option>East (E3)</option><option>North (N3)</option><option>North-East (NE2)</option><option>South-East (SE2)</option><option>South (S4)</option><option>West (W4)</option><option>North-West (NW2)</option></select></div>
+            <div class="field"><label>Main Entry Direction</label><select id="rgEntry" class="input"><option>East (E3)</option><option>North (N3)</option><option>North-East (NE2)</option><option>South-East (SE2)</option><option>South (S4)</option><option>West (W4)</option></select></div>
             <div class="field"><label>Palm Photo (optional)</label><input id="rgPalmFile" class="input" type="file" accept="image/*" /></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="btn btn-brown" type="button" onclick="generateStudioReport()">⚡ Generate Report Preview</button>
-            <button class="btn btn-green" type="button" onclick="openModalWithPrint(lastStudioHtml, 'Astrolab△E Report')">🖨 Print / Save as A4 PDF</button>
+            <button class="btn btn-brown" type="button" onclick="generateStudioReport()">⚡ Generate &amp; Save (+1 Discount Save!)</button>
+            <button class="btn btn-green" type="button" onclick="openModalWithPrint(window.lastStudioHtml, 'Astrolab△E Report')">🖨 Print / Save as A4 PDF</button>
           </div>
         </div>
         <div id="studioReportPreview"></div>
       </section>
 
-      <!-- TAB 4: PRESENTATION VIDEO & 108 HAND JAAP -->
+      <!-- TAB 5: PRESENTATION VIDEO & 108 JAAP -->
       <section class="tab-panel" id="panel-video">
         <div id="webVideoMount"></div>
-
-        <!-- 4-Step Multi-Faith Karma Jaap Banner -->
         <div class="card" style="background:linear-gradient(135deg,#8c2d00,#5c1d00);color:#fff;border:2px solid var(--gold);">
           <h3 style="color:var(--gold-bright);">4-Step Multi-Faith Scientific Karma Burning</h3>
           <div class="grid-4" style="margin-top:8px;">
             <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>1. Awareness</strong><br/><small>Observe repeating planetary patterns.</small></div>
             <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>2. Sincere Regret</strong><br/><small>Release past friction calmly.</small></div>
-            <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>3. 108 Naam Jaap</strong><br/><small>Faith-chosen mantra on 18 hand points.</small></div>
-            <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>4. Gratitude</strong><br/><small>Seal positive vibration into your home.</small></div>
+            <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>3. 108 Naam Jaap</strong><br/><small>Faith mantra on 18 hand points.</small></div>
+            <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>4. Gratitude</strong><br/><small>Seal positive vibration at home.</small></div>
           </div>
         </div>
-
-        <!-- Natural-Hand 18-Point Zooming Jaap -->
         <div class="card" id="webJaapBox" style="border:2px solid var(--green);">
-          <h2 style="font-size:1.15rem;color:var(--green);margin-bottom:10px;">🙏 Natural-Hand 108 Naam Jaap (18 Zooming Red Dots)</h2>
+          <h2 style="font-size:1.12rem;color:var(--green);margin-bottom:9px;">🙏 Natural-Hand 108 Naam Jaap (18 Zooming Red Dots)</h2>
           <div class="jaap-wrap">
-            <div class="palm-box" id="webPalmBox">
-              <img src="images/natural-palm-jaap.jpg" alt="18-point natural hand Jaap guide" />
-              <div id="webPalmDots"></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="palm-box"><img src="images/natural-palm-jaap.jpg" alt="18-point natural hand Jaap" /><div id="webPalmDots"></div></div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
               <div class="notice ok" id="webJaapPointLbl">Point 1 / 18: Index Base</div>
-              <div class="field">
-                <label>Choose Your Faith Chant</label>
-                <select id="webJaapMantra" class="input">
-                  <option>Sita Ram · सीता राम</option>
-                  <option>Om Namah Shivaya · ॐ नमः शिवाय</option>
-                  <option>Waheguru · ਵਾਹਿਗੁਰੂ</option>
-                  <option>Radhe Radhe · राधे राधे</option>
-                  <option>SubhanAllah / Ya Rahim</option>
-                  <option>Lord Have Mercy / Peace</option>
-                </select>
-              </div>
-              <div class="kpi" style="text-align:center;">
-                <small>Current Mala Count</small>
-                <strong id="webJaapCount">0 / 108</strong>
-                <span id="webJaapMeta" style="font-size:0.78rem;color:var(--green);font-weight:800;">Cycle 1 of 3 · Left Hand · Malas: 0</span>
-              </div>
+              <div class="field"><label>Faith Chant</label><select id="webJaapMantra" class="input"><option>Sita Ram · सीता राम</option><option>Om Namah Shivaya · ॐ नमः शिवाय</option><option>Waheguru · ਵਾਹਿਗੁਰੂ</option><option>Radhe Radhe · राधे राधे</option><option>SubhanAllah / Ya Rahim</option><option>Lord Have Mercy / Peace</option></select></div>
+              <div class="kpi" style="text-align:center;"><small>Current Mala Count</small><strong id="webJaapCount">0 / 108</strong><span id="webJaapMeta" style="font-size:0.78rem;color:var(--green);font-weight:800;">Cycle 1 of 3 · Left Hand · Malas: 0</span></div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
                 <button class="btn btn-red" type="button" onclick="stepJaap()">Next Point → (+1)</button>
                 <button class="btn btn-gold" id="webJaapAutoBtn" type="button" onclick="toggleJaapAuto()">▶ Auto Guide</button>
@@ -531,72 +375,68 @@
         </div>
       </section>
 
-      <!-- TAB 5: UTILITIES (PANCHANG / SUVICHAR / TAROT / COMPASS) -->
+      <!-- TAB 6: UTILITIES -->
       <section class="tab-panel" id="panel-utilities">
         <div class="grid-2">
-          <div class="card">
-            <h2 style="font-size:1.1rem;color:var(--brown);">📅 Daily Panchang</h2>
-            <div id="panchangBox" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:0.86rem;"></div>
-          </div>
-          <div class="card" style="background:linear-gradient(135deg,#fffaf0,#fff);border-color:var(--gold);">
-            <h2 style="font-size:1.1rem;color:var(--gold);">✨ Daily Suvichar</h2>
-            <blockquote id="suvicharBox" style="margin-top:10px;font-size:1rem;font-weight:800;color:var(--espresso);"></blockquote>
-            <div id="suvicharAuthor" style="margin-top:6px;font-size:0.8rem;color:var(--muted);font-weight:700;"></div>
-          </div>
+          <div class="card"><h2 style="font-size:1.1rem;color:var(--brown);">📅 Daily Panchang</h2><div id="panchangBox" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:0.86rem;"></div></div>
+          <div class="card" style="background:linear-gradient(135deg,#fffaf0,#fff);border-color:var(--gold);"><h2 style="font-size:1.1rem;color:var(--gold);">✨ Daily Suvichar</h2><blockquote id="suvicharBox" style="margin-top:10px;font-size:1rem;font-weight:800;"></blockquote><div id="suvicharAuthor" style="margin-top:6px;font-size:0.8rem;color:var(--muted);font-weight:700;"></div></div>
         </div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <h2 style="font-size:1.1rem;">🃏 Tarot Card Guidance</h2>
             <button class="btn btn-sm btn-brown" type="button" onclick="drawTarotCard()">Draw Fresh Card</button>
           </div>
-          <div id="tarotResult" style="margin-top:10px;" class="notice">Tap "Draw Fresh Card" for daily reflection.</div>
+          <div id="tarotResult" style="margin-top:9px;" class="notice">Tap "Draw Fresh Card" for daily reflection.</div>
         </div>
       </section>
 
-      <!-- TAB 6: 5 OFFICIAL PACKAGES (EXACT SolutionPackages.kt — NO DISCOUNTS) -->
+      <!-- TAB 7: PACKAGES -->
       <section class="tab-panel" id="panel-packages">
         <div class="card">
-          <h2 style="font-size:1.25rem;">All 5 Official Solution Packages</h2>
-          <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">GPay / UPI: <strong>9855892912</strong> · <strong>888healthcaresystems@okicici</strong>. Confirming an order activates the live Solution Clock automatically.</p>
-          <div class="grid-3" id="allPackagesGrid" style="margin-top:12px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="font-size:1.22rem;">All 5 Solution Packages</h2>
+              <p style="font-size:0.84rem;color:var(--muted);">GPay / UPI: <strong>9855892912</strong> · <strong>888healthcaresystems@okicici</strong></p>
+            </div>
+            <button class="btn btn-sm btn-gold" id="pkgDiscBtn" type="button" onclick="openMasterModal('discount')">🏷 Manage Discount Scheme</button>
+          </div>
+          <div id="pkgDiscountBanner" style="margin-top:10px;"></div>
+          <div class="grid-3" id="allPackagesGrid" style="margin-top:11px;"></div>
         </div>
       </section>
 
-      <!-- TAB 7: ABOUT -->
+      <!-- TAB 8: ABOUT -->
       <section class="tab-panel" id="panel-about">
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:9px;">
           <h2>About Astrolab△E — Triangle of Life</h2>
-          <p style="font-size:0.9rem;color:var(--muted);">We unite three timeless pillars — <strong>Vedic &amp; Lal Kitab Astrology</strong>, <strong>16-Zone Scientific Vastu</strong>, and <strong>Faith-Aligned 108 Naam Jaap</strong> — inside one transparent workflow powered by live Solution Clocks and printable A4 reports.</p>
+          <p style="font-size:0.88rem;color:var(--muted);">Uniting Vedic &amp; Lal Kitab Astrology, 16-Zone Scientific Vastu, and 108 Natural-Hand Naam Jaap — synced with live Solution Clocks, Rank Achiever rewards (10%/20%/30%), Discount Clock &amp; Admin Scheme, and A4 PDF reports.</p>
           <div class="grid-2">
-            <div class="notice ok"><strong>Mission:</strong> Bring clear, practical, zero-fear cosmic and Vastu guidance to every household.</div>
-            <div class="notice"><strong>Vision:</strong> One unified platform across Android &amp; Web keeping every report, clock, and remedy crystal clear.</div>
+            <div class="notice ok"><strong>Mission:</strong> Clear, practical, zero-fear cosmic and Vastu guidance for every family.</div>
+            <div class="notice"><strong>Vision:</strong> Seamless parity between Android APK and Web Software.</div>
           </div>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- UNIVERSAL MODAL (Reports / Sub-screens / Labels / Compass / Catalogue) -->
+  <!-- UNIVERSAL MODAL -->
   <div id="universalModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="modal-hdr">
         <h3 id="modalTitle">Details</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button id="modalPrintBtn" class="btn btn-sm btn-green hidden" type="button" onclick="window.print()">🖨 Print / Save PDF</button>
           <button class="btn btn-sm btn-red" type="button" onclick="closeModal()">✕ Close</button>
         </div>
       </div>
-      <div id="modalBody"></div>
+      <div id="modalBody" style="display:flex;flex-direction:column;gap:9px;"></div>
     </div>
   </div>
 
-  <!-- ADD / EDIT MASTER DB ENTRY MODAL -->
+  <!-- ADD / EDIT ENTRY MODAL -->
   <div id="entryModal" class="modal-bg hidden">
-    <div class="modal-card" style="max-width:680px;">
-      <div class="modal-hdr">
-        <h3 id="entryModalTitle">Add Master DB Entry</h3>
-        <button class="btn btn-sm btn-red" type="button" onclick="closeEntryModal()">✕ Close</button>
-      </div>
+    <div class="modal-card" style="max-width:700px;">
+      <div class="modal-hdr"><h3 id="entryModalTitle">Add Master DB Entry</h3><button class="btn btn-sm btn-red" type="button" onclick="closeEntryModal()">✕ Close</button></div>
       <form id="entryForm" style="display:flex;flex-direction:column;gap:10px;">
         <div class="form-grid">
           <div class="field"><label>Person Name *</label><input id="efName" class="input" required /></div>
@@ -604,11 +444,13 @@
           <div class="field"><label>Phone / WhatsApp *</label><input id="efPhone" class="input" required /></div>
           <div class="field"><label>Email</label><input id="efEmail" class="input" type="email" /></div>
           <div class="field"><label>Birth Date</label><input id="efDob" class="input" type="date" value="1992-05-14" /></div>
-          <div class="field"><label>Birth Time &amp; Place</label><input id="efPlace" class="input" placeholder="08:30 AM · Ludhiana" /></div>
-          <div class="field"><label>UTR / Payment Ref</label><input id="efRef" class="input" placeholder="Optional UTR" /></div>
-          <div class="field"><label>Group ID</label><input id="efGroup" class="input" placeholder="e.g. GRP-101" /></div>
+          <div class="field"><label>Birth Place</label><input id="efPlace" class="input" placeholder="Chandigarh" /></div>
+          <div class="field"><label>UTR / Payment Ref</label><input id="efRef" class="input" /></div>
+          <div class="field"><label>Promoter Ref (e.g. PRM-...)</label><input id="efPrmRef" class="input" placeholder="SELF or PRM-..." /></div>
+          <div class="field"><label>Group ID (optional)</label><input id="efGroup" class="input" /></div>
+          <div class="field"><label>Repeat Testimony (optional)</label><input id="efTestimony" class="input" /></div>
         </div>
-        <div class="field"><label>Concerns Summary</label><textarea id="efConcerns" class="input"></textarea></div>
+        <div class="field"><label>Concerns</label><textarea id="efConcerns" class="input"></textarea></div>
         <div class="field"><label>Notes</label><textarea id="efNotes" class="input"></textarea></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button class="btn btn-outline" type="button" onclick="closeEntryModal()">Cancel</button>
@@ -622,521 +464,509 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
-      getRedirectResult, onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc,
-      query, where, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const D = window.AstrolabeData;
-    const R = window.AstrolabeReports;
-    const V = window.AstrolabeVideo;
-
+    const D = window.AstrolabeData, R = window.AstrolabeReports, V = window.AstrolabeVideo;
     const PARENT_ADMIN_EMAIL = D.OWNER_EMAIL;
     const FIRESTORE_DB_ID = "ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f";
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
-      authDomain: "gen-lang-client-0521164729.firebaseapp.com",
-      projectId: "gen-lang-client-0521164729",
-      storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
-      messagingSenderId: "982144797901"
-    };
+    const app = initializeApp({ apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc", authDomain: "gen-lang-client-0521164729.firebaseapp.com", projectId: "gen-lang-client-0521164729", storageBucket: "gen-lang-client-0521164729.firebasestorage.app", messagingSenderId: "982144797901" });
+    const auth = getAuth(app), db = getFirestore(app, FIRESTORE_DB_ID);
+    const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove("show"), 2600); };
-
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove("show"), 2700); };
     if (location.protocol === "file:") $("fileProtoNotice").classList.remove("hidden");
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getFirestore(app, FIRESTORE_DB_ID);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    let currentUser = null;
-    let isAdmin = false;
-    let cloudEntries = [];
-    let cloudCharts = [];
-    let cloudUpi = [];
-    let seededBundle = D.loadSeededData();
-    let unsubList = [];
-    let mdbFilter = "all";
-    let editingEntry = null;
-    let reportType = "kundli";
-    let palmPhotoDataUrl = "";
+    let currentUser = null, isAdmin = false, cloudEntries = [], cloudCharts = [], cloudUpi = [];
+    let appState = D.loadAppState() || D.seed100FreshEntries();
+    let unsubList = [], mdbFilter = "all", ticketFilter = "pending", editingEntry = null;
+    let reportType = "kundli", palmPhotoDataUrl = "", compassListener = null, compassOffset = 0, compassTimer = null, compassSecs = 60;
+    let smoothSin = 0, smoothCos = 1;
     window.lastStudioHtml = "";
-    let compassListener = null;
 
-    function allEntries() {
-      const seeded = (isAdmin && seededBundle && seededBundle.entries) ? seededBundle.entries : [];
-      return [...cloudEntries, ...seeded];
+    function getActiveDiscountPct() {
+      const cfg = appState?.discountConfig;
+      if (cfg && D.computeDiscountConfigActive(cfg)) return Number(cfg.discountPercent) || 50;
+      const clk = D.evaluateDiscountClock(appState?.discountClockState);
+      if (clk.eligible) return 50;
+      return 0;
     }
-    function allUpi() {
-      const seeded = (isAdmin && seededBundle && seededBundle.upiRecords) ? seededBundle.upiRecords : [];
-      return [...cloudUpi, ...seeded];
-    }
-    function allCharts() {
-      const seeded = (isAdmin && seededBundle && seededBundle.sharedCharts) ? seededBundle.sharedCharts : [];
-      return [...cloudCharts, ...seeded];
-    }
+    window.AstrolabeGetActiveDiscountPct = getActiveDiscountPct;
+
+    function persist() { D.saveAppState(appState); }
+    const allEntries = () => [...cloudEntries, ...((isAdmin && appState?.entries) ? appState.entries : [])];
+    const allUpi = () => [...cloudUpi, ...((isAdmin && appState?.upiRecords) ? appState.upiRecords : [])];
+    const allCharts = () => [...cloudCharts, ...((isAdmin && appState?.sharedCharts) ? appState.sharedCharts : [])];
 
     // ---- Auth ----
     $("googleSignInBtn").onclick = async () => {
       $("authError").classList.add("hidden");
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
+      try { await signInWithPopup(auth, provider); }
+      catch (err) {
         if (err && (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user")) {
           try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }
         }
-        $("authError").textContent = "Sign-in failed: " + (err.message || err.code || "Unknown error");
+        $("authError").textContent = "Sign-in failed: " + (err.message || err.code);
         $("authError").classList.remove("hidden");
       }
     };
-    $("signOutBtn").onclick = async () => {
-      unsubList.forEach((u) => { try { u(); } catch (_) {} });
-      unsubList = [];
-      await signOut(auth);
-    };
+    $("signOutBtn").onclick = async () => { unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = []; await signOut(auth); };
     getRedirectResult(auth).catch(() => {});
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      unsubList.forEach((u) => { try { u(); } catch (_) {} });
-      unsubList = [];
+      unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = [];
       if (!user) {
-        $("authGate").classList.remove("hidden");
-        $("appWorkspace").classList.add("hidden");
-        $("signOutBtn").classList.add("hidden");
-        $("rolePill").classList.add("hidden");
-        $("seedPill").classList.add("hidden");
+        $("authGate").classList.remove("hidden"); $("appWorkspace").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden"); $("rolePill").classList.add("hidden"); $("seedPill").classList.add("hidden"); $("discHeaderPill").classList.add("hidden");
         return;
       }
       isAdmin = Boolean(user.emailVerified && user.email && user.email.toLowerCase() === PARENT_ADMIN_EMAIL);
-      $("authGate").classList.add("hidden");
-      $("appWorkspace").classList.remove("hidden");
-      $("signOutBtn").classList.remove("hidden");
-      const rp = $("rolePill");
-      rp.classList.remove("hidden", "admin", "client");
-      rp.classList.add(isAdmin ? "admin" : "client");
+      $("authGate").classList.add("hidden"); $("appWorkspace").classList.remove("hidden"); $("signOutBtn").classList.remove("hidden");
+      const rp = $("rolePill"); rp.classList.remove("hidden", "admin", "client"); rp.classList.add(isAdmin ? "admin" : "client");
       rp.textContent = isAdmin ? `Owner: ${user.email}` : `Client: ${user.email}`;
-
       $("adminOnlyBar").classList.toggle("hidden", !isAdmin);
       $("clientModeBanner").classList.toggle("hidden", isAdmin);
-
+      $("pkgDiscBtn").classList.toggle("hidden", !isAdmin);
       subscribeCloud();
-      renderSeedState();
-      renderPackages();
-      renderUtilities();
-      renderMasterDb();
+      renderAll();
       if (!window._webVideo) window._webVideo = V.mountPresentationPlayer("webVideoMount", { defaultLang: "hi" });
       renderJaap();
-      generateStudioReport();
+      generateStudioReport(true);
     });
 
     function subscribeCloud() {
-      const mRef = collection(db, "master_db");
-      const mQ = isAdmin ? mRef : query(mRef, where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(mQ, (snap) => {
-        cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
-        renderMasterDb();
-      }, (err) => toast("Master DB sync notice: " + (err.code || err.message))));
-
-      const cRef = collection(db, "shared_charts");
-      const cQ = isAdmin ? cRef : query(cRef, where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(cQ, (snap) => {
-        cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
-      }, () => {}));
-
-      if (isAdmin) {
-        unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => {
-          cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
-        }, () => {}));
-      }
+      const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
+      unsubList.push(onSnapshot(mQ, (snap) => { cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); renderMasterDb(); renderRanks(); }, () => {}));
+      const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
+      unsubList.push(onSnapshot(cQ, (snap) => { cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, () => {}));
+      if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => { cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, () => {}));
     }
 
-    // ---- Navigation ----
+    function renderAll() {
+      renderSeedState();
+      renderDiscountBanners();
+      renderPackages();
+      renderRanks();
+      renderMasterDb();
+      renderUtilities();
+    }
+
     window.openTab = (tabId, cb) => {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tabId}`));
       if (cb) setTimeout(cb, 30);
     };
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.onclick = () => openTab(b.dataset.tab);
-    });
+    document.querySelectorAll(".tab-btn").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
 
-    // ---- Packages (EXACT SolutionPackages.kt — NO DISCOUNTS) ----
+    // ---- Discount Scheme & 24h Clock Banners ----
+    function renderDiscountBanners() {
+      const pct = getActiveDiscountPct();
+      const cfg = appState?.discountConfig || {};
+      const clk = D.evaluateDiscountClock(appState?.discountClockState);
+      const pill = $("discHeaderPill");
+      pill.classList.toggle("hidden", pct <= 0);
+      pill.textContent = pct > 0 ? `${pct}% OFF Active` : "";
+      const html = pct > 0
+        ? `<div class="disc-banner"><div><strong>🏷 DISCOUNT SCHEME ACTIVE: ${pct}% OFF</strong><br/><span style="font-size:0.78rem;">${esc(cfg.isActive ? `Admin Scheme · Window active until ${new Date(cfg.toDateMillis).toLocaleDateString("en-IN")}` : clk.label)}</span></div><div class="clock-live" data-disc-clock="1">${D.formatCountdown(Date.now() + clk.remMs).hms}</div></div>`
+        : `<div class="notice" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span><strong>⏱ 24h Discount Clock:</strong> ${esc(clk.label)} (${clk.savedCount}/5 saves)</span>${isAdmin ? `<button class="btn btn-xs btn-gold" type="button" onclick="openMasterModal('discount')">Activate Admin Scheme</button>` : ""}</div>`;
+      $("homeDiscountBanner").innerHTML = html;
+      $("mdbDiscountBanner").innerHTML = html;
+      $("pkgDiscountBanner").innerHTML = html;
+    }
+
+    // ---- Packages (Applies live Discount Scheme when active!) ----
     function renderPackages() {
-      const html = D.SOLUTION_PACKAGES.map((p, idx) => `
-        <div class="pkg-card ${idx === 2 ? "featured" : ""}">
+      const pct = getActiveDiscountPct();
+      const html = D.SOLUTION_PACKAGES.map((p, idx) => {
+        const finalAmt = pct > 0 ? D.discountPrice(p.price, pct) : p.price;
+        const priceHtml = pct > 0 ? `<span class="pkg-strike">${esc(p.priceLabel)}</span><span class="pkg-price" style="color:var(--green);">Rs ${finalAmt}</span>` : `<div class="pkg-price">${esc(p.priceLabel)}</div>`;
+        return `<div class="pkg-card ${idx === 2 ? "featured" : ""}">
           <div>
-            <span class="badge ${idx === 2 ? "b-yellow" : "b-brown"}">${p.durationDays}-Day Solution Clock</span>
-            <h3 style="margin-top:6px;font-size:1rem;">${esc(p.title)}</h3>
-            <div class="pkg-price">${esc(p.priceLabel)}</div>
-            <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">${esc(p.tagline)}</p>
+            <span class="badge ${pct > 0 ? "b-green" : (idx === 2 ? "b-yellow" : "b-brown")}">${p.durationDays}d Clock${pct > 0 ? ` · ${pct}% OFF` : ""}</span>
+            <h3 style="margin-top:5px;font-size:0.98rem;">${esc(p.title)}</h3>
+            ${priceHtml}
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:3px;">${esc(p.tagline)}</p>
           </div>
           <button class="btn btn-sm ${idx === 2 ? "btn-gold" : "btn-brown"}" style="margin-top:8px;" type="button" onclick="openEntryModal(null,'${p.id}')">Select &amp; Save Entry</button>
-        </div>`).join("");
+        </div>`;
+      }).join("");
       $("homePackagesGrid").innerHTML = html;
       $("allPackagesGrid").innerHTML = html;
-      $("efPkg").innerHTML = D.SOLUTION_PACKAGES.map((p) => `<option value="${p.id}">${esc(p.title)} — ${esc(p.priceLabel)} (${p.durationDays}d)</option>`).join("");
-    }
-
-    // ---- Seed / Unseed 100 Fresh Entries ----
-    function renderSeedState() {
-      const hasSeed = Boolean(isAdmin && seededBundle && seededBundle.entries && seededBundle.entries.length);
-      $("seedPill").classList.toggle("hidden", !hasSeed);
-      $("seedPill").textContent = hasSeed ? `${seededBundle.entries.length} Seeded` : "";
-      $("unseed100Btn").classList.toggle("hidden", !hasSeed);
-      $("seed100Btn").textContent = hasSeed ? "🔄 Re-Seed 100 Entries" : "🌱 Seed 100 Entries";
-      $("seedStatusNote").textContent = hasSeed
-        ? `Showing ${cloudEntries.length} Cloud + ${seededBundle.entries.length} Seeded Entries (4 PDFs each)`
-        : `Showing ${cloudEntries.length} Live Cloud Entries`;
-    }
-
-    window.handleSeed100 = () => {
-      if (!isAdmin) return toast("Owner access required.");
-      seededBundle = D.seed100FreshEntries();
-      renderSeedState();
-      renderMasterDb();
-      toast("✓ Seeded 100 fresh entries with full Kundli, Vastu, Palmistry & Lo Shu reports!");
-    };
-
-    window.handleUnseed100 = () => {
-      if (!isAdmin) return;
-      D.clearSeededData();
-      seededBundle = null;
-      renderSeedState();
-      renderMasterDb();
-      toast("🧹 Cleared all 100 seeded entries. Live cloud records preserved.");
-    };
-
-    // ---- Master DB Filters & Rendering ----
-    $("mdbSearch").oninput = () => renderMasterDb();
-    document.querySelectorAll("#mdbFilters .chip").forEach((c) => {
-      c.onclick = () => {
-        document.querySelectorAll("#mdbFilters .chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active");
-        mdbFilter = c.dataset.f;
-        renderMasterDb();
-      };
-    });
-
-    function entryStatus(e, now) {
-      if (e.confirmed && e.confirmedAtMillis) {
-        const endMs = e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS;
-        return endMs <= now ? "expired" : "confirmed";
-      }
-      if (e.paymentConfirmed) return "paid";
-      return "pending";
-    }
-
-    function renderMasterDb() {
-      const now = Date.now();
-      const list = allEntries();
-      const q = ($("mdbSearch").value || "").trim().toLowerCase();
-
-      const counts = { all: list.length, pending: 0, paid: 0, confirmed: 0, expired: 0 };
-      list.forEach((e) => { counts[entryStatus(e, now)]++; });
-
-      $("clockBannerSummary").textContent = `${counts.confirmed} Active Solution Clocks Running · ${counts.expired} Completed Duration`;
-      $("mdbKpis").innerHTML = `
-        <div class="kpi"><small>Total Entries</small><strong>${counts.all}</strong></div>
-        <div class="kpi"><small>Pending Payment</small><strong style="color:var(--red);">${counts.pending}</strong></div>
-        <div class="kpi"><small>Payment Confirmed</small><strong style="color:var(--orange);">${counts.paid}</strong></div>
-        <div class="kpi"><small>Active Clocks</small><strong style="color:var(--green);">${counts.confirmed}</strong></div>
-      `;
-
-      const filtered = list.filter((e) => {
-        if (mdbFilter !== "all" && entryStatus(e, now) !== mdbFilter) return false;
-        if (!q) return true;
-        return [e.personName, e.phoneNumber, e.emailAddress, e.paymentReference, e.groupId, e.packageTitle, e.birthDetails, e.id]
-          .some((v) => String(v || "").toLowerCase().includes(q));
-      });
-
-      const shown = filtered.slice(0, 120);
-      if (!shown.length) {
-        $("mdbList").innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No matching entries. ${isAdmin ? 'Tap <strong>Seed 100 Entries</strong> or <strong>+ Add Entry</strong>.' : ''}</div>`;
-        return;
-      }
-
-      $("mdbList").innerHTML = shown.map((e) => {
-        const st = entryStatus(e, now);
-        const endMs = e.confirmedAtMillis ? (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) : 0;
-        const badgeHtml = st === "confirmed" ? `<span class="badge b-green">CONFIRMED · CLOCK ACTIVE</span>`
-          : st === "expired" ? `<span class="badge b-orange">DURATION COMPLETED</span>`
-          : st === "paid" ? `<span class="badge b-yellow">PAYMENT CONFIRMED</span>`
-          : `<span class="badge b-red">PENDING</span>`;
-        const clockHtml = (st === "confirmed" || st === "expired")
-          ? `<span class="clock-chip ${st === "expired" ? "exp" : ""}" data-clock-end="${endMs}">${D.formatCountdown(endMs, now).text}</span>`
-          : "";
-        const srcTag = e.seeded ? `<span class="badge b-brown">SEEDED</span>` : `<span class="badge b-green">CLOUD</span>`;
-        const idEnc = encodeURIComponent(e.id);
-        return `<div class="entry-card ${st}">
-          <div class="entry-top">
-            <div>
-              <strong>${esc(e.personName)}</strong> ${srcTag} ${e.groupId ? `<span class="badge b-brown">${esc(e.groupId)}</span>` : ""}
-              <div style="font-size:0.78rem;color:var(--muted);">${esc(e.packageTitle)} · <strong>${esc(e.priceLabel)}</strong> (${esc(e.durationDays)}d)</div>
-              <div style="font-size:0.75rem;color:var(--dim);">📞 ${esc(e.phoneNumber)} · ✉ ${esc(e.emailAddress || "—")} · ${esc(e.birthDetails || "")}</div>
-              ${e.paymentReference ? `<div style="font-size:0.74rem;color:var(--brown);">UTR: <strong>${esc(e.paymentReference)}</strong></div>` : ""}
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              ${badgeHtml}
-              ${clockHtml}
-            </div>
-          </div>
-          <div class="entry-btns">
-            ${isAdmin && !e.paymentConfirmed ? `<button class="btn btn-xs btn-gold" type="button" onclick="markPaid('${idEnc}')">💰 Mark Paid</button>` : ""}
-            ${isAdmin && !e.confirmed ? `<button class="btn btn-xs btn-green" type="button" onclick="confirmOrder('${idEnc}')">⏰ Confirm Order (Start Clock)</button>` : ""}
-            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${idEnc}','kundli')">🪔 Kundli PDF</button>
-            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${idEnc}','vastu')">🏛 Vastu PDF</button>
-            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${idEnc}','palmistry')">✋ Palm PDF</button>
-            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${idEnc}','numerology')">🔢 Lo Shu PDF</button>
-            ${e.phoneNumber ? `<a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, Astrolab△E update for ${e.packageTitle}.`)}">WA</a>` : ""}
-            ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${idEnc}')">☁ Sync</button>` : ""}
-            ${isAdmin ? `<button class="btn btn-xs btn-outline" type="button" onclick="editEntry('${idEnc}')">Edit</button>` : ""}
-            ${isAdmin ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteEntry('${idEnc}')">Del</button>` : ""}
-          </div>
-        </div>`;
+      $("efPkg").innerHTML = D.SOLUTION_PACKAGES.map((p) => {
+        const finalAmt = pct > 0 ? D.discountPrice(p.price, pct) : p.price;
+        return `<option value="${p.id}">${esc(p.title)} — Rs ${finalAmt} (${p.durationDays}d)</option>`;
       }).join("");
     }
 
-    // Live 1-second Solution Clock ticker
+    // ---- Rank Achievers (Exact GroupPromoterSystem.kt!) ----
+    function renderRanks() {
+      const summaries = D.computeAllGroupSummaries(allEntries());
+      const achievers = summaries.filter((s) => s.isQualified);
+      const lifeCount = achievers.filter((s) => s.rank.code === "LIFE_CHANGER").length;
+      const helperCount = achievers.filter((s) => s.rank.code === "SOCIETY_HELPER").length;
+      const prmCount = achievers.filter((s) => s.rank.code === "PROMOTER").length;
+
+      $("rankKpis").innerHTML = `
+        <div class="kpi"><small>Life Changers (30%)</small><strong style="color:var(--green);">${lifeCount}</strong></div>
+        <div class="kpi"><small>Society Helpers (20%)</small><strong style="color:var(--gold);">${helperCount}</strong></div>
+        <div class="kpi"><small>Promoters (10%)</small><strong style="color:var(--blue);">${prmCount}</strong></div>
+        <div class="kpi"><small>Total Bonus Earned</small><strong>₹${achievers.reduce((a, s) => a + s.totalEarned, 0).toLocaleString("en-IN")}</strong></div>
+      `;
+
+      const top3 = achievers.slice(0, 3);
+      $("homeRankPreview").innerHTML = top3.length ? top3.map((s) => {
+        const cls = s.rank.code === "LIFE_CHANGER" ? "life" : (s.rank.code === "SOCIETY_HELPER" ? "helper" : "promoter");
+        return `<div class="rank-card ${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>${esc(s.selfName)}</strong><span class="badge" style="background:${s.rank.color};color:#fff;">${esc(s.rank.titleEn)} · ${s.rank.pct}%</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">${esc(s.promoterId)} · ${esc(s.groupId)}</div>
+          <div style="font-size:0.8rem;font-weight:800;">${s.qualifiedRefCount} Qualified 3M+ Refs · Bonus: <span style="color:var(--green);">₹${s.totalEarned.toLocaleString("en-IN")}</span></div>
+        </div>`;
+      }).join("") : `<div class="notice">Seed 100 fresh entries to load Bhuvnesh Gupta (30%), Rajesh Malhotra (20%), and Anita Kapoor (10%).</div>`;
+
+      $("rankAchieversList").innerHTML = achievers.length ? achievers.map((s) => {
+        const cls = s.rank.code === "LIFE_CHANGER" ? "life" : (s.rank.code === "SOCIETY_HELPER" ? "helper" : "promoter");
+        const link = s.referenceLink || "";
+        return `<div class="rank-card ${cls}">
+          <div class="entry-top">
+            <div>
+              <strong style="font-size:1.05rem;">${esc(s.selfName)}</strong>
+              <span class="badge" style="background:${s.rank.color};color:#fff;margin-left:6px;">${esc(s.rank.titleEn)} (${esc(s.rank.titleHi)}) · ${s.rank.pct}%</span>
+              ${s.family5.isQualified ? `<span class="badge b-yellow" style="margin-left:4px;">★ Family 5×3M+/24h Unlocked</span>` : ""}
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Group ID: <strong>${esc(s.groupId)}</strong> · Promoter ID: <strong>${esc(s.promoterId)}</strong> · ${esc(s.email)}</div>
+              <div style="font-size:0.8rem;margin-top:2px;">Own/Family Packs: <strong>${s.purchasedCount}</strong> · Qualified 3M+ Refs: <strong>${s.qualifiedRefCount}</strong> · Earned: <strong style="color:var(--green);">₹${s.totalEarned.toLocaleString("en-IN")}</strong> · Pending: ₹${s.pendingBonus.toLocaleString("en-IN")}</div>
+              ${s.repeats.length ? `<div style="font-size:0.76rem;color:var(--brown);margin-top:3px;">🔁 Repeat Cycle ${s.repeats[0].cycle}: "${esc(s.repeats[0].testimony || "Completed repeat")}"</div>` : ""}
+            </div>
+            <div class="entry-btns">
+              <button class="btn btn-xs btn-blue" type="button" onclick="copyText('${esc(link)}')">🔗 Copy Referral Link</button>
+              <button class="btn btn-xs btn-outline" type="button" onclick="viewPromoterLedger('${esc(s.groupId)}')">📋 Coupons (${s.referralRecords.length})</button>
+              ${s.family5.isQualified ? `<button class="btn btn-xs btn-gold" type="button" onclick="viewFamilyPackReports('${esc(s.groupId)}')">★ Family 5× Reports</button>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("") : `<div class="notice">No qualified rank achievers yet. Click "Re-Seed Rank Achievers (100)".</div>`;
+    }
+
+    window.copyText = async (txt) => {
+      try { await navigator.clipboard.writeText(txt); toast("📋 Referral link copied!"); }
+      catch (_) { toast(txt); }
+    };
+
+    window.viewPromoterLedger = (gid) => {
+      const s = D.computeAllGroupSummaries(allEntries()).find((x) => x.groupId === gid); if (!s) return;
+      const html = `<div class="notice ok"><strong>${esc(s.selfName)}</strong> · ${esc(s.rank.titleEn)} (${s.rank.pct}%) · ${esc(s.promoterId)}<br/>Referral Link: <code>${esc(s.referenceLink)}</code></div>
+        <div class="notice" style="font-size:0.74rem;">${esc(D.DISCLAIMER_EN)}<br/>${esc(D.DISCLAIMER_HI)}</div>
+        ${s.referralRecords.map((r) => `<div class="entry-card ${r.isConfirmed && r.isEligible ? "confirmed" : (r.isEligible ? "paid" : "pending")}">
+          <div class="entry-top"><div><strong>#${r.seq || "—"} ${esc(r.refereeName)}</strong> · ${esc(r.packageTitle)} (₹${r.priceInr})<br/><small>Coupon: <code>${esc(r.coupon)}</code> · Commission: ${r.pct}% = <strong>₹${r.bonusInr}</strong></small></div><span class="badge ${r.isEligible && r.isConfirmed ? "b-green" : "b-red"}">${esc(r.status)}</span></div>
+        </div>`).join("")}`;
+      $("modalTitle").textContent = `${s.selfName} — Referral & Coupon Ledger`;
+      $("modalBody").innerHTML = html;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    window.viewFamilyPackReports = (gid) => {
+      const s = D.computeAllGroupSummaries(allEntries()).find((x) => x.groupId === gid); if (!s) return;
+      const names = s.family5.qualifying.map((e, i) => `<li><strong>${i + 1}. ${esc(e.personName)}</strong> — ${esc(e.packageTitle)} (${esc(e.priceLabel)})</li>`).join("");
+      const html = `<div class="rg-doc">
+        <div class="rg-hdr"><div><div class="rg-brand">ASTROLAB△E · FAMILY PACKAGE (5× 3M+ / 24h)</div><h2>Combined Family Kundli, Vastu &amp; Bonus Palmistry</h2></div><div><strong>${esc(s.groupId)}</strong><br/>${esc(s.promoterId)}</div></div>
+        <div class="rg-box"><h4>5 Qualifying Family Packages (Unlocked!)</h4><ol class="rg-list">${names}</ol></div>
+        <div class="rg-box"><h4>Combined Family Remedies</h4><ul class="rg-list">
+          <li>Lal Kitab: Donate yellow sweets/chana dal Thursday; mustard oil diya facing West Saturday.</li>
+          <li>Vastu 16-Zone: Rock salt bowl in defect corners &amp; Brass Swastika at Main Entry.</li>
+          <li>Bonus Palmistry: Guru mount focus &amp; saffron tilak Thursday; copper vessel morning water.</li>
+        </ul></div>
+      </div>`;
+      openModalWithPrint(html, `Family 5×3M+ Reports — ${s.groupId}`);
+    };
+
+    // ---- Seed / Unseed 100 ----
+    function renderSeedState() {
+      const n = (isAdmin && appState?.entries) ? appState.entries.length : 0;
+      $("seedPill").classList.toggle("hidden", n <= 0);
+      $("seedPill").textContent = n > 0 ? `${n} Seeded` : "";
+      $("unseed100Btn").classList.toggle("hidden", n <= 0);
+      $("seed100Btn").textContent = n > 0 ? "🔄 Re-Seed 100 Fresh" : "🌱 Seed 100 Fresh";
+      $("seedStatusNote").textContent = `${cloudEntries.length} Cloud + ${n} Seeded (Bhuvnesh 30%, Rajesh 20%, Anita 10%)`;
+    }
+    window.handleSeed100 = () => {
+      if (!isAdmin) return toast("Owner access required.");
+      appState = D.seed100FreshEntries();
+      renderAll();
+      toast("✓ Fresh 100 entries seeded with Rank Achievers, Tickets, Gift Coupons & 4 PDFs each!");
+    };
+    window.handleUnseed100 = () => {
+      if (!isAdmin) return;
+      appState = D.clearSeededEntriesOnly();
+      renderAll();
+      toast("🧹 Cleared seeded entries. Cloud data preserved.");
+    };
+
+    // ---- Master DB List ----
+    $("mdbSearch").oninput = () => renderMasterDb();
+    document.querySelectorAll("#mdbFilters .chip").forEach((c) => {
+      c.onclick = () => { document.querySelectorAll("#mdbFilters .chip").forEach((x) => x.classList.remove("active")); c.classList.add("active"); mdbFilter = c.dataset.f; renderMasterDb(); };
+    });
+    function entryStatus(e, now) {
+      if (e.confirmed && e.confirmedAtMillis) return (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) <= now ? "expired" : "confirmed";
+      return e.paymentConfirmed ? "paid" : "pending";
+    }
+    function renderMasterDb() {
+      const now = Date.now(), list = allEntries(), q = ($("mdbSearch").value || "").trim().toLowerCase();
+      const counts = { all: list.length, pending: 0, paid: 0, confirmed: 0, expired: 0 };
+      list.forEach((e) => counts[entryStatus(e, now)]++);
+      $("clockBannerSummary").textContent = `${counts.confirmed} Active Solution Clocks · ${counts.expired} Completed Duration`;
+      $("mdbKpis").innerHTML = `
+        <div class="kpi"><small>Total Entries</small><strong>${counts.all}</strong></div>
+        <div class="kpi"><small>Pending Pay</small><strong style="color:var(--red);">${counts.pending}</strong></div>
+        <div class="kpi"><small>Paid / Waiting</small><strong style="color:var(--orange);">${counts.paid}</strong></div>
+        <div class="kpi"><small>Active Clocks</small><strong style="color:var(--green);">${counts.confirmed}</strong></div>`;
+      const filtered = list.filter((e) => {
+        const st = entryStatus(e, now);
+        if (mdbFilter === "referred" && (!e.promoterRef || e.promoterRef === "SELF")) return false;
+        else if (mdbFilter !== "all" && mdbFilter !== "referred" && st !== mdbFilter) return false;
+        if (!q) return true;
+        return [e.personName, e.phoneNumber, e.emailAddress, e.paymentReference, e.groupId, e.promoterRef, e.packageTitle, e.id].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+      $("mdbList").innerHTML = filtered.slice(0, 120).map((e) => {
+        const st = entryStatus(e, now), endMs = e.confirmedAtMillis ? (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) : 0;
+        const enc = encodeURIComponent(e.id);
+        return `<div class="entry-card ${st}">
+          <div class="entry-top">
+            <div>
+              <strong>${esc(e.personName)}</strong>
+              <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : "CLOUD"}</span>
+              ${e.groupId ? `<span class="badge b-blue">${esc(e.groupId)}</span>` : ""}
+              ${e.promoterRef && e.promoterRef !== "SELF" ? `<span class="badge b-yellow">Ref: ${esc(e.promoterRef)}</span>` : ""}
+              ${e.reportsStopped ? `<span class="badge b-red">STOPPED</span>` : ""}
+              <div style="font-size:0.78rem;color:var(--muted);">${esc(e.packageTitle)} · <strong>${esc(e.priceLabel)}</strong> (${esc(e.durationDays)}d)</div>
+              <div style="font-size:0.74rem;color:var(--dim);">📞 ${esc(e.phoneNumber)} · ✉ ${esc(e.emailAddress || "—")} · ${esc(e.birthDetails || "")}</div>
+              ${e.paymentReference ? `<div style="font-size:0.73rem;color:var(--brown);">UTR: <strong>${esc(e.paymentReference)}</strong></div>` : ""}
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <span class="badge ${st==="confirmed"?"b-green":st==="expired"?"b-orange":st==="paid"?"b-yellow":"b-red"}">${st.toUpperCase()}</span>
+              ${(st==="confirmed"||st==="expired")?`<span class="clock-chip ${st==="expired"?"exp":""}" data-clock-end="${endMs}">${D.formatCountdown(endMs,now).text}</span>`:""}
+            </div>
+          </div>
+          <div class="entry-btns">
+            ${isAdmin ? (e.paymentConfirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="togglePaid('${enc}',false)">↩ Unpay</button>` : `<button class="btn btn-xs btn-gold" type="button" onclick="togglePaid('${enc}',true)">💰 Mark Paid</button>`) : ""}
+            ${isAdmin ? (e.confirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="toggleConfirm('${enc}',false)">⏸ Unconfirm</button>` : `<button class="btn btn-xs btn-green" type="button" onclick="toggleConfirm('${enc}',true)">⏰ Confirm (Start Clock)</button>`) : ""}
+            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','kundli')">🪔 Kundli</button>
+            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','vastu')">🏛 Vastu</button>
+            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','palmistry')">✋ Palm</button>
+            <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','numerology')">🔢 Lo Shu</button>
+            ${e.phoneNumber ? `<a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, Astrolab△E update for ${e.packageTitle}.`)}">WA</a>` : ""}
+            ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
+            ${isAdmin ? `<button class="btn btn-xs btn-outline" type="button" onclick="editEntry('${enc}')">Edit</button>` : ""}
+            ${isAdmin ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteEntry('${enc}')">Del</button>` : ""}
+          </div>
+        </div>`;
+      }).join("") || `<div class="card" style="text-align:center;">No matching entries.</div>`;
+    }
+
+    // Live 1-second ticker for ALL Solution Clocks + Discount Clock!
     setInterval(() => {
       const now = Date.now();
-      const g = $("globalClockTick");
-      if (g) g.textContent = new Date(now).toLocaleTimeString("en-IN", { hour12: false });
+      const g = $("globalClockTick"); if (g) g.textContent = new Date(now).toLocaleTimeString("en-IN", { hour12: false });
       document.querySelectorAll("[data-clock-end]").forEach((el) => {
-        const endMs = Number(el.dataset.clockEnd);
-        const info = D.formatCountdown(endMs, now);
+        const info = D.formatCountdown(Number(el.dataset.clockEnd), now);
         el.textContent = info.expired ? `EXPIRED · -${info.text}` : info.text;
         el.classList.toggle("exp", info.expired);
       });
+      const clk = D.evaluateDiscountClock(appState?.discountClockState, now);
+      document.querySelectorAll("[data-disc-clock]").forEach((el) => { el.textContent = D.formatCountdown(now + clk.remMs, now).hms; });
     }, 1000);
 
-    function findEntry(idEnc) {
-      const id = decodeURIComponent(idEnc);
-      return allEntries().find((x) => x.id === id);
-    }
-
-    window.markPaid = async (idEnc) => {
-      const e = findEntry(idEnc); if (!e) return;
-      const ts = Date.now();
-      if (e.cloud) {
-        await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: true, paymentConfirmedAtMillis: ts, updatedAt: serverTimestamp() });
-      } else {
-        e.paymentConfirmed = true; e.paymentConfirmedAtMillis = ts; D.saveSeededData(seededBundle); renderMasterDb();
-      }
-      toast("💰 Payment marked confirmed.");
+    const findEntry = (idEnc) => allEntries().find((x) => x.id === decodeURIComponent(idEnc));
+    window.togglePaid = async (enc, val) => {
+      const e = findEntry(enc); if (!e) return;
+      const ts = val ? Date.now() : 0;
+      if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val, paymentConfirmedAtMillis: ts, updatedAt: serverTimestamp() });
+      else { e.paymentConfirmed = val; e.paymentConfirmedAtMillis = ts; if (!val) { e.confirmed = false; e.confirmedAtMillis = 0; } persist(); renderAll(); }
+      toast(val ? "💰 Marked Paid." : "Marked Unpaid.");
     };
-
-    window.confirmOrder = async (idEnc) => {
-      const e = findEntry(idEnc); if (!e) return;
-      const ts = Date.now();
-      if (e.cloud) {
-        await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: true, confirmed: true, confirmedAtMillis: ts, paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || ts, updatedAt: serverTimestamp() });
-      } else {
-        e.paymentConfirmed = true; e.confirmed = true; e.confirmedAtMillis = ts; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts;
-        D.saveSeededData(seededBundle); renderMasterDb();
-      }
-      toast(`⏰ Order confirmed! ${e.durationDays}-day Solution Clock started.`);
+    window.toggleConfirm = async (enc, val) => {
+      const e = findEntry(enc); if (!e) return;
+      const ts = val ? Date.now() : 0;
+      if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val || e.paymentConfirmed, confirmed: val, confirmedAtMillis: ts, paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || ts, updatedAt: serverTimestamp() });
+      else { if (val) { e.paymentConfirmed = true; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts; } e.confirmed = val; e.confirmedAtMillis = ts; persist(); renderAll(); }
+      toast(val ? `⏰ Confirmed! ${e.durationDays}-day Solution Clock started.` : "Order unconfirmed.");
     };
-
-    window.deleteEntry = async (idEnc) => {
-      const e = findEntry(idEnc); if (!e || !confirm(`Delete ${e.personName}?`)) return;
+    window.deleteEntry = async (enc) => {
+      const e = findEntry(enc); if (!e || !confirm(`Delete ${e.personName}?`)) return;
       if (e.cloud) await deleteDoc(doc(db, "master_db", e.id));
-      else {
-        seededBundle.entries = seededBundle.entries.filter((x) => x.id !== e.id);
-        D.saveSeededData(seededBundle); renderSeedState(); renderMasterDb();
-      }
+      else { appState.entries = appState.entries.filter((x) => x.id !== e.id); persist(); renderAll(); }
       toast("Deleted.");
     };
-
-    window.syncSeedToCloud = async (idEnc) => {
-      const e = findEntry(idEnc); if (!e || !e.seeded) return;
-      try {
-        await addDoc(collection(db, "master_db"), {
-          userId: currentUser.uid,
-          ownerEmail: e.ownerEmail || currentUser.email,
-          personName: e.personName,
-          birthDetails: e.birthDetails || "",
-          packageId: e.packageId,
-          packageTitle: e.packageTitle,
-          priceLabel: e.priceLabel,
-          durationDays: e.durationDays,
-          phoneNumber: e.phoneNumber || "",
-          whatsappNumber: e.whatsappNumber || "",
-          emailAddress: e.emailAddress || "",
-          concernsSummary: e.concernsSummary || "",
-          notes: e.notes || "",
-          paymentReference: e.paymentReference || "",
-          gpayNumber: D.GPAY_NUMBER,
-          paymentConfirmed: Boolean(e.paymentConfirmed),
-          paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || 0,
-          confirmed: Boolean(e.confirmed),
-          confirmedAtMillis: e.confirmedAtMillis || 0,
-          registeredAtMillis: e.registeredAtMillis || Date.now(),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        toast(`☁ Synced ${e.personName} to Firestore Cloud!`);
-      } catch (err) {
-        toast("Sync error: " + (err.message || err.code));
-      }
+    window.syncSeedToCloud = async (enc) => {
+      const e = findEntry(enc); if (!e) return;
+      await addDoc(collection(db, "master_db"), {
+        userId: currentUser.uid, ownerEmail: e.ownerEmail || currentUser.email, personName: e.personName, birthDetails: e.birthDetails || "",
+        packageId: e.packageId, packageTitle: e.packageTitle, priceLabel: e.priceLabel, durationDays: e.durationDays,
+        phoneNumber: e.phoneNumber || "", whatsappNumber: e.whatsappNumber || "", emailAddress: e.emailAddress || "",
+        concernsSummary: e.concernsSummary || "", notes: e.notes || "", paymentReference: e.paymentReference || "", gpayNumber: D.GPAY_NUMBER,
+        paymentConfirmed: Boolean(e.paymentConfirmed), paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || 0,
+        confirmed: Boolean(e.confirmed), confirmedAtMillis: e.confirmedAtMillis || 0, registeredAtMillis: e.registeredAtMillis || Date.now(),
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      toast(`☁ Synced ${e.personName} to Firestore Cloud!`);
     };
 
-    // ---- Add / Edit Entry Modal ----
+    // ---- Add / Edit Entry ----
     window.openEntryModal = (entry, prePkgId) => {
       editingEntry = entry || null;
       $("entryModalTitle").textContent = entry ? `Edit ${entry.personName}` : "Add Master DB Entry";
-      $("efName").value = entry?.personName || "";
-      $("efPkg").value = prePkgId || entry?.packageId || "starter";
-      $("efPhone").value = entry?.phoneNumber || "";
-      $("efEmail").value = entry?.emailAddress || (currentUser?.email || "");
-      $("efDob").value = entry?.birthDate || "1992-05-14";
-      $("efPlace").value = entry?.birthPlace || "";
-      $("efRef").value = entry?.paymentReference || "";
-      $("efGroup").value = entry?.groupId || "";
-      $("efConcerns").value = entry?.concernsSummary || "";
-      $("efNotes").value = entry?.notes || "";
+      $("efName").value = entry?.personName || ""; $("efPkg").value = prePkgId || entry?.packageId || "three_months";
+      $("efPhone").value = entry?.phoneNumber || ""; $("efEmail").value = entry?.emailAddress || currentUser?.email || "";
+      $("efDob").value = entry?.birthDate || "1992-05-14"; $("efPlace").value = entry?.birthPlace || "";
+      $("efRef").value = entry?.paymentReference || ""; $("efPrmRef").value = entry?.promoterRef || "SELF";
+      $("efGroup").value = entry?.groupId || ""; $("efTestimony").value = entry?.testimony || "";
+      $("efConcerns").value = entry?.concernsSummary || ""; $("efNotes").value = entry?.notes || "";
       $("entryModal").classList.remove("hidden");
     };
-    window.editEntry = (idEnc) => openEntryModal(findEntry(idEnc));
+    window.editEntry = (enc) => openEntryModal(findEntry(enc));
     window.closeEntryModal = () => $("entryModal").classList.add("hidden");
-
     $("entryForm").onsubmit = async (ev) => {
       ev.preventDefault();
-      const pkg = D.SOLUTION_PACKAGES.find((p) => p.id === $("efPkg").value) || D.SOLUTION_PACKAGES[0];
-      const payload = {
-        userId: editingEntry?.userId || currentUser.uid,
-        ownerEmail: editingEntry?.ownerEmail || currentUser.email,
-        personName: $("efName").value.trim(),
-        birthDetails: `${$("efDob").value} · ${$("efPlace").value.trim()}`,
-        packageId: pkg.id,
-        packageTitle: pkg.title,
-        priceLabel: pkg.priceLabel,
-        durationDays: pkg.durationDays,
-        phoneNumber: $("efPhone").value.trim(),
-        whatsappNumber: $("efPhone").value.trim(),
-        emailAddress: $("efEmail").value.trim(),
-        concernsSummary: $("efConcerns").value.trim(),
-        notes: $("efNotes").value.trim(),
-        paymentReference: $("efRef").value.trim(),
-        gpayNumber: D.GPAY_NUMBER,
-        updatedAt: serverTimestamp()
+      const pkg = D.SOLUTION_PACKAGES.find((p) => p.id === $("efPkg").value) || D.SOLUTION_PACKAGES[2];
+      const disc = getActiveDiscountPct();
+      const finalAmt = disc > 0 ? D.discountPrice(pkg.price, disc) : pkg.price;
+      const emailVal = $("efEmail").value.trim() || currentUser.email;
+      const gidVal = $("efGroup").value.trim().toUpperCase() || D.groupIdFromEmail(emailVal);
+      const base = {
+        personName: $("efName").value.trim(), birthDetails: `${$("efDob").value} · ${$("efPlace").value.trim()}`,
+        packageId: pkg.id, packageTitle: pkg.title, priceLabel: `Rs ${finalAmt}`, durationDays: pkg.durationDays,
+        phoneNumber: $("efPhone").value.trim(), whatsappNumber: $("efPhone").value.trim(), emailAddress: emailVal,
+        concernsSummary: $("efConcerns").value.trim(), notes: $("efNotes").value.trim(), paymentReference: $("efRef").value.trim(), gpayNumber: D.GPAY_NUMBER
       };
-      if (editingEntry && editingEntry.cloud) {
-        await updateDoc(doc(db, "master_db", editingEntry.id), payload);
-      } else if (editingEntry && editingEntry.seeded) {
-        Object.assign(editingEntry, payload, { birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim(), groupId: $("efGroup").value.trim() });
-        D.saveSeededData(seededBundle);
-        renderMasterDb();
+      if (editingEntry && editingEntry.cloud) await updateDoc(doc(db, "master_db", editingEntry.id), { ...base, updatedAt: serverTimestamp() });
+      else if (editingEntry && editingEntry.seeded) {
+        Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim(), groupId: gidVal, promoterRef: $("efPrmRef").value.trim().toUpperCase() || "SELF", testimony: $("efTestimony").value.trim() });
+        persist(); renderAll();
       } else {
-        await addDoc(collection(db, "master_db"), {
-          ...payload,
-          paymentConfirmed: false, paymentConfirmedAtMillis: 0,
-          confirmed: false, confirmedAtMillis: 0,
-          registeredAtMillis: Date.now(), createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "master_db"), { ...base, userId: currentUser.uid, ownerEmail: currentUser.email, paymentConfirmed: false, paymentConfirmedAtMillis: 0, confirmed: false, confirmedAtMillis: 0, registeredAtMillis: Date.now(), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       }
-      closeEntryModal();
-      openTab("masterdb");
-      toast("✓ Entry saved.");
+      closeEntryModal(); openTab("masterdb"); toast("✓ Saved!");
     };
 
-    // ---- Client 4 PDF Reports ----
-    function ensureReportsFor(e) {
-      if (e.reports && e.reports.kundli && e.reports.vastu && e.reports.palmistry && e.reports.numerology) return e.reports;
+    // ---- 4 Client PDF Reports ----
+    window.openClientReport = (enc, type) => {
+      const e = findEntry(enc); if (!e) return;
       const seed = (e.personName || "A").split("").reduce((a, c) => a + c.charCodeAt(0), 17);
-      return {
-        kundli: D.buildKundliReport(e.personName, e.birthDate || "1992-05-14", "08:30 AM", e.birthPlace || "India", seed),
-        vastu: D.buildVastuReport(e.personName, e.birthPlace || "India", "East (E3)", seed),
-        palmistry: D.buildPalmistryReport(e.personName, "Right (Active)", seed),
-        numerology: D.buildLoShuReport(e.personName, e.birthDate || "1992-05-14", e.phoneNumber || "9855892912", e.gender || "Male")
-      };
-    }
-
-    window.openClientReport = (idEnc, type) => {
-      const e = findEntry(idEnc); if (!e) return;
-      const reps = ensureReportsFor(e);
-      const html = type === "kundli" ? R.renderKundliHtml(reps.kundli)
-        : type === "vastu" ? R.renderVastuHtml(reps.vastu)
-        : type === "palmistry" ? R.renderPalmistryHtml(reps.palmistry, null)
-        : R.renderNumerologyHtml(reps.numerology);
+      const reps = e.reports || { kundli: D.buildKundliReport(e.personName, e.birthDate || "1992-05-14", "08:30 AM", e.birthPlace || "India", seed), vastu: D.buildVastuReport(e.personName, e.birthPlace || "India", "East (E3)", seed), palmistry: D.buildPalmistryReport(e.personName, "Right (Active)", seed), numerology: D.buildLoShuReport(e.personName, e.birthDate || "1992-05-14", e.phoneNumber || D.GPAY_NUMBER, e.gender || "Male") };
+      const html = type === "kundli" ? R.renderKundliHtml(reps.kundli) : type === "vastu" ? R.renderVastuHtml(reps.vastu) : type === "palmistry" ? R.renderPalmistryHtml(reps.palmistry, null) : R.renderNumerologyHtml(reps.numerology);
       openModalWithPrint(html, `${e.personName} — ${type.toUpperCase()} PDF`);
     };
 
-    // ---- Universal Modal ----
-    window.openModalWithPrint = (html, title) => {
-      $("modalTitle").textContent = title || "Report Preview";
-      $("modalBody").innerHTML = html;
-      $("modalPrintBtn").classList.remove("hidden");
-      $("universalModal").classList.remove("hidden");
-    };
+    window.openModalWithPrint = (html, title) => { $("modalTitle").textContent = title; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.remove("hidden"); $("universalModal").classList.remove("hidden"); };
     window.closeModal = () => {
       $("universalModal").classList.add("hidden");
       if (compassListener) { window.removeEventListener("deviceorientation", compassListener); compassListener = null; }
+      if (compassTimer) { clearInterval(compassTimer); compassTimer = null; }
     };
 
-    // ---- Master DB Sub-Modals (ALL Android Buttons, NO Discount Scheme) ----
+    // ---- ALL FULLY INTERACTIVE MASTER DB MODALS ----
     window.openMasterModal = (kind) => {
       let title = "", html = "", printable = false;
-      const b = seededBundle;
-      if (kind === "tickets") {
-        title = "Tickets Pending";
-        const list = b?.tickets || [];
-        html = list.length ? list.map((t) => `<div class="entry-card ${t.status === "Pending" ? "pending" : "confirmed"}"><div class="entry-top"><div><strong>${esc(t.personName)}</strong> · ${esc(t.type)}<br/><small>${esc(t.note)}</small></div><span class="badge ${t.status === "Pending" ? "b-red" : "b-green"}">${esc(t.status)}</span></div></div>`).join("") : `<div class="notice">Seed 100 Entries to inspect 12 coherent Tickets Pending.</div>`;
-      } else if (kind === "joint") {
-        title = "Joint Payment (% Overpayment Bars)";
-        const list = b?.jointPayments || [];
-        html = list.length ? list.map((j) => `<div class="entry-card paid"><strong>${esc(j.personName)}</strong> (${esc(j.groupId)}) — ${esc(j.packageLabel)} · UTR: ${esc(j.utr)}<div style="font-size:0.78rem;">Expected ₹${j.expectedAmount} · Received <strong>₹${j.receivedAmount}</strong> (${j.overpaidPct}%)</div><div style="height:10px;background:#efe8e0;border-radius:99px;overflow:hidden;"><div style="width:${Math.min(100, j.overpaidPct/2)}%;height:100%;background:var(--gold);"></div></div></div>`).join("") : `<div class="notice">Seed 100 Entries to preview Joint Payment bars.</div>`;
+      if (kind === "discount") {
+        title = "Admin Discount Scheme & 24h Discount Clock";
+        const cfg = appState.discountConfig || { isActive: false, discountPercent: 50, fromDateMillis: Date.now(), toDateMillis: Date.now() + 30 * D.DAY_MS };
+        const toIso = (ms) => new Date(ms || Date.now()).toISOString().slice(0, 10);
+        const clk = D.evaluateDiscountClock(appState.discountClockState);
+        html = `<div class="card" style="background:var(--paper);">
+          <h4>1. Admin Global Discount Scheme (Live Override)</h4>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field"><label>Discount % (1–95)</label><input id="dsPct" type="number" min="1" max="95" class="input" value="${cfg.discountPercent || 50}" /></div>
+            <div class="field"><label>From Date</label><input id="dsFrom" type="date" class="input" value="${toIso(cfg.fromDateMillis)}" /></div>
+            <div class="field"><label>To Date</label><input id="dsTo" type="date" class="input" value="${toIso(cfg.toDateMillis)}" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-sm btn-green" type="button" onclick="saveDiscountScheme(true)">✓ Activate Discount Scheme</button>
+            <button class="btn btn-sm btn-red" type="button" onclick="saveDiscountScheme(false)">⏸ Deactivate Scheme</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>2. Client 24h Discount Clock (5 Saves → 50% OFF, max 5 orders)</h4>
+          <div class="notice" style="margin:8px 0;"><strong>Phase:</strong> ${esc(clk.phase)} · ${esc(clk.label)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-gold" type="button" onclick="simulateDiscountSave()">+1 Kundli/Vastu Save</button>
+            <button class="btn btn-sm btn-brown" type="button" onclick="simulateDiscountPay()">+1 Discounted Payment</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="resetDiscountClock()">Reset 24h Clock</button>
+          </div>
+        </div>`;
       } else if (kind === "groups") {
-        title = "Group ID & Promoter DB";
-        const list = b?.groups || [];
-        html = list.length ? list.map((g) => `<div class="entry-card confirmed"><div class="entry-top"><div><strong>${esc(g.id)} — ${esc(g.name)}</strong><br/><small>Promoter: ${esc(g.promoter)} · Members: ${g.memberIds.length} · Active Clocks: ${g.activeClocks}</small></div><span class="badge b-yellow">${esc(g.rank)}</span></div><div style="font-size:0.8rem;font-weight:800;color:var(--green);">Total Group Revenue: ₹${g.totalPaid.toLocaleString("en-IN")}</div></div>`).join("") : `<div class="notice">Seed 100 Entries to populate Group IDs &amp; Promoter ranks.</div>`;
+        title = "Group ID & Rank Achievers DB";
+        const sums = D.computeAllGroupSummaries(allEntries()).filter((s) => s.isQualified || s.purchasedCount >= 2);
+        html = sums.map((s) => `<div class="rank-card ${s.rank.code==="LIFE_CHANGER"?"life":s.rank.code==="SOCIETY_HELPER"?"helper":"promoter"}">
+          <div class="entry-top"><div><strong>${esc(s.selfName)}</strong> · <span class="badge" style="background:${s.rank.color};color:#fff;">${esc(s.rank.titleEn)} (${s.rank.pct}%)</span><br/><small>${esc(s.groupId)} · ${esc(s.promoterId || "Member")} · Own: ${s.purchasedCount} · 3M+ Refs: ${s.qualifiedRefCount} · Bonus: ₹${s.totalEarned}</small></div>
+          <div class="entry-btns">${s.promoterId?`<button class="btn btn-xs btn-blue" onclick="viewPromoterLedger('${esc(s.groupId)}')">Coupons</button>`:""}${s.family5.isQualified?`<button class="btn btn-xs btn-gold" onclick="viewFamilyPackReports('${esc(s.groupId)}')">Family 5× PDF</button>`:""}</div></div>
+        </div>`).join("");
+      } else if (kind === "tickets" || kind === "joint") {
+        title = kind === "joint" ? "Joint Payment (5×₹100 Bundles)" : "Tickets Pending (UPI Mismatch & Joint)";
+        const filt = kind === "joint" ? (appState.tickets || []).filter((t) => t.isJointPayment)
+          : (appState.tickets || []).filter((t) => ticketFilter === "all" ? true : (ticketFilter === "confirmed" ? t.status === "CONFIRMED" : t.status !== "CONFIRMED"));
+        html = `<div class="filter-row">
+          <button class="chip ${ticketFilter==="pending"?"active":""}" onclick="setTicketFilter('pending','${kind}')">Pending / Partial</button>
+          <button class="chip ${ticketFilter==="confirmed"?"active":""}" onclick="setTicketFilter('confirmed','${kind}')">Confirmed</button>
+          <button class="chip ${ticketFilter==="all"?"active":""}" onclick="setTicketFilter('all','${kind}')">All</button>
+          <button class="btn btn-xs btn-brown" onclick="addTicket()">➕ New Ticket</button>
+        </div>` + filt.map((t) => {
+          const pct = Math.min(100, Math.round(((t.receivedAmountInr || 0) / Math.max(1, t.expectedAmountInr || 500)) * 100));
+          return `<div class="entry-card ${t.status==="CONFIRMED"?"confirmed":(t.isJointPayment?"paid":"pending")}">
+            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${t.isJointPayment?`<span class="badge b-yellow">5×₹100 Joint</span>`:""}<br/><small>UTR: ${esc(t.enteredUpiRef)} · ₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note)}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":"b-red"}">${esc(t.status)}</span></div>
+            <div style="height:8px;background:#efe8e0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${pct>=100?"var(--green)":"var(--gold)"};"></div></div>
+            <div class="entry-btns">
+              ${t.isJointPayment && t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-gold" onclick="addJoint100('${esc(t.id)}')">+₹100 Received</button>`:""}
+              ${t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-green" onclick="confirmTicket('${esc(t.id)}')">✓ Verify &amp; Confirm</button>`:""}
+              <button class="btn btn-xs btn-red" onclick="deleteTicket('${esc(t.id)}')">Delete</button>
+            </div>
+          </div>`;
+        }).join("");
       } else if (kind === "gifts") {
-        title = "Gift Bonus Tickets";
-        const list = b?.giftTickets || [];
-        html = list.length ? list.map((g) => `<div class="entry-card ${g.status === "Pending" ? "paid" : "confirmed"}"><div class="entry-top"><div><strong>${esc(g.personName)}</strong> — ${esc(g.rewardType)}<br/><small>${esc(g.earnedVia)}</small></div><span class="badge ${g.status === "Pending" ? "b-yellow" : "b-green"}">${esc(g.status)}</span></div></div>`).join("") : `<div class="notice">Seed 100 Entries to inspect Gift Bonus Tickets.</div>`;
+        title = "Gift Bonus Tickets (GB-###-####)";
+        html = `<button class="btn btn-xs btn-brown" onclick="addGiftTicket()">➕ Create Bonus Ticket</button>` + (appState.giftTickets || []).map((g) => `<div class="entry-card ${g.status==="RESOLVED"?"confirmed":"paid"}">
+          <div class="entry-top"><div><strong>${esc(g.ticketNumber)} — ${esc(g.clientName)}</strong> (${esc(g.promoterId)})<br/><small>UPI: ${esc(g.clientUpiId)} · Amount: <strong>₹${g.requestedAmountInr}</strong> · Coupons: ${esc(g.couponCodesSummary)}</small>${g.paymentUpiRefNo?`<div style="font-size:0.75rem;color:var(--green);">Locked Paid Ref: <strong>${esc(g.paymentUpiRefNo)}</strong></div>`:""}</div><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${esc(g.status)}</span></div>
+          <div class="entry-btns">
+            ${g.status!=="RESOLVED"?`<button class="btn btn-xs btn-green" onclick="resolveGiftTicket('${esc(g.id)}')">💳 Enter UPI Ref &amp; Mark Paid</button>`:""}
+            <a class="btn btn-xs btn-blue" target="_blank" rel="noopener" href="https://wa.me/91${esc(g.whatsappNumber)}?text=${encodeURIComponent(`Namaste ${g.clientName}, Astrolab△E Gift Bonus ${g.ticketNumber} (Rs ${g.requestedAmountInr}) Status: ${g.status} ${g.paymentUpiRefNo ? "Ref: "+g.paymentUpiRefNo : ""}`)}">WA Notice</a>
+            <button class="btn btn-xs btn-red" onclick="deleteGiftTicket('${esc(g.id)}')">Del</button>
+          </div>
+        </div>`).join("");
       } else if (kind === "allReports") {
-        title = "Kundli & Vastu Reports Library";
-        const list = allEntries().slice(0, 30);
-        html = list.length ? list.map((e) => {
-          const enc = encodeURIComponent(e.id);
-          return `<div class="entry-card"><div class="entry-top"><strong>${esc(e.personName)}</strong><div class="entry-btns"><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','kundli')">Kundli PDF</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','vastu')">Vastu PDF</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','palmistry')">Palm PDF</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','numerology')">Lo Shu PDF</button></div></div></div>`;
-        }).join("") : `<div class="notice">Add or Seed entries to view full generated report library.</div>`;
+        title = "Kundli, Vastu, Palmistry & Lo Shu Reports";
+        html = allEntries().slice(0, 40).map((e) => { const enc = encodeURIComponent(e.id); return `<div class="entry-card"><div class="entry-top"><strong>${esc(e.personName)}</strong><div class="entry-btns"><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','kundli')">Kundli</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','vastu')">Vastu</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','palmistry')">Palm</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','numerology')">Lo Shu</button></div></div></div>`; }).join("");
       } else if (kind === "labels24") {
-        title = "A4 24-Label Tan Sticker Sheet";
-        html = R.renderLabelSheet24(allEntries().slice(0, 24));
-        printable = true;
+        title = "A4 24-Label Tan Sticker Sheet"; html = R.renderLabelSheet24(allEntries().slice(0, 24)); printable = true;
       } else if (kind === "completed") {
         title = "Completed Duration Clients (Expired Clocks)";
-        const now = Date.now();
-        const list = allEntries().filter((e) => entryStatus(e, now) === "expired");
-        html = list.length ? list.map((e) => `<div class="entry-card expired"><div class="entry-top"><div><strong>${esc(e.personName)}</strong> · ${esc(e.packageTitle)}<br/><small>Phone: ${esc(e.phoneNumber)} · Status: ${e.reportsStopped ? "Remedies Stopped" : "Follow-up Pending"}</small></div><span class="badge b-orange">EXPIRED</span></div></div>`).join("") : `<div class="notice">No expired clocks yet. Seed 100 Entries to view 18 completed clients.</div>`;
+        const list = allEntries().filter((e) => entryStatus(e, Date.now()) === "expired");
+        html = list.map((e) => { const enc = encodeURIComponent(e.id); return `<div class="entry-card expired"><div class="entry-top"><div><strong>${esc(e.personName)}</strong> · ${esc(e.packageTitle)}<br/><small>Phone: ${esc(e.phoneNumber)} · Remedies: <b>${e.reportsStopped?"STOPPED":"ACTIVE"}</b></small></div><div class="entry-btns"><button class="btn btn-xs ${e.reportsStopped?"btn-green":"btn-red"}" onclick="toggleStopRemedies('${enc}')">${e.reportsStopped?"▶ Resume":"⏹ Stop Remedies"}</button><button class="btn btn-xs btn-gold" onclick="openEntryModal(null,'three_months')">🔁 Repeat Order</button><a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, your ${e.packageTitle} duration has completed. Renew to keep protection active!`)}">WA Notice</a></div></div></div>`; }).join("") || `<div class="notice">No expired clocks yet.</div>`;
       } else if (kind === "catalogue") {
-        title = "Vastu Products Catalogue (13 Categories)";
-        html = D.VASTU_CATALOGUE.map((cat) => `<div class="entry-card"><strong style="color:var(--brown);">${esc(cat.cat)}</strong><div class="grid-3">${cat.items.map((it) => `<div style="background:var(--paper);padding:8px;border-radius:9px;font-size:0.78rem;"><strong>${esc(it.name)}</strong><br/>SKU: ${esc(it.sku)} · Zone: ${esc(it.zone)}<br/><b>₹${it.price}</b> · Qty: ${it.qty}</div>`).join("")}</div></div>`).join("");
+        title = "Vastu Products Catalogue (13 Categories — Editable Stock)";
+        html = (appState.catalogue || D.DEFAULT_VASTU_CATALOGUE).map((cat, ci) => `<div class="entry-card"><strong style="color:var(--brown);">${esc(cat.cat)}</strong><div class="grid-3">${cat.items.map((it, ii) => `<div style="background:var(--paper);padding:8px;border-radius:9px;font-size:0.78rem;display:flex;flex-direction:column;gap:4px;"><strong>${esc(it.name)}</strong><span>SKU: ${esc(it.sku)} · ${esc(it.zone)}</span><span><b>₹${it.price}</b> · Qty: <b>${it.qty}</b></span><div style="display:flex;gap:5px;"><button class="btn btn-xs btn-outline" onclick="adjStock(${ci},${ii},-1)">−</button><button class="btn btn-xs btn-green" onclick="adjStock(${ci},${ii},1)">+</button></div></div>`).join("")}</div></div>`).join("");
       } else if (kind === "upi") {
-        title = "Manual UPI Records";
-        const list = allUpi();
-        html = list.length ? list.slice(0, 45).map((u) => `<div class="entry-card ${u.matched ? "confirmed" : "paid"}"><div class="entry-top"><div><strong>${esc(u.referenceNumber)}</strong> — ${esc(u.payerName || "—")}<br/><small>${esc(u.sourceFile || "Manual")} · ${esc(u.notes || "")}</small></div><div><span class="badge ${u.matched ? "b-green" : "b-yellow"}">${u.matched ? "MATCHED" : "REVIEW"}</span> <strong>${esc(u.amountText)}</strong></div></div></div>`).join("") : `<div class="notice">No manual UPI records yet.</div>`;
+        title = "Manual UPI Records & Statement Auto-Match";
+        html = `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-xs btn-brown" onclick="addUpiRecord()">➕ Add UPI Ref</button><button class="btn btn-xs btn-green" onclick="autoMatchAllUpi()">⚡ Auto-Match Against Master DB</button></div>` +
+          allUpi().map((u) => `<div class="entry-card ${u.matched?"confirmed":"paid"}"><div class="entry-top"><div><strong>${esc(u.referenceNumber)}</strong> — ${esc(u.payerName||"—")} · <b>${esc(u.amountText)}</b><br/><small>${esc(u.notes||"")}</small></div><div class="entry-btns"><span class="badge ${u.matched?"b-green":"b-yellow"}">${u.matched?"MATCHED":"PENDING"}</span>${!u.cloud?`<button class="btn btn-xs btn-outline" onclick="toggleUpiLock('${esc(u.id)}')">${u.locked?"🔒":"🔓"}</button><button class="btn btn-xs btn-red" onclick="deleteUpi('${esc(u.id)}')">Del</button>`:""}</div></div></div>`).join("");
       } else if (kind === "charts") {
         title = "Shared Natal Charts";
-        const list = allCharts();
-        html = list.length ? list.map((c) => `<div class="entry-card ${c.seenByAdmin ? "confirmed" : "paid"}"><div class="entry-top"><div><strong>${esc(c.personName)}</strong> · ${esc(c.birthDetails || "")}<br/><small>Asc: ${esc(c.ascendant || "—")} · Moon: ${esc(c.moonSign || "—")}</small></div><span class="badge ${c.seenByAdmin ? "b-green" : "b-yellow"}">${c.seenByAdmin ? "SEEN" : "NEW"}</span></div></div>`).join("") : `<div class="notice">No shared charts yet.</div>`;
+        html = allCharts().map((c) => `<div class="entry-card ${c.seenByAdmin?"confirmed":"paid"}"><div class="entry-top"><div><strong>${esc(c.personName)}</strong> · ${esc(c.birthDetails||"")}<br/><small>Asc: ${esc(c.ascendant||"—")} · Moon: ${esc(c.moonSign||"—")}</small></div><div class="entry-btns"><button class="btn btn-xs btn-green" onclick="toggleChartSeen('${esc(c.id)}')">${c.seenByAdmin?"Mark New":"✓ Mark Seen"}</button><button class="btn btn-xs btn-red" onclick="deleteChart('${esc(c.id)}')">Del</button></div></div></div>`).join("");
       } else if (kind === "compass") {
-        title = "Test Energy — 16-Zone Browser Compass";
-        html = `<div class="notice">ℹ️ Browsers provide compass direction via <code>DeviceOrientation</code>. Raw microtesla (µT) EMF magnetic field scanning requires the Android APK's native magnetometer sensor (available inside Master DB → Test Energy on Android).</div>
-          <div style="text-align:center;margin-top:10px;">
+        title = "Test Energy — 16-Zone Smoothed Compass & 60s Timer";
+        html = `<div class="notice">ℹ️ Browsers provide compass heading via <code>DeviceOrientation</code> with circular sin/cos smoothing &amp; ±2° calibration. Raw µT magnetic flux readings require the Android APK's native magnetometer.</div>
+          <div style="text-align:center;">
             <div class="compass-ring"><div class="compass-needle" id="cmpNeedle"></div></div>
             <div style="font-size:1.3rem;font-weight:900;color:var(--brown);" id="cmpDeg">0° · North (N)</div>
             <div style="font-size:0.84rem;color:var(--muted);" id="cmpZone">Kuber · Money &amp; Opportunities</div>
-            <button class="btn btn-sm btn-brown" style="margin-top:10px;" type="button" onclick="startWebCompass()">Activate Mobile Compass Sensor</button>
+            <div style="font-size:0.8rem;font-weight:800;margin-top:6px;">Offset: <span id="cmpOff">${compassOffset}°</span> · 60s Timer: <span id="cmpTimer">${compassSecs}s</span></div>
+            <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:9px;">
+              <button class="btn btn-sm btn-outline" onclick="adjCompass(-2)">−2°</button>
+              <button class="btn btn-sm btn-brown" onclick="startWebCompass()">🧭 Activate Compass</button>
+              <button class="btn btn-sm btn-green" onclick="startCompass60s()">⏱ Start 60s Zone Timer</button>
+              <button class="btn btn-sm btn-outline" onclick="adjCompass(2)">+2°</button>
+            </div>
           </div>`;
       }
       $("modalTitle").textContent = title;
@@ -1145,145 +975,169 @@
       $("universalModal").classList.remove("hidden");
     };
 
+    // ---- Modal Action Handlers (100% Working!) ----
+    window.saveDiscountScheme = (active) => {
+      const pct = Math.max(1, Math.min(95, Number($("dsPct").value) || 50));
+      const fromMs = $("dsFrom").value ? new Date($("dsFrom").value + "T00:00:00").getTime() : Date.now();
+      const toMs = $("dsTo").value ? new Date($("dsTo").value + "T23:59:59").getTime() : Date.now() + 30 * D.DAY_MS;
+      appState.discountConfig = { isActive: active, discountPercent: pct, fromDateMillis: fromMs, toDateMillis: toMs, activatedAtMillis: active ? Date.now() : 0 };
+      persist(); renderAll(); closeModal(); toast(active ? `🏷 ${pct}% Discount Scheme Activated!` : "Discount Scheme Deactivated.");
+    };
+    window.simulateDiscountSave = () => {
+      const s = appState.discountClockState || { firstSaveAtMillis: 0, savedCount: 0, unlocked: false, firstDiscountedPaymentAtMillis: 0, discountedPaymentsCount: 0 };
+      if (!s.firstSaveAtMillis) s.firstSaveAtMillis = Date.now();
+      if (!s.unlocked) { s.savedCount = Math.min(5, s.savedCount + 1); if (s.savedCount >= 5) s.unlocked = true; }
+      appState.discountClockState = s; persist(); renderAll(); openMasterModal("discount");
+    };
+    window.simulateDiscountPay = () => {
+      const s = appState.discountClockState; if (!s.unlocked) return toast("Unlock 5/5 saves first!");
+      if (!s.firstDiscountedPaymentAtMillis) s.firstDiscountedPaymentAtMillis = Date.now();
+      s.discountedPaymentsCount = Math.min(5, s.discountedPaymentsCount + 1);
+      persist(); renderAll(); openMasterModal("discount");
+    };
+    window.resetDiscountClock = () => { appState.discountClockState = { firstSaveAtMillis: 0, savedCount: 0, unlocked: false, firstDiscountedPaymentAtMillis: 0, discountedPaymentsCount: 0 }; persist(); renderAll(); openMasterModal("discount"); };
+
+    window.setTicketFilter = (f, kind) => { ticketFilter = f; openMasterModal(kind); };
+    window.addTicket = () => {
+      const name = prompt("Client / Group name:"); if (!name) return;
+      const utr = prompt("Entered UPI Ref:", `UPINEW${Math.floor(1000+Math.random()*9000)}`) || "";
+      const isJ = confirm("Is this a 5×₹100 Joint Payment bundle?");
+      appState.tickets.unshift({ id: `TKT-${Date.now()}`, ticketNumber: `UP-${Math.floor(100+Math.random()*900)}`, personName: name, enteredUpiRef: utr, expectedAmountInr: isJ ? 500 : 400, receivedAmountInr: 0, isJointPayment: isJ, status: "PENDING", note: "Created from Web Master DB", createdAtMillis: Date.now() });
+      persist(); openMasterModal("tickets"); toast("Ticket created.");
+    };
+    window.addJoint100 = (id) => {
+      const t = appState.tickets.find((x) => x.id === id); if (!t) return;
+      t.receivedAmountInr = Math.min(t.expectedAmountInr, (t.receivedAmountInr || 0) + 100);
+      t.status = t.receivedAmountInr >= t.expectedAmountInr ? "CONFIRMED" : "PARTIAL_BUNDLE";
+      persist(); openMasterModal(t.isJointPayment ? "joint" : "tickets"); toast(`Updated ₹${t.receivedAmountInr}/₹${t.expectedAmountInr}`);
+    };
+    window.confirmTicket = (id) => { const t = appState.tickets.find((x) => x.id === id); if (t) { t.status = "CONFIRMED"; t.receivedAmountInr = t.expectedAmountInr; persist(); openMasterModal("tickets"); toast("Ticket confirmed!"); } };
+    window.deleteTicket = (id) => { appState.tickets = appState.tickets.filter((x) => x.id !== id); persist(); openMasterModal("tickets"); };
+
+    window.addGiftTicket = () => {
+      const name = prompt("Promoter Name:", "Bhuvnesh Gupta"); if (!name) return;
+      const amt = Number(prompt("Bonus Amount (Rs):", "500")) || 500;
+      appState.giftTickets.unshift({ id: `GFT-${Date.now()}`, ticketNumber: `GB-${String(appState.giftTickets.length+1).padStart(3,"0")}-${Math.floor(1000+Math.random()*8999)}`, clientName: name, groupId: D.groupIdFromEmail(name+"@example.com"), promoterId: "PRM-MANUAL", whatsappNumber: D.GPAY_NUMBER, requestedAmountInr: amt, couponCodesSummary: "GFT-MANUAL", clientUpiId: "promoter@okaxis", status: "PENDING", paymentUpiRefNo: "", createdAtMillis: Date.now() });
+      persist(); openMasterModal("gifts");
+    };
+    window.resolveGiftTicket = (id) => {
+      const g = appState.giftTickets.find((x) => x.id === id); if (!g) return;
+      const ref = prompt("Enter Paid UPI Ref No to LOCK & Resolve:", `UPIGFT${Math.floor(100000+Math.random()*899999)}`); if (!ref) return;
+      g.paymentUpiRefNo = ref.trim().toUpperCase(); g.status = "RESOLVED"; g.resolvedAtMillis = Date.now();
+      appState.lockedRefs = [...new Set([...(appState.lockedRefs || []), g.paymentUpiRefNo])];
+      persist(); openMasterModal("gifts"); toast("✓ Gift Bonus paid & UPI Ref locked!");
+    };
+    window.deleteGiftTicket = (id) => { appState.giftTickets = appState.giftTickets.filter((x) => x.id !== id); persist(); openMasterModal("gifts"); };
+
+    window.toggleStopRemedies = (enc) => { const e = findEntry(enc); if (e) { e.reportsStopped = !e.reportsStopped; persist(); renderMasterDb(); openMasterModal("completed"); } };
+    window.adjStock = (ci, ii, delta) => { const it = appState.catalogue[ci].items[ii]; it.qty = Math.max(0, it.qty + delta); persist(); openMasterModal("catalogue"); };
+    window.addUpiRecord = () => {
+      const ref = prompt("UPI Reference Number:"); if (!ref) return;
+      const payer = prompt("Payer Name:") || "Unknown", amt = prompt("Amount (e.g. Rs 1000):") || "Rs 1000";
+      appState.upiRecords.unshift({ id: `UPI-${Date.now()}`, seeded: true, referenceNumber: ref.trim().toUpperCase(), payerName: payer, amountText: amt, sourceFile: "Manual Entry", notes: "Added manually", matched: false, locked: false, createdAtMillis: Date.now() });
+      persist(); openMasterModal("upi");
+    };
+    window.autoMatchAllUpi = () => {
+      let matchedCount = 0;
+      const entryRefs = new Map();
+      allEntries().forEach((e) => { if (e.paymentReference) entryRefs.set(e.paymentReference.replace(/\W/g, "").toUpperCase(), e); });
+      (appState.upiRecords || []).forEach((u) => {
+        const key = (u.referenceNumber || "").replace(/\W/g, "").toUpperCase();
+        if (entryRefs.has(key) && !u.matched) { u.matched = true; u.notes = `Auto-matched → ${entryRefs.get(key).personName}`; matchedCount++; }
+      });
+      persist(); openMasterModal("upi"); toast(`⚡ Auto-matched ${matchedCount} new UPI record(s)!`);
+    };
+    window.toggleUpiLock = (id) => { const u = appState.upiRecords.find((x) => x.id === id); if (u) { u.locked = !u.locked; persist(); openMasterModal("upi"); } };
+    window.deleteUpi = (id) => { appState.upiRecords = appState.upiRecords.filter((x) => x.id !== id); persist(); openMasterModal("upi"); };
+    window.toggleChartSeen = (id) => { const c = appState.sharedCharts.find((x) => x.id === id); if (c) { c.seenByAdmin = !c.seenByAdmin; persist(); openMasterModal("charts"); } };
+    window.deleteChart = (id) => { appState.sharedCharts = appState.sharedCharts.filter((x) => x.id !== id); persist(); openMasterModal("charts"); };
+
+    window.adjCompass = (d) => { compassOffset += d; if ($("cmpOff")) $("cmpOff").textContent = `${compassOffset}°`; };
+    window.startCompass60s = () => {
+      if (compassTimer) clearInterval(compassTimer);
+      compassSecs = 60;
+      compassTimer = setInterval(() => {
+        compassSecs--; if ($("cmpTimer")) $("cmpTimer").textContent = `${compassSecs}s`;
+        if (compassSecs <= 0) { clearInterval(compassTimer); compassTimer = null; toast("✓ 60-second zone check complete!"); }
+      }, 1000);
+    };
     window.startWebCompass = async () => {
       try {
-        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-          await DeviceOrientationEvent.requestPermission();
-        }
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission();
         compassListener = (ev) => {
-          const heading = typeof ev.webkitCompassHeading === "number" ? ev.webkitCompassHeading : (ev.alpha != null ? (360 - ev.alpha) % 360 : 0);
-          const idx = Math.round(((heading % 360) + 360) % 360 / 22.5) % 16;
-          const z = D.VASTU_16_ZONES[idx];
-          const n = $("cmpNeedle"); if (n) n.style.transform = `rotate(${heading}deg)`;
-          if ($("cmpDeg")) $("cmpDeg").textContent = `${Math.round(heading)}° · ${z.name} (${z.code})`;
+          const raw = typeof ev.webkitCompassHeading === "number" ? ev.webkitCompassHeading : (ev.alpha != null ? (360 - ev.alpha) % 360 : 0);
+          const rad = (raw * Math.PI) / 180;
+          smoothSin = smoothSin * 0.8 + Math.sin(rad) * 0.2;
+          smoothCos = smoothCos * 0.8 + Math.cos(rad) * 0.2;
+          const deg = ((Math.atan2(smoothSin, smoothCos) * 180) / Math.PI + compassOffset + 360) % 360;
+          const z = D.VASTU_16_ZONES[Math.round(deg / 22.5) % 16];
+          if ($("cmpNeedle")) $("cmpNeedle").style.transform = `rotate(${deg}deg)`;
+          if ($("cmpDeg")) $("cmpDeg").textContent = `${Math.round(deg)}° · ${z.name} (${z.code})`;
           if ($("cmpZone")) $("cmpZone").textContent = `${z.element} · ${z.deity} — ${z.focus}`;
         };
         window.addEventListener("deviceorientation", compassListener);
-        toast("Compass sensor listening — rotate your phone flat.");
-      } catch (e) {
-        toast("Compass sensor unavailable on this device/browser.");
-      }
+        toast("Compass active (sin/cos smoothed) — hold phone flat.");
+      } catch (_) { toast("Compass unavailable on this browser/device."); }
     };
 
     // ---- Backup / Restore / CSV ----
     window.exportBackupJson = () => {
-      const data = JSON.stringify({ exportedAt: new Date().toISOString(), cloudEntries, seededBundle }, null, 2);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-      a.download = `astrolabe-masterdb-backup-${Date.now()}.json`;
-      a.click();
-      toast("💾 Backup JSON downloaded.");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), cloudEntries, appState }, null, 2)], { type: "application/json" }));
+      a.download = `astrolabe-full-backup-${Date.now()}.json`; a.click(); toast("💾 Full backup downloaded.");
     };
     $("restoreJsonInput").onchange = async (ev) => {
       const f = ev.target.files[0]; if (!f) return;
       try {
         const parsed = JSON.parse(await f.text());
-        if (parsed.seededBundle && Array.isArray(parsed.seededBundle.entries)) {
-          seededBundle = parsed.seededBundle;
-          D.saveSeededData(seededBundle);
-          renderSeedState(); renderMasterDb();
-          toast(`✓ Restored ${seededBundle.entries.length} entries from backup.`);
-        } else toast("No seeded bundle found in JSON.");
-      } catch (e) { toast("Invalid JSON file."); }
+        if (parsed.appState) { appState = parsed.appState; persist(); renderAll(); toast("✓ Full state restored!"); }
+      } catch (_) { toast("Invalid JSON file."); }
     };
     window.exportCsv = () => {
-      const rows = [["ID","Name","Package","Price","Days","Phone","Email","Group","UTR","PaymentConfirmed","Confirmed"]];
-      allEntries().forEach((e) => rows.push([e.id, e.personName, e.packageTitle, e.priceLabel, e.durationDays, e.phoneNumber, e.emailAddress, e.groupId || "", e.paymentReference || "", e.paymentConfirmed ? "Yes" : "No", e.confirmed ? "Yes" : "No"]));
-      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const rows = [["ID","Name","GroupID","PromoterRef","Package","Price","Days","Phone","Email","UTR","Paid","Confirmed"]];
+      allEntries().forEach((e) => rows.push([e.id, e.personName, e.groupId||"", e.promoterRef||"", e.packageTitle, e.priceLabel, e.durationDays, e.phoneNumber, e.emailAddress, e.paymentReference||"", e.paymentConfirmed?"Yes":"No", e.confirmed?"Yes":"No"]));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = `astrolabe-masterdb-${Date.now()}.csv`;
-      a.click();
-      toast("📑 CSV exported.");
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((v) => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n")], { type: "text/csv" }));
+      a.download = `astrolabe-masterdb-${Date.now()}.csv`; a.click(); toast("📑 CSV exported.");
     };
 
     // ---- Report Studio ----
-    window.selectReportBuilder = (rt) => {
-      reportType = rt;
-      document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => c.classList.toggle("active", c.dataset.rt === rt));
-      generateStudioReport();
-    };
+    window.selectReportBuilder = (rt) => { reportType = rt; document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => c.classList.toggle("active", c.dataset.rt === rt)); generateStudioReport(true); };
     document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => { c.onclick = () => selectReportBuilder(c.dataset.rt); });
-    $("rgPalmFile").onchange = (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      const rd = new FileReader();
-      rd.onload = () => { palmPhotoDataUrl = rd.result; if (reportType === "palmistry") generateStudioReport(); };
-      rd.readAsDataURL(f);
-    };
-    window.generateStudioReport = () => {
-      const name = $("rgName").value.trim() || "Client";
-      const dob = $("rgDob").value || "1992-08-15";
-      const time = $("rgTime").value || "08:30 AM";
-      const place = $("rgPlace").value || "Ludhiana, Punjab";
-      const mobile = $("rgMobile").value || "9855892912";
-      const gender = $("rgGender").value || "Male";
-      const entry = $("rgEntry").value || "East (E3)";
+    $("rgPalmFile").onchange = (ev) => { const f = ev.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { palmPhotoDataUrl = rd.result; if (reportType === "palmistry") generateStudioReport(true); }; rd.readAsDataURL(f); };
+    window.generateStudioReport = (silent) => {
+      const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19", time = $("rgTime").value || "09:30 AM", place = $("rgPlace").value || "Chandigarh", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male", entry = $("rgEntry").value || "East (E3)";
       const seed = name.split("").reduce((a, c) => a + c.charCodeAt(0), 29);
-
-      let html = "";
-      if (reportType === "kundli") html = R.renderKundliHtml(D.buildKundliReport(name, dob, time, place, seed));
-      else if (reportType === "vastu") html = R.renderVastuHtml(D.buildVastuReport(name, place, entry, seed));
-      else if (reportType === "palmistry") html = R.renderPalmistryHtml(D.buildPalmistryReport(name, gender === "Female" ? "Left (Active)" : "Right (Active)", seed), palmPhotoDataUrl);
-      else html = R.renderNumerologyHtml(D.buildLoShuReport(name, dob, mobile, gender));
-
+      const html = reportType === "kundli" ? R.renderKundliHtml(D.buildKundliReport(name, dob, time, place, seed))
+        : reportType === "vastu" ? R.renderVastuHtml(D.buildVastuReport(name, place, entry, seed))
+        : reportType === "palmistry" ? R.renderPalmistryHtml(D.buildPalmistryReport(name, gender === "Female" ? "Left (Active)" : "Right (Active)", seed), palmPhotoDataUrl)
+        : R.renderNumerologyHtml(D.buildLoShuReport(name, dob, mobile, gender));
       window.lastStudioHtml = html;
       $("studioReportPreview").innerHTML = html;
+      if (!silent) { simulateDiscountSave(); toast("✓ Report generated & counted toward 24h Discount Clock!"); }
     };
 
     // ---- Utilities ----
     function renderUtilities() {
       const p = D.getTodayPanchang();
-      $("panchangBox").innerHTML = `
-        <div><strong>Date:</strong> ${esc(p.dateStr)}</div>
-        <div><strong>Vara:</strong> ${esc(p.vara)}</div>
-        <div><strong>Tithi:</strong> ${esc(p.tithi)}</div>
-        <div><strong>Nakshatra:</strong> ${esc(p.nakshatra)}</div>
-        <div><strong>Yoga:</strong> ${esc(p.yoga)}</div>
-        <div><strong>Sunrise / Sunset:</strong> ${esc(p.sunrise)} / ${esc(p.sunset)}</div>
-        <div class="notice ok"><strong>Abhijit Muhurta:</strong> ${esc(p.abhijit)}</div>
-        <div class="notice err"><strong>Rahu Kaal:</strong> ${esc(p.rahuKaal)}</div>
-      `;
-      $("suvicharBox").textContent = `"${p.suvichar.quote}"`;
-      $("suvicharAuthor").textContent = `— ${p.suvichar.author}`;
+      $("panchangBox").innerHTML = `<div><strong>Date:</strong> ${esc(p.dateStr)}</div><div><strong>Vara:</strong> ${esc(p.vara)}</div><div><strong>Tithi:</strong> ${esc(p.tithi)}</div><div><strong>Nakshatra:</strong> ${esc(p.nakshatra)}</div><div><strong>Yoga:</strong> ${esc(p.yoga)}</div><div class="notice ok"><strong>Abhijit:</strong> ${esc(p.abhijit)}</div><div class="notice err"><strong>Rahu Kaal:</strong> ${esc(p.rahuKaal)}</div>`;
+      $("suvicharBox").textContent = `"${p.suvichar.quote}"`; $("suvicharAuthor").textContent = `— ${p.suvichar.author}`;
     }
-    window.drawTarotCard = () => {
-      const c = D.TAROT_DECK[Math.floor(Math.random() * D.TAROT_DECK.length)];
-      $("tarotResult").className = "notice ok";
-      $("tarotResult").innerHTML = `<strong>${esc(c.name)} (${esc(c.arcana)})</strong><br/>${esc(c.meaning)}<br/><strong>Guidance:</strong> ${esc(c.remedy)}`;
-    };
+    window.drawTarotCard = () => { const c = D.TAROT_DECK[Math.floor(Math.random() * D.TAROT_DECK.length)]; $("tarotResult").className = "notice ok"; $("tarotResult").innerHTML = `<strong>${esc(c.name)} (${esc(c.arcana)})</strong><br/>${esc(c.meaning)}<br/><strong>Guidance:</strong> ${esc(c.remedy)}`; };
 
     // ---- 18-Point Hand Jaap ----
-    let jCount = Number(localStorage.getItem("astrolabe_jaap_count") || 0) % 108;
-    let jMalas = Number(localStorage.getItem("astrolabe_jaap_malas") || 0);
-    let jTimer = null;
+    let jCount = Number(localStorage.getItem("astrolabe_jaap_count") || 0) % 108, jMalas = Number(localStorage.getItem("astrolabe_jaap_malas") || 0), jTimer = null;
     function renderJaap() {
-      const pt = jCount % 18;
-      const cycle = Math.floor(jCount / 36) + 1;
-      const hand = (jCount % 36) < 18 ? "Left Hand" : "Right Hand";
+      const pt = jCount % 18, cycle = Math.floor(jCount / 36) + 1, hand = (jCount % 36) < 18 ? "Left Hand" : "Right Hand";
       $("webJaapCount").textContent = `${jCount} / 108`;
-      $("webJaapMeta").textContent = `Cycle ${cycle} of 3 · ${hand} · Malas Completed: ${jMalas}`;
+      $("webJaapMeta").textContent = `Cycle ${cycle} of 3 · ${hand} · Malas: ${jMalas}`;
       $("webJaapPointLbl").textContent = `Point ${pt + 1} / 18: ${D.PALM_DOT_NAMES[pt]}`;
-      $("webPalmDots").innerHTML = D.PALM_DOT_COORDS.map(([x, y], i) =>
-        `<button type="button" class="palm-dot ${i === pt ? "active" : ""}" style="left:${x}%;top:${y}%;" onclick="jumpJaap(${i})" aria-label="${esc(D.PALM_DOT_NAMES[i])}">${i + 1}</button>`
-      ).join("");
+      $("webPalmDots").innerHTML = D.PALM_DOT_COORDS.map(([x, y], i) => `<button type="button" class="palm-dot ${i === pt ? "active" : ""}" style="left:${x}%;top:${y}%;" onclick="jumpJaap(${i})">${i + 1}</button>`).join("");
     }
-    window.stepJaap = () => {
-      jCount++;
-      if (jCount >= 108) { jCount = 0; jMalas++; toast("🙏 1 Full Mala (108) Completed!"); }
-      localStorage.setItem("astrolabe_jaap_count", String(jCount));
-      localStorage.setItem("astrolabe_jaap_malas", String(jMalas));
-      renderJaap();
-    };
+    window.stepJaap = () => { jCount++; if (jCount >= 108) { jCount = 0; jMalas++; toast("🙏 1 Full Mala (108) Completed!"); } localStorage.setItem("astrolabe_jaap_count", String(jCount)); localStorage.setItem("astrolabe_jaap_malas", String(jMalas)); renderJaap(); };
     window.jumpJaap = (i) => { jCount = Math.floor(jCount / 18) * 18 + i; renderJaap(); };
-    window.toggleJaapAuto = () => {
-      if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; return; }
-      jTimer = setInterval(() => window.stepJaap(), 1800);
-      $("webJaapAutoBtn").textContent = "⏸ Stop Auto";
-    };
-    window.resetJaap = () => {
-      if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; }
-      jCount = 0; localStorage.setItem("astrolabe_jaap_count", "0"); renderJaap();
-    };
+    window.toggleJaapAuto = () => { if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; return; } jTimer = setInterval(() => window.stepJaap(), 1800); $("webJaapAutoBtn").textContent = "⏸ Stop Auto"; };
+    window.resetJaap = () => { if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; } jCount = 0; localStorage.setItem("astrolabe_jaap_count", "0"); renderJaap(); };
   </script>
 </body>
 </html>
