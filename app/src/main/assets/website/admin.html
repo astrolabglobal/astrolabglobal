@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Astrolab△E — Owner Admin Portal &amp; Master DB</title>
+  <meta name="theme-color" content="#26160E" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --paper: #f6f2ec;
+      --espresso: #2b1810;
+      --espresso-deep: #26160e;
+      --brown: #5c3522;
+      --muted: #5d3e2e;
+      --dim: #7d5a44;
+      --border: #e5e1dc;
+      --border-strong: #c4bdb6;
+      --gold: #d97706;
+      --gold-bright: #ffd54f;
+      --gold-soft: #ffe7c2;
+      --red: #c62828;
+      --red-soft: #ffebee;
+      --green: #1b8a4e;
+      --green-soft: #e3f7ec;
+      --yellow: #f5a623;
+      --yellow-soft: #fff6d6;
+      --orange: #e65100;
+      --shadow: 0 8px 24px rgba(43, 24, 16, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--paper);
+      color: var(--espresso);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    a { color: var(--brown); }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Top Header */
+    .hdr {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--espresso-deep);
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+      padding: 12px 16px;
+    }
+    .hdr-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; text-decoration: none; color: #fff; }
+    .brand-title { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.04em; display: flex; align-items: center; gap: 4px; }
+    .brand-tri { display: inline-flex; width: 16px; height: 14px; }
+    .brand-sub { font-size: 0.7rem; color: var(--gold-bright); font-weight: 700; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 800;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,213,79,0.5); color: #fff;
+    }
+    .pill.admin { background: var(--green); border-color: #a5d6a7; }
+    .pill.client { background: var(--gold); border-color: #ffe082; color: var(--espresso-deep); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 8px 14px; border-radius: 12px; border: none;
+      font-size: 0.85rem; font-weight: 800; text-decoration: none; transition: transform 0.1s ease, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-gold { background: var(--gold-bright); color: var(--espresso-deep); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-brown { background: var(--brown); color: #fff; }
+    .btn-outline { background: #fff; color: var(--espresso); border: 1.5px solid var(--border-strong); }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1.2px solid rgba(255,255,255,0.4); }
+
+    /* Layout */
+    .shell { max-width: 1120px; margin: 0 auto; padding: 18px 14px 60px; }
+    .card {
+      background: #fff; border: 1.4px solid var(--border-strong);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .auth-gate {
+      max-width: 520px; margin: 36px auto; text-align: center;
+      display: flex; flex-direction: column; gap: 14px; align-items: center;
+      border: 2px solid var(--gold);
+    }
+    .notice {
+      width: 100%; border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; font-weight: 700; text-align: left;
+      border: 1.2px solid var(--gold); background: var(--yellow-soft); color: #5c3d00;
+    }
+    .notice.err { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .notice.ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 0 0 auto; min-height: 44px; padding: 8px 15px; border-radius: 999px;
+      border: 1.5px solid var(--border-strong); background: #fff; color: var(--espresso);
+      font-size: 0.84rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn.active { background: var(--brown); border-color: var(--gold); color: var(--gold-bright); }
+    .tab-panel { display: none; flex-direction: column; gap: 14px; }
+    .tab-panel.active { display: flex; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .kpi {
+      background: #fff; border: 1.6px solid var(--border-strong); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-val { font-size: 1.65rem; font-weight: 900; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.75rem; font-weight: 800; color: var(--muted); }
+
+    /* Toolbar & Filters */
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .input, select, textarea {
+      width: 100%; min-height: 42px; padding: 8px 11px; border-radius: 10px;
+      border: 1.4px solid var(--border-strong); background: #fff; color: var(--espresso); font-size: 0.88rem;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .search-box { flex: 1 1 220px; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      min-height: 36px; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      border: 1.3px solid var(--border-strong); background: #fff; color: var(--espresso);
+    }
+    .chip.active { background: var(--espresso); border-color: var(--gold); color: var(--gold-bright); }
+
+    /* Record Cards */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .rec-card {
+      background: #fff; border: 1.6px solid var(--border-strong); border-radius: 14px; padding: 13px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .rec-card.pending { border-color: var(--yellow); background: #fffdf7; }
+    .rec-card.paid { border-color: var(--gold); background: #fffaf2; }
+    .rec-card.confirmed { border-color: var(--green); background: #f4fcf7; }
+    .rec-card.unseen { border-color: var(--orange); background: #fff8f2; }
+    .rec-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .rec-name { font-size: 1.02rem; font-weight: 900; color: var(--espresso); }
+    .rec-meta { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 900;
+    }
+    .b-yellow { background: var(--yellow-soft); color: #7a4e00; border: 1px solid var(--yellow); }
+    .b-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+    .b-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+    .b-gold { background: var(--gold-soft); color: var(--brown); border: 1px solid var(--gold); }
+    .rec-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: rgba(20, 10, 6, 0.72); padding: 14px; align-items: center; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border: 2px solid var(--gold); border-radius: 18px;
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+
+    /* Utilities */
+    .loshu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 260px; margin: 10px auto; }
+    .loshu-cell {
+      aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--brown); background: var(--gold-soft);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1.3rem;
+    }
+    .loshu-cell.missing { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .loshu-cell small { font-size: 0.65rem; font-weight: 700; color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 200;
+      background: var(--espresso-deep); color: var(--gold-bright); border: 1.5px solid var(--gold);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+
+    @media print {
+      .hdr, .tabs, .toolbar, .rec-actions, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card, .rec-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-title">ASTROLAB<span class="brand-tri"><svg viewBox="0 0 28 24"><polygon points="14,1 27,23 1,23" fill="#ff4b45" stroke="#fff" stroke-width="1.2"/></svg></span>E · Web Software</span>
+        <span class="brand-sub">Owner Admin Portal &amp; Live Cloud Master DB</span>
+      </a>
+      <div class="hdr-right">
+        <span id="roleBadge" class="pill hidden"></span>
+        <a href="index.html" class="btn btn-sm btn-ghost">← Public Website</a>
+        <button id="signOutBtn" type="button" class="btn btn-sm btn-gold hidden">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Sign-In Gate -->
+    <section id="authGate" class="card auth-gate">
+      <div style="font-size:2.4rem;">🔐</div>
+      <h1 style="font-size:1.35rem;color:var(--espresso);">Astrolab△E Live Web Portal</h1>
+      <p style="font-size:0.9rem;color:var(--muted);">
+        Sign in with Google to access the live cloud database synced with your Android app.
+        Full <strong>Master DB, Shared Charts &amp; Manual UPI Records</strong> access is strictly unlocked for the verified owner account (<strong>888healthcaresystems@gmail.com</strong>).
+      </p>
+      <div id="fileProtoNotice" class="notice hidden">
+        You are viewing this page offline inside the app. Google Sign-In works securely on the live HTTPS website link — tap below to open it in your browser.
+        <div style="margin-top:8px;">
+          <a href="https://gen-lang-client-0521164729.web.app/admin.html" target="_blank" rel="noopener" class="btn btn-sm btn-brown">Open Live Web Portal (HTTPS) →</a>
+        </div>
+      </div>
+      <div id="authErrBox" class="notice err hidden"></div>
+      <button id="googleSignInBtn" type="button" class="btn btn-green" style="width:100%;max-width:300px;font-size:0.95rem;">
+        Continue with Google
+      </button>
+      <p style="font-size:0.75rem;color:var(--dim);">
+        Protected by Firebase Authentication &amp; zero-trust Firestore Security Rules. Other Google accounts see only their own personal orders and charts.
+      </p>
+    </section>
+
+    <!-- Authenticated Workspace -->
+    <section id="appWorkspace" class="hidden">
+      <div id="syncBanner" class="notice ok hidden" style="margin-bottom:12px;"></div>
+
+      <div class="tabs no-print">
+        <button type="button" class="tab-btn active" data-tab="overview">📊 Dashboard</button>
+        <button type="button" class="tab-btn" data-tab="masterdb">🗄️ Master DB <span id="tabMasterCount"></span></button>
+        <button type="button" class="tab-btn" data-tab="charts">🌌 Shared Charts <span id="tabChartCount"></span></button>
+        <button type="button" class="tab-btn hidden" id="tabBtnUpi" data-tab="upi">💳 Manual UPI <span id="tabUpiCount"></span></button>
+        <button type="button" class="tab-btn" data-tab="tools">🧭 Compass &amp; Numerology</button>
+      </div>
+
+      <!-- TAB: OVERVIEW -->
+      <div class="tab-panel active" id="panel-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 style="font-size:1.05rem;color:var(--brown);">Quick Actions</h2>
+          <div class="toolbar">
+            <button type="button" class="btn btn-green" id="quickAddMasterBtn">+ Add Master DB Entry</button>
+            <button type="button" class="btn btn-brown" id="quickAddChartBtn">+ Add Natal Chart</button>
+            <button type="button" class="btn btn-gold hidden" id="quickAddUpiBtn">+ Add UPI Record</button>
+            <button type="button" class="btn btn-outline" id="exportCsvBtn">⬇ Export Master DB CSV</button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">🖨 Print / Save PDF</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--dim);">
+            Every change here syncs instantly with the <strong>Astrolab△E Android app</strong> through Firestore database <code>ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f</code>.
+          </p>
+        </div>
+        <div class="card" id="recentWrap">
+          <h2 style="font-size:1.02rem;color:var(--brown);margin-bottom:8px;">Recent Master DB Entries</h2>
+          <div id="recentList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB: MASTER DB -->
+      <div class="tab-panel" id="panel-masterdb">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="toolbar">
+            <input id="masterSearch" type="search" class="input search-box" placeholder="Search name, phone, email, package or UPI ref..." />
+            <button type="button" class="btn btn-green" id="openNewMasterBtn">+ New Entry</button>
+            <button type="button" class="btn btn-outline" id="exportCsvBtn2">CSV</button>
+          </div>
+          <div class="chip-row" id="masterFilters">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="pending">Pending</button>
+            <button type="button" class="chip" data-filter="paid">Payment Confirmed</button>
+            <button type="button" class="chip" data-filter="confirmed">Order Confirmed</button>
+          </div>
+        </div>
+        <div id="masterList" class="list"></div>
+      </div>
+
+      <!-- TAB: SHARED CHARTS -->
+      <div class="tab-panel" id="panel-charts">
+        <div class="card toolbar">
+          <input id="chartSearch" type="search" class="input search-box" placeholder="Search chart name, city or email..." />
+          <button type="button" class="btn btn-brown" id="openNewChartBtn">+ Add Chart</button>
+        </div>
+        <div id="chartsList" class="list"></div>
+      </div>
+
+      <!-- TAB: MANUAL UPI (ADMIN ONLY) -->
+      <div class="tab-panel" id="panel-upi">
+        <div class="card toolbar">
+          <input id="upiSearch" type="search" class="input search-box" placeholder="Search UPI ref, payer name or PDF source..." />
+          <button type="button" class="btn btn-gold" id="openNewUpiBtn">+ Add UPI Ref</button>
+        </div>
+        <div id="upiList" class="list"></div>
+      </div>
+
+      <!-- TAB: WEB TOOLS (COMPASS + NUMEROLOGY) -->
+      <div class="tab-panel" id="panel-tools">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 style="font-size:1.05rem;color:var(--brown);">16-Zone Browser Compass (Direction Guide)</h2>
+          <p style="font-size:0.82rem;color:var(--muted);">
+            Works on mobile phones over HTTPS when orientation permission is granted. <em>Note: Browsers restrict raw hardware magnetometer (µT) readings, so use your Android APK's Master DB → Test Energy for deep 1-minute EMF scanning and sudden-drop PDF reports.</em>
+          </p>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-green" id="startWebCompassBtn">🧭 Start Compass</button>
+            <div style="font-size:1.35rem;font-weight:900;color:var(--brown);" id="webCompassDeg">—°</div>
+            <div style="font-size:0.95rem;font-weight:800;color:var(--green);" id="webCompassZone">Tap Start Compass</div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 style="font-size:1.05rem;color:var(--brown);">Instant Numerology &amp; 3×3 Lo Shu Grid</h2>
+          <div class="toolbar">
+            <input id="numName" type="text" class="input" style="flex:1 1 180px;" placeholder="Client Name (optional)" />
+            <input id="numDob" type="date" class="input" style="flex:0 0 175px;" />
+            <button type="button" class="btn btn-gold" id="calcNumBtn">Calculate</button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">Print PDF</button>
+          </div>
+          <div id="numOutput" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD/EDIT MASTER DB -->
+  <div class="modal-bg" id="masterModal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="masterModalTitle" style="color:var(--brown);">New Master DB Entry</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('masterModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Person Name *</label><input id="mName" class="input" maxlength="120" /></div>
+        <div class="field"><label>Package *</label>
+          <select id="mPkg">
+            <option value="starter|Starter 14-Day Pack|₹200|14">Starter 14-Day Pack (₹200)</option>
+            <option value="monthly|Monthly 1-Month Pack|₹500|30">Monthly 1-Month Pack (₹500)</option>
+            <option value="quarterly|Quarterly 3-Month Pack|₹1,200|90">Quarterly 3-Month Pack (₹1,200)</option>
+            <option value="halfyear|Half-Yearly 6-Month Pack|₹2,100|180">Half-Yearly 6-Month Pack (₹2,100)</option>
+            <option value="yearly|Yearly 12-Month Pack|₹3,600|365">Yearly 12-Month Pack (₹3,600)</option>
+            <option value="family5|Family 5-Pack (50% OFF)|₹500|14">Family 5-Pack (₹500)</option>
+          </select>
+        </div>
+        <div class="field"><label>Phone Number</label><input id="mPhone" class="input" maxlength="40" /></div>
+        <div class="field"><label>WhatsApp Number</label><input id="mWa" class="input" maxlength="40" /></div>
+        <div class="field"><label>Email Address</label><input id="mEmail" class="input" maxlength="200" /></div>
+        <div class="field"><label>UPI / Payment Reference</label><input id="mUpi" class="input" maxlength="120" /></div>
+      </div>
+      <div class="field"><label>Birth Details (DOB · Time · Place)</label><input id="mBirth" class="input" maxlength="400" placeholder="e.g. 1995-07-19 · 14:55 · New Delhi" /></div>
+      <div class="field"><label>Concerns Summary</label><input id="mConcerns" class="input" maxlength="500" /></div>
+      <div class="field"><label>Admin Notes</label><textarea id="mNotes" maxlength="1000"></textarea></div>
+      <div id="mAdminFlags" class="toolbar hidden">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:800;"><input type="checkbox" id="mPayConf" /> Payment Confirmed</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:800;"><input type="checkbox" id="mOrdConf" /> Order Confirmed</label>
+      </div>
+      <div id="mErr" class="notice err hidden"></div>
+      <div class="toolbar" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('masterModal')">Cancel</button>
+        <button type="button" class="btn btn-green" id="saveMasterBtn">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD SHARED CHART -->
+  <div class="modal-bg" id="chartModal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 style="color:var(--brown);">Add Shared Natal Chart</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('chartModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Chart Name *</label><input id="cName" class="input" maxlength="120" /></div>
+        <div class="field"><label>Date of Birth *</label><input id="cDate" type="date" class="input" /></div>
+        <div class="field"><label>Time of Birth *</label><input id="cTime" type="time" class="input" value="12:00" /></div>
+        <div class="field"><label>City / Location *</label><input id="cLoc" class="input" maxlength="200" placeholder="New Delhi, India" /></div>
+        <div class="field"><label>Latitude</label><input id="cLat" type="number" step="any" class="input" value="28.6139" /></div>
+        <div class="field"><label>Longitude</label><input id="cLon" type="number" step="any" class="input" value="77.2090" /></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="cNotes" maxlength="2000"></textarea></div>
+      <div id="cErr" class="notice err hidden"></div>
+      <div class="toolbar" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('chartModal')">Cancel</button>
+        <button type="button" class="btn btn-brown" id="saveChartBtn">Save Chart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD MANUAL UPI RECORD -->
+  <div class="modal-bg" id="upiModal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 style="color:var(--brown);">Add Manual UPI Reference</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('upiModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>UPI Reference No. *</label><input id="uRef" class="input" maxlength="120" placeholder="Min 4 characters" /></div>
+        <div class="field"><label>Payer Name</label><input id="uPayer" class="input" maxlength="120" /></div>
+        <div class="field"><label>Amount Label</label><input id="uAmt" class="input" maxlength="40" placeholder="e.g. ₹500" /></div>
+        <div class="field"><label>Payment Date</label><input id="uDate" class="input" maxlength="120" placeholder="e.g. 27 Dec 2026" /></div>
+      </div>
+      <div class="field"><label>Source PDF Name</label><input id="uSrc" class="input" maxlength="200" value="Manual Web Entry" /></div>
+      <div id="uErr" class="notice err hidden"></div>
+      <div class="toolbar" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('upiModal')">Cancel</button>
+        <button type="button" class="btn btn-gold" id="saveUpiBtn">Save UPI Record</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    window.closeModal = (id) => document.getElementById(id)?.classList.remove("open");
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+      getRedirectResult, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc,
+      query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const PARENT_ADMIN_EMAIL = "888healthcaresystems@gmail.com";
+    const FIRESTORE_DB_ID = "ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
+      authDomain: "gen-lang-client-0521164729.firebaseapp.com",
+      projectId: "gen-lang-client-0521164729",
+      storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
+      messagingSenderId: "982144797901"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const normRef = (s) => String(s ?? "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    const toast = (msg) => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    };
+    const showErr = (elId, msg) => {
+      const el = $(elId);
+      if (!el) return;
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    };
+
+    if (location.protocol === "file:") {
+      $("fileProtoNotice").classList.remove("hidden");
+    }
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app, FIRESTORE_DB_ID);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    let currentUser = null;
+    let isAdmin = false;
+    let masterEntries = [];
+    let sharedCharts = [];
+    let upiRecords = [];
+    let masterFilter = "all";
+    let editingMasterId = null;
+    let unsubs = [];
+
+    const clearUnsubs = () => { unsubs.forEach((fn) => { try { fn(); } catch (_) {} }); unsubs = []; };
+
+    // Handle redirect result on mobile
+    getRedirectResult(auth).catch((e) => showErr("authErrBox", e.message));
+
+    $("googleSignInBtn").addEventListener("click", async () => {
+      showErr("authErrBox", "");
+      if (location.protocol === "file:") {
+        showErr("authErrBox", "Please open the live HTTPS portal link above to sign in with Google.");
+        return;
+      }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request")) {
+          try { await signInWithRedirect(auth, provider); } catch (e2) { showErr("authErrBox", e2.message); }
+        } else if (err && err.code === "auth/unauthorized-domain") {
+          showErr("authErrBox", "Add this website domain under Firebase Console → Authentication → Settings → Authorized domains.");
+        } else {
+          showErr("authErrBox", err?.message || "Sign-in failed.");
+        }
+      }
+    });
+
+    $("signOutBtn").addEventListener("click", async () => {
+      clearUnsubs();
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      clearUnsubs();
+      if (!user) {
+        isAdmin = false;
+        $("authGate").classList.remove("hidden");
+        $("appWorkspace").classList.add("hidden");
+        $("roleBadge").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden");
+        return;
+      }
+      isAdmin = Boolean(user.emailVerified && user.email && user.email.toLowerCase() === PARENT_ADMIN_EMAIL);
+      $("authGate").classList.add("hidden");
+      $("appWorkspace").classList.remove("hidden");
+      $("signOutBtn").classList.remove("hidden");
+      const badge = $("roleBadge");
+      badge.classList.remove("hidden", "admin", "client");
+      badge.classList.add(isAdmin ? "admin" : "client");
+      badge.textContent = isAdmin ? `OWNER ADMIN · ${user.email}` : `CLIENT · ${user.email}`;
+
+      $("tabBtnUpi").classList.toggle("hidden", !isAdmin);
+      $("quickAddUpiBtn").classList.toggle("hidden", !isAdmin);
+      $("mAdminFlags").classList.toggle("hidden", !isAdmin);
+
+      const banner = $("syncBanner");
+      banner.classList.remove("hidden", "err");
+      banner.classList.add("ok");
+      banner.textContent = isAdmin
+        ? "✓ Full Owner Admin Access active — live sync enabled with Astrolab△E Master DB, Shared Charts & Manual UPI."
+        : "Signed in as Client — showing only your own submitted orders and shared charts.";
+
+      startLiveSync(user);
+    });
+
+    function startLiveSync(user) {
+      const mQuery = isAdmin
+        ? collection(db, "master_db")
+        : query(collection(db, "master_db"), where("userId", "==", user.uid));
+      unsubs.push(onSnapshot(mQuery, (snap) => {
+        masterEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.registeredAtMillis || 0) - (a.registeredAtMillis || 0));
+        renderAll();
+      }, (err) => {
+        const b = $("syncBanner");
+        b.classList.remove("hidden", "ok");
+        b.classList.add("err");
+        b.textContent = "Firestore sync error (master_db): " + err.message;
+      }));
+
+      const cQuery = isAdmin
+        ? collection(db, "shared_charts")
+        : query(collection(db, "shared_charts"), where("userId", "==", user.uid));
+      unsubs.push(onSnapshot(cQuery, (snap) => {
+        sharedCharts = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+        renderAll();
+      }, (err) => {
+        console.warn("shared_charts error:", err);
+      }));
+
+      if (isAdmin) {
+        unsubs.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => {
+          upiRecords = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          renderAll();
+        }, (err) => {
+          console.warn("manual_upi_records error:", err);
+        }));
+      } else {
+        upiRecords = [];
+      }
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+      });
+    });
+
+    function renderAll() {
+      const pendingCount = masterEntries.filter((e) => !e.paymentConfirmed && !e.confirmed).length;
+      const paidCount = masterEntries.filter((e) => e.paymentConfirmed && !e.confirmed).length;
+      const confCount = masterEntries.filter((e) => e.confirmed).length;
+      const unseenCharts = sharedCharts.filter((c) => !c.seenByParent).length;
+
+      $("tabMasterCount").textContent = `(${masterEntries.length})`;
+      $("tabChartCount").textContent = `(${sharedCharts.length})`;
+      $("tabUpiCount").textContent = `(${upiRecords.length})`;
+
+      const kpis = [
+        ["Master DB Total", masterEntries.length, "var(--brown)"],
+        ["Pending Payment", pendingCount, "var(--yellow)"],
+        ["Payment Confirmed", paidCount, "var(--gold)"],
+        ["Order Confirmed", confCount, "var(--green)"],
+        ["Shared Charts", `${sharedCharts.length}${unseenCharts ? ` · ${unseenCharts} new` : ""}`, "var(--orange)"],
+      ];
+      if (isAdmin) kpis.push(["Manual UPI Refs", upiRecords.length, "var(--brown)"]);
+
+      $("kpiGrid").innerHTML = kpis.map(([lbl, val, col]) => `
+        <div class="kpi" style="border-color:${col};">
+          <div class="kpi-val" style="color:${col};">${esc(val)}</div>
+          <div class="kpi-lbl">${esc(lbl)}</div>
+        </div>
+      `).join("");
+
+      $("recentList").innerHTML = masterEntries.slice(0, 5).map(renderMasterCardHtml).join("") ||
+        `<div class="notice">No Master DB entries yet. Click <strong>+ Add Master DB Entry</strong> to create your first record.</div>`;
+
+      renderMasterList();
+      renderChartsList();
+      if (isAdmin) renderUpiList();
+    }
+
+    function renderMasterCardHtml(e) {
+      const cls = e.confirmed ? "confirmed" : (e.paymentConfirmed ? "paid" : "pending");
+      const statusBadge = e.confirmed
+        ? `<span class="badge b-green">✓ Confirmed</span>`
+        : e.paymentConfirmed
+          ? `<span class="badge b-gold">₹ Paid · Pending Delivery</span>`
+          : `<span class="badge b-yellow">⏳ Pending</span>`;
+      const waDigits = String(e.whatsappNumber || e.phoneNumber || "").replace(/[^0-9]/g, "");
+      const waHref = waDigits ? `https://wa.me/${waDigits.length === 10 ? "91" + waDigits : waDigits}?text=${encodeURIComponent("Namaste " + (e.personName || "") + ", update regarding your Astrolab△E " + (e.packageTitle || "") + " order.")}` : "";
+      const refMatch = e.paymentReference && upiRecords.some((u) => normRef(u.normalizedRef || u.upiReference) === normRef(e.paymentReference));
+
+      return `
+        <article class="rec-card ${cls}">
+          <div class="rec-top">
+            <div>
+              <div class="rec-name">${esc(e.personName)} <span style="font-size:0.78rem;color:var(--dim);font-weight:700;">· ${esc(e.packageTitle)} (${esc(e.priceLabel)})</span></div>
+              <div class="rec-meta">${esc(e.ownerEmail || "")} ${e.birthDetails ? "· " + esc(e.birthDetails) : ""}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${statusBadge}
+              ${refMatch ? `<span class="badge b-green">UPI Matched ✓</span>` : ""}
+            </div>
+          </div>
+          <div class="rec-meta">
+            ${e.phoneNumber ? `📞 ${esc(e.phoneNumber)} · ` : ""}
+            ${e.whatsappNumber ? `💬 ${esc(e.whatsappNumber)} · ` : ""}
+            ${e.paymentReference ? `🧾 Ref: <strong>${esc(e.paymentReference)}</strong>` : ""}
+          </div>
+          ${e.concernsSummary ? `<div style="font-size:0.82rem;"><strong>Focus:</strong> ${esc(e.concernsSummary)}</div>` : ""}
+          ${e.notes ? `<div style="font-size:0.8rem;color:var(--dim);"><strong>Notes:</strong> ${esc(e.notes)}</div>` : ""}
+          <div class="rec-actions no-print">
+            ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-sm btn-green">WhatsApp</a>` : ""}
+            ${e.emailAddress ? `<a href="mailto:${esc(e.emailAddress)}" class="btn btn-sm btn-outline">Email</a>` : ""}
+            ${isAdmin ? `
+              <button type="button" class="btn btn-sm ${e.paymentConfirmed ? "btn-outline" : "btn-gold"}" data-act="toggle-pay" data-id="${esc(e.id)}">${e.paymentConfirmed ? "Unmark Paid" : "✓ Mark Paid"}</button>
+              <button type="button" class="btn btn-sm ${e.confirmed ? "btn-outline" : "btn-green"}" data-act="toggle-conf" data-id="${esc(e.id)}">${e.confirmed ? "Unconfirm" : "✓ Confirm Order"}</button>
+              <button type="button" class="btn btn-sm btn-brown" data-act="edit-master" data-id="${esc(e.id)}">Edit</button>
+              <button type="button" class="btn btn-sm btn-red" data-act="del-master" data-id="${esc(e.id)}">Delete</button>
+            ` : ""}
+          </div>
+        </article>`;
+    }
+
+    function renderMasterList() {
+      const q = ($("masterSearch").value || "").trim().toLowerCase();
+      const filtered = masterEntries.filter((e) => {
+        if (masterFilter === "pending" && (e.paymentConfirmed || e.confirmed)) return false;
+        if (masterFilter === "paid" && (!e.paymentConfirmed || e.confirmed)) return false;
+        if (masterFilter === "confirmed" && !e.confirmed) return false;
+        if (!q) return true;
+        return [e.personName, e.phoneNumber, e.whatsappNumber, e.emailAddress, e.ownerEmail, e.packageTitle, e.paymentReference, e.concernsSummary]
+          .some((v) => String(v || "").toLowerCase().includes(q));
+      });
+      $("masterList").innerHTML = filtered.map(renderMasterCardHtml).join("") ||
+        `<div class="notice">No matching Master DB entries found.</div>`;
+    }
+
+    function renderChartsList() {
+      const q = ($("chartSearch").value || "").trim().toLowerCase();
+      const filtered = sharedCharts.filter((c) => {
+        if (!q) return true;
+        return [c.name, c.locationName, c.ownerEmail, c.ownerName, c.notes].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+      $("chartsList").innerHTML = filtered.map((c) => `
+        <article class="rec-card ${c.seenByParent ? "confirmed" : "unseen"}">
+          <div class="rec-top">
+            <div>
+              <div class="rec-name">${esc(c.name)}</div>
+              <div class="rec-meta">${esc(c.day)}/${esc(c.month)}/${esc(c.year)} · ${String(c.hour).padStart(2, "0")}:${String(c.minute).padStart(2, "0")} · ${esc(c.locationName)}</div>
+              <div class="rec-meta">Owner: ${esc(c.ownerName || "")} (${esc(c.ownerEmail || "")}) · Lat ${Number(c.latitude).toFixed(4)}, Lon ${Number(c.longitude).toFixed(4)}</div>
+            </div>
+            <span class="badge ${c.seenByParent ? "b-green" : "b-gold"}">${c.seenByParent ? "Seen ✓" : "New Chart"}</span>
+          </div>
+          ${c.notes ? `<div style="font-size:0.82rem;"><strong>Notes:</strong> ${esc(c.notes)}</div>` : ""}
+          <div class="rec-actions no-print">
+            ${isAdmin && !c.seenByParent ? `<button type="button" class="btn btn-sm btn-green" data-act="seen-chart" data-id="${esc(c.id)}">✓ Mark Seen</button>` : ""}
+            <button type="button" class="btn btn-sm btn-red" data-act="del-chart" data-id="${esc(c.id)}">Delete</button>
+          </div>
+        </article>
+      `).join("") || `<div class="notice">No shared natal charts found.</div>`;
+    }
+
+    function renderUpiList() {
+      const q = ($("upiSearch").value || "").trim().toLowerCase();
+      const filtered = upiRecords.filter((u) => {
+        if (!q) return true;
+        return [u.upiReference, u.normalizedRef, u.payerName, u.amountLabel, u.sourcePdfName].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+      $("upiList").innerHTML = filtered.map((u) => {
+        const matched = masterEntries.find((m) => normRef(m.paymentReference) === normRef(u.normalizedRef || u.upiReference));
+        return `
+          <article class="rec-card ${matched ? "confirmed" : "pending"}">
+            <div class="rec-top">
+              <div>
+                <div class="rec-name">${esc(u.upiReference)} ${u.amountLabel ? `<span style="color:var(--green);">· ${esc(u.amountLabel)}</span>` : ""}</div>
+                <div class="rec-meta">Payer: ${esc(u.payerName || "—")} · Date: ${esc(u.paymentDate || "—")} · Source: ${esc(u.sourcePdfName || "—")}</div>
+              </div>
+              ${matched ? `<span class="badge b-green">Matched: ${esc(matched.personName)}</span>` : `<span class="badge b-yellow">Unmatched</span>`}
+            </div>
+            <div class="rec-actions no-print">
+              <button type="button" class="btn btn-sm btn-red" data-act="del-upi" data-id="${esc(u.id)}">Delete</button>
+            </div>
+          </article>`;
+      }).join("") || `<div class="notice">No manual UPI reference records yet.</div>`;
+    }
+
+    // Filters & search
+    $("masterSearch").addEventListener("input", renderMasterList);
+    $("chartSearch").addEventListener("input", renderChartsList);
+    $("upiSearch").addEventListener("input", renderUpiList);
+    document.querySelectorAll("#masterFilters .chip").forEach((ch) => {
+      ch.addEventListener("click", () => {
+        masterFilter = ch.dataset.filter;
+        document.querySelectorAll("#masterFilters .chip").forEach((c) => c.classList.toggle("active", c === ch));
+        renderMasterList();
+      });
+    });
+
+    // Delegated card actions
+    document.body.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-act]");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const id = btn.dataset.id;
+      try {
+        if (act === "toggle-pay" && isAdmin) {
+          const rec = masterEntries.find((x) => x.id === id);
+          if (!rec) return;
+          const next = !rec.paymentConfirmed;
+          await updateDoc(doc(db, "master_db", id), {
+            paymentConfirmed: next,
+            paymentConfirmedAtMillis: next ? Date.now() : 0,
+            updatedAt: serverTimestamp(),
+          });
+          toast(next ? "Marked payment confirmed ✓" : "Payment unmarked");
+        } else if (act === "toggle-conf" && isAdmin) {
+          const rec = masterEntries.find((x) => x.id === id);
+          if (!rec) return;
+          const next = !rec.confirmed;
+          await updateDoc(doc(db, "master_db", id), {
+            confirmed: next,
+            confirmedAtMillis: next ? Date.now() : 0,
+            updatedAt: serverTimestamp(),
+          });
+          toast(next ? "Order confirmed ✓" : "Order unconfirmed");
+        } else if (act === "edit-master" && isAdmin) {
+          const rec = masterEntries.find((x) => x.id === id);
+          if (!rec) return;
+          editingMasterId = id;
+          $("masterModalTitle").textContent = "Edit Master DB Entry";
+          $("mName").value = rec.personName || "";
+          $("mPhone").value = rec.phoneNumber || "";
+          $("mWa").value = rec.whatsappNumber || "";
+          $("mEmail").value = rec.emailAddress || "";
+          $("mUpi").value = rec.paymentReference || "";
+          $("mBirth").value = rec.birthDetails || "";
+          $("mConcerns").value = rec.concernsSummary || "";
+          $("mNotes").value = rec.notes || "";
+          $("mPayConf").checked = Boolean(rec.paymentConfirmed);
+          $("mOrdConf").checked = Boolean(rec.confirmed);
+          $("mName").disabled = true;
+          $("mPkg").disabled = true;
+          $("mBirth").disabled = true;
+          $("mConcerns").disabled = true;
+          showErr("mErr", "");
+          $("masterModal").classList.add("open");
+        } else if (act === "del-master" && isAdmin) {
+          if (confirm("Delete this Master DB entry permanently?")) {
+            await deleteDoc(doc(db, "master_db", id));
+            toast("Master DB entry deleted");
+          }
+        } else if (act === "seen-chart" && isAdmin) {
+          await updateDoc(doc(db, "shared_charts", id), { seenByParent: true, updatedAt: serverTimestamp() });
+          toast("Chart marked seen ✓");
+        } else if (act === "del-chart") {
+          if (confirm("Delete this shared natal chart?")) {
+            await deleteDoc(doc(db, "shared_charts", id));
+            toast("Chart deleted");
+          }
+        } else if (act === "del-upi" && isAdmin) {
+          if (confirm("Delete this manual UPI record?")) {
+            await deleteDoc(doc(db, "manual_upi_records", id));
+            toast("UPI record deleted");
+          }
+        }
+      } catch (err) {
+        toast("Action failed: " + (err?.message || err));
+      }
+    });
+
+    // Open New Modals
+    function openNewMaster() {
+      editingMasterId = null;
+      $("masterModalTitle").textContent = "New Master DB Entry";
+      ["mName", "mPhone", "mWa", "mEmail", "mUpi", "mBirth", "mConcerns", "mNotes"].forEach((id) => { $(id).value = ""; $(id).disabled = false; });
+      $("mPkg").disabled = false;
+      $("mPayConf").checked = false;
+      $("mOrdConf").checked = false;
+      showErr("mErr", "");
+      $("masterModal").classList.add("open");
+    }
+    $("openNewMasterBtn").addEventListener("click", openNewMaster);
+    $("quickAddMasterBtn").addEventListener("click", openNewMaster);
+
+    $("saveMasterBtn").addEventListener("click", async () => {
+      showErr("mErr", "");
+      if (!currentUser) return;
+      try {
+        if (editingMasterId && isAdmin) {
+          const pay = $("mPayConf").checked;
+          const conf = $("mOrdConf").checked;
+          await updateDoc(doc(db, "master_db", editingMasterId), {
+            phoneNumber: $("mPhone").value.trim().slice(0, 40),
+            whatsappNumber: $("mWa").value.trim().slice(0, 40),
+            emailAddress: $("mEmail").value.trim().slice(0, 200),
+            paymentReference: $("mUpi").value.trim().slice(0, 120),
+            paymentConfirmed: pay,
+            paymentConfirmedAtMillis: pay ? Date.now() : 0,
+            confirmed: conf,
+            confirmedAtMillis: conf ? Date.now() : 0,
+            notes: $("mNotes").value.trim().slice(0, 1000),
+            updatedAt: serverTimestamp(),
+          });
+          toast("Entry updated ✓");
+        } else {
+          const name = $("mName").value.trim();
+          if (!name) { showErr("mErr", "Person Name is required."); return; }
+          const [pkgId, pkgTitle, priceLabel, durStr] = $("mPkg").value.split("|");
+          const pay = isAdmin ? $("mPayConf").checked : false;
+          const conf = isAdmin ? $("mOrdConf").checked : false;
+          const now = Date.now();
+          await addDoc(collection(db, "master_db"), {
+            userId: currentUser.uid,
+            ownerEmail: (currentUser.email || "").slice(0, 200),
+            personName: name.slice(0, 120),
+            birthDetails: $("mBirth").value.trim().slice(0, 400),
+            packageId: pkgId,
+            packageTitle: pkgTitle,
+            priceLabel,
+            durationDays: Math.min(366, Math.max(1, parseInt(durStr, 10) || 14)),
+            phoneNumber: $("mPhone").value.trim().slice(0, 40),
+            whatsappNumber: $("mWa").value.trim().slice(0, 40),
+            emailAddress: $("mEmail").value.trim().slice(0, 200),
+            concernsSummary: $("mConcerns").value.trim().slice(0, 500),
+            notes: $("mNotes").value.trim().slice(0, 1000),
+            paymentReference: $("mUpi").value.trim().slice(0, 120),
+            gpayNumber: "9855892912",
+            paymentConfirmed: pay,
+            paymentConfirmedAtMillis: pay ? now : 0,
+            confirmed: conf,
+            confirmedAtMillis: conf ? now : 0,
+            registeredAtMillis: now,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          toast("Master DB entry saved ✓");
+        }
+        closeModal("masterModal");
+      } catch (err) {
+        showErr("mErr", err?.message || "Failed to save entry.");
+      }
+    });
+
+    function openNewChart() {
+      showErr("cErr", "");
+      $("chartModal").classList.add("open");
+    }
+    $("openNewChartBtn").addEventListener("click", openNewChart);
+    $("quickAddChartBtn").addEventListener("click", openNewChart);
+
+    $("saveChartBtn").addEventListener("click", async () => {
+      showErr("cErr", "");
+      if (!currentUser) return;
+      const name = $("cName").value.trim();
+      const dateStr = $("cDate").value;
+      const timeStr = $("cTime").value || "12:00";
+      const loc = $("cLoc").value.trim() || "New Delhi, India";
+      if (!name || !dateStr) { showErr("cErr", "Chart name and date of birth are required."); return; }
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const [hh, mm] = timeStr.split(":").map(Number);
+      try {
+        await addDoc(collection(db, "shared_charts"), {
+          userId: currentUser.uid,
+          ownerEmail: (currentUser.email || "").slice(0, 200),
+          ownerName: (currentUser.displayName || currentUser.email || "User").slice(0, 120),
+          localChartId: 0,
+          name: name.slice(0, 120),
+          year: y, month: m, day: d, hour: hh || 0, minute: mm || 0,
+          utcOffsetMinutes: 330,
+          latitude: Math.min(90, Math.max(-90, Number($("cLat").value) || 28.6139)),
+          longitude: Math.min(180, Math.max(-180, Number($("cLon").value) || 77.209)),
+          locationName: loc.slice(0, 200),
+          notes: $("cNotes").value.trim().slice(0, 2000),
+          seenByParent: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        toast("Chart saved ✓");
+        closeModal("chartModal");
+      } catch (err) {
+        showErr("cErr", err?.message || "Failed to save chart.");
+      }
+    });
+
+    function openNewUpi() {
+      showErr("uErr", "");
+      $("upiModal").classList.add("open");
+    }
+    $("openNewUpiBtn").addEventListener("click", openNewUpi);
+    $("quickAddUpiBtn").addEventListener("click", openNewUpi);
+
+    $("saveUpiBtn").addEventListener("click", async () => {
+      showErr("uErr", "");
+      if (!isAdmin) return;
+      const ref = $("uRef").value.trim();
+      const norm = normRef(ref);
+      if (ref.length < 4 || norm.length < 4) { showErr("uErr", "Enter a valid UPI reference (at least 4 characters)."); return; }
+      try {
+        await addDoc(collection(db, "manual_upi_records"), {
+          upiReference: ref.slice(0, 120),
+          normalizedRef: norm.slice(0, 120),
+          payerName: $("uPayer").value.trim().slice(0, 120),
+          amountLabel: $("uAmt").value.trim().slice(0, 40),
+          paymentDate: $("uDate").value.trim().slice(0, 120),
+          sourcePdfName: ($("uSrc").value.trim() || "Manual Web Entry").slice(0, 200),
+          createdAt: serverTimestamp(),
+        });
+        toast("UPI reference saved ✓");
+        closeModal("upiModal");
+      } catch (err) {
+        showErr("uErr", err?.message || "Failed to save UPI record.");
+      }
+    });
+
+    // CSV Export
+    function exportCsv() {
+      const headers = ["Name", "Package", "Price", "Phone", "WhatsApp", "Email", "UPI Ref", "Paid", "Confirmed", "Birth Details", "Concerns", "Notes"];
+      const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = [headers.join(","), ...masterEntries.map((e) => [
+        e.personName, e.packageTitle, e.priceLabel, e.phoneNumber, e.whatsappNumber, e.emailAddress,
+        e.paymentReference, e.paymentConfirmed ? "YES" : "NO", e.confirmed ? "YES" : "NO",
+        e.birthDetails, e.concernsSummary, e.notes
+      ].map(csvCell).join(","))];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Astrolabe_MasterDB_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      toast("Master DB CSV exported!");
+    }
+    $("exportCsvBtn").addEventListener("click", exportCsv);
+    $("exportCsvBtn2").addEventListener("click", exportCsv);
+
+    // Web Compass (Direction only; honest hardware note above)
+    const ZONES16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+    $("startWebCompassBtn").addEventListener("click", async () => {
+      try {
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== "granted") { $("webCompassZone").textContent = "Permission denied"; return; }
+        }
+        window.addEventListener("deviceorientationabsolute", onOrient, true);
+        window.addEventListener("deviceorientation", onOrient, true);
+        $("webCompassZone").textContent = "Listening for phone heading...";
+      } catch (e) {
+        $("webCompassZone").textContent = "Compass unavailable on this device/browser";
+      }
+    });
+    function onOrient(ev) {
+      let heading = typeof ev.webkitCompassHeading === "number" ? ev.webkitCompassHeading : (typeof ev.alpha === "number" ? (360 - ev.alpha) % 360 : null);
+      if (heading === null || isNaN(heading)) return;
+      heading = ((heading % 360) + 360) % 360;
+      const idx = Math.floor(((heading + 11.25) % 360) / 22.5);
+      $("webCompassDeg").textContent = `${Math.round(heading)}°`;
+      $("webCompassZone").textContent = `Zone: ${ZONES16[idx]}`;
+    }
+
+    // Numerology & Lo Shu Grid Calculator
+    const reduce1 = (n) => { n = Math.abs(Math.floor(n)); while (n > 9) n = String(n).split("").reduce((a, b) => a + Number(b), 0); return n; };
+    $("calcNumBtn").addEventListener("click", () => {
+      const dob = $("numDob").value;
+      if (!dob) { toast("Select a Date of Birth first"); return; }
+      const [y, m, d] = dob.split("-").map(Number);
+      const driver = reduce1(d);
+      const conductor = reduce1(String(y).replace(/\D/g, "").split("").concat(String(m).split(""), String(d).split("")).reduce((a, b) => a + Number(b), 0));
+      const digits = (dob.replace(/\D/g, "") + String(driver) + String(conductor)).split("").filter((x) => x !== "0");
+      const freq = {};
+      digits.forEach((x) => { freq[x] = (freq[x] || 0) + 1; });
+      const layout = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+      const out = $("numOutput");
+      out.classList.remove("hidden");
+      out.innerHTML = `
+        <div style="text-align:center;font-weight:800;margin-top:8px;">
+          ${esc($("numName").value || "Client")} · Driver (Mulank): <span style="color:var(--green);">${driver}</span> · Conductor (Bhagyank): <span style="color:var(--brown);">${conductor}</span>
+        </div>
+        <div class="loshu-grid">
+          ${layout.map((n) => `<div class="loshu-cell ${freq[n] ? "" : "missing"}">${freq[n] ? String(n).repeat(freq[n]) : "—"}<small>Pos ${n}</small></div>`).join("")}
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

@@ -58,6 +58,7 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -122,6 +123,7 @@ import com.example.ui.AstroUiState
 import com.example.ui.components.CelestialCard
 import com.example.ui.components.ConfirmationDispatchDialog
 import com.example.ui.components.EditContactDetailsDialog
+import com.example.ui.components.EmfEnergyTestDialog
 import com.example.ui.components.ExportFormatDialog
 import com.example.ui.components.GiftBonusTicketsDialog
 import com.example.ui.components.GroupIdDatabaseDialog
@@ -207,6 +209,7 @@ fun WaitingListScreen(
   var showDiscountSchemeDialog by remember { mutableStateOf(false) }
   var showCompletedClientsDialog by remember { mutableStateOf(false) }
   var showVastuCatalogueDialog by remember { mutableStateOf(false) }
+  var showEmfEnergyTestDialog by remember { mutableStateOf(false) }
   var showSeedConfirmDialog by remember { mutableStateOf(false) }
   var showClearAllConfirmDialog by remember { mutableStateOf(false) }
   var showTestAccountsDialog by remember { mutableStateOf(false) }
@@ -1016,6 +1019,30 @@ fun WaitingListScreen(
               )
             }
 
+            // Test Energy (16-Zone Live EMF Magnetometer Scanner) button on Master DB
+            Button(
+              onClick = { showEmfEnergyTestDialog = true },
+              colors = ButtonDefaults.buttonColors(
+                containerColor = PaymentGreen,
+                contentColor = Color.White,
+              ),
+              shape = RoundedCornerShape(12.dp),
+              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+              modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("master_db_test_energy_button"),
+            ) {
+              Icon(Icons.Default.Sensors, contentDescription = null, modifier = Modifier.size(18.dp))
+              Spacer(modifier = Modifier.size(6.dp))
+              Text(
+                text = "Test Energy (16-Zone EMF Meter)",
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+
             // Backup & Restore buttons for Master DB
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -1433,6 +1460,12 @@ fun WaitingListScreen(
       savedCharts = uiState.savedCharts,
       waitingListEntries = uiState.waitingListEntries,
       onDismiss = { showPredictiveReportsDialog = false },
+    )
+  }
+
+  if (showEmfEnergyTestDialog) {
+    EmfEnergyTestDialog(
+      onDismiss = { showEmfEnergyTestDialog = false },
     )
   }
 

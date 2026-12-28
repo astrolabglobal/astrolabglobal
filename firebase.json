@@ -26,13 +26,17 @@
         "destination": "/delete-account.html"
       },
       {
+        "source": "/admin",
+        "destination": "/admin.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
     ],
     "headers": [
       {
-        "source": "/@(index.html|privacy.html|terms.html|delete-account.html)",
+        "source": "/@(index.html|admin.html|privacy.html|terms.html|delete-account.html|manifest.webmanifest)",
         "headers": [
           {
             "key": "Cache-Control",
