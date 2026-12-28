@@ -136,6 +136,38 @@
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--deep); color:var(--gold-bright); border:1.5px solid var(--gold); padding:10px 18px; border-radius:999px; font-size:0.83rem; font-weight:800; z-index:200; opacity:0; pointer-events:none; transition:opacity .2s; }
     .toast.show { opacity:1; }
 
+    /* Android-parity Utilities header, 2x2 square tiles, Numerology banner & Client Status Box */
+    .util-hdr { background:linear-gradient(135deg,#0f2d56,#00695c); color:#fff; border-radius:16px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border:2px solid #ffd54f; }
+    .util-hdr h2 { font-size:1.18rem; color:#fff; letter-spacing:0.01em; }
+    .util-hdr small { color:#b2ebf2; font-weight:700; display:block; font-size:0.78rem; }
+    .util-grid-2x2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    @media (max-width:520px) { .util-grid-2x2 { grid-template-columns:1fr; } }
+    .util-tile { position:relative; border-radius:16px; padding:16px; color:#fff; border:none; text-align:left; display:flex; flex-direction:column; gap:6px; min-height:122px; box-shadow:0 6px 18px rgba(0,0,0,0.14); transition:transform .1s, box-shadow .12s; }
+    .util-tile:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,0.2); }
+    .util-tile.active-util { outline:3px solid #ffd54f; outline-offset:2px; }
+    .util-tile .ut-icon { font-size:1.75rem; }
+    .util-tile strong { font-size:1rem; font-weight:900; }
+    .util-tile small { font-size:0.78rem; color:rgba(255,255,255,0.92); line-height:1.3; }
+    .util-tile.t-palm { background:linear-gradient(135deg,#6a1b9a,#ad1457); }
+    .util-tile.t-tarot { background:linear-gradient(135deg,#283593,#1565c0); }
+    .util-tile.t-panchang { background:linear-gradient(135deg,#bf360c,#ef6c00); }
+    .util-tile.t-suvichar { background:linear-gradient(135deg,#1b5e20,#2e7d32); }
+    .util-tile.locked { opacity:0.62; filter:grayscale(0.45); }
+    .util-banner-num { width:100%; border:none; border-radius:16px; padding:16px 18px; color:#fff; background:linear-gradient(135deg,#4a148c,#c2185b,#c62828); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; text-align:left; box-shadow:0 8px 22px rgba(122,20,80,0.26); }
+    .util-banner-num strong { font-size:1.06rem; font-weight:900; display:block; }
+    .util-banner-num small { font-size:0.79rem; color:rgba(255,255,255,0.94); display:block; }
+    .util-site-card { background:#fff; border:1.8px solid #1565c0; border-radius:16px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .client-status-box { background:linear-gradient(155deg,#fffaf0,#fff); border:2px solid var(--gold); border-radius:16px; padding:15px; display:flex; flex-direction:column; gap:11px; box-shadow:var(--shadow); }
+    .prog-track { width:100%; height:10px; background:#ece3d8; border-radius:999px; overflow:hidden; }
+    .prog-fill { height:100%; border-radius:999px; transition:width .25s ease; }
+    .tarot-cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; }
+    .tarot-card-box { border:2px solid var(--gold); border-radius:14px; padding:12px; background:linear-gradient(165deg,#fffdf5,#f5efe6); display:flex; flex-direction:column; gap:5px; }
+    .tarot-card-box.rev { border-color:var(--red); background:linear-gradient(165deg,#fff5f5,#fceaea); }
+    .hdr-select { min-height:34px; padding:4px 8px; border-radius:9px; border:1.4px solid var(--gold-bright); background:#3c2317; color:#ffd54f; font-size:0.74rem; font-weight:800; max-width:255px; width:auto; }
+    .prm-toggle { display:flex; gap:8px; flex-wrap:wrap; }
+    .prm-opt { flex:1; min-width:140px; min-height:42px; border-radius:11px; border:1.8px solid var(--border-strong); background:#fff; color:var(--espresso); font-weight:800; font-size:0.8rem; padding:7px 10px; }
+    .prm-opt.sel { background:#efe5d8; border-color:var(--brown); color:var(--deep); box-shadow:inset 0 0 0 1px var(--gold); }
+
     @media print {
       body { background:#fff !important; }
       .hdr,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
@@ -155,6 +187,7 @@
         <span class="brand-sub">Triangle of Life · Complete Web Software &amp; Master DB</span>
       </a>
       <div class="hdr-right">
+        <select id="viewAsSelect" class="hdr-select hidden" title="Parent Admin: Preview any Client or Parent mode"></select>
         <span id="discHeaderPill" class="pill disc hidden">Discount Active</span>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
         <span id="rolePill" class="pill hidden">Signed Out</span>
@@ -196,6 +229,7 @@
       <!-- TAB 1: HOME -->
       <section class="tab-panel active" id="panel-home">
         <div id="homeDiscountBanner"></div>
+        <div id="clientStatusBox" class="hidden"></div>
         <div class="hero-banner">
           <div class="hero-text">
             <span class="pill" style="align-self:flex-start;background:var(--gold-bright);color:#2B1810;border:none;">Astrology + Vastu + 108 Naam Jaap</span>
@@ -224,10 +258,10 @@
           <div class="grid-4">
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('kundli'))"><span class="ti">🪔</span><strong>Kundli Report</strong><small>12-Bhava + PDF</small></button>
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('vastu'))"><span class="ti">🏛</span><strong>Vastu 16-Zone</strong><small>Radar + 32-Entry PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('palmistry'))"><span class="ti">✋</span><strong>Palmistry</strong><small>Photo + Mounts PDF</small></button>
+            <button class="tile-btn" type="button" onclick="openUtilityPalmistry()"><span class="ti">✋</span><strong>Palmistry</strong><small>Photo + Mounts PDF</small></button>
             <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('numerology'))"><span class="ti">🔢</span><strong>Numerology / Lo Shu</strong><small>Grid + Mobile PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('utilities', () => drawTarotCard())"><span class="ti">🃏</span><strong>Tarot Reading</strong><small>Instant card</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('utilities')"><span class="ti">📅</span><strong>Daily Panchang</strong><small>Tithi · Rahu Kaal</small></button>
+            <button class="tile-btn" type="button" onclick="openTab('utilities', () => { selectUtilityView('tarot'); drawTarotCard(); })"><span class="ti">🃏</span><strong>Tarot Reading</strong><small>22-Card Spread</small></button>
+            <button class="tile-btn" type="button" onclick="openTab('utilities', () => selectUtilityView('panchang'))"><span class="ti">📅</span><strong>Daily Panchang</strong><small>8 Cities · Muhurta</small></button>
             <button class="tile-btn" type="button" onclick="openTab('masterdb', () => openMasterModal('discount'))"><span class="ti">🏷</span><strong>Discount Scheme</strong><small>Admin % &amp; 24h Clock</small></button>
             <button class="tile-btn" type="button" onclick="openTab('video', () => document.getElementById('webJaapBox').scrollIntoView({behavior:'smooth'}))"><span class="ti">🙏</span><strong>108 Hand Jaap</strong><small>18 red zooming dots</small></button>
           </div>
@@ -359,7 +393,8 @@
         </div>
         <div class="card" id="webJaapBox" style="border:2px solid var(--green);">
           <h2 style="font-size:1.12rem;color:var(--green);margin-bottom:9px;">🙏 Natural-Hand 108 Naam Jaap (18 Zooming Red Dots)</h2>
-          <div class="jaap-wrap">
+          <div id="jaapLockBanner" class="notice err hidden" style="margin-bottom:10px;"></div>
+          <div id="jaapInteractiveBody" class="jaap-wrap">
             <div class="palm-box"><img src="images/natural-palm-jaap.jpg" alt="18-point natural hand Jaap" /><div id="webPalmDots"></div></div>
             <div style="display:flex;flex-direction:column;gap:9px;">
               <div class="notice ok" id="webJaapPointLbl">Point 1 / 18: Index Base</div>
@@ -375,18 +410,110 @@
         </div>
       </section>
 
-      <!-- TAB 6: UTILITIES -->
+      <!-- TAB 6: UTILITIES (EXACT ANDROID FrontPageScreen.kt OPTIONS & DETAILING) -->
       <section class="tab-panel" id="panel-utilities">
-        <div class="grid-2">
-          <div class="card"><h2 style="font-size:1.1rem;color:var(--brown);">📅 Daily Panchang</h2><div id="panchangBox" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:0.86rem;"></div></div>
-          <div class="card" style="background:linear-gradient(135deg,#fffaf0,#fff);border-color:var(--gold);"><h2 style="font-size:1.1rem;color:var(--gold);">✨ Daily Suvichar</h2><blockquote id="suvicharBox" style="margin-top:10px;font-size:1rem;font-weight:800;"></blockquote><div id="suvicharAuthor" style="margin-top:6px;font-size:0.8rem;color:var(--muted);font-weight:700;"></div></div>
-        </div>
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 style="font-size:1.1rem;">🃏 Tarot Card Guidance</h2>
-            <button class="btn btn-sm btn-brown" type="button" onclick="drawTarotCard()">Draw Fresh Card</button>
+        <div class="util-hdr">
+          <div>
+            <h2>Utilities · उपयोगिताएँ</h2>
+            <small>Palmistry · Tarot Card · Daily Panchang · Today Suvichar · Numerology &amp; Lo Shu Grid</small>
           </div>
-          <div id="tarotResult" style="margin-top:9px;" class="notice">Tap "Draw Fresh Card" for daily reflection.</div>
+          <span class="pill" style="background:rgba(255,213,79,0.2);border-color:#ffd54f;color:#ffd54f;">5 Official Android Tools</span>
+        </div>
+
+        <div class="util-grid-2x2">
+          <button id="utilPalmTile" class="util-tile t-palm" type="button" onclick="openUtilityPalmistry()">
+            <span class="ut-icon">✋</span>
+            <strong>Palmistry · हस्तरेखा विज्ञान</strong>
+            <small>Both hands photo report · Lines, mounts, career &amp; Lal Kitab remedies</small>
+            <span id="utilPalmLockBadge" class="badge b-red hidden" style="align-self:flex-start;margin-top:4px;">🔒 Deactivated · Duration Finished</span>
+          </button>
+          <button class="util-tile t-tarot" data-util="tarot" type="button" onclick="selectUtilityView('tarot')">
+            <span class="ut-icon">🃏</span>
+            <strong>Tarot Card · टैरो कार्ड</strong>
+            <small>22 Major Arcana · 1 / 3 / 5-Card spreads · Bilingual EN / हिन्दी</small>
+          </button>
+          <button class="util-tile t-panchang" data-util="panchang" type="button" onclick="selectUtilityView('panchang')">
+            <span class="ut-icon">📅</span>
+            <strong>Daily Panchang · दैनिक पंचांग</strong>
+            <small>8 cities · Day stepper · Tithi, Nakshatra, Yoga, Shubh &amp; Ashubh Muhurtas</small>
+          </button>
+          <button class="util-tile t-suvichar" data-util="suvichar" type="button" onclick="selectUtilityView('suvichar')">
+            <span class="ut-icon">✨</span>
+            <strong>Today Suvichar · आज का सुविचार</strong>
+            <small>Gita, Ramayana, Guru Granth Sahib, Bible, Quran, Dhammapada &amp; Vastu</small>
+          </button>
+        </div>
+
+        <button class="util-banner-num" type="button" onclick="openTab('reports', () => selectReportBuilder('numerology'))">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:2rem;">🔢</span>
+            <div>
+              <strong>Numerology, Life Path &amp; Lo Shu Grid</strong>
+              <small>अंक ज्योतिष · लाइफ पाथ रिपोर्ट, लो-शु ग्रिड, उपाय, मोबाइल व नाम सुझाव (A4 PDF)</small>
+            </div>
+          </div>
+          <span class="pill" style="background:rgba(255,255,255,0.22);border-color:#fff;">Open PDF →</span>
+        </button>
+
+        <!-- Active Detail View inside Utilities -->
+        <div id="utilPanel-panchang" class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="font-size:1.12rem;color:#bf360c;">📅 Daily Panchang · दैनिक पंचांग</h3>
+              <div id="panchangDateLabel" style="font-size:0.8rem;color:var(--muted);font-weight:700;"></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-xs btn-outline" type="button" onclick="shiftPanchangDay(-1)">← Prev</button>
+              <button class="btn btn-xs btn-gold" type="button" onclick="shiftPanchangDay(0,true)">Today</button>
+              <button class="btn btn-xs btn-outline" type="button" onclick="shiftPanchangDay(1)">Next →</button>
+            </div>
+          </div>
+          <div id="panchangCityChips" class="filter-row"></div>
+          <div id="panchangBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div id="utilPanel-tarot" class="card hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:1.12rem;color:#1565c0;">🃏 Tarot Card Spread &amp; Bilingual Reading</h3>
+            <button class="btn btn-sm btn-brown" type="button" onclick="drawTarotCard()">🔮 Draw Spread</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Spread Type</label><select id="tarotSpreadSelect" class="input"><option value="1">1-Card · Daily Focus</option><option value="3" selected>3-Card · Past / Present / Future</option><option value="5">5-Card · Life Guidance Cross</option></select></div>
+            <div class="field"><label>Reading Language</label><select id="tarotLangSelect" class="input"><option value="both" selected>Both (English + हिन्दी)</option><option value="hi">हिन्दी केवल (Hindi)</option><option value="en">English Only</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label>Optional Question / Intention (optional)</label><input id="tarotQuestion" class="input" placeholder="e.g. Career direction, family harmony, business timing..." /></div>
+          </div>
+          <div id="tarotResult" class="notice">Choose your spread and language, then tap "Draw Spread" to reveal guidance from the 22 Major Arcana deck.</div>
+        </div>
+
+        <div id="utilPanel-suvichar" class="card hidden" style="display:flex;flex-direction:column;gap:10px;background:linear-gradient(155deg,#f4fbf5,#fff);border-color:#2e7d32;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:1.12rem;color:#1b5e20;">✨ Today Suvichar · आज का सुविचार</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-xs btn-outline" type="button" onclick="stepSuvichar(-1)">← Prev</button>
+              <button class="btn btn-xs btn-gold" type="button" onclick="stepSuvichar(0,true)">Random</button>
+              <button class="btn btn-xs btn-outline" type="button" onclick="stepSuvichar(1)">Next →</button>
+              <button class="btn btn-xs btn-brown" type="button" onclick="copyCurrentSuvichar()">Copy</button>
+              <button class="btn btn-xs btn-green" type="button" onclick="shareCurrentSuvicharWa()">WhatsApp</button>
+            </div>
+          </div>
+          <div id="suvicharFilterChips" class="filter-row"></div>
+          <div style="background:#fff;border:1.6px solid #a5d6a7;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:7px;">
+            <span id="suvicharRef" class="badge b-green" style="align-self:flex-start;"></span>
+            <blockquote id="suvicharBox" style="font-size:1.05rem;font-weight:800;color:var(--espresso);line-height:1.45;"></blockquote>
+            <blockquote id="suvicharHi" style="font-size:0.96rem;font-weight:700;color:var(--brown);line-height:1.5;"></blockquote>
+            <div id="suvicharAuthor" style="font-size:0.8rem;color:var(--muted);font-weight:800;"></div>
+          </div>
+        </div>
+
+        <div class="util-site-card">
+          <div>
+            <strong style="font-size:0.98rem;color:#0d47a1;">🌐 Official Website · Preview &amp; Download HTML</strong>
+            <div style="font-size:0.79rem;color:var(--muted);">Public website (<code>index.html</code>) featuring Astrolab△E Presentation Video, 5 Packages &amp; booking portal.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm btn-blue">👁 Preview Website</a>
+            <a href="index.html" download="astrolabe-official-website.html" class="btn btn-sm btn-outline">⬇ Download HTML</a>
+          </div>
         </div>
       </section>
 
@@ -446,9 +573,19 @@
           <div class="field"><label>Birth Date</label><input id="efDob" class="input" type="date" value="1992-05-14" /></div>
           <div class="field"><label>Birth Place</label><input id="efPlace" class="input" placeholder="Chandigarh" /></div>
           <div class="field"><label>UTR / Payment Ref</label><input id="efRef" class="input" /></div>
-          <div class="field"><label>Promoter Ref (e.g. PRM-...)</label><input id="efPrmRef" class="input" placeholder="SELF or PRM-..." /></div>
           <div class="field"><label>Group ID (optional)</label><input id="efGroup" class="input" /></div>
           <div class="field"><label>Repeat Testimony (optional)</label><input id="efTestimony" class="input" /></div>
+          <div class="field" id="prmSelWrap" style="grid-column:1/-1;background:#faf4ec;border:1.5px solid var(--gold);border-radius:12px;padding:10px;">
+            <label style="color:var(--brown);font-size:0.78rem;margin-bottom:6px;">Compulsory Promoter ID Selector * (SELF vs Referred by Promoter)</label>
+            <div class="prm-toggle">
+              <button type="button" id="prmSelfBtn" class="prm-opt sel" onclick="setPromoterMode('SELF')">👤 SELF · Direct Registration</button>
+              <button type="button" id="prmIdBtn" class="prm-opt" onclick="setPromoterMode('PROMOTER_ID')">🤝 Referred by Promoter ID</button>
+            </div>
+            <div id="prmIdInputWrap" class="hidden" style="margin-top:8px;">
+              <input id="efPrmRef" class="input" placeholder="Enter PRM-XXXXXX (e.g. PRM-BHU...)" />
+            </div>
+            <div id="prmLockNote" class="hidden" style="margin-top:6px;font-size:0.74rem;font-weight:800;color:var(--green);"></div>
+          </div>
         </div>
         <div class="field"><label>Concerns</label><textarea id="efConcerns" class="input"></textarea></div>
         <div class="field"><label>Notes</label><textarea id="efNotes" class="input"></textarea></div>
@@ -479,12 +616,49 @@
     const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove("show"), 2700); };
     if (location.protocol === "file:") $("fileProtoNotice").classList.remove("hidden");
 
-    let currentUser = null, isAdmin = false, cloudEntries = [], cloudCharts = [], cloudUpi = [];
+    let currentUser = null, isAdmin = false, viewAsAccount = "ADMIN", cloudEntries = [], cloudCharts = [], cloudUpi = [];
     let appState = D.loadAppState() || D.seed100FreshEntries();
     let unsubList = [], mdbFilter = "all", ticketFilter = "pending", editingEntry = null;
     let reportType = "kundli", palmPhotoDataUrl = "", compassListener = null, compassOffset = 0, compassTimer = null, compassSecs = 60;
     let smoothSin = 0, smoothCos = 1;
+    let activeUtilView = "panchang", panchangCity = "New Delhi", panchangDayOffset = 0;
+    let suvicharFilter = "All", suvicharIndex = 0, currentSuvicharObj = D.DAILY_SUVICHAR[0];
+    let promoterMode = "SELF", urlLockedRef = "", urlLockedName = "";
     window.lastStudioHtml = "";
+
+    // Capture referral link ?ref=PRM-...&name=... matching Android PromoterIdSelectorCard.kt
+    try {
+      const sp = new URLSearchParams(location.search);
+      const qRef = (sp.get("ref") || "").trim().toUpperCase();
+      if (qRef && qRef.startsWith("PRM-")) {
+        urlLockedRef = qRef;
+        urlLockedName = (sp.get("name") || "").trim();
+        localStorage.setItem("astrolabe_locked_ref", qRef);
+        localStorage.setItem("astrolabe_locked_ref_name", urlLockedName);
+      } else {
+        urlLockedRef = (localStorage.getItem("astrolabe_locked_ref") || "").trim().toUpperCase();
+        urlLockedName = (localStorage.getItem("astrolabe_locked_ref_name") || "").trim();
+      }
+    } catch (_) {}
+
+    const VIEW_AS_PRESETS = [
+      { id: "ADMIN", label: "👑 Parent Admin (Master DB)", email: PARENT_ADMIN_EMAIL },
+      { id: "bhuvneshgupta19@gmail.com", label: "👤 Client: Bhuvnesh Gupta (Life Changer 30%)", email: "bhuvneshgupta19@gmail.com" },
+      { id: "rajesh.helper20@gmail.com", label: "👤 Client: Rajesh Malhotra (Society Helper 20%)", email: "rajesh.helper20@gmail.com" },
+      { id: "anita.promoter10@gmail.com", label: "👤 Client: Anita Kapoor (Promoter 10%)", email: "anita.promoter10@gmail.com" },
+      { id: "done1@example.com", label: "⏰ Client: Completed Duration (Lock Demo)", email: "done1@example.com" },
+      { id: "newdemo@example.com", label: "🆕 Client: New Member (0% · Demo)", email: "newdemo@example.com" }
+    ];
+
+    const isEffectiveAdmin = () => Boolean(isAdmin && viewAsAccount === "ADMIN");
+    const activeClientEmail = () => {
+      if (isAdmin && viewAsAccount !== "ADMIN") return viewAsAccount.toLowerCase();
+      return String(currentUser?.email || "").trim().toLowerCase();
+    };
+    const activeClientDuration = () => {
+      if (isEffectiveAdmin()) return { durationFinished: false, totalPackages: 0, activeCount: 0, expiredCount: 0, latestActiveEndMs: 0 };
+      return D.computeClientDurationStatus(allEntriesFull(), activeClientEmail());
+    };
 
     function getActiveDiscountPct() {
       const cfg = appState?.discountConfig;
@@ -496,9 +670,18 @@
     window.AstrolabeGetActiveDiscountPct = getActiveDiscountPct;
 
     function persist() { D.saveAppState(appState); }
-    const allEntries = () => [...cloudEntries, ...((isAdmin && appState?.entries) ? appState.entries : [])];
-    const allUpi = () => [...cloudUpi, ...((isAdmin && appState?.upiRecords) ? appState.upiRecords : [])];
-    const allCharts = () => [...cloudCharts, ...((isAdmin && appState?.sharedCharts) ? appState.sharedCharts : [])];
+    const allEntriesFull = () => [...cloudEntries, ...((isAdmin && appState?.entries) ? appState.entries : (appState?.entries || []).filter((e) => {
+      const em = String(currentUser?.email || "").toLowerCase();
+      return em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em);
+    }))];
+    const allEntries = () => {
+      const full = allEntriesFull();
+      if (isEffectiveAdmin()) return full;
+      const em = activeClientEmail();
+      return full.filter((e) => [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em));
+    };
+    const allUpi = () => [...cloudUpi, ...((isEffectiveAdmin() && appState?.upiRecords) ? appState.upiRecords : [])];
+    const allCharts = () => [...cloudCharts, ...((isEffectiveAdmin() && appState?.sharedCharts) ? appState.sharedCharts : [])];
 
     // ---- Auth ----
     $("googleSignInBtn").onclick = async () => {
@@ -512,24 +695,41 @@
         $("authError").classList.remove("hidden");
       }
     };
-    $("signOutBtn").onclick = async () => { unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = []; await signOut(auth); };
+    $("signOutBtn").onclick = async () => { unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = []; viewAsAccount = "ADMIN"; await signOut(auth); };
     getRedirectResult(auth).catch(() => {});
+
+    $("viewAsSelect").innerHTML = VIEW_AS_PRESETS.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
+    $("viewAsSelect").onchange = () => {
+      if (!isAdmin) return;
+      viewAsAccount = $("viewAsSelect").value || "ADMIN";
+      applyModeChrome();
+      renderAll();
+      toast(viewAsAccount === "ADMIN" ? "👑 Switched to Parent Admin (Master DB)" : `👤 Previewing Client: ${viewAsAccount}`);
+    };
+
+    function applyModeChrome() {
+      const effAdmin = isEffectiveAdmin();
+      $("viewAsSelect").classList.toggle("hidden", !isAdmin);
+      const rp = $("rolePill"); rp.classList.remove("hidden", "admin", "client"); rp.classList.add(effAdmin ? "admin" : "client");
+      rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
+      $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
+      $("clientModeBanner").classList.toggle("hidden", effAdmin);
+      $("pkgDiscBtn").classList.toggle("hidden", !effAdmin);
+    }
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = [];
       if (!user) {
         $("authGate").classList.remove("hidden"); $("appWorkspace").classList.add("hidden");
-        $("signOutBtn").classList.add("hidden"); $("rolePill").classList.add("hidden"); $("seedPill").classList.add("hidden"); $("discHeaderPill").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden"); $("rolePill").classList.add("hidden"); $("seedPill").classList.add("hidden"); $("discHeaderPill").classList.add("hidden"); $("viewAsSelect").classList.add("hidden");
         return;
       }
       isAdmin = Boolean(user.emailVerified && user.email && user.email.toLowerCase() === PARENT_ADMIN_EMAIL);
+      viewAsAccount = isAdmin ? "ADMIN" : user.email.toLowerCase();
+      if ($("viewAsSelect")) $("viewAsSelect").value = isAdmin ? "ADMIN" : "";
       $("authGate").classList.add("hidden"); $("appWorkspace").classList.remove("hidden"); $("signOutBtn").classList.remove("hidden");
-      const rp = $("rolePill"); rp.classList.remove("hidden", "admin", "client"); rp.classList.add(isAdmin ? "admin" : "client");
-      rp.textContent = isAdmin ? `Owner: ${user.email}` : `Client: ${user.email}`;
-      $("adminOnlyBar").classList.toggle("hidden", !isAdmin);
-      $("clientModeBanner").classList.toggle("hidden", isAdmin);
-      $("pkgDiscBtn").classList.toggle("hidden", !isAdmin);
+      applyModeChrome();
       subscribeCloud();
       renderAll();
       if (!window._webVideo) window._webVideo = V.mountPresentationPlayer("webVideoMount", { defaultLang: "hi" });
@@ -539,7 +739,7 @@
 
     function subscribeCloud() {
       const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(mQ, (snap) => { cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); renderMasterDb(); renderRanks(); }, () => {}));
+      unsubList.push(onSnapshot(mQ, (snap) => { cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); renderAll(); }, () => {}));
       const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
       unsubList.push(onSnapshot(cQ, (snap) => { cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, () => {}));
       if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => { cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, () => {}));
@@ -548,10 +748,12 @@
     function renderAll() {
       renderSeedState();
       renderDiscountBanners();
+      renderClientStatusBox();
       renderPackages();
       renderRanks();
       renderMasterDb();
       renderUtilities();
+      renderJaap();
     }
 
     window.openTab = (tabId, cb) => {
@@ -601,9 +803,120 @@
       }).join("");
     }
 
+    // ---- Client Status Box (Exact Android FrontPageScreen + RoleStatusBar + SolutionClock) ----
+    function getClientSummaryForEmail(em) {
+      const clean = String(em || "").trim().toLowerCase();
+      const gid = D.groupIdFromEmail(clean);
+      const found = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid || String(x.email || "").toLowerCase() === clean);
+      if (found) return found;
+      return {
+        groupId: gid, email: clean, selfName: clean.split("@")[0] || "Client",
+        purchasedCount: 0, threeMPlusCount: 0, isQualified: false, promoterId: null,
+        rank: D.rankForCounts(false, 0), rankUnlocked: false, referenceLink: null,
+        qualifiedRefCount: 0, totalEarned: 0, pendingBonus: 0, activeClocks: 0, totalPaid: 0,
+        family5: { isQualified: false, count: 0, qualifying: [] }, repeats: [], referralRecords: [], members: []
+      };
+    }
+
+    function getClientTickets(em, gid) {
+      const clean = String(em || "").trim().toLowerCase();
+      const upi = (appState?.tickets || []).filter((t) =>
+        (t.clientEmail && String(t.clientEmail).toLowerCase() === clean) ||
+        (t.groupId && String(t.groupId).toUpperCase() === String(gid || "").toUpperCase())
+      );
+      const gifts = (appState?.giftTickets || []).filter((g) =>
+        (g.clientEmail && String(g.clientEmail).toLowerCase() === clean) ||
+        (g.groupId && String(g.groupId).toUpperCase() === String(gid || "").toUpperCase())
+      );
+      return { upi, gifts };
+    }
+
+    function renderClientStatusBox() {
+      const box = $("clientStatusBox");
+      if (!box) return;
+      if (isEffectiveAdmin()) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      const em = activeClientEmail();
+      const s = getClientSummaryForEmail(em);
+      const dur = activeClientDuration();
+      const goal = D.nextRankGoal(s.rank.code, s.qualifiedRefCount, s.purchasedCount);
+      const { upi, gifts } = getClientTickets(em, s.groupId);
+      const durBadge = dur.durationFinished
+        ? `<span class="badge b-red">⏰ Duration Finished · Palmistry &amp; Jaap Locked</span>`
+        : (dur.activeCount > 0
+          ? `<span class="clock-chip" data-clock-end="${dur.latestActiveEndMs}">${D.formatCountdown(dur.latestActiveEndMs, Date.now()).text}</span>`
+          : `<span class="badge b-yellow">No Active Package Clock Yet</span>`);
+
+      box.innerHTML = `<div class="client-status-box">
+        <div class="entry-top">
+          <div>
+            <div style="font-size:0.72rem;font-weight:900;color:var(--brown);letter-spacing:0.04em;">MY CLIENT ACCOUNT &amp; STATUS BOX</div>
+            <h2 style="font-size:1.18rem;margin-top:2px;">${esc(s.selfName)} <span class="badge" style="background:${s.rank.color};color:#fff;margin-left:5px;">${esc(s.rank.titleEn)} (${esc(s.rank.titleHi)}) · ${s.rank.pct}%</span></h2>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+              Group ID: <strong>${esc(s.groupId)}</strong> · Promoter ID: <strong>${esc(s.promoterId || "Pending (5 packs unlock)")}</strong> · ${esc(em)}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${durBadge}</div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi"><small>Own / Family Packs</small><strong>${s.purchasedCount}</strong></div>
+          <div class="kpi"><small>Qualified 3M+ Refs</small><strong style="color:var(--blue);">${s.qualifiedRefCount}</strong></div>
+          <div class="kpi"><small>Bonus Earned</small><strong style="color:var(--green);">₹${s.totalEarned.toLocaleString("en-IN")}</strong></div>
+          <div class="kpi"><small>Pending Bonus</small><strong style="color:var(--orange);">₹${s.pendingBonus.toLocaleString("en-IN")}</strong></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:800;margin-bottom:4px;">
+            <span>Next Tier: ${esc(goal.nextTitle)}</span>
+            <span>${goal.pct}% (${goal.cur}/${goal.target})</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${goal.pct}%;background:${s.rank.color};"></div></div>
+          <div style="font-size:0.73rem;color:var(--dim);margin-top:3px;">${esc(goal.hint)}${s.family5.isQualified ? " · ★ Family 5×3M+/24h Unlocked!" : ""}</div>
+        </div>
+
+        ${s.repeats.length ? `<div class="notice ok" style="font-size:0.78rem;">🔁 <strong>Repeat Package History:</strong> Cycle ${s.repeats[0].cycle} (${esc(s.repeats[0].prevPkg)} → ${esc(s.repeats[0].currPkg)})${s.repeats[0].testimony ? ` · Testimony: "${esc(s.repeats[0].testimony)}"` : ""}</div>` : ""}
+
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button class="btn btn-sm btn-brown" type="button" onclick="viewPromoterLedger('${esc(s.groupId)}')">📋 Your Referral Records (${s.referralRecords.length})</button>
+          <button class="btn btn-sm btn-gold" type="button" onclick="openGiftBonusRequestModal('${esc(s.groupId)}')">🎁 Request Gift Bonus Coupon</button>
+          <button class="btn btn-sm btn-blue" type="button" onclick="openClientUpiTicketModal()">🎫 Raise UPI / Joint Payment Ticket</button>
+          ${s.referenceLink ? `<button class="btn btn-sm btn-outline" type="button" onclick="copyText('${esc(s.referenceLink)}')">🔗 Copy Referral Link</button>` : ""}
+          ${s.family5.isQualified ? `<button class="btn btn-sm btn-green" type="button" onclick="viewFamilyPackReports('${esc(s.groupId)}')">★ Family 5× Reports</button>` : ""}
+        </div>
+
+        <div class="grid-2">
+          <div style="background:var(--paper);border:1.3px solid var(--border-strong);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="font-size:0.84rem;color:var(--brown);">🎫 My Support / UPI Tickets (${upi.length})</strong>
+            ${upi.length ? upi.map((t) => {
+              const p = Math.min(100, Math.round(((t.receivedAmountInr || 0) / Math.max(1, t.expectedAmountInr || 500)) * 100));
+              return `<div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px;font-size:0.75rem;">
+                <div style="display:flex;justify-content:space-between;gap:5px;"><strong>${esc(t.ticketNumber)}</strong><span class="badge ${t.status==="CONFIRMED"?"b-green":t.status==="PARTIAL_BUNDLE"?"b-yellow":"b-red"}">${esc(t.status)}</span></div>
+                <div>UTR: <code>${esc(t.enteredUpiRef)}</code> · ₹${t.receivedAmountInr}/${t.expectedAmountInr} ${t.isJointPayment ? "(5×₹100 Joint)" : ""}</div>
+                ${t.isJointPayment ? `<div class="prog-track" style="height:6px;margin-top:4px;"><div class="prog-fill" style="width:${p}%;background:${p>=100?"var(--green)":"var(--gold)"};"></div></div>` : ""}
+              </div>`;
+            }).join("") : `<div style="font-size:0.76rem;color:var(--dim);">No UPI support tickets raised yet.</div>`}
+          </div>
+
+          <div style="background:var(--paper);border:1.3px solid var(--border-strong);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="font-size:0.84rem;color:var(--brown);">🎁 My Gift Bonus Coupon Requests (${gifts.length})</strong>
+            ${gifts.length ? gifts.map((g) => `<div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px;font-size:0.75rem;">
+              <div style="display:flex;justify-content:space-between;gap:5px;"><strong>${esc(g.ticketNumber)}</strong><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${g.status==="RESOLVED"?"RESOLVED · PAID":"PENDING"}</span></div>
+              <div>Amount: <strong>₹${g.requestedAmountInr}</strong> · UPI: ${esc(g.clientUpiId || "—")}</div>
+              ${g.paymentUpiRefNo ? `<div style="color:var(--green);font-weight:800;">Locked Paid Ref: ${esc(g.paymentUpiRefNo)}</div>` : `<div style="color:var(--dim);">Awaiting Parent verification &amp; payout</div>`}
+            </div>`).join("") : `<div style="font-size:0.76rem;color:var(--dim);">No Gift Bonus requests submitted yet.</div>`}
+          </div>
+        </div>
+      </div>`;
+    }
+
     // ---- Rank Achievers (Exact GroupPromoterSystem.kt!) ----
     function renderRanks() {
-      const summaries = D.computeAllGroupSummaries(allEntries());
+      const summaries = D.computeAllGroupSummaries(allEntriesFull());
       const achievers = summaries.filter((s) => s.isQualified);
       const lifeCount = achievers.filter((s) => s.rank.code === "LIFE_CHANGER").length;
       const helperCount = achievers.filter((s) => s.rank.code === "SOCIETY_HELPER").length;
@@ -655,20 +968,181 @@
     };
 
     window.viewPromoterLedger = (gid) => {
-      const s = D.computeAllGroupSummaries(allEntries()).find((x) => x.groupId === gid); if (!s) return;
-      const html = `<div class="notice ok"><strong>${esc(s.selfName)}</strong> · ${esc(s.rank.titleEn)} (${s.rank.pct}%) · ${esc(s.promoterId)}<br/>Referral Link: <code>${esc(s.referenceLink)}</code></div>
-        <div class="notice" style="font-size:0.74rem;">${esc(D.DISCLAIMER_EN)}<br/>${esc(D.DISCLAIMER_HI)}</div>
-        ${s.referralRecords.map((r) => `<div class="entry-card ${r.isConfirmed && r.isEligible ? "confirmed" : (r.isEligible ? "paid" : "pending")}">
+      const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid); if (!s) return;
+      const goal = D.nextRankGoal(s.rank.code, s.qualifiedRefCount, s.purchasedCount);
+      const { gifts } = getClientTickets(s.email, s.groupId);
+      const html = `<div class="notice ok">
+          <strong>${esc(s.selfName)}</strong> · <span class="badge" style="background:${s.rank.color};color:#fff;">${esc(s.rank.titleEn)} (${esc(s.rank.titleHi)}) · ${s.rank.pct}%</span><br/>
+          Group ID: <strong>${esc(s.groupId)}</strong> · Promoter ID: <strong>${esc(s.promoterId || "Pending")}</strong><br/>
+          ${s.referenceLink ? `Referral Link: <code>${esc(s.referenceLink)}</code>` : "Buy 5 packages to unlock your Promoter Referral Link."}
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.77rem;font-weight:800;margin-bottom:4px;"><span>Progress to ${esc(goal.nextTitle)}</span><span>${goal.pct}% (${goal.cur}/${goal.target})</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${goal.pct}%;background:${s.rank.color};"></div></div>
+          <div style="font-size:0.74rem;color:var(--dim);margin-top:3px;">${esc(goal.hint)} · Earned: <strong style="color:var(--green);">₹${s.totalEarned}</strong> · Pending: ₹${s.pendingBonus}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-gold" type="button" onclick="openGiftBonusRequestModal('${esc(s.groupId)}')">🎁 Request Gift Bonus Coupon</button>
+          <button class="btn btn-sm btn-blue" type="button" onclick="openClientUpiTicketModal()">🎫 Raise UPI / Support Ticket</button>
+          ${s.referenceLink ? `<button class="btn btn-sm btn-outline" type="button" onclick="copyText('${esc(s.referenceLink)}')">🔗 Copy Link</button>` : ""}
+          <button class="btn btn-sm btn-outline" type="button" onclick="exportPromoterCsv('${esc(s.groupId)}')">📑 Export Coupons CSV</button>
+        </div>
+        <div class="notice" style="font-size:0.73rem;">${esc(D.DISCLAIMER_EN)}<br/>${esc(D.DISCLAIMER_HI)}</div>
+        <h4 style="font-size:0.9rem;color:var(--brown);">My Gift Bonus Tickets (${gifts.length})</h4>
+        ${gifts.length ? gifts.map((g) => `<div class="entry-card ${g.status==="RESOLVED"?"confirmed":"paid"}">
+          <div class="entry-top"><div><strong>${esc(g.ticketNumber)}</strong> · ₹${g.requestedAmountInr} · UPI: ${esc(g.clientUpiId || "—")}${g.paymentUpiRefNo ? `<br/><span style="color:var(--green);font-weight:800;">Locked Paid Ref: ${esc(g.paymentUpiRefNo)}</span>` : ""}</div><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${g.status==="RESOLVED"?"RESOLVED · PAID":"PENDING"}</span></div>
+        </div>`).join("") : `<div style="font-size:0.78rem;color:var(--dim);">No Gift Bonus requests submitted yet — click "Request Gift Bonus Coupon" above!</div>`}
+        <h4 style="font-size:0.9rem;color:var(--brown);">Referred Records &amp; Gift Coupon Codes (${s.referralRecords.length})</h4>
+        ${s.referralRecords.length ? s.referralRecords.map((r) => `<div class="entry-card ${r.isConfirmed && r.isEligible ? "confirmed" : (r.isEligible ? "paid" : "pending")}">
           <div class="entry-top"><div><strong>#${r.seq || "—"} ${esc(r.refereeName)}</strong> · ${esc(r.packageTitle)} (₹${r.priceInr})<br/><small>Coupon: <code>${esc(r.coupon)}</code> · Commission: ${r.pct}% = <strong>₹${r.bonusInr}</strong></small></div><span class="badge ${r.isEligible && r.isConfirmed ? "b-green" : "b-red"}">${esc(r.status)}</span></div>
-        </div>`).join("")}`;
-      $("modalTitle").textContent = `${s.selfName} — Referral & Coupon Ledger`;
+        </div>`).join("") : `<div style="font-size:0.78rem;color:var(--dim);">No referrals recorded yet. Share your Promoter Link to earn 10% / 20% / 30%!</div>`}`;
+      $("modalTitle").textContent = `${s.selfName} — Your Referral Records & Gift Coupons`;
       $("modalBody").innerHTML = html;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
     };
 
+    window.exportPromoterCsv = (gid) => {
+      const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid); if (!s) return;
+      const rows = [["Seq","Referee","Package","PriceINR","Percent","BonusINR","Coupon","Status"]];
+      s.referralRecords.forEach((r) => rows.push([r.seq || "", r.refereeName, r.packageTitle, r.priceInr, r.pct, r.bonusInr, r.coupon, r.status]));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((v) => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n")], { type: "text/csv" }));
+      a.download = `astrolabe-coupons-${s.groupId}.csv`; a.click(); toast("📑 Coupons CSV exported.");
+    };
+
+    // ---- ACTIVE Gift Bonus Coupon Request Dialog (GiftBonusRequestDialog.kt parity!) ----
+    window.openGiftBonusRequestModal = (gid) => {
+      const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid) || getClientSummaryForEmail(activeClientEmail());
+      const confirmedCoupons = s.referralRecords.filter((r) => r.isEligible && r.isConfirmed && r.coupon !== "N/A").map((r) => r.coupon);
+      const suggestedAmt = s.totalEarned > 0 ? s.totalEarned : (s.pendingBonus > 0 ? s.pendingBonus : 500);
+      const firstEntry = allEntriesFull().find((e) => String(e.groupId || "").toUpperCase() === s.groupId || String(e.emailAddress || "").toLowerCase() === String(s.email || "").toLowerCase());
+      const prePhone = firstEntry?.phoneNumber || D.GPAY_NUMBER;
+      const preCoupons = confirmedCoupons.slice(0, 6).join(", ") + (confirmedCoupons.length > 6 ? ` (+${confirmedCoupons.length - 6} more)` : "");
+
+      const html = `<div class="notice"><strong>🎁 Active Gift Bonus Coupon Request</strong> — Submits a live <code>GB-###-####</code> ticket directly to Parent Master DB for UPI verification &amp; payout.</div>
+        <div class="notice" style="font-size:0.73rem;">${esc(D.DISCLAIMER_EN)}<br/>${esc(D.DISCLAIMER_HI)}</div>
+        <form id="gbSubmitForm" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="form-grid">
+            <div class="field"><label>Your Name *</label><input id="gbName" class="input" required value="${esc(s.selfName)}" /></div>
+            <div class="field"><label>WhatsApp Number *</label><input id="gbPhone" class="input" required value="${esc(prePhone)}" /></div>
+            <div class="field"><label>Requested Amount (Rs) *</label><input id="gbAmount" type="number" min="1" class="input" required value="${esc(suggestedAmt)}" /></div>
+            <div class="field"><label>Your UPI ID (for payout)</label><input id="gbUpi" class="input" placeholder="name@okicici / number@upi" value="${esc(s.selfName.toLowerCase().replace(/[^a-z]/g,"").slice(0,10) || "client")}@okaxis" /></div>
+            <div class="field" style="grid-column:1/-1;"><label>Gift Coupon Code(s) (auto-prefilled)</label><input id="gbCoupons" class="input" value="${esc(preCoupons || "GFT-ELIGIBLE")}" /></div>
+            <div class="field" style="grid-column:1/-1;"><label>Note (optional)</label><textarea id="gbNote" class="input" placeholder="Optional note for Parent Admin..."></textarea></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-gold" type="submit">🎁 Submit Gift Bonus Request</button>
+          </div>
+        </form>`;
+      $("modalTitle").textContent = "Request Gift Bonus Coupon (GB Ticket)";
+      $("modalBody").innerHTML = html;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      $("gbSubmitForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const name = $("gbName").value.trim(), phone = $("gbPhone").value.trim();
+        const amt = Math.max(1, Number($("gbAmount").value) || 0);
+        if (!name || !phone || amt <= 0) return toast("Fill Name, WhatsApp & Amount.");
+        const tNum = `GB-${String((appState.giftTickets || []).length + 1).padStart(3, "0")}-${Math.floor(1000 + Math.random() * 8999)}`;
+        const ticket = {
+          id: `GFT-REQ-${Date.now()}`,
+          ticketNumber: tNum,
+          clientName: name,
+          groupId: s.groupId,
+          promoterId: s.promoterId || "PRM-PENDING",
+          clientEmail: s.email || activeClientEmail(),
+          whatsappNumber: phone,
+          requestedAmountInr: amt,
+          couponCodesSummary: $("gbCoupons").value.trim() || "GFT-MANUAL",
+          clientUpiId: $("gbUpi").value.trim() || "not-provided",
+          note: $("gbNote").value.trim(),
+          status: "PENDING",
+          paymentUpiRefNo: "",
+          createdAtMillis: Date.now(),
+          resolvedAtMillis: null
+        };
+        appState.giftTickets = [ticket, ...(appState.giftTickets || [])];
+        persist();
+        renderClientStatusBox();
+        const waMsg = `Namaste Astrolab△E, Gift Bonus Coupon Request ${tNum} | Name: ${name} | Group: ${s.groupId} | Amount: Rs ${amt} | UPI: ${ticket.clientUpiId} | Coupons: ${ticket.couponCodesSummary}`;
+        $("modalBody").innerHTML = `<div class="notice ok"><strong>✓ Request Submitted! Ticket: ${esc(tNum)}</strong><br/>Now live in both your Status Box and Parent Master DB → Gift Bonus Tickets!</div>
+          <div style="font-size:0.82rem;">Amount: <strong>₹${amt}</strong> · UPI: <strong>${esc(ticket.clientUpiId)}</strong> · Status: <span class="badge b-yellow">PENDING</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-outline" type="button" onclick="copyText('${esc(tNum)}')">Copy Ticket #</button>
+            <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/91${D.GPAY_NUMBER}?text=${encodeURIComponent(waMsg)}">Send to WhatsApp</a>
+            <button class="btn btn-sm btn-brown" type="button" onclick="viewPromoterLedger('${esc(s.groupId)}')">View My Tickets →</button>
+          </div>`;
+        toast(`🎁 Gift Bonus Ticket ${tNum} submitted!`);
+      };
+    };
+
+    // ---- ACTIVE Client UPI Mismatch / Joint Payment Ticket Dialog (UpiMismatchSupportDialog.kt parity!) ----
+    window.openClientUpiTicketModal = () => {
+      const em = activeClientEmail();
+      const s = getClientSummaryForEmail(em);
+      const html = `<div class="notice"><strong>🎫 Raise UPI Mismatch / Joint Payment (5×₹100) Ticket</strong><br/>Submit your UTR/UPI Reference directly to Parent Master DB → Tickets Pending. Resolution typically within 24 hours.</div>
+        <form id="utSubmitForm" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="form-grid">
+            <div class="field"><label>UTR / UPI Reference *</label><input id="utUtr" class="input" required placeholder="e.g. 432198765432" /></div>
+            <div class="field"><label>Amount Paid / Expected (Rs) *</label><input id="utAmt" type="number" min="1" class="input" required value="1000" /></div>
+            <div class="field"><label>Your Name *</label><input id="utName" class="input" required value="${esc(s.selfName)}" /></div>
+            <div class="field"><label>Phone / WhatsApp *</label><input id="utPhone" class="input" required value="${esc(D.GPAY_NUMBER)}" /></div>
+            <div class="field"><label>Package</label><select id="utPkg" class="input">${D.SOLUTION_PACKAGES.map((p) => `<option value="${esc(p.title)}">${esc(p.title)} (${esc(p.priceLabel)})</option>`).join("")}</select></div>
+            <div class="field"><label>Category</label><select id="utCat" class="input"><option>Astrology</option><option>Vastu</option><option>Both Astro + Vastu</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="utJoint" type="checkbox" style="width:20px;height:20px;" /> <strong>This is a Joint Payment (5×₹100 = ₹500 Bundle)</strong></label></div>
+            <div class="field" style="grid-column:1/-1;"><label>Note (optional)</label><textarea id="utNote" class="input" placeholder="Describe any mismatch or circle member names..."></textarea></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-blue" type="submit">🎫 Submit Support Ticket</button>
+          </div>
+        </form>`;
+      $("modalTitle").textContent = "Raise UPI / Joint Payment Support Ticket";
+      $("modalBody").innerHTML = html;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      $("utJoint").onchange = () => { if ($("utJoint").checked) $("utAmt").value = "500"; };
+      $("utSubmitForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const utr = $("utUtr").value.trim().toUpperCase();
+        const isJoint = $("utJoint").checked;
+        const amt = isJoint ? 500 : Math.max(1, Number($("utAmt").value) || 400);
+        const name = $("utName").value.trim();
+        const tNum = `UP-${100 + (appState.tickets || []).length + 1}-${Math.floor(1000 + Math.random() * 8999)}`;
+        const tkt = {
+          id: `TKT-${Date.now()}`,
+          ticketNumber: tNum,
+          personName: name,
+          clientEmail: em,
+          groupId: s.groupId,
+          category: $("utCat").value,
+          phone: $("utPhone").value.trim(),
+          enteredUpiRef: utr,
+          expectedAmountInr: amt,
+          receivedAmountInr: isJoint ? 100 : 0,
+          isJointPayment: isJoint,
+          status: isJoint ? "PARTIAL_BUNDLE" : "PENDING",
+          note: $("utNote").value.trim() || (isJoint ? "5×₹100 Joint Payment submitted by Client" : `${$("utPkg").value} · Client submitted UTR`),
+          createdAtMillis: Date.now()
+        };
+        appState.tickets = [tkt, ...(appState.tickets || [])];
+        persist();
+        renderClientStatusBox();
+        const waMsg = `Namaste Astrolab△E Support, Ticket ${tNum} | Name: ${name} | UTR: ${utr} | Amt: Rs ${amt} | ${$("utCat").value}${isJoint ? " (5x100 Joint)" : ""}`;
+        $("modalBody").innerHTML = `<div class="notice ok"><strong>✓ Support Ticket Created: ${esc(tNum)}</strong><br/>Live in your Status Box and Parent Master DB → Tickets Pending! Expected resolution: within 24 hours.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-outline" type="button" onclick="copyText('${esc(tNum)}')">Copy Ticket #</button>
+            <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/91${D.GPAY_NUMBER}?text=${encodeURIComponent(waMsg)}">Send to WhatsApp</a>
+            <button class="btn btn-sm btn-brown" type="button" onclick="closeModal()">Done</button>
+          </div>`;
+        toast(`🎫 Support Ticket ${tNum} created!`);
+      };
+    };
+
     window.viewFamilyPackReports = (gid) => {
-      const s = D.computeAllGroupSummaries(allEntries()).find((x) => x.groupId === gid); if (!s) return;
+      const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid); if (!s) return;
       const names = s.family5.qualifying.map((e, i) => `<li><strong>${i + 1}. ${esc(e.personName)}</strong> — ${esc(e.packageTitle)} (${esc(e.priceLabel)})</li>`).join("");
       const html = `<div class="rg-doc">
         <div class="rg-hdr"><div><div class="rg-brand">ASTROLAB△E · FAMILY PACKAGE (5× 3M+ / 24h)</div><h2>Combined Family Kundli, Vastu &amp; Bonus Palmistry</h2></div><div><strong>${esc(s.groupId)}</strong><br/>${esc(s.promoterId)}</div></div>
@@ -685,7 +1159,7 @@
     // ---- Seed / Unseed 100 ----
     function renderSeedState() {
       const n = (isAdmin && appState?.entries) ? appState.entries.length : 0;
-      $("seedPill").classList.toggle("hidden", n <= 0);
+      $("seedPill").classList.toggle("hidden", !isAdmin || n <= 0);
       $("seedPill").textContent = n > 0 ? `${n} Seeded` : "";
       $("unseed100Btn").classList.toggle("hidden", n <= 0);
       $("seed100Btn").textContent = n > 0 ? "🔄 Re-Seed 100 Fresh" : "🌱 Seed 100 Fresh";
@@ -807,6 +1281,9 @@
         packageId: e.packageId, packageTitle: e.packageTitle, priceLabel: e.priceLabel, durationDays: e.durationDays,
         phoneNumber: e.phoneNumber || "", whatsappNumber: e.whatsappNumber || "", emailAddress: e.emailAddress || "",
         concernsSummary: e.concernsSummary || "", notes: e.notes || "", paymentReference: e.paymentReference || "", gpayNumber: D.GPAY_NUMBER,
+        groupId: e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || currentUser.email),
+        groupEmail: e.groupEmail || e.ownerEmail || e.emailAddress || currentUser.email,
+        promoterRef: e.promoterRef || "SELF", testimony: e.testimony || "",
         paymentConfirmed: Boolean(e.paymentConfirmed), paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || 0,
         confirmed: Boolean(e.confirmed), confirmedAtMillis: e.confirmedAtMillis || 0, registeredAtMillis: e.registeredAtMillis || Date.now(),
         createdAt: serverTimestamp(), updatedAt: serverTimestamp()
@@ -814,41 +1291,68 @@
       toast(`☁ Synced ${e.personName} to Firestore Cloud!`);
     };
 
-    // ---- Add / Edit Entry ----
+    // ---- Add / Edit Entry with Compulsory PromoterIdSelectorCard ----
+    window.setPromoterMode = (mode, forceLock) => {
+      promoterMode = mode === "PROMOTER_ID" ? "PROMOTER_ID" : "SELF";
+      $("prmSelfBtn").classList.toggle("sel", promoterMode === "SELF");
+      $("prmIdBtn").classList.toggle("sel", promoterMode === "PROMOTER_ID");
+      $("prmIdInputWrap").classList.toggle("hidden", promoterMode !== "PROMOTER_ID");
+      $("efPrmRef").readOnly = Boolean(forceLock);
+      if (promoterMode === "SELF" && !forceLock) $("efPrmRef").value = "";
+    };
+
     window.openEntryModal = (entry, prePkgId) => {
       editingEntry = entry || null;
-      $("entryModalTitle").textContent = entry ? `Edit ${entry.personName}` : "Add Master DB Entry";
+      $("entryModalTitle").textContent = entry ? `Edit ${entry.personName}` : "Add / Book Entry";
       $("efName").value = entry?.personName || ""; $("efPkg").value = prePkgId || entry?.packageId || "three_months";
-      $("efPhone").value = entry?.phoneNumber || ""; $("efEmail").value = entry?.emailAddress || currentUser?.email || "";
+      $("efPhone").value = entry?.phoneNumber || ""; $("efEmail").value = entry?.emailAddress || activeClientEmail() || currentUser?.email || "";
       $("efDob").value = entry?.birthDate || "1992-05-14"; $("efPlace").value = entry?.birthPlace || "";
-      $("efRef").value = entry?.paymentReference || ""; $("efPrmRef").value = entry?.promoterRef || "SELF";
+      $("efRef").value = entry?.paymentReference || "";
       $("efGroup").value = entry?.groupId || ""; $("efTestimony").value = entry?.testimony || "";
       $("efConcerns").value = entry?.concernsSummary || ""; $("efNotes").value = entry?.notes || "";
+
+      const cs = getClientSummaryForEmail(activeClientEmail());
+      const lockApplies = Boolean(!entry && !isEffectiveAdmin() && !cs.isQualified && urlLockedRef);
+      const preRef = lockApplies ? urlLockedRef : (entry?.promoterRef && entry.promoterRef !== "SELF" ? entry.promoterRef : "");
+      $("efPrmRef").value = preRef;
+      if (lockApplies) {
+        $("prmLockNote").classList.remove("hidden");
+        $("prmLockNote").textContent = `🔒 Locked via Referral Link: ${urlLockedRef}${urlLockedName ? ` (${urlLockedName})` : ""} — unlocks after you become a Promoter (5 packs).`;
+        $("prmSelfBtn").disabled = true;
+        window.setPromoterMode("PROMOTER_ID", true);
+      } else {
+        $("prmLockNote").classList.add("hidden");
+        $("prmSelfBtn").disabled = false;
+        window.setPromoterMode(preRef ? "PROMOTER_ID" : "SELF", false);
+      }
       $("entryModal").classList.remove("hidden");
     };
     window.editEntry = (enc) => openEntryModal(findEntry(enc));
     window.closeEntryModal = () => $("entryModal").classList.add("hidden");
     $("entryForm").onsubmit = async (ev) => {
       ev.preventDefault();
+      const rawPrm = promoterMode === "PROMOTER_ID" ? $("efPrmRef").value.trim().toUpperCase() : "SELF";
+      if (promoterMode === "PROMOTER_ID" && !rawPrm) return toast("Enter Promoter ID (PRM-...) or choose SELF.");
       const pkg = D.SOLUTION_PACKAGES.find((p) => p.id === $("efPkg").value) || D.SOLUTION_PACKAGES[2];
       const disc = getActiveDiscountPct();
       const finalAmt = disc > 0 ? D.discountPrice(pkg.price, disc) : pkg.price;
-      const emailVal = $("efEmail").value.trim() || currentUser.email;
+      const emailVal = $("efEmail").value.trim() || activeClientEmail() || currentUser.email;
       const gidVal = $("efGroup").value.trim().toUpperCase() || D.groupIdFromEmail(emailVal);
       const base = {
         personName: $("efName").value.trim(), birthDetails: `${$("efDob").value} · ${$("efPlace").value.trim()}`,
         packageId: pkg.id, packageTitle: pkg.title, priceLabel: `Rs ${finalAmt}`, durationDays: pkg.durationDays,
         phoneNumber: $("efPhone").value.trim(), whatsappNumber: $("efPhone").value.trim(), emailAddress: emailVal,
+        groupId: gidVal, groupEmail: emailVal, promoterRef: rawPrm, testimony: $("efTestimony").value.trim(),
         concernsSummary: $("efConcerns").value.trim(), notes: $("efNotes").value.trim(), paymentReference: $("efRef").value.trim(), gpayNumber: D.GPAY_NUMBER
       };
       if (editingEntry && editingEntry.cloud) await updateDoc(doc(db, "master_db", editingEntry.id), { ...base, updatedAt: serverTimestamp() });
       else if (editingEntry && editingEntry.seeded) {
-        Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim(), groupId: gidVal, promoterRef: $("efPrmRef").value.trim().toUpperCase() || "SELF", testimony: $("efTestimony").value.trim() });
+        Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim() });
         persist(); renderAll();
       } else {
         await addDoc(collection(db, "master_db"), { ...base, userId: currentUser.uid, ownerEmail: currentUser.email, paymentConfirmed: false, paymentConfirmedAtMillis: 0, confirmed: false, confirmedAtMillis: 0, registeredAtMillis: Date.now(), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       }
-      closeEntryModal(); openTab("masterdb"); toast("✓ Saved!");
+      closeEntryModal(); openTab("masterdb"); toast("✓ Saved with Promoter ID rule!");
     };
 
     // ---- 4 Client PDF Reports ----
@@ -898,7 +1402,7 @@
         </div>`;
       } else if (kind === "groups") {
         title = "Group ID & Rank Achievers DB";
-        const sums = D.computeAllGroupSummaries(allEntries()).filter((s) => s.isQualified || s.purchasedCount >= 2);
+        const sums = D.computeAllGroupSummaries(allEntriesFull()).filter((s) => s.isQualified || s.purchasedCount >= 2);
         html = sums.map((s) => `<div class="rank-card ${s.rank.code==="LIFE_CHANGER"?"life":s.rank.code==="SOCIETY_HELPER"?"helper":"promoter"}">
           <div class="entry-top"><div><strong>${esc(s.selfName)}</strong> · <span class="badge" style="background:${s.rank.color};color:#fff;">${esc(s.rank.titleEn)} (${s.rank.pct}%)</span><br/><small>${esc(s.groupId)} · ${esc(s.promoterId || "Member")} · Own: ${s.purchasedCount} · 3M+ Refs: ${s.qualifiedRefCount} · Bonus: ₹${s.totalEarned}</small></div>
           <div class="entry-btns">${s.promoterId?`<button class="btn btn-xs btn-blue" onclick="viewPromoterLedger('${esc(s.groupId)}')">Coupons</button>`:""}${s.family5.isQualified?`<button class="btn btn-xs btn-gold" onclick="viewFamilyPackReports('${esc(s.groupId)}')">Family 5× PDF</button>`:""}</div></div>
@@ -1002,32 +1506,34 @@
       const name = prompt("Client / Group name:"); if (!name) return;
       const utr = prompt("Entered UPI Ref:", `UPINEW${Math.floor(1000+Math.random()*9000)}`) || "";
       const isJ = confirm("Is this a 5×₹100 Joint Payment bundle?");
-      appState.tickets.unshift({ id: `TKT-${Date.now()}`, ticketNumber: `UP-${Math.floor(100+Math.random()*900)}`, personName: name, enteredUpiRef: utr, expectedAmountInr: isJ ? 500 : 400, receivedAmountInr: 0, isJointPayment: isJ, status: "PENDING", note: "Created from Web Master DB", createdAtMillis: Date.now() });
-      persist(); openMasterModal("tickets"); toast("Ticket created.");
+      appState.tickets.unshift({ id: `TKT-${Date.now()}`, ticketNumber: `UP-${Math.floor(100+Math.random()*900)}`, personName: name, clientEmail: activeClientEmail(), groupId: D.groupIdFromEmail(activeClientEmail()), enteredUpiRef: utr, expectedAmountInr: isJ ? 500 : 400, receivedAmountInr: 0, isJointPayment: isJ, status: "PENDING", note: "Created from Web Master DB", createdAtMillis: Date.now() });
+      persist(); renderClientStatusBox(); openMasterModal("tickets"); toast("Ticket created.");
     };
     window.addJoint100 = (id) => {
       const t = appState.tickets.find((x) => x.id === id); if (!t) return;
       t.receivedAmountInr = Math.min(t.expectedAmountInr, (t.receivedAmountInr || 0) + 100);
       t.status = t.receivedAmountInr >= t.expectedAmountInr ? "CONFIRMED" : "PARTIAL_BUNDLE";
-      persist(); openMasterModal(t.isJointPayment ? "joint" : "tickets"); toast(`Updated ₹${t.receivedAmountInr}/₹${t.expectedAmountInr}`);
+      persist(); renderClientStatusBox(); openMasterModal(t.isJointPayment ? "joint" : "tickets"); toast(`Updated ₹${t.receivedAmountInr}/₹${t.expectedAmountInr}`);
     };
-    window.confirmTicket = (id) => { const t = appState.tickets.find((x) => x.id === id); if (t) { t.status = "CONFIRMED"; t.receivedAmountInr = t.expectedAmountInr; persist(); openMasterModal("tickets"); toast("Ticket confirmed!"); } };
-    window.deleteTicket = (id) => { appState.tickets = appState.tickets.filter((x) => x.id !== id); persist(); openMasterModal("tickets"); };
+    window.confirmTicket = (id) => { const t = appState.tickets.find((x) => x.id === id); if (t) { t.status = "CONFIRMED"; t.receivedAmountInr = t.expectedAmountInr; persist(); renderClientStatusBox(); openMasterModal("tickets"); toast("Ticket confirmed!"); } };
+    window.deleteTicket = (id) => { appState.tickets = appState.tickets.filter((x) => x.id !== id); persist(); renderClientStatusBox(); openMasterModal("tickets"); };
 
     window.addGiftTicket = () => {
       const name = prompt("Promoter Name:", "Bhuvnesh Gupta"); if (!name) return;
       const amt = Number(prompt("Bonus Amount (Rs):", "500")) || 500;
-      appState.giftTickets.unshift({ id: `GFT-${Date.now()}`, ticketNumber: `GB-${String(appState.giftTickets.length+1).padStart(3,"0")}-${Math.floor(1000+Math.random()*8999)}`, clientName: name, groupId: D.groupIdFromEmail(name+"@example.com"), promoterId: "PRM-MANUAL", whatsappNumber: D.GPAY_NUMBER, requestedAmountInr: amt, couponCodesSummary: "GFT-MANUAL", clientUpiId: "promoter@okaxis", status: "PENDING", paymentUpiRefNo: "", createdAtMillis: Date.now() });
-      persist(); openMasterModal("gifts");
+      const email = name.toLowerCase().includes("bhuvnesh") ? "bhuvneshgupta19@gmail.com" : (name.toLowerCase().includes("rajesh") ? "rajesh.helper20@gmail.com" : (name.toLowerCase().includes("anita") ? "anita.promoter10@gmail.com" : `${name.replace(/\W/g,"").toLowerCase()}@example.com`));
+      const gid = D.groupIdFromEmail(email);
+      appState.giftTickets.unshift({ id: `GFT-${Date.now()}`, ticketNumber: `GB-${String(appState.giftTickets.length+1).padStart(3,"0")}-${Math.floor(1000+Math.random()*8999)}`, clientName: name, clientEmail: email, groupId: gid, promoterId: D.promoterIdForGroup(gid), whatsappNumber: D.GPAY_NUMBER, requestedAmountInr: amt, couponCodesSummary: "GFT-MANUAL", clientUpiId: "promoter@okaxis", status: "PENDING", paymentUpiRefNo: "", createdAtMillis: Date.now() });
+      persist(); renderClientStatusBox(); openMasterModal("gifts");
     };
     window.resolveGiftTicket = (id) => {
       const g = appState.giftTickets.find((x) => x.id === id); if (!g) return;
       const ref = prompt("Enter Paid UPI Ref No to LOCK & Resolve:", `UPIGFT${Math.floor(100000+Math.random()*899999)}`); if (!ref) return;
       g.paymentUpiRefNo = ref.trim().toUpperCase(); g.status = "RESOLVED"; g.resolvedAtMillis = Date.now();
       appState.lockedRefs = [...new Set([...(appState.lockedRefs || []), g.paymentUpiRefNo])];
-      persist(); openMasterModal("gifts"); toast("✓ Gift Bonus paid & UPI Ref locked!");
+      persist(); renderClientStatusBox(); openMasterModal("gifts"); toast("✓ Gift Bonus paid & UPI Ref locked!");
     };
-    window.deleteGiftTicket = (id) => { appState.giftTickets = appState.giftTickets.filter((x) => x.id !== id); persist(); openMasterModal("gifts"); };
+    window.deleteGiftTicket = (id) => { appState.giftTickets = appState.giftTickets.filter((x) => x.id !== id); persist(); renderClientStatusBox(); openMasterModal("gifts"); };
 
     window.toggleStopRemedies = (enc) => { const e = findEntry(enc); if (e) { e.reportsStopped = !e.reportsStopped; persist(); renderMasterDb(); openMasterModal("completed"); } };
     window.adjStock = (ci, ii, delta) => { const it = appState.catalogue[ci].items[ii]; it.qty = Math.max(0, it.qty + delta); persist(); openMasterModal("catalogue"); };
@@ -1117,26 +1623,156 @@
       if (!silent) { simulateDiscountSave(); toast("✓ Report generated & counted toward 24h Discount Clock!"); }
     };
 
-    // ---- Utilities ----
-    function renderUtilities() {
-      const p = D.getTodayPanchang();
-      $("panchangBox").innerHTML = `<div><strong>Date:</strong> ${esc(p.dateStr)}</div><div><strong>Vara:</strong> ${esc(p.vara)}</div><div><strong>Tithi:</strong> ${esc(p.tithi)}</div><div><strong>Nakshatra:</strong> ${esc(p.nakshatra)}</div><div><strong>Yoga:</strong> ${esc(p.yoga)}</div><div class="notice ok"><strong>Abhijit:</strong> ${esc(p.abhijit)}</div><div class="notice err"><strong>Rahu Kaal:</strong> ${esc(p.rahuKaal)}</div>`;
-      $("suvicharBox").textContent = `"${p.suvichar.quote}"`; $("suvicharAuthor").textContent = `— ${p.suvichar.author}`;
-    }
-    window.drawTarotCard = () => { const c = D.TAROT_DECK[Math.floor(Math.random() * D.TAROT_DECK.length)]; $("tarotResult").className = "notice ok"; $("tarotResult").innerHTML = `<strong>${esc(c.name)} (${esc(c.arcana)})</strong><br/>${esc(c.meaning)}<br/><strong>Guidance:</strong> ${esc(c.remedy)}`; };
+    // ---- Utilities (EXACT Android FrontPageScreen.kt Parity) ----
+    window.selectUtilityView = (view) => {
+      activeUtilView = view;
+      ["panchang", "tarot", "suvichar"].forEach((k) => {
+        const el = $(`utilPanel-${k}`);
+        if (el) el.classList.toggle("hidden", k !== view);
+      });
+      document.querySelectorAll("[data-util]").forEach((b) => b.classList.toggle("active-util", b.dataset.util === view));
+      renderUtilities();
+    };
+    window.openUtilityPalmistry = () => {
+      const dur = activeClientDuration();
+      if (dur.durationFinished) {
+        toast("🔒 Palmistry deactivated — your package duration has finished. Renew to reactivate!");
+        openTab("packages");
+        return;
+      }
+      openTab("reports", () => selectReportBuilder("palmistry"));
+    };
+    window.setPanchangCity = (city) => { panchangCity = city; renderPanchang(); };
+    window.shiftPanchangDay = (delta, reset) => { panchangDayOffset = reset ? 0 : panchangDayOffset + delta; renderPanchang(); };
+    window.setSuvicharFilter = (src) => { suvicharFilter = src; suvicharIndex = 0; renderSuvichar(); };
+    window.stepSuvichar = (delta, rand) => {
+      const pool = getFilteredSuvichar();
+      suvicharIndex = rand ? Math.floor(Math.random() * pool.length) : (suvicharIndex + delta + pool.length) % pool.length;
+      renderSuvichar();
+    };
+    window.copyCurrentSuvichar = () => {
+      const q = currentSuvicharObj;
+      copyText(`"${q.en}"\n"${q.hi}"\n— ${q.author} (${q.ref})`);
+    };
+    window.shareCurrentSuvicharWa = () => {
+      const q = currentSuvicharObj;
+      const msg = `✨ Today Suvichar (Astrolab△E)\n"${q.en}"\n"${q.hi}"\n— ${q.author} (${q.ref})`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    };
 
-    // ---- 18-Point Hand Jaap ----
+    function getFilteredSuvichar() {
+      if (suvicharFilter === "All") return D.DAILY_SUVICHAR;
+      return D.DAILY_SUVICHAR.filter((q) => q.source === suvicharFilter);
+    }
+
+    function renderPanchang() {
+      const p = D.getPanchangFor(panchangCity, panchangDayOffset);
+      $("panchangDateLabel").textContent = `${p.cityName}, ${p.cityState} · ${p.dateStr}${panchangDayOffset === 0 ? " (Today)" : ` (${panchangDayOffset > 0 ? "+" : ""}${panchangDayOffset}d)`}`;
+      $("panchangCityChips").innerHTML = D.PANCHANG_CITIES.map((c) =>
+        `<button class="chip ${c.name === panchangCity ? "active" : ""}" type="button" onclick="setPanchangCity('${esc(c.name)}')">${esc(c.name)}</button>`
+      ).join("");
+      $("panchangBox").innerHTML = `
+        <div class="grid-3">
+          <div class="kpi"><small>Vara (Day)</small><strong style="font-size:0.96rem;">${esc(p.vara)}</strong></div>
+          <div class="kpi"><small>Tithi &amp; Paksha</small><strong style="font-size:0.96rem;">${esc(p.tithi)}</strong></div>
+          <div class="kpi"><small>Nakshatra</small><strong style="font-size:0.96rem;">${esc(p.nakshatra)}</strong></div>
+          <div class="kpi"><small>Yoga</small><strong style="font-size:0.96rem;">${esc(p.yoga)}</strong></div>
+          <div class="kpi"><small>Karana</small><strong style="font-size:0.96rem;">${esc(p.karana)}</strong></div>
+          <div class="kpi"><small>Moon Sign (Rashi)</small><strong style="font-size:0.96rem;">${esc(p.moonSign)}</strong></div>
+        </div>
+        <div class="grid-2">
+          <div class="notice ok"><strong>☀ Sunrise / Sunset:</strong> ${esc(p.sunrise)} / ${esc(p.sunset)}</div>
+          <div class="notice ok"><strong>🙏 Brahma Muhurta:</strong> ${esc(p.brahmaMuhurta)}</div>
+          <div class="notice ok"><strong>✅ Abhijit Muhurta (Shubh):</strong> ${esc(p.abhijit)}</div>
+          <div class="notice err"><strong>⚠ Rahu Kaal (Ashubh):</strong> ${esc(p.rahuKaal)}</div>
+          <div class="notice err"><strong>⚠ Yamaganda:</strong> ${esc(p.yamaganda)}</div>
+          <div class="notice"><strong>Gulika Kaal:</strong> ${esc(p.gulikaKaal)}</div>
+        </div>`;
+    }
+
+    function renderSuvichar() {
+      const sources = ["All", ...new Set(D.DAILY_SUVICHAR.map((q) => q.source))];
+      $("suvicharFilterChips").innerHTML = sources.map((src) =>
+        `<button class="chip ${src === suvicharFilter ? "active" : ""}" type="button" onclick="setSuvicharFilter('${esc(src)}')">${esc(src)}</button>`
+      ).join("");
+      const pool = getFilteredSuvichar();
+      const q = pool[suvicharIndex % pool.length] || D.DAILY_SUVICHAR[0];
+      currentSuvicharObj = q;
+      $("suvicharRef").textContent = `${q.source} · ${q.ref}`;
+      $("suvicharBox").textContent = `"${q.en}"`;
+      $("suvicharHi").textContent = `"${q.hi}"`;
+      $("suvicharAuthor").textContent = `— ${q.author}`;
+    }
+
+    function renderUtilities() {
+      const dur = activeClientDuration();
+      const palmTile = $("utilPalmTile");
+      const palmBadge = $("utilPalmLockBadge");
+      if (palmTile) palmTile.classList.toggle("locked", dur.durationFinished);
+      if (palmBadge) palmBadge.classList.toggle("hidden", !dur.durationFinished);
+      renderPanchang();
+      renderSuvichar();
+    }
+
+    window.drawTarotCard = () => {
+      const count = Number($("tarotSpreadSelect")?.value || 3);
+      const lang = $("tarotLangSelect")?.value || "both";
+      const q = ($("tarotQuestion")?.value || "").trim();
+      const positions = count === 1
+        ? ["Daily Guidance"]
+        : count === 3
+          ? ["Past / Root", "Present Energy", "Future Outcome"]
+          : ["Present Core", "Challenge", "Root Lesson", "Action Advice", "Likely Outcome"];
+      const pool = [...D.TAROT_DECK].sort(() => Math.random() - 0.5).slice(0, count);
+      const cardsHtml = pool.map((c, i) => {
+        const rev = Math.random() < 0.25;
+        const mEn = rev ? c.reversedEn : c.uprightEn;
+        const mHi = rev ? c.reversedHi : c.uprightHi;
+        const meaningBlock = lang === "en"
+          ? `<div style="font-size:0.82rem;">${esc(mEn)}</div><div style="font-size:0.78rem;color:var(--green);"><strong>Remedy:</strong> ${esc(c.remedyEn)}</div>`
+          : lang === "hi"
+            ? `<div style="font-size:0.84rem;">${esc(mHi)}</div><div style="font-size:0.78rem;color:var(--green);"><strong>उपाय:</strong> ${esc(c.remedyHi)}</div>`
+            : `<div style="font-size:0.82rem;">${esc(mEn)}</div><div style="font-size:0.82rem;color:var(--brown);">${esc(mHi)}</div><div style="font-size:0.77rem;color:var(--green);"><strong>Remedy / उपाय:</strong> ${esc(c.remedyEn)} · ${esc(c.remedyHi)}</div>`;
+        return `<div class="tarot-card-box ${rev ? "rev" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span class="badge b-blue">${esc(positions[i])}</span>
+            <span class="badge ${rev ? "b-red" : "b-green"}">${rev ? "REVERSED" : "UPRIGHT"}</span>
+          </div>
+          <div style="font-size:1.5rem;margin-top:2px;">${c.symbol || "🃏"} <strong>${esc(c.name)}</strong></div>
+          <div style="font-size:0.78rem;font-weight:800;color:var(--brown);">${esc(c.nameHi || "")} · ${esc(c.arcana)}</div>
+          ${meaningBlock}
+        </div>`;
+      }).join("");
+      $("tarotResult").className = "";
+      $("tarotResult").innerHTML = `${q ? `<div class="notice ok" style="margin-bottom:8px;"><strong>Intention:</strong> ${esc(q)}</div>` : ""}<div class="tarot-cards-grid">${cardsHtml}</div>`;
+    };
+
+    // ---- 18-Point Hand Jaap (with Client Duration-Finished Lock!) ----
     let jCount = Number(localStorage.getItem("astrolabe_jaap_count") || 0) % 108, jMalas = Number(localStorage.getItem("astrolabe_jaap_malas") || 0), jTimer = null;
     function renderJaap() {
+      const dur = activeClientDuration();
+      const lockBanner = $("jaapLockBanner");
+      const body = $("jaapInteractiveBody");
+      if (dur.durationFinished) {
+        if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; }
+        lockBanner.classList.remove("hidden");
+        lockBanner.innerHTML = `🔒 <strong>Daily 108 Hand Jaap Deactivated</strong> — Your package duration has finished. <button class="btn btn-xs btn-gold" style="margin-left:6px;" type="button" onclick="openTab('packages')">Renew Package →</button>`;
+        body.style.opacity = "0.45";
+        body.style.pointerEvents = "none";
+      } else {
+        lockBanner.classList.add("hidden");
+        body.style.opacity = "1";
+        body.style.pointerEvents = "auto";
+      }
       const pt = jCount % 18, cycle = Math.floor(jCount / 36) + 1, hand = (jCount % 36) < 18 ? "Left Hand" : "Right Hand";
       $("webJaapCount").textContent = `${jCount} / 108`;
       $("webJaapMeta").textContent = `Cycle ${cycle} of 3 · ${hand} · Malas: ${jMalas}`;
       $("webJaapPointLbl").textContent = `Point ${pt + 1} / 18: ${D.PALM_DOT_NAMES[pt]}`;
       $("webPalmDots").innerHTML = D.PALM_DOT_COORDS.map(([x, y], i) => `<button type="button" class="palm-dot ${i === pt ? "active" : ""}" style="left:${x}%;top:${y}%;" onclick="jumpJaap(${i})">${i + 1}</button>`).join("");
     }
-    window.stepJaap = () => { jCount++; if (jCount >= 108) { jCount = 0; jMalas++; toast("🙏 1 Full Mala (108) Completed!"); } localStorage.setItem("astrolabe_jaap_count", String(jCount)); localStorage.setItem("astrolabe_jaap_malas", String(jMalas)); renderJaap(); };
-    window.jumpJaap = (i) => { jCount = Math.floor(jCount / 18) * 18 + i; renderJaap(); };
-    window.toggleJaapAuto = () => { if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; return; } jTimer = setInterval(() => window.stepJaap(), 1800); $("webJaapAutoBtn").textContent = "⏸ Stop Auto"; };
+    window.stepJaap = () => { if (activeClientDuration().durationFinished) return toast("Package duration finished."); jCount++; if (jCount >= 108) { jCount = 0; jMalas++; toast("🙏 1 Full Mala (108) Completed!"); } localStorage.setItem("astrolabe_jaap_count", String(jCount)); localStorage.setItem("astrolabe_jaap_malas", String(jMalas)); renderJaap(); };
+    window.jumpJaap = (i) => { if (activeClientDuration().durationFinished) return; jCount = Math.floor(jCount / 18) * 18 + i; renderJaap(); };
+    window.toggleJaapAuto = () => { if (activeClientDuration().durationFinished) return; if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; return; } jTimer = setInterval(() => window.stepJaap(), 1800); $("webJaapAutoBtn").textContent = "⏸ Stop Auto"; };
     window.resetJaap = () => { if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; } jCount = 0; localStorage.setItem("astrolabe_jaap_count", "0"); renderJaap(); };
   </script>
 </body>

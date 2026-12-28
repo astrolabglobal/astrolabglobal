@@ -313,42 +313,159 @@
   ];
 
   const TAROT_DECK = [
-    { name: "The Sun", arcana: "Major XIX", meaning: "Radiant clarity, family warmth, career recognition, and victory after delay.", remedy: "Offer water to Surya at sunrise & speak with gratitude." },
-    { name: "The Star", arcana: "Major XVII", meaning: "Renewal of hope, spiritual healing, and silent divine protection.", remedy: "Light a ghee lamp facing North-East tonight." },
-    { name: "Wheel of Fortune", arcana: "Major X", meaning: "A decisive cosmic turning point is arriving in finances and relationships.", remedy: "Complete 1 full mala (108) of calm Naam Jaap." },
-    { name: "The Chariot", arcana: "Major VII", meaning: "Focused willpower overcomes scattered energy; travel or promotion favored.", remedy: "Keep your East zone clutter-free for 7 days." },
-    { name: "The Empress", arcana: "Major III", meaning: "Abundance, emotional harmony, creative growth, and nurturing home peace.", remedy: "Place fresh flowers in North-West or living area." },
-    { name: "The Hermit", arcana: "Major IX", meaning: "Pause for deep inner guidance before signing major commitments.", remedy: "Spend 10 quiet minutes reviewing your true priority." },
-    { name: "Temperance", arcana: "Major XIV", meaning: "Balance between effort and patience heals money leaks and stress.", remedy: "Drink copper-vessel water calmly each morning." },
-    { name: "The Magician", arcana: "Major I", meaning: "All four tools—mind, speech, action, devotion—are ready in your hands.", remedy: "Write one clear 28-day goal and align actions daily." },
-    { name: "Strength", arcana: "Major VIII", meaning: "Gentle persistence conquers obstacles faster than anger or hurry.", remedy: "Practice calm breath during tough family talks." },
-    { name: "The World", arcana: "Major XXI", meaning: "Completion of a karmic chapter brings peace, closure, and elevation.", remedy: "Thank mentors and elders who carried you forward." }
+    { name: "The Fool", nameHi: "द फूल (नई शुरुआत)", arcana: "Major 0", symbol: "🌟", meaning: "A leap of pure faith opens a fresh karmic road.", uprightEn: "New beginnings, innocent trust, fresh journey, unexpected opportunity.", uprightHi: "नई शुरुआत, निश्छल विश्वास, नई यात्रा और अनपेक्षित अवसर।", reversedEn: "Recklessness, skipping preparation, scattered direction.", reversedHi: "जल्दबाज़ी, बिना तैयारी निर्णय और दिशाहीनता।", remedy: "Pause 10 minutes before signing new commitments.", remedyEn: "Write down 3 practical steps before taking your leap.", remedyHi: "कोई बड़ा कदम उठाने से पहले 3 व्यावहारिक चरण लिखें।" },
+    { name: "The Magician", nameHi: "द मैजिशियन (इच्छाशक्ति)", arcana: "Major I", symbol: "✨", meaning: "All four tools—mind, speech, action, devotion—are ready in your hands.", uprightEn: "Manifestation, resourcefulness, skill, focused intention.", uprightHi: "मन, वाणी, कर्म और श्रद्धा की पूर्ण शक्ति से लक्ष्य सिद्धि।", reversedEn: "Unfocused energy, delayed action, self-doubt.", reversedHi: "बिखरी ऊर्जा, टालमटोल और आत्म-संदेह।", remedy: "Write one clear 28-day goal and align actions daily.", remedyEn: "Write one clear 28-day goal and act on it every morning.", remedyHi: "एक स्पष्ट 28-दिवसीय लक्ष्य लिखें और प्रतिदिन सुबह उस पर कार्य करें।" },
+    { name: "The High Priestess", nameHi: "द हाई प्रीस्टेस (अंतर्ज्ञान)", arcana: "Major II", symbol: "🌙", meaning: "Silence reveals truths that loud debate conceals.", uprightEn: "Deep intuition, inner wisdom, hidden truths surfacing calmly.", uprightHi: "गहरा अंतर्ज्ञान, आंतरिक विवेक और छुपी सच्चाई का शांत प्रकटीकरण।", reversedEn: "Ignoring gut instincts, overthinking external noise.", reversedHi: "अंतर्मन की अनदेखी और बाहरी शोर में उलझना।", remedy: "Spend 15 quiet minutes before sunrise without phone.", remedyEn: "Observe 15 minutes of screen-free silence near North-East.", remedyHi: "ईशान कोण में बिना फोन के 15 मिनट शांत ध्यान करें।" },
+    { name: "The Empress", nameHi: "द एम्प्रेस (समृद्धि)", arcana: "Major III", symbol: "🌸", meaning: "Abundance, emotional harmony, creative growth, and nurturing home peace.", uprightEn: "Fertility, abundance, family warmth, creative blooming.", uprightHi: "समृद्धि, पारिवारिक स्नेह, रचनात्मक विकास और घर में शांति।", reversedEn: "Neglecting self-care, creative block, over-giving.", reversedHi: "स्वयं की उपेक्षा, रचनात्मक रुकावट और अत्यधिक थकान।", remedy: "Place fresh flowers in North-West or living area.", remedyEn: "Place fresh flowers in the living area and honor mother/elders.", remedyHi: "बैठक कक्ष में ताज़े फूल रखें और माता/बड़ों का सम्मान करें।" },
+    { name: "The Emperor", nameHi: "द एम्परर (स्थिरता)", arcana: "Major IV", symbol: "👑", meaning: "Order, discipline, and steady leadership protect your house.", uprightEn: "Structure, authority, long-term stability, wise protection.", uprightHi: "अनुशासन, नेतृत्व, दीर्घकालिक स्थिरता और मजबूत सुरक्षा।", reversedEn: "Rigidity, anger under pressure, controlling habits.", reversedHi: "कठोरता, तनाव में क्रोध और नियंत्रण की अधिकता।", remedy: "Maintain a clean study/work desk facing East or North.", remedyEn: "Declutter your work desk and follow a fixed sleep schedule.", remedyHi: "कार्य मेज़ व्यवस्थित रखें और नियमित दिनचर्या अपनाएँ।" },
+    { name: "The Hierophant", nameHi: "द हाइरोफैंट (गुरु मार्गदर्शन)", arcana: "Major V", symbol: "🪔", meaning: "Traditional wisdom, mentors, and honest vows steady the mind.", uprightEn: "Spiritual mentorship, sacred traditions, family blessings.", uprightHi: "आध्यात्मिक मार्गदर्शन, परंपरा का सम्मान और पारिवारिक आशीर्वाद।", reversedEn: "Blind rigidity, skipping ethical duties.", reversedHi: "अनावश्यक ज़िद और नैतिक कर्तव्यों की अनदेखी।", remedy: "Apply a small saffron/turmeric tilak on Thursdays.", remedyEn: "Seek advice from a trusted elder or mentor before deciding.", remedyHi: "गुरुवार को हल्दी/केसर तिलक लगाएँ और बड़ों से सलाह लें।" },
+    { name: "The Lovers", nameHi: "द लवर्स (सद्भाव और चयन)", arcana: "Major VI", symbol: "💞", meaning: "Heart-aligned choices bring harmony in partnership and purpose.", uprightEn: "Soul harmony, honest commitment, aligned partnerships.", uprightHi: "रिश्तों में सामंजस्य, सच्चा विश्वास और सही जीवन-चयन।", reversedEn: "Miscommunication, torn priorities, imbalance.", reversedHi: "संवाद की कमी, उलझी प्राथमिकताएँ और असंतुलन।", remedy: "Speak with patience and gratitude to loved ones today.", remedyEn: "Listen fully before responding in close relationships.", remedyHi: "निकट संबंधों में प्रतिक्रिया से पहले पूरी बात शांति से सुनें।" },
+    { name: "The Chariot", nameHi: "द चेरियट (विजय रथ)", arcana: "Major VII", symbol: "🏇", meaning: "Focused willpower overcomes scattered energy; travel or promotion favored.", uprightEn: "Determination, momentum, career victory, purposeful travel.", uprightHi: "दृढ़ इच्छाशक्ति, गति, करियर में विजय और शुभ यात्रा।", reversedEn: "Burnout, opposing impulses, delayed travel.", reversedHi: "थकान, परस्पर विरोधी विचार और यात्रा में देरी।", remedy: "Keep your East zone clutter-free for 7 days.", remedyEn: "Keep the East zone open and bright for 7 days.", remedyHi: "7 दिनों तक घर का पूर्व (East) भाग स्वच्छ व प्रकाशमान रखें।" },
+    { name: "Strength", nameHi: "स्ट्रेंथ (आत्मबल)", arcana: "Major VIII", symbol: "🦁", meaning: "Gentle persistence conquers obstacles faster than anger or hurry.", uprightEn: "Courage, quiet resilience, compassion, inner mastery.", uprightHi: "साहस, शांत धैर्य, करुणा और स्वयं पर नियंत्रण।", reversedEn: "Self-doubt, impatience, emotional fatigue.", reversedHi: "आत्म-संदेह, अधीरता और भावनात्मक थकावट।", remedy: "Practice calm breath during tough family talks.", remedyEn: "Take 9 slow deep breaths before answering conflict.", remedyHi: "कठिन संवाद से पहले 9 गहरी शांत साँसें लें।" },
+    { name: "The Hermit", nameHi: "द हर्मिट (आत्ममंथन)", arcana: "Major IX", symbol: "🕯️", meaning: "Pause for deep inner guidance before signing major commitments.", uprightEn: "Inner lantern, wise solitude, research, spiritual clarity.", uprightHi: "आंतरिक प्रकाश, शांत एकांत, गहन अध्ययन और आध्यात्मिक स्पष्टता।", reversedEn: "Over-isolation, avoiding necessary help.", reversedHi: "अत्यधिक अलगाव और आवश्यक सहायता से बचना।", remedy: "Spend 10 quiet minutes reviewing your true priority.", remedyEn: "Journal 3 honest lessons from the last month.", remedyHi: "पिछले महीने से सीखे 3 सच्चे सबक डायरी में लिखें।" },
+    { name: "Wheel of Fortune", nameHi: "व्हील ऑफ फॉर्च्यून (भाग्य चक्र)", arcana: "Major X", symbol: "☸️", meaning: "A decisive cosmic turning point is arriving in finances and relationships.", uprightEn: "Positive turning point, auspicious timing, expansion.", uprightHi: "सकारात्मक मोड़, शुभ समय और प्रगति के नए द्वार।", reversedEn: "Temporary slowdown, resistance to change.", reversedHi: "अस्थायी ठहराव और बदलाव के प्रति झिझक।", remedy: "Complete 1 full mala (108) of calm Naam Jaap.", remedyEn: "Complete 108 Naam Jaap calmly and welcome timely change.", remedyHi: "शांत मन से 108 नाम जप पूरा करें और शुभ बदलाव स्वीकारें।" },
+    { name: "Justice", nameHi: "जस्टिस (न्याय और संतुलन)", arcana: "Major XI", symbol: "⚖️", meaning: "Honest karmic balance brings fair resolution in legal or money matters.", uprightEn: "Fairness, truth revealed, balanced contracts, karmic reward.", uprightHi: "निष्पक्ष न्याय, सत्य की जीत, संतुलित समझौते और कर्म फल।", reversedEn: "Delay in clarity, unfair bias, loose documentation.", reversedHi: "स्पष्टता में देरी, पक्षपात और अधूरे कागज़ात।", remedy: "Review agreements and clear small pending dues.", remedyEn: "Settle small pending promises and document agreements clearly.", remedyHi: "छोटे बकाया वादे पूरे करें और सभी दस्तावेज़ स्पष्ट रखें।" },
+    { name: "The Hanged Man", nameHi: "द हैंग्ड मैन (नया दृष्टिकोण)", arcana: "Major XII", symbol: "🔄", meaning: "Surrendering hurry shows a wiser angle hidden in plain sight.", uprightEn: "Fresh perspective, patience, willing pause before breakthrough.", uprightHi: "नया दृष्टिकोण, धैर्य और बड़ी सफलता से पहले का शांत विराम।", reversedEn: "Stuck stubbornness, needless sacrifice.", reversedHi: "व्यर्थ की ज़िद और अनावश्यक तनाव।", remedy: "Let go of forcing one timeline for 48 hours.", remedyEn: "Delay reactive decisions by 48 hours to see clearly.", remedyHi: "स्पष्ट दृष्टि के लिए तात्कालिक निर्णय 48 घंटे के लिए टालें।" },
+    { name: "Death", nameHi: "डेथ (नव परिवर्तन)", arcana: "Major XIII", symbol: "🦋", meaning: "An old chapter gracefully closes so healthier energy can enter.", uprightEn: "Transformation, deep clearing, ending stagnant patterns.", uprightHi: "गहरा परिवर्तन, पुरानी रुकावटों का अंत और नवीन ऊर्जा का आगमन।", reversedEn: "Clinging to outdated habits, fear of renewal.", reversedHi: "पुरानी आदतों से चिपके रहना और नए बदलाव का डर।", remedy: "Donate unused clothes or items cleanly this week.", remedyEn: "Declutter and donate unused items to invite fresh energy.", remedyHi: "घर से अनुपयोगी वस्तुएँ हटाएँ व दान करें ताकि नई ऊर्जा आए।" },
+    { name: "Temperance", nameHi: "टेम्परेंस (संयम और संतुलन)", arcana: "Major XIV", symbol: "🏺", meaning: "Balance between effort and patience heals money leaks and stress.", uprightEn: "Moderation, healing flow, steady harmony, patience.", uprightHi: "संतुलन, उपचार, धैर्य और शांतिपूर्ण प्रवाह।", reversedEn: "Excess, impatience, uneven energy spending.", reversedHi: "अति, अधीरता और असंतुलित ऊर्जा व्यय।", remedy: "Drink copper-vessel water calmly each morning.", remedyEn: "Keep meals, sleep, and spending gently balanced today.", remedyHi: "ताँबे के पात्र का जल पिएँ और भोजन-नींद-खर्च में संतुलन रखें।" },
+    { name: "The Devil", nameHi: "द डेविल (मोह मुक्ति)", arcana: "Major XV", symbol: "⛓️", meaning: "Recognizing an unhelpful habit or attachment breaks its invisible chain.", uprightEn: "Awareness of unhealthy loops, temptation, material fixation.", uprightHi: "हानिकारक आदत की पहचान, प्रलोभन और भौतिक आसक्ति पर ध्यान।", reversedEn: "Breaking free, detox, reclaiming personal power.", reversedHi: "आसक्ति से मुक्ति, शुद्धि और आत्म-शक्ति की वापसी।", remedy: "Fast from one draining habit (scrolling/complaint) today.", remedyEn: "Replace one draining habit with 10 minutes of evening Jaap.", remedyHi: "एक नुकसानदेह आदत की जगह शाम को 10 मिनट नाम जप करें।" },
+    { name: "The Tower", nameHi: "द टावर (अचानक जागरण)", arcana: "Major XVI", symbol: "⚡", meaning: "What shakes loose clears room for a stronger, truer foundation.", uprightEn: "Sudden breakthrough, truth clearing weak structures.", uprightHi: "अचानक जागरण और कमज़ोर नींव हटकर मज़बूत निर्माण।", reversedEn: "Avoiding necessary truth, lingering resistance.", reversedHi: "आवश्यक सत्य से बचना और पुराना तनाव ढोना।", remedy: "Light camphor at dusk to calm home vibration.", remedyEn: "Burn pure Bhimseni camphor at dusk and stay grounded.", remedyHi: "संध्या समय भीमसेनी कपूर जलाएँ और मन को स्थिर रखें।" },
+    { name: "The Star", nameHi: "द स्टार (आशा और उपचार)", arcana: "Major XVII", symbol: "⭐", meaning: "Renewal of hope, spiritual healing, and silent divine protection.", uprightEn: "Hope renewed, serene faith, healing, quiet blessings.", uprightHi: "नई आशा, शांत श्रद्धा, उपचार और मौन ईश्वरीय कृपा।", reversedEn: "Temporary discouragement, forgetting past victories.", reversedHi: "अस्थायी निराशा और पिछली सफलताओं को भूलना।", remedy: "Light a ghee lamp facing North-East tonight.", remedyEn: "Light a ghee diya in North-East with a grateful wish.", remedyHi: "ईशान कोण में घी का दीपक जलाकर कृतज्ञता व्यक्त करें।" },
+    { name: "The Moon", nameHi: "द मून (भावनात्मक स्पष्टता)", arcana: "Major XVIII", symbol: "🌕", meaning: "Dreams and emotions run deep; avoid rushing decisions in fog.", uprightEn: "Subconscious insight, vivid intuition, emotional waves.", uprightHi: "अवचेतन संकेत, गहरी अनुभूति और भावनात्मक संवेदनशीलता।", reversedEn: "Anxiety clearing, illusions dissolving into truth.", reversedHi: "चिंता का शमन और भ्रम के बादल छँटना।", remedy: "Drink water from a silver/glass cup and sleep early.", remedyEn: "Verify facts in daylight before reacting to fears.", remedyHi: "डर पर तुरंत प्रतिक्रिया न दें; चाँदी/काँच के गिलास से जल पिएँ।" },
+    { name: "The Sun", nameHi: "द सन (सूर्य प्रकाश और विजय)", arcana: "Major XIX", symbol: "☀️", meaning: "Radiant clarity, family warmth, career recognition, and victory after delay.", uprightEn: "Joy, success, vitality, warmth, public appreciation.", uprightHi: "आनंद, सफलता, उत्तम स्वास्थ्य, मान-सम्मान और उज्ज्वल विजय।", reversedEn: "Delayed brightness, minor ego friction.", reversedHi: "सफलता में थोड़ी देरी और हल्का अहंकार टकराव।", remedy: "Offer water to Surya at sunrise & speak with gratitude.", remedyEn: "Offer morning water to Surya and celebrate small wins.", remedyHi: "प्रातः सूर्य को जल अर्पित करें और कृतज्ञता से बोलें।" },
+    { name: "Judgement", nameHi: "जजमेंट (आत्म-जागृति)", arcana: "Major XX", symbol: "🎺", meaning: "A higher calling invites forgiveness, renewal, and purposeful action.", uprightEn: "Awakening, forgiving the past, rising to a clearer calling.", uprightHi: "आत्म-जागृति, अतीत को क्षमा और उच्च उद्देश्य की ओर कदम।", reversedEn: "Harsh self-criticism, hesitating to move on.", reversedHi: "स्वयं पर कठोर आलोचना और आगे बढ़ने में हिचकिचाहट।", remedy: "Forgive one old grudge mentally and release it.", remedyEn: "Release one old resentment to unlock fresh peace.", remedyHi: "एक पुरानी नाराज़गी को मन से क्षमा कर शांति आमंत्रित करें।" },
+    { name: "The World", nameHi: "द वर्ल्ड (पूर्णता और सम्मान)", arcana: "Major XXI", symbol: "🌍", meaning: "Completion of a karmic chapter brings peace, closure, and elevation.", uprightEn: "Fulfillment, completion, harmony, long-term reward.", uprightHi: "पूर्णता, लक्ष्य सिद्धि, संतुलन और दीर्घकालिक सम्मान।", reversedEn: "One small loose end left before celebration.", reversedHi: "पूर्ण सफलता से पहले एक छोटा अधूरा कार्य शेष।", remedy: "Thank mentors and elders who carried you forward.", remedyEn: "Finish one small pending task and thank your guides.", remedyHi: "एक छोटा लंबित कार्य पूरा करें और मार्गदर्शकों को धन्यवाद दें।" }
   ];
 
   const DAILY_SUVICHAR = [
-    { quote: "As planets turn through 108 steps, disciplined faith turns delays into silent victories.", author: "Astrolab△E Daily Wisdom" },
-    { quote: "Clean your home's North-East and your mind's complaints — clarity enters both together.", author: "Vastu Sutras" },
-    { quote: "Remedies plant the seed; daily Naam Jaap waters it until destiny blossoms.", author: "Triangle of Life" },
-    { quote: "Do not fight a tough dasha with fear; steady harmony transforms every Landlord planet.", author: "Cosmic Science" },
-    { quote: "Peace inside the family multiplies every blessing outside the doorstep.", author: "Ancient Proverb" },
-    { quote: "Small daily discipline beats rare dramatic effort every single season.", author: "Astrolab△E Guidance" },
-    { quote: "Gratitude balances Saturn, calm speech honors Mercury, and kindness awakens Jupiter.", author: "9-Planet Harmony" }
+    { source: "Bhagavad Gita", ref: "Chapter 2 · Verse 47", en: "Perform your duty with steady heart, free from anxious attachment to outcomes.", hi: "कर्म करने में ही तुम्हारा अधिकार है, फल की चिंता से मुक्त होकर शांत मन से अपना कर्तव्य निभाओ।", author: "Bhagavad Gita (2.47)", quote: "Perform your duty with steady heart, free from anxious attachment to outcomes." },
+    { source: "Ramayana", ref: "Sundara Kand", en: "Where truth, humility, and steady devotion dwell, every impossible ocean becomes a crossing.", hi: "जहाँ सत्य, विनम्रता और अडिग श्रद्धा होती है, वहाँ हर कठिन सागर सहज ही पार हो जाता है।", author: "Shri Ramcharitmanas", quote: "Where truth, humility, and steady devotion dwell, every impossible ocean becomes a crossing." },
+    { source: "Guru Granth Sahib", ref: "Japji Sahib", en: "Conquer your restless mind first, and you quietly conquer the whole world.", hi: "मन जीते जग जीत — अपने चंचल मन को साधना ही सबसे बड़ी विजय है।", author: "Sri Guru Nanak Dev Ji", quote: "Conquer your restless mind first, and you quietly conquer the whole world." },
+    { source: "Bible", ref: "Proverbs 3:5–6", en: "Trust with your whole heart, stay honest in every path, and your steps will be made straight.", hi: "पूरे हृदय से ईश्वर पर विश्वास रखें और सच्चे मार्ग पर चलें; आपके कदम स्वयं सही दिशा पाएँगे।", author: "Holy Bible · Proverbs 3:5–6", quote: "Trust with your whole heart, stay honest in every path, and your steps will be made straight." },
+    { source: "Quran", ref: "Surah Ash-Sharh 94:6", en: "Surely with every hardship arrives quiet ease and fresh mercy.", hi: "निश्चय ही हर कठिनाई के बाद आसानी और नई रहमत का द्वार खुलता है।", author: "Holy Quran (94:6)", quote: "Surely with every hardship arrives quiet ease and fresh mercy." },
+    { source: "Dhammapada", ref: "Verse 183", en: "Refrain from harm, cultivate quiet goodness, and purify the mind—this is lasting peace.", hi: "अहित से बचो, भलाई का अभ्यास करो और अपने मन को शुद्ध करो—यही स्थायी शांति है।", author: "Lord Buddha · Dhammapada", quote: "Refrain from harm, cultivate quiet goodness, and purify the mind—this is lasting peace." },
+    { source: "Vastu Wisdom", ref: "Triangle of Life", en: "Clean your home's North-East and your mind's complaints — clarity enters both together.", hi: "घर का ईशान कोण और मन की शिकायतें साफ़ करें — दोनों में स्पष्टता एक साथ प्रवेश करती है।", author: "Astrolab△E · Vastu Sutras", quote: "Clean your home's North-East and your mind's complaints — clarity enters both together." },
+    { source: "Bhagavad Gita", ref: "Chapter 6 · Verse 5", en: "Lift yourself by your own disciplined mind; do not let fear pull you downward.", hi: "अपने अनुशासित मन से स्वयं का उद्धार करो; भय को कभी अपने भीतर हावी न होने दो।", author: "Bhagavad Gita (6.5)", quote: "Lift yourself by your own disciplined mind; do not let fear pull you downward." },
+    { source: "Guru Granth Sahib", ref: "Sukhmani Sahib", en: "Gratitude and service soften even the hardest karma into peaceful grace.", hi: "कृतज्ञता और निःस्वार्थ सेवा कठिनतम कर्मों को भी शांत कृपा में बदल देती है।", author: "Sri Guru Arjan Dev Ji", quote: "Gratitude and service soften even the hardest karma into peaceful grace." },
+    { source: "Bible", ref: "Matthew 7:7", en: "Ask with sincerity, seek with patience, and knock with faith — doors open at the right hour.", hi: "सच्चे मन से माँगो, धैर्य से खोजो और विश्वास से दस्तक दो — सही समय पर द्वार अवश्य खुलेंगे।", author: "Holy Bible · Matthew 7:7", quote: "Ask with sincerity, seek with patience, and knock with faith — doors open at the right hour." },
+    { source: "Quran", ref: "Surah Ar-Ra'd 13:28", en: "In calm remembrance of the Divine, restless hearts finally find deep stillness.", hi: "ईश्वर के शांत स्मरण में ही बेचैन हृदय को सच्चा सुकून मिलता है।", author: "Holy Quran (13:28)", quote: "In calm remembrance of the Divine, restless hearts finally find deep stillness." },
+    { source: "Ramayana", ref: "Ayodhya Kand", en: "Sweet, truthful speech and care for parents multiply auspiciousness inside every home.", hi: "मधुर सत्य वाणी और माता-पिता की सेवा हर घर में शुभता को कई गुना बढ़ाती है।", author: "Shri Ramcharitmanas", quote: "Sweet, truthful speech and care for parents multiply auspiciousness inside every home." },
+    { source: "Dhammapada", ref: "Verse 223", en: "Conquer anger with calm kindness; overcome bitterness with steady generosity.", hi: "क्रोध को शांति और दया से जीतो; कटुता को निरंतर उदारता से मिटाओ।", author: "Lord Buddha · Dhammapada", quote: "Conquer anger with calm kindness; overcome bitterness with steady generosity." },
+    { source: "Vastu Wisdom", ref: "9-Planet Harmony", en: "Gratitude balances Saturn, calm speech honors Mercury, and kindness awakens Jupiter.", hi: "कृतज्ञता शनि को संतुलित करती है, शांत वाणी बुध को, और दया बृहस्पति को जाग्रत करती है।", author: "Astrolab△E · 9-Planet Harmony", quote: "Gratitude balances Saturn, calm speech honors Mercury, and kindness awakens Jupiter." }
   ];
 
-  function getTodayPanchang() {
-    const d = new Date(), dow = d.getDay();
-    const tithis = ["Shukla Dwitiya","Shukla Panchami","Shukla Saptami","Shukla Ekadashi","Krishna Tritiya","Krishna Ashtami","Purnima"];
-    const naks = ["Rohini","Pushya","Ashwini","Mrigashira","Hasta","Anuradha","Shravana"];
-    const yogas = ["Siddha","Shubha","Amrit","Sadhya","Saubhagya","Brahma","Preeti"];
+  // Exact 8 quick cities from Android DailyPanchangScreen.kt
+  const PANCHANG_CITIES = [
+    { name: "New Delhi", state: "Delhi", srOffsetMin: 0, ssOffsetMin: 0 },
+    { name: "Mumbai", state: "Maharashtra", srOffsetMin: 26, ssOffsetMin: 24 },
+    { name: "Varanasi", state: "Uttar Pradesh", srOffsetMin: -22, ssOffsetMin: -24 },
+    { name: "Jaipur", state: "Rajasthan", srOffsetMin: 9, ssOffsetMin: 10 },
+    { name: "Kolkata", state: "West Bengal", srOffsetMin: -46, ssOffsetMin: -48 },
+    { name: "Bengaluru", state: "Karnataka", srOffsetMin: 2, ssOffsetMin: 10 },
+    { name: "Chennai", state: "Tamil Nadu", srOffsetMin: -10, ssOffsetMin: -2 },
+    { name: "Amritsar", state: "Punjab", srOffsetMin: 14, ssOffsetMin: 11 }
+  ];
+
+  function fmtMinClock(totalMin) {
+    const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+    const hh24 = Math.floor(m / 60), mm = m % 60;
+    const ampm = hh24 >= 12 ? "PM" : "AM";
+    const hh12 = hh24 % 12 || 12;
+    return `${String(hh12).padStart(2, "0")}:${String(mm).padStart(2, "0")} ${ampm}`;
+  }
+
+  function getPanchangFor(cityName, dayOffset) {
+    const city = PANCHANG_CITIES.find((c) => c.name === cityName) || PANCHANG_CITIES[0];
+    const d = new Date(Date.now() + (Number(dayOffset) || 0) * DAY_MS);
+    const dow = d.getDay();
+    const dom = d.getDate();
+    const mon = d.getMonth();
+    const tithis = [
+      "Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami",
+      "Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima / Amavasya"
+    ];
+    const paksha = ((Math.floor(d.getTime() / DAY_MS) + 11) % 30) < 15 ? "Shukla Paksha" : "Krishna Paksha";
+    const tithiIdx = (Math.floor(d.getTime() / DAY_MS) + 11) % 15;
+    const naks = [
+      "Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha",
+      "Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha",
+      "Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"
+    ];
+    const yogas = ["Vishkambha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyana","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"];
+    const karanas = ["Bava","Balava","Kaulava","Taitila","Gara","Vanija","Vishti (Bhadra)"];
     const varas = ["Ravivar (Sun)","Somvar (Moon)","Mangalvar (Mars)","Budhvar (Mercury)","Guruvar (Jupiter)","Shukravar (Venus)","Shanivar (Saturn)"];
-    const rahu = ["04:30 – 06:00 PM","07:30 – 09:00 AM","03:00 – 04:30 PM","12:00 – 01:30 PM","01:30 – 03:00 PM","10:30 – 12:00 PM","09:00 – 10:30 AM"];
+    const signs = ["Mesha (Aries)","Vrishabha (Taurus)","Mithuna (Gemini)","Karka (Cancer)","Simha (Leo)","Kanya (Virgo)","Tula (Libra)","Vrishchika (Scorpio)","Dhanu (Sagittarius)","Makara (Capricorn)","Kumbha (Aquarius)","Meena (Pisces)"];
+
+    // Seasonal sunrise/sunset base around Delhi + city longitude offset
+    const seasonShift = Math.round(Math.cos(((mon - 5) / 12) * Math.PI * 2) * 52);
+    const srMin = 6 * 60 + 18 - seasonShift + city.srOffsetMin;
+    const ssMin = 18 * 60 + 22 + seasonShift + city.ssOffsetMin;
+    const daySpan = ssMin - srMin;
+    const oct = daySpan / 8;
+    const rahuOct = [7, 1, 6, 4, 5, 3, 2][dow];
+    const yamaOct = [4, 3, 2, 1, 0, 6, 5][dow];
+    const gulikaOct = [6, 5, 4, 3, 2, 1, 0][dow];
+    const midday = (srMin + ssMin) / 2;
+
     return {
+      cityName: city.name,
+      cityState: city.state,
       dateStr: d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-      vara: varas[dow], tithi: tithis[(d.getDate() + dow) % tithis.length],
-      nakshatra: naks[(d.getDate() + d.getMonth()) % naks.length], yoga: yogas[(d.getDate() * 2 + dow) % yogas.length],
-      sunrise: "06:18 AM", sunset: "06:26 PM", abhijit: "11:54 AM – 12:42 PM", rahuKaal: rahu[dow],
-      suvichar: DAILY_SUVICHAR[d.getDate() % DAILY_SUVICHAR.length]
+      vara: varas[dow],
+      paksha,
+      tithi: `${paksha.split(" ")[0]} ${tithis[tithiIdx]}`,
+      nakshatra: naks[(dom + mon * 2 + 4) % naks.length],
+      yoga: yogas[(dom * 2 + dow + mon) % yogas.length],
+      karana: karanas[(dom + dow) % karanas.length],
+      moonSign: signs[(Math.floor(d.getTime() / (DAY_MS * 2.25))) % 12],
+      sunrise: fmtMinClock(srMin),
+      sunset: fmtMinClock(ssMin),
+      brahmaMuhurta: `${fmtMinClock(srMin - 96)} – ${fmtMinClock(srMin - 48)}`,
+      abhijit: `${fmtMinClock(midday - 24)} – ${fmtMinClock(midday + 24)}`,
+      rahuKaal: `${fmtMinClock(srMin + rahuOct * oct)} – ${fmtMinClock(srMin + (rahuOct + 1) * oct)}`,
+      yamaganda: `${fmtMinClock(srMin + yamaOct * oct)} – ${fmtMinClock(srMin + (yamaOct + 1) * oct)}`,
+      gulikaKaal: `${fmtMinClock(srMin + gulikaOct * oct)} – ${fmtMinClock(srMin + (gulikaOct + 1) * oct)}`,
+      suvichar: DAILY_SUVICHAR[(dom + mon * 3 + Math.abs(Number(dayOffset) || 0)) % DAILY_SUVICHAR.length]
     };
+  }
+
+  function getTodayPanchang() {
+    return getPanchangFor("New Delhi", 0);
+  }
+
+  function computeClientDurationStatus(entries, email, nowMillis) {
+    const now = nowMillis || Date.now();
+    const em = String(email || "").trim().toLowerCase();
+    const mine = (entries || []).filter((e) => {
+      const e1 = String(e.groupEmail || "").trim().toLowerCase();
+      const e2 = String(e.ownerEmail || "").trim().toLowerCase();
+      const e3 = String(e.emailAddress || "").trim().toLowerCase();
+      return em && (e1 === em || e2 === em || e3 === em);
+    });
+    const confirmed = mine.filter((e) => e.confirmed && e.confirmedAtMillis);
+    const active = confirmed.filter((e) => !e.reportsStopped && ((e.confirmedAtMillis + (Number(e.durationDays) || 14) * DAY_MS) > now));
+    const expired = confirmed.filter((e) => e.reportsStopped || ((e.confirmedAtMillis + (Number(e.durationDays) || 14) * DAY_MS) <= now));
+    return {
+      totalPackages: mine.length,
+      confirmedCount: confirmed.length,
+      activeCount: active.length,
+      expiredCount: expired.length,
+      durationFinished: confirmed.length > 0 && active.length === 0,
+      latestActiveEndMs: active.length ? Math.max(...active.map((e) => e.confirmedAtMillis + (Number(e.durationDays) || 14) * DAY_MS)) : 0
+    };
+  }
+
+  function nextRankGoal(rankCode, refCount, ownCount) {
+    if (rankCode === "MEMBER") {
+      return { nextTitle: "Promoter (10%)", cur: ownCount, target: MIN_PACKAGES_FOR_PROMOTER, pct: Math.min(100, Math.round((ownCount / MIN_PACKAGES_FOR_PROMOTER) * 100)), hint: `${Math.max(0, MIN_PACKAGES_FOR_PROMOTER - ownCount)} more pack(s) to unlock Promoter ID (10%)` };
+    }
+    if (rankCode === "PROMOTER") {
+      return { nextTitle: "Society Helper (20%)", cur: refCount, target: SOCIETY_HELPER_THRESHOLD + 1, pct: Math.min(100, Math.round((refCount / (SOCIETY_HELPER_THRESHOLD + 1)) * 100)), hint: `${Math.max(0, (SOCIETY_HELPER_THRESHOLD + 1) - refCount)} more 3M+ ref(s) to unlock 20%` };
+    }
+    if (rankCode === "SOCIETY_HELPER") {
+      return { nextTitle: "Life Changer (30%)", cur: refCount, target: LIFE_CHANGER_THRESHOLD + 1, pct: Math.min(100, Math.round((refCount / (LIFE_CHANGER_THRESHOLD + 1)) * 100)), hint: `${Math.max(0, (LIFE_CHANGER_THRESHOLD + 1) - refCount)} more 3M+ ref(s) to unlock 30%` };
+    }
+    return { nextTitle: "Top Tier Unlocked!", cur: refCount, target: Math.max(31, refCount), pct: 100, hint: "Life Changer 30% · Maximum rank achieved!" };
   }
 
   function mulberry32(seed) {
@@ -620,21 +737,32 @@
     }
 
     // Coherent UPI Mismatch / Joint Payment Tickets Pending (exact TicketsPendingDialog format)
+    // Link first 3 tickets directly to Bhuvnesh, Rajesh & Anita so Client Status Boxes show live tickets!
+    const linkedClients = [
+      { name: "Bhuvnesh Gupta", email: bEmail, gid: bGid, phone: "9876543210", joint: true, amt: 500, rec: 300, status: "PARTIAL_BUNDLE", note: "5×₹100 Joint Payment bundle (3/5 paid)" },
+      { name: "Rajesh Malhotra", email: rEmail, gid: rGid, phone: "9815503344", joint: false, amt: 1000, rec: 0, status: "PENDING", note: "Client entered UTR before statement upload" },
+      { name: "Anita Kapoor", email: aEmail, gid: aGid, phone: "9815501122", joint: false, amt: 1000, rec: 1000, status: "CONFIRMED", note: "Verified & confirmed against GPay statement" }
+    ];
     for (let t = 1; t <= 12; t++) {
-      const isJoint = t <= 5;
-      const status = t <= 7 ? "PENDING" : (t <= 9 ? "PARTIAL_BUNDLE" : "CONFIRMED");
+      const lc = t <= 3 ? linkedClients[t - 1] : null;
+      const isJoint = lc ? lc.joint : t <= 5;
+      const status = lc ? lc.status : (t <= 7 ? "PENDING" : (t <= 9 ? "PARTIAL_BUNDLE" : "CONFIRMED"));
       const target = entries[67 + (t % 10)];
+      const ownerEmail = lc ? lc.email : (target ? target.ownerEmail : "");
       tickets.push({
         id: `TKT-${String(t).padStart(3, "0")}`,
         ticketNumber: `UP-${100 + t}-${String(4000 + t * 31)}`,
-        personName: isJoint ? `Joint Family Circle #${t}` : (target ? target.personName : `Client ${t}`),
-        phone: target ? target.phoneNumber : "9855892912",
+        personName: lc ? lc.name : (isJoint ? `Joint Family Circle #${t}` : (target ? target.personName : `Client ${t}`)),
+        clientEmail: ownerEmail,
+        groupId: lc ? lc.gid : groupIdFromEmail(ownerEmail),
+        category: t % 2 === 0 ? "Vastu" : "Astrology",
+        phone: lc ? lc.phone : (target ? target.phoneNumber : "9855892912"),
         enteredUpiRef: `UPIWAIT${100 + t}`,
-        expectedAmountInr: isJoint ? 500 : (target ? target.priceValue : 400),
-        receivedAmountInr: isJoint ? (t * 100) : (status === "CONFIRMED" ? (target?.priceValue || 400) : 0),
+        expectedAmountInr: lc ? lc.amt : (isJoint ? 500 : (target ? target.priceValue : 400)),
+        receivedAmountInr: lc ? lc.rec : (isJoint ? (t * 100) : (status === "CONFIRMED" ? (target?.priceValue || 400) : 0)),
         isJointPayment: isJoint,
         status,
-        note: isJoint ? `5×₹100 Joint Payment bundle (${Math.min(5, t)}/5 paid)` : "Client entered UTR before statement upload",
+        note: lc ? lc.note : (isJoint ? `5×₹100 Joint Payment bundle (${Math.min(5, t)}/5 paid)` : "Client entered UTR before statement upload"),
         createdAtMillis: now - t * HOUR_MS * 6
       });
     }
@@ -746,12 +874,12 @@
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
     SOLUTION_PACKAGES, VASTU_16_ZONES, DEFAULT_VASTU_CATALOGUE,
-    PALM_DOT_NAMES, PALM_DOT_COORDS, TAROT_DECK, DAILY_SUVICHAR,
+    PALM_DOT_NAMES, PALM_DOT_COORDS, TAROT_DECK, DAILY_SUVICHAR, PANCHANG_CITIES,
     groupIdFromEmail, promoterIdForGroup, isSchemeEligiblePkg,
     commissionPercentForSequence, rankForCounts, generateGiftCouponCode, buildReferenceLink,
     computeDiscountConfigActive, discountPrice, evaluateDiscountClock,
-    evaluateFamily5x3m, computeAllGroupSummaries,
-    getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
+    evaluateFamily5x3m, computeAllGroupSummaries, computeClientDurationStatus, nextRankGoal,
+    getPanchangFor, getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     seed100FreshEntries, loadAppState, saveAppState, clearSeededEntriesOnly, formatCountdown
   };
 })(typeof window !== "undefined" ? window : globalThis);
