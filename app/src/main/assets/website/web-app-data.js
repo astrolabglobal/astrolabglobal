@@ -1345,6 +1345,48 @@
     bodyHi: "उपचार प्रक्रिया के दौरान मिलने वाले किसी भी परिणाम की हम कोई गारंटी नहीं देते, और भुगतान की गई राशि किसी भी परिस्थिति में वापस (रिफंड) नहीं की जाएगी। इसीलिए हम पहले स्टार्टर पैक चुनने की सलाह देते हैं — और यदि 14 दिनों के बाद भी आप आश्वस्त न हों, तो आप चाहें तो फिर से स्टार्टर पैक चुन सकते हैं या हमारी पद्धति को छोड़ सकते हैं।"
   };
 
+  const REPEAT_BENEFITS_LIST = [
+    { id: "positivity", labelEn: "Increased Positivity", labelHi: "सकारात्मकता में वृद्धि" },
+    { id: "family_relations", labelEn: "Improved Family Relations", labelHi: "पारिवारिक संबंधों में सुधार" },
+    { id: "job_increment", labelEn: "Job Increment / Promotion", labelHi: "नौकरी में इंक्रीमेंट / पदोन्नति" },
+    { id: "business_growth", labelEn: "Better Business & Cashflow", labelHi: "व्यापार और नकदी प्रवाह में सुधार" },
+    { id: "mental_peace", labelEn: "Peace of Mind & Less Stress", labelHi: "मानसिक शांति व तनाव में कमी" },
+    { id: "health_energy", labelEn: "Better Health & Sleep", labelHi: "बेहतर स्वास्थ्य व नींद" },
+    { id: "work_env", labelEn: "Better Work Environment", labelHi: "बेहतर कार्य वातावरण" },
+    { id: "debt_relief", labelEn: "Debt Relief & Savings", labelHi: "कर्ज से राहत व बचत में वृद्धि" }
+  ];
+
+  /* Exact Package Facility & Qualification Matrix:
+     - Individual Starter (2W) or 1M  => NON-QUALIFIED (no commission, sample PDFs, Vastu main door only)
+     - Family Starter (2W)              => NON-QUALIFIED (same as above)
+     - Individual 3M / 6M / 1Y          => QUALIFIED (Promoter ID + commission + Surprise Popup + Full PDFs + 27 Vastu items)
+     - Family 1M / 3M / 6M / 1Y         => QUALIFIED (Promoter ID + commission + Surprise Popup + Full PDFs + 27 Vastu items)
+     - PDF Download                     => ONLY 1 Year Package (one_year)
+  */
+  function evaluatePackageFacilities(pkgId, packageMode) {
+    const id = String(pkgId || "starter").toLowerCase();
+    const isFamily = String(packageMode || "INDIVIDUAL").toUpperCase() === "FAMILY";
+    const isOneYear = id === "one_year";
+    const isThreeMPlus = id === "three_months" || id === "six_months" || id === "one_year";
+    const isOneMPlus = id === "one_month" || isThreeMPlus;
+    const isQualified = isFamily ? isOneMPlus : isThreeMPlus;
+    return {
+      pkgId: id,
+      packageMode: isFamily ? "FAMILY" : "INDIVIDUAL",
+      isFamily,
+      isQualifiedPromoter: isQualified,
+      showCommission: isQualified,
+      canDownloadPdf: isOneYear,
+      allowFullKundliPdf: isQualified,
+      allowFullVastu27Items: isQualified,
+      allowFullPalmistryNumerology: isQualified,
+      sampleOnlyMsgEn: "Only available for Individual 3 Months+ and Family 1 Month+ packages.",
+      sampleOnlyMsgHi: "यह सुविधा केवल इंडिविजुअल 3 माह+ और फैमिली 1 माह+ पैकेज के लिए उपलब्ध है।",
+      downloadOnlyMsgEn: "PDF download is available only for the 1 Year Package plan.",
+      downloadOnlyMsgHi: "PDF डाउनलोड केवल 1 वर्ष (One Year) पैकेज प्लान के लिए उपलब्ध है।"
+    };
+  }
+
   function ensureWebState() {
     const existing = loadAppState();
     const now = Date.now();
@@ -1374,7 +1416,10 @@
       savedReports: [],
       jaapCommitment: {},
       jaapRecords: [],
-      phoneAccounts: {}
+      phoneAccounts: {},
+      repeatSameRecordsDb: [],
+      repeatConfirmedDb: [],
+      promoterRegistry: {}
     };
     if (!Array.isArray(st.entries)) st.entries = [];
     if (!Array.isArray(st.tickets)) st.tickets = [];
@@ -1386,6 +1431,9 @@
     if (!st.jaapCommitment || typeof st.jaapCommitment !== "object") st.jaapCommitment = {};
     if (!Array.isArray(st.jaapRecords)) st.jaapRecords = [];
     if (!st.phoneAccounts || typeof st.phoneAccounts !== "object") st.phoneAccounts = {};
+    if (!Array.isArray(st.repeatSameRecordsDb)) st.repeatSameRecordsDb = [];
+    if (!Array.isArray(st.repeatConfirmedDb)) st.repeatConfirmedDb = [];
+    if (!st.promoterRegistry || typeof st.promoterRegistry !== "object") st.promoterRegistry = {};
     return st;
   }
 
@@ -1409,6 +1457,68 @@
     return `h1:${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
   }
 
+  function findGroupByIdOrPhone(queryRaw) {
+    const clean = String(queryRaw || "").trim();
+    if (!clean) return null;
+    const upper = clean.toUpperCase();
+    const ph10 = normalizePhone10(clean);
+    const st = ensureWebState();
+
+    const matched = st.entries.filter((e) => {
+      if (String(e.groupId || "").trim().toUpperCase() === upper) return true;
+      if (ph10.length === 10 && normalizePhone10(e.phoneNumber || e.whatsappNumber) === ph10) return true;
+      return false;
+    });
+    if (!matched.length) return null;
+
+    const latest = matched[0];
+    const groupId = latest.groupId || groupIdFromEmail(latest.ownerEmail || `${normalizePhone10(latest.phoneNumber)}@whatsapp.astrolabe`);
+    const phone = normalizePhone10(latest.phoneNumber || latest.whatsappNumber);
+    // Build selectable member list (Sr No., Name, Type)
+    const members = [];
+    matched.forEach((e) => {
+      if (Array.isArray(e.memberRecords) && e.memberRecords.length) {
+        e.memberRecords.forEach((mr) => {
+          members.push({ id: mr.id || `${e.id}-${members.length + 1}`, name: mr.name || e.personName, kind: mr.kind || "Kundli", packageTitle: e.packageBaseTitle || e.packageTitle });
+        });
+      } else {
+        const kCnt = Math.max(0, Number(e.kundliCount ?? 1));
+        const vCnt = Math.max(0, Number(e.vastuCount ?? 0));
+        const total = Math.max(1, kCnt + vCnt);
+        for (let i = 0; i < total; i++) {
+          const kind = i < kCnt ? "Kundli" : "Vastu";
+          const suffix = total > 1 ? ` (${kind} #${i < kCnt ? i + 1 : i - kCnt + 1})` : "";
+          members.push({
+            id: `${e.id}-m${i + 1}`,
+            entryId: e.id,
+            name: `${e.personName}${suffix}`,
+            kind,
+            packageTitle: e.packageBaseTitle || e.packageTitle
+          });
+        }
+      }
+    });
+    // De-duplicate exact same member name+kind for clean Sr No list
+    const unique = [];
+    const seen = new Set();
+    members.forEach((m) => {
+      const key = `${m.name.toLowerCase()}|${m.kind}`;
+      if (!seen.has(key)) { seen.add(key); unique.push({ ...m, srNo: unique.length + 1 }); }
+    });
+
+    return {
+      groupId,
+      phone,
+      primaryName: latest.personName || "Client",
+      lastPackageId: latest.packageId || "starter",
+      lastPackageMode: latest.packageMode || "INDIVIDUAL",
+      kundliCount: unique.filter((m) => m.kind === "Kundli").length,
+      vastuCount: unique.filter((m) => m.kind === "Vastu").length,
+      members: unique,
+      entries: matched
+    };
+  }
+
   function verifyOrRegisterPhoneAccount(phoneRaw, password, mode, clientName) {
     const phone = normalizePhone10(phoneRaw);
     const pass = String(password || "");
@@ -1422,7 +1532,7 @@
     const priorTickets = st.tickets.filter((t) => normalizePhone10(t.phone) === phone);
 
     if (mode === "REPEAT") {
-      if (existing) {
+      if (existing && existing.passwordHash) {
         if (existing.passwordHash !== hash) {
           return { ok: false, error: "Incorrect password for this WhatsApp number." };
         }
@@ -1442,7 +1552,7 @@
     }
 
     // NEW mode
-    if (existing) {
+    if (existing && existing.passwordHash) {
       if (existing.passwordHash !== hash) {
         return { ok: false, error: "This WhatsApp number is already registered with a different password. Switch to 'Repeat' or enter the matching password." };
       }
@@ -1476,7 +1586,8 @@
       unitPrice,
       originalUnitPrice: pkg.price,
       totalAmount,
-      priceLabel: `Rs ${totalAmount}`
+      priceLabel: `Rs ${totalAmount}`,
+      facilities: evaluatePackageFacilities(pkg.id, isFamily ? "FAMILY" : "INDIVIDUAL")
     };
   }
 
@@ -1507,17 +1618,43 @@
     const st = ensureWebState();
     const now = Date.now();
     const seq = 101 + st.tickets.length + st.entries.filter((e) => e.source === "PUBLIC_WEBSITE").length;
-    let ticketNumber = `SOL-${seq}-${Math.floor(1000 + Math.random() * 8999)}`;
+    const prefix = clientType === "REPEAT" ? "REP" : "SOL";
+    let ticketNumber = `${prefix}-${seq}-${Math.floor(1000 + Math.random() * 8999)}`;
     while (st.tickets.some((t) => String(t.ticketNumber || "").toUpperCase() === ticketNumber.toUpperCase())) {
-      ticketNumber = `SOL-${seq}-${Math.floor(1000 + Math.random() * 8999)}`;
+      ticketNumber = `${prefix}-${seq}-${Math.floor(1000 + Math.random() * 8999)}`;
     }
 
     const entryId = `PUB-${now}-${Math.floor(100 + Math.random() * 899)}`;
     const ticketId = `TKT-PUB-${now}-${Math.floor(100 + Math.random() * 899)}`;
-    const sourceLabel = sourceType === "PERSON" ? `Person: ${sourcePersonName}` : sourceObj.labelEn;
+    const sourceLabel = clientType === "REPEAT"
+      ? (p.repeatChanged ? "Repeat Client (Records Changed)" : "Repeat Client (Same Records)")
+      : (sourceType === "PERSON" ? `Person: ${sourcePersonName}` : sourceObj.labelEn);
     const pkgSummary = `${calc.pkg.title} · ${calc.isFamily ? "Family Package (50% OFF)" : "Individual"} · ${calc.kundliCount} Kundli + ${calc.vastuCount} Vastu`;
     const pseudoEmail = `${phone}@whatsapp.astrolabe`;
-    const groupId = groupIdFromEmail(pseudoEmail);
+    const groupId = String(p.groupId || "").trim().toUpperCase() || groupIdFromEmail(pseudoEmail);
+
+    const facilities = calc.facilities;
+    let issuedPromoterId = null;
+    let referralLink = null;
+    if (facilities.isQualifiedPromoter) {
+      issuedPromoterId = promoterIdForGroup(groupId);
+      referralLink = buildReferenceLink(issuedPromoterId, name);
+      st.promoterRegistry[groupId] = {
+        groupId,
+        promoterId: issuedPromoterId,
+        name,
+        phone,
+        pkgId: calc.pkg.id,
+        packageMode: calc.packageMode,
+        referenceLink: referralLink,
+        qualifiedAtMillis: now
+      };
+    }
+
+    const leadStage = clientType === "REPEAT" ? "REPEAT_PAYMENT_TO_CONFIRM" : "FRESHER";
+    const memberRecords = Array.isArray(p.memberRecords) ? p.memberRecords : [];
+    const testimony = String(p.testimony || "").trim();
+    const testimonyBenefits = Array.isArray(p.testimonyBenefits) ? p.testimonyBenefits : [];
 
     const entry = {
       id: entryId,
@@ -1525,17 +1662,24 @@
       seeded: false,
       source: "PUBLIC_WEBSITE",
       clientType,
-      leadStage: "FRESHER",
-      status: "FRESHER",
+      leadStage,
+      status: leadStage,
+      repeatChanged: clientType === "REPEAT" ? Boolean(p.repeatChanged) : false,
+      repeatRemovedMemberIds: Array.isArray(p.repeatRemovedMemberIds) ? p.repeatRemovedMemberIds : [],
+      memberRecords,
+      testimony,
+      testimonyBenefits,
       userId: `pub-${phone}`,
       ownerEmail: pseudoEmail,
       groupEmail: pseudoEmail,
       groupId,
-      promoterRef: sourceType === "PERSON" && sourcePersonName ? sourcePersonName : "SELF",
-      referrerName: sourceType === "PERSON" ? sourcePersonName : "",
-      discoverySource: sourceType,
+      promoterId: issuedPromoterId || "",
+      referenceLink: referralLink || "",
+      promoterRef: (clientType === "NEW" && sourceType === "PERSON" && sourcePersonName) ? sourcePersonName : "SELF",
+      referrerName: (clientType === "NEW" && sourceType === "PERSON") ? sourcePersonName : "",
+      discoverySource: clientType === "REPEAT" ? "REPEAT" : sourceType,
       discoverySourceLabel: sourceLabel,
-      discoveryPersonName: sourceType === "PERSON" ? sourcePersonName : "",
+      discoveryPersonName: (clientType === "NEW" && sourceType === "PERSON") ? sourcePersonName : "",
       personName: name,
       phoneNumber: phone,
       whatsappNumber: phone,
@@ -1554,7 +1698,7 @@
       durationDays: calc.pkg.durationDays,
       birthDetails: `${clientType} · ${sourceLabel} · K:${calc.kundliCount} V:${calc.vastuCount}`,
       concernsSummary: String(p.concerns || `${calc.kundliCount} Kundli, ${calc.vastuCount} Vastu (${calc.packageMode})`).trim(),
-      notes: `Public Website Ticket ${ticketNumber} · Source: ${sourceLabel} · GPay: ${GPAY_NUMBER} / ${UPI_ID}`,
+      notes: `Public Website Ticket ${ticketNumber} · Source: ${sourceLabel} · GPay: ${GPAY_NUMBER} / ${UPI_ID}${issuedPromoterId ? ` · Promoter: ${issuedPromoterId}` : ""}`,
       paymentReference: "",
       gpayNumber: GPAY_NUMBER,
       upiId: UPI_ID,
@@ -1576,17 +1720,21 @@
       linkedEntryId: entryId,
       isPublicSolutionTicket: true,
       clientType,
-      leadStage: "FRESHER",
-      status: "FRESHER",
+      leadStage,
+      status: leadStage,
+      repeatChanged: entry.repeatChanged,
+      testimony,
+      testimonyBenefits,
       personName: name,
       clientEmail: String(p.email || pseudoEmail).trim(),
       groupId,
+      promoterId: issuedPromoterId || "",
       category: calc.kundliCount > 0 && calc.vastuCount > 0 ? "Both Kundli + Vastu" : (calc.vastuCount > 0 ? "Vastu" : "Kundli"),
       phone,
       phoneVerified: true,
-      discoverySource: sourceType,
+      discoverySource: entry.discoverySource,
       discoverySourceLabel: sourceLabel,
-      discoveryPersonName: sourceType === "PERSON" ? sourcePersonName : "",
+      discoveryPersonName: entry.discoveryPersonName,
       packageId: calc.pkg.id,
       packageTitle: calc.pkg.title,
       packageMode: calc.packageMode,
@@ -1600,7 +1748,7 @@
       paymentScreenshotDataUrl: "",
       paymentScreenshotName: "",
       isJointPayment: false,
-      note: `${clientType} · ${sourceLabel} · ${calc.isFamily ? "Family" : "Individual"} (${calc.kundliCount} Kundli, ${calc.vastuCount} Vastu)`,
+      note: `${clientType} · ${sourceLabel} · ${calc.isFamily ? "Family" : "Individual"} (${calc.kundliCount} Kundli, ${calc.vastuCount} Vastu)${testimony ? ` · Testimony submitted` : ""}`,
       disclaimerAccepted: true,
       disclaimerAcceptedAtMillis: now,
       createdAtMillis: now
@@ -1614,21 +1762,51 @@
 
     st.entries.unshift(entry);
     st.tickets.unshift(ticket);
+
+    // If Repeat with SAME records (no changes), also record in dedicated Repeat Same Records DB
+    if (clientType === "REPEAT" && !p.repeatChanged) {
+      st.repeatSameRecordsDb.unshift({
+        id: `RSAME-${now}-${Math.floor(100 + Math.random() * 899)}`,
+        ticketNumber,
+        linkedEntryId: entryId,
+        groupId,
+        personName: name,
+        phone,
+        packageTitle: pkgSummary,
+        amountInr: calc.totalAmount,
+        kundliCount: calc.kundliCount,
+        vastuCount: calc.vastuCount,
+        memberRecords,
+        testimony,
+        testimonyBenefits,
+        status: "REPEAT_PAYMENT_TO_CONFIRM",
+        createdAtMillis: now
+      });
+    }
+
     saveAppState(st);
-    return { ok: true, ticketNumber, entry, ticket, calc, gpayNumber: GPAY_NUMBER, upiId: UPI_ID };
+    return {
+      ok: true,
+      ticketNumber,
+      groupId,
+      entry,
+      ticket,
+      calc,
+      facilities,
+      issuedPromoterId,
+      referralLink,
+      gpayNumber: GPAY_NUMBER,
+      upiId: UPI_ID
+    };
   }
 
-  function findPublicTicket(ticketNumberRaw) {
-    const clean = String(ticketNumberRaw || "").trim().toUpperCase();
-    if (!clean) return null;
-    const st = ensureWebState();
-    const ticket = st.tickets.find((t) => String(t.ticketNumber || "").trim().toUpperCase() === clean) || null;
-    const entry = st.entries.find((e) => String(e.ticketNumber || "").trim().toUpperCase() === clean || (ticket && ticket.linkedEntryId && e.id === ticket.linkedEntryId)) || null;
-    if (!ticket && !entry) return null;
+  function _ticketSummaryFrom(ticket, entry, fallbackKey) {
     return {
-      ticketNumber: (ticket && ticket.ticketNumber) || (entry && entry.ticketNumber) || clean,
+      ticketNumber: (ticket && ticket.ticketNumber) || (entry && entry.ticketNumber) || fallbackKey,
+      groupId: (entry && entry.groupId) || (ticket && ticket.groupId) || "",
       personName: (entry && entry.personName) || (ticket && ticket.personName) || "",
       phone: (entry && (entry.phoneNumber || entry.whatsappNumber)) || (ticket && ticket.phone) || "",
+      packageId: (entry && entry.packageId) || (ticket && ticket.packageId) || "starter",
       packageTitle: (entry && (entry.packageBaseTitle || entry.packageTitle)) || (ticket && ticket.packageTitle) || "",
       packageMode: (entry && entry.packageMode) || (ticket && ticket.packageMode) || "INDIVIDUAL",
       kundliCount: (entry && entry.kundliCount != null) ? entry.kundliCount : (ticket && ticket.kundliCount != null ? ticket.kundliCount : 0),
@@ -1639,12 +1817,53 @@
       status: (entry && entry.status) || (ticket && ticket.status) || "FRESHER",
       discoverySourceLabel: (entry && entry.discoverySourceLabel) || (ticket && ticket.discoverySourceLabel) || "",
       clientType: (entry && entry.clientType) || (ticket && ticket.clientType) || "NEW",
+      promoterId: (entry && entry.promoterId) || (ticket && ticket.promoterId) || "",
       paymentUpiRef: (entry && entry.paymentReference) || (ticket && ticket.enteredUpiRef) || "",
       paymentScreenshotDataUrl: (entry && entry.paymentScreenshotDataUrl) || (ticket && ticket.paymentScreenshotDataUrl) || "",
       paymentScreenshotName: (entry && entry.paymentScreenshotName) || (ticket && ticket.paymentScreenshotName) || "",
       entry,
       ticket
     };
+  }
+
+  function findPublicTicketsByPhone(phoneRaw) {
+    const ph10 = normalizePhone10(phoneRaw);
+    if (ph10.length !== 10) return [];
+    const st = ensureWebState();
+    const out = [];
+    const seen = new Set();
+    st.tickets.forEach((t) => {
+      if (normalizePhone10(t.phone) === ph10) {
+        const key = String(t.ticketNumber || t.id).toUpperCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          const entry = st.entries.find((e) => (t.linkedEntryId && e.id === t.linkedEntryId) || (e.ticketNumber && String(e.ticketNumber).toUpperCase() === key)) || null;
+          out.push(_ticketSummaryFrom(t, entry, key));
+        }
+      }
+    });
+    st.entries.forEach((e) => {
+      if (normalizePhone10(e.phoneNumber || e.whatsappNumber) === ph10 && e.ticketNumber) {
+        const key = String(e.ticketNumber).toUpperCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(_ticketSummaryFrom(null, e, key));
+        }
+      }
+    });
+    return out;
+  }
+
+  function findPublicTicket(ticketOrPhoneRaw) {
+    const clean = String(ticketOrPhoneRaw || "").trim().toUpperCase();
+    if (!clean) return null;
+    const st = ensureWebState();
+    const ticket = st.tickets.find((t) => String(t.ticketNumber || "").trim().toUpperCase() === clean) || null;
+    const entry = st.entries.find((e) => String(e.ticketNumber || "").trim().toUpperCase() === clean || (ticket && ticket.linkedEntryId && e.id === ticket.linkedEntryId)) || null;
+    if (ticket || entry) return _ticketSummaryFrom(ticket, entry, clean);
+    // OR fallback: lookup by 10-digit verified WhatsApp phone
+    const phList = findPublicTicketsByPhone(clean);
+    return phList.length ? phList[0] : null;
   }
 
   function confirmPublicPaymentTicket(payload) {
@@ -1655,7 +1874,7 @@
     const screenshotName = String(p.screenshotName || "").trim();
     const amtRaw = Number(p.amountPaid);
 
-    if (!clean) return { ok: false, error: "Please enter your Ticket Number." };
+    if (!clean) return { ok: false, error: "Please enter your Ticket Number or verified WhatsApp number." };
     if (!upiRef && !screenshotDataUrl) {
       return { ok: false, error: "Please enter your UPI Reference Number OR upload a Payment Screenshot image." };
     }
@@ -1664,9 +1883,12 @@
     const ticket = st.tickets.find((t) => String(t.ticketNumber || "").trim().toUpperCase() === clean);
     const entry = st.entries.find((e) => String(e.ticketNumber || "").trim().toUpperCase() === clean || (ticket && ticket.linkedEntryId && e.id === ticket.linkedEntryId));
     if (!ticket && !entry) {
-      return { ok: false, error: `Ticket ${clean} not found. Please check the ticket number sent on WhatsApp.` };
+      return { ok: false, error: `Ticket ${clean} not found. Please check the ticket number or verified WhatsApp number.` };
     }
 
+    const isRepeat = (entry && (entry.clientType === "REPEAT" || entry.leadStage === "REPEAT_PAYMENT_TO_CONFIRM"))
+      || (ticket && (ticket.clientType === "REPEAT" || ticket.leadStage === "REPEAT_PAYMENT_TO_CONFIRM"));
+    const nextStage = isRepeat ? "REPEAT_CONFIRMED_PAYMENT" : "WAITING_PAID";
     const expectedAmt = Number((ticket && ticket.expectedAmountInr) || (entry && entry.priceValue) || 0);
     const paidAmt = amtRaw > 0 ? amtRaw : expectedAmt;
     if (upiRef && paidAmt <= 0) {
@@ -1674,9 +1896,10 @@
     }
 
     const now = Date.now();
+    const stageLabel = isRepeat ? "Repeated Confirmed Payment DB" : "Waiting List Paid Client";
     if (entry) {
-      entry.leadStage = "WAITING_PAID";
-      entry.status = "WAITING_PAID";
+      entry.leadStage = nextStage;
+      entry.status = nextStage;
       entry.paymentConfirmed = true;
       entry.paymentConfirmedAtMillis = now;
       entry.paymentSubmittedAtMillis = now;
@@ -1687,12 +1910,12 @@
         entry.paymentScreenshotDataUrl = screenshotDataUrl;
         entry.paymentScreenshotName = screenshotName || "payment-screenshot.jpg";
       }
-      entry.notes = `${entry.notes || ""} | Shifted to Waiting List Paid Client (${now ? new Date(now).toLocaleDateString("en-IN") : ""})${upiRef ? ` · UTR: ${upiRef}` : ""}${paidAmt ? ` · Paid Rs ${paidAmt}` : ""}${screenshotDataUrl ? " · Screenshot Attached" : ""}`;
+      entry.notes = `${entry.notes || ""} | Shifted to ${stageLabel} (${new Date(now).toLocaleDateString("en-IN")})${upiRef ? ` · UTR: ${upiRef}` : ""}${paidAmt ? ` · Paid Rs ${paidAmt}` : ""}${screenshotDataUrl ? " · Screenshot Attached" : ""}`;
     }
 
     if (ticket) {
-      ticket.leadStage = "WAITING_PAID";
-      ticket.status = "WAITING_PAID";
+      ticket.leadStage = nextStage;
+      ticket.status = nextStage;
       if (upiRef) ticket.enteredUpiRef = upiRef;
       ticket.receivedAmountInr = paidAmt;
       ticket.paymentSubmittedAtMillis = now;
@@ -1700,7 +1923,27 @@
         ticket.paymentScreenshotDataUrl = screenshotDataUrl;
         ticket.paymentScreenshotName = screenshotName || "payment-screenshot.jpg";
       }
-      ticket.note = `${ticket.note || ""} · Shifted to Waiting List Paid Client${upiRef ? ` | UTR: ${upiRef}` : ""}${screenshotDataUrl ? " | Screenshot uploaded" : ""}`;
+      ticket.note = `${ticket.note || ""} · Shifted to ${stageLabel}${upiRef ? ` | UTR: ${upiRef}` : ""}${screenshotDataUrl ? " | Screenshot uploaded" : ""}`;
+    }
+
+    if (isRepeat) {
+      const sameRec = st.repeatSameRecordsDb.find((r) => String(r.ticketNumber || "").toUpperCase() === clean);
+      if (sameRec) sameRec.status = "REPEAT_CONFIRMED_PAYMENT";
+      const existingConf = st.repeatConfirmedDb.find((r) => String(r.ticketNumber || "").toUpperCase() === clean);
+      const confObj = {
+        id: `RCONF-${now}-${Math.floor(100 + Math.random() * 899)}`,
+        ticketNumber: clean,
+        linkedEntryId: entry ? entry.id : "",
+        groupId: (entry && entry.groupId) || (ticket && ticket.groupId) || "",
+        personName: (entry && entry.personName) || (ticket && ticket.personName) || "",
+        phone: (entry && (entry.phoneNumber || entry.whatsappNumber)) || (ticket && ticket.phone) || "",
+        paidAmountInr: paidAmt,
+        upiRef,
+        hasScreenshot: Boolean(screenshotDataUrl),
+        testimony: (entry && entry.testimony) || (ticket && ticket.testimony) || "",
+        confirmedAtMillis: now
+      };
+      if (!existingConf) st.repeatConfirmedDb.unshift(confObj);
     }
 
     if (upiRef && !st.lockedRefs.includes(upiRef)) {
@@ -1711,20 +1954,43 @@
     return {
       ok: true,
       ticketNumber: clean,
+      isRepeat,
+      stageLabel,
       entry,
       ticket,
       paidAmountInr: paidAmt,
       expectedAmountInr: expectedAmt,
       upiRef,
       hasScreenshot: Boolean(screenshotDataUrl),
-      leadStage: "WAITING_PAID"
+      leadStage: nextStage
     };
+  }
+
+  function isEntryCompletedNotRepeated(entry, allEntriesList, nowMillis) {
+    if (!entry || !entry.confirmed || !entry.confirmedAtMillis) return false;
+    const now = nowMillis || Date.now();
+    const endMs = entry.confirmedAtMillis + (Number(entry.durationDays) || 14) * DAY_MS;
+    if (endMs > now) return false;
+    const eTime = Number(entry.confirmedAtMillis || entry.registeredAtMillis || 0);
+    const eGid = String(entry.groupId || "").trim().toUpperCase();
+    const ePh = normalizePhone10(entry.phoneNumber || entry.whatsappNumber);
+    const eName = String(entry.personName || "").trim().toLowerCase();
+    const hasNewerRepeat = (allEntriesList || []).some((other) => {
+      if (!other || other.id === entry.id) return false;
+      const oTime = Number(other.registeredAtMillis || other.confirmedAtMillis || other.createdAtMillis || 0);
+      if (oTime <= eTime) return false;
+      const sameGroup = eGid && String(other.groupId || "").trim().toUpperCase() === eGid;
+      const samePhone = ePh.length === 10 && normalizePhone10(other.phoneNumber || other.whatsappNumber) === ePh;
+      const sameName = eName && String(other.personName || "").trim().toLowerCase() === eName;
+      return sameGroup || samePhone || sameName;
+    });
+    return !hasNewerRepeat;
   }
 
   global.AstrolabeData = {
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
-    PUBLIC_LEAD_SOURCES, ANDROID_DISCLAIMER_OPENING, ANDROID_DISCLAIMER_FACTORS, ANDROID_DISCLAIMER_NOTE, ANDROID_DISCLAIMER_NO_REFUND,
+    PUBLIC_LEAD_SOURCES, REPEAT_BENEFITS_LIST, ANDROID_DISCLAIMER_OPENING, ANDROID_DISCLAIMER_FACTORS, ANDROID_DISCLAIMER_NOTE, ANDROID_DISCLAIMER_NO_REFUND,
     SOLUTION_PACKAGES, VASTU_16_ZONES, VASTU_32_GATES, VASTU_ITEM_TYPES, VASTU_FLOOR_PRESETS,
     DEFAULT_VASTU_CATALOGUE, PALM_DOT_NAMES, PALM_DOT_COORDS,
     JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS,
@@ -1733,11 +1999,12 @@
     commissionPercentForSequence, rankForCounts, generateGiftCouponCode, buildReferenceLink,
     computeDiscountConfigActive, discountPrice, evaluateDiscountClock,
     evaluateFamily5x3m, computeAllGroupSummaries, computeClientDurationStatus, nextRankGoal,
+    evaluatePackageFacilities,
     normalizeDeg, zoneForDegree, entryGateForDegree,
     getPanchangFor, getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     buildAndroidKundliReport, buildAndroidVastuReport,
     seed100FreshEntries, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
-    normalizePhone10, hashPhonePassword, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
-    createPublicSolutionTicket, findPublicTicket, confirmPublicPaymentTicket
+    normalizePhone10, hashPhonePassword, findGroupByIdOrPhone, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
+    createPublicSolutionTicket, findPublicTicketsByPhone, findPublicTicket, confirmPublicPaymentTicket, isEntryCompletedNotRepeated
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1107,6 +1107,23 @@
     }
     .public-action-strip .pas-title { color: #fff8ee; font-weight: 900; font-size: 0.9rem; margin-right: auto; }
     .public-action-strip .pas-title small { display: block; color: var(--gold-bright); font-size: 0.74rem; font-weight: 700; }
+    @keyframes solZoomPop {
+      0% { transform: scale(0.42); opacity: 0; }
+      72% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .sol-zoom-sheet { animation: solZoomPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .sol-member-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; border: 1.3px solid var(--border-strong); background: #fff; font-size: 0.82rem;
+    }
+    .sol-member-row.deleted { background: #ffebee; border-color: #ef9a9a; text-decoration: line-through; opacity: 0.75; }
+    .sol-ben-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px; }
+    .sol-ben-item {
+      display: flex; align-items: center; gap: 8px; padding: 9px 10px; min-height: 44px;
+      border-radius: 10px; border: 1.4px solid var(--border-strong); background: #faf7f3; cursor: pointer; font-size: 0.8rem; font-weight: 800;
+    }
+    .sol-ben-item input { width: 19px; height: 19px; accent-color: var(--green); flex-shrink: 0; }
   </style>
 </head>
 <body class="lang-both">
@@ -2214,8 +2231,26 @@
           <button type="button" class="sol-toggle-btn" id="solTypeRepeatBtn" onclick="setSolClientType('REPEAT')">🔁 Repeat Client (पुराना)</button>
         </div>
 
-        <div id="solRepeatLookupHint" style="display:none;background:#fff6d6;border:1.5px solid var(--gold);border-radius:11px;padding:10px;font-size:0.8rem;color:#5c3522;font-weight:700;">
-          Repeat Client: Enter your registered WhatsApp phone &amp; password below and tap <strong>Verify Phone</strong> to load your previous record.
+        <div id="solRepeatLookupHint" style="display:none;background:#fff6d6;border:1.8px solid var(--gold);border-radius:13px;padding:11px;font-size:0.8rem;color:#5c3522;flex-direction:column;gap:8px;">
+          <strong>🔁 Repeat Client — Enter Group Package ID No. (or 10-digit WhatsApp)</strong>
+          <div class="sol-verify-row">
+            <input id="solRepeatGroupInput" type="text" placeholder="e.g. GRP-RAM1234 or 9876543210" style="text-transform:uppercase;min-height:44px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--border-strong);font-weight:800;" />
+            <button type="button" class="btn btn-espresso" style="min-height:44px;" onclick="loadSolRepeatGroup()" id="solLoadGroupBtn">🔍 Load Group</button>
+          </div>
+          <div id="solRepeatGroupStatus"></div>
+          <div id="solRepeatChangeWrap" style="display:none;flex-direction:column;gap:8px;">
+            <div style="font-weight:900;color:var(--espresso);">Do you want to change records? / क्या आप रिकॉर्ड बदलना चाहते हैं?</div>
+            <div class="sol-toggle-row">
+              <button type="button" class="sol-toggle-btn active" id="solRepeatNoBtn" onclick="setSolRepeatChange(false)">No — Same Records</button>
+              <button type="button" class="sol-toggle-btn" id="solRepeatYesBtn" onclick="setSolRepeatChange(true)">Yes — Edit / Delete / Add</button>
+            </div>
+            <div id="solRepeatMembersList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="solRepeatAddWrap" style="display:none;background:#fff;border:1.4px dashed var(--gold);border-radius:10px;padding:9px;flex-direction:column;gap:6px;">
+              <strong style="font-size:0.78rem;color:var(--brown);">Add New Member Names (Optional — comma separated)</strong>
+              <input id="solRepeatAddNames" type="text" placeholder="e.g. Neha Sharma, Rahul Home" style="min-height:42px;padding:7px 10px;border-radius:9px;border:1.4px solid var(--border-strong);" />
+              <small style="color:var(--muted);">Adjust <strong>No. of Kundli &amp; Vastu Packages</strong> below to add/match the exact new total.</small>
+            </div>
+          </div>
         </div>
 
         <!-- 1. How you came to know us (shown for New) -->
@@ -2307,6 +2342,41 @@
     </div>
   </div>
 
+  <!-- Repeat Testimony & Benefits Tick Popup -->
+  <div class="modal-backdrop" id="testimonyModal" style="z-index:235;" onclick="if(event.target===this)closeModal('testimonyModal')">
+    <div class="modal-sheet">
+      <div class="pdf-bar" style="background:var(--brown);border-bottom:2px solid var(--gold);">
+        <strong>🙏 Your Testimony &amp; Benefits · आपका अनुभव और लाभ</strong>
+        <button type="button" class="close-x" onclick="closeModal('testimonyModal')" aria-label="Close testimony">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#e3f7ec;border:1.5px solid #1b8a4e;border-radius:11px;padding:10px;font-size:0.82rem;color:#0b5d32;font-weight:800;">
+          Please tick the benefits you experienced and share a short testimony before reading the disclaimer.
+        </div>
+        <div id="testimonyBenefitsGrid" class="sol-ben-grid"></div>
+        <div class="field">
+          <label for="solTestimonyText">Write Your Testimony / अपना अनुभव लिखें</label>
+          <textarea id="solTestimonyText" rows="3" placeholder="e.g. Feeling much calmer, improved family harmony and better job environment..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" style="flex:1;min-height:48px;" onclick="submitTestimonyAndOpenDisclaimer()" id="testimonyNextBtn">✓ Save Testimony &amp; Read Disclaimer →</button>
+          <button type="button" class="btn btn-white" style="min-height:48px;" onclick="closeModal('testimonyModal')">Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zoom-in Surprise Promoter Pop-up (Qualified Individual 3M+ or Family 1M+) -->
+  <div class="modal-backdrop" id="surprisePromoterModal" style="z-index:260;" onclick="if(event.target===this)closeModal('surprisePromoterModal')">
+    <div class="modal-sheet sol-zoom-sheet" style="border:3px solid var(--gold-bright);background:linear-gradient(160deg,#26160e 0%,#5c3522 100%);color:#fff8ee;">
+      <div class="pdf-bar" style="background:#d97706;color:#26160e;">
+        <strong>🎉 SURPRISE FOR YOU! · विशेष उपहार!</strong>
+        <button type="button" class="close-x" style="color:#26160e;border-color:#26160e;" onclick="closeModal('surprisePromoterModal')" aria-label="Close surprise">×</button>
+      </div>
+      <div class="modal-body" id="surprisePromoterBody"></div>
+    </div>
+  </div>
+
   <!-- Exact Android Bilingual Disclaimer Popup with Mandatory Tick -->
   <div class="modal-backdrop" id="disclaimerModal" style="z-index:240;" onclick="if(event.target===this)closeModal('disclaimerModal')">
     <div class="modal-sheet">
@@ -2321,7 +2391,7 @@
     </div>
   </div>
 
-  <!-- Confirm Payment Modal (Ticket Lookup -> Info/Phone/Amount -> UTR/Amount OR Screenshot Upload -> Waiting List Paid Client) -->
+  <!-- Confirm Payment Modal (Ticket Lookup OR Verified WhatsApp Phone -> Info/Phone/Amount -> UTR/Amount OR Screenshot Upload) -->
   <div class="modal-backdrop" id="confirmPayModal" onclick="if(event.target===this)closeModal('confirmPayModal')">
     <div class="modal-sheet">
       <div class="pdf-bar" style="background:var(--green);">
@@ -2330,15 +2400,16 @@
       </div>
       <div class="modal-body">
         <div style="background:#fff6d6;border:1.5px solid var(--gold);border-radius:12px;padding:10px;font-size:0.8rem;color:#5c3522;font-weight:700;">
-          Enter the <strong>Ticket Number</strong> sent on WhatsApp to load your details, mobile number &amp; total amount. Then enter <strong>UPI Ref No. &amp; Amount</strong> OR upload your <strong>Payment Screenshot</strong>.
+          Enter your <strong>Ticket Number</strong> sent on WhatsApp <strong>OR your Verified 10-digit WhatsApp Number</strong> to load your details, mobile number &amp; total amount.
         </div>
 
         <div class="sol-verify-row">
-          <input id="cpTicketInput" type="text" placeholder="Enter Ticket No. e.g. SOL-101-4821" style="text-transform:uppercase;min-height:46px;padding:10px 12px;border-radius:11px;border:1.6px solid var(--border-strong);font-weight:800;" />
+          <input id="cpTicketInput" type="text" placeholder="Ticket No. (SOL/REP-...) OR 10-digit WhatsApp Phone" style="text-transform:uppercase;min-height:46px;padding:10px 12px;border-radius:11px;border:1.6px solid var(--border-strong);font-weight:800;" />
           <button type="button" class="btn btn-espresso" style="min-height:46px;" onclick="lookupConfirmPayTicket()" id="cpFindBtn">🔍 Find Ticket</button>
         </div>
 
         <div id="cpLookupStatus"></div>
+        <div id="cpMultiMatchBox" style="display:none;flex-direction:column;gap:6px;"></div>
         <div id="cpTicketDetailsBox" style="display:none;"></div>
 
         <!-- Payment proof section (shown after clicking Proceed) -->
@@ -3476,8 +3547,80 @@
       document.getElementById("solTypeNewBtn").classList.toggle("active", solState.clientType === "NEW");
       document.getElementById("solTypeRepeatBtn").classList.toggle("active", solState.clientType === "REPEAT");
       document.getElementById("solSourceSection").style.display = solState.clientType === "NEW" ? "flex" : "none";
-      document.getElementById("solRepeatLookupHint").style.display = solState.clientType === "REPEAT" ? "block" : "none";
+      document.getElementById("solRepeatLookupHint").style.display = solState.clientType === "REPEAT" ? "flex" : "none";
       onSolPhoneEdited();
+    }
+
+    function loadSolRepeatGroup() {
+      if (!SOL_D) return;
+      const q = (document.getElementById("solRepeatGroupInput").value || "").trim();
+      const stBox = document.getElementById("solRepeatGroupStatus");
+      const wrap = document.getElementById("solRepeatChangeWrap");
+      if (!q) {
+        stBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your Group Package ID (GRP-...) or 10-digit WhatsApp number.</div>`;
+        wrap.style.display = "none";
+        return;
+      }
+      const grp = SOL_D.findGroupByIdOrPhone(q);
+      if (!grp) {
+        solState.repeatGroup = null;
+        stBox.innerHTML = `<div class="sol-status-err">⚠ No group found for <strong>${solEsc(q)}</strong>. Check your Group ID or select New.</div>`;
+        wrap.style.display = "none";
+        return;
+      }
+      solState.repeatGroup = grp;
+      solState.repeatChanged = false;
+      solState.repeatDeletedIds = new Set();
+      document.getElementById("solName").value = grp.primaryName;
+      document.getElementById("solPhone").value = grp.phone;
+      document.getElementById("solPkgTier").value = grp.lastPackageId || "starter";
+      setSolPkgMode(grp.lastPackageMode || "INDIVIDUAL");
+      document.getElementById("solKundliCount").value = String(Math.max(0, grp.kundliCount || 1));
+      document.getElementById("solVastuCount").value = String(Math.max(0, grp.vastuCount || 0));
+      updateSolTotal();
+
+      stBox.innerHTML = `<div class="sol-status-ok">✓ Group Loaded: <strong>${solEsc(grp.groupId)}</strong> — ${grp.members.length} member record(s) found!</div>`;
+      wrap.style.display = "flex";
+      setSolRepeatChange(false);
+    }
+
+    function setSolRepeatChange(wantChange) {
+      solState.repeatChanged = Boolean(wantChange);
+      document.getElementById("solRepeatNoBtn").classList.toggle("active", !solState.repeatChanged);
+      document.getElementById("solRepeatYesBtn").classList.toggle("active", solState.repeatChanged);
+      document.getElementById("solRepeatAddWrap").style.display = solState.repeatChanged ? "flex" : "none";
+      renderSolRepeatMembers();
+    }
+
+    function toggleRepeatMemberDelete(memberId) {
+      if (!solState.repeatDeletedIds) solState.repeatDeletedIds = new Set();
+      if (solState.repeatDeletedIds.has(memberId)) solState.repeatDeletedIds.delete(memberId);
+      else solState.repeatDeletedIds.add(memberId);
+      renderSolRepeatMembers();
+    }
+
+    function renderSolRepeatMembers() {
+      const box = document.getElementById("solRepeatMembersList");
+      if (!box || !solState.repeatGroup) return;
+      const members = solState.repeatGroup.members || [];
+      const delSet = solState.repeatDeletedIds || new Set();
+      box.innerHTML = members.map((m) => {
+        const isDel = solState.repeatChanged && delSet.has(m.id);
+        return `<div class="sol-member-row ${isDel ? "deleted" : ""}">
+          <span><strong>#${m.srNo}</strong> ${solEsc(m.name)} <small style="color:var(--muted);">(${solEsc(m.kind)})</small></span>
+          ${solState.repeatChanged
+            ? `<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:900;color:#c62828;font-size:0.75rem;"><input type="checkbox" ${isDel ? "checked" : ""} onchange="toggleRepeatMemberDelete('${solEsc(m.id)}')" /> Delete</label>`
+            : `<span style="font-size:0.72rem;font-weight:800;color:var(--green);">Keeping</span>`}
+        </div>`;
+      }).join("");
+      if (solState.repeatChanged) {
+        const kept = members.filter((m) => !delSet.has(m.id));
+        const kCnt = kept.filter((m) => m.kind === "Kundli").length;
+        const vCnt = kept.filter((m) => m.kind === "Vastu").length;
+        document.getElementById("solKundliCount").value = String(kCnt);
+        document.getElementById("solVastuCount").value = String(vCnt);
+        updateSolTotal();
+      }
     }
 
     function setSolSource(srcId) {
@@ -3583,6 +3726,9 @@
       if (solState.clientType === "NEW" && solState.sourceType === "PERSON" && !sourcePersonName) {
         return showErr("Please enter the Person Name who referred you.");
       }
+      if (solState.clientType === "REPEAT" && !solState.repeatGroup) {
+        return showErr("Please enter your Group Package ID No. and click 'Load Group' first.");
+      }
       if (!name) return showErr("Please enter your full name.");
       if (phone.length !== 10) return showErr("Please enter a valid 10-digit WhatsApp mobile number.");
       if (!solState.phoneVerified || solState.verifiedPhone !== phone) {
@@ -3591,8 +3737,22 @@
       const calc = SOL_D.calculatePublicPackageTotal(pkgId, solState.pkgMode, k, v);
       if (calc.totalPackages < 1) return showErr("Please select at least 1 package (Kundli or Vastu).");
 
+      const delSet = solState.repeatDeletedIds || new Set();
+      let memberRecords = [];
+      if (solState.clientType === "REPEAT" && solState.repeatGroup) {
+        memberRecords = solState.repeatChanged
+          ? solState.repeatGroup.members.filter((m) => !delSet.has(m.id))
+          : [...solState.repeatGroup.members];
+        const addRaw = (document.getElementById("solRepeatAddNames")?.value || "").split(",").map((x) => x.trim()).filter(Boolean);
+        addRaw.forEach((nm, i) => memberRecords.push({ id: `ADD-${Date.now()}-${i}`, name: nm, kind: i < calc.vastuCount ? "Vastu" : "Kundli" }));
+      }
+
       solState.pendingPayload = {
         clientType: solState.clientType,
+        groupId: solState.clientType === "REPEAT" && solState.repeatGroup ? solState.repeatGroup.groupId : "",
+        repeatChanged: Boolean(solState.repeatChanged),
+        repeatRemovedMemberIds: [...delSet],
+        memberRecords,
         sourceType: solState.sourceType,
         sourcePersonName,
         name,
@@ -3601,9 +3761,40 @@
         pkgId,
         packageMode: solState.pkgMode,
         kundliCount: calc.kundliCount,
-        vastuCount: calc.vastuCount
+        vastuCount: calc.vastuCount,
+        testimony: "",
+        testimonyBenefits: []
       };
-      openAndroidDisclaimerPopup(calc);
+      solState.pendingCalc = calc;
+
+      if (solState.clientType === "REPEAT") {
+        openRepeatTestimonyPopup();
+      } else {
+        openAndroidDisclaimerPopup(calc);
+      }
+    }
+
+    function openRepeatTestimonyPopup() {
+      const grid = document.getElementById("testimonyBenefitsGrid");
+      grid.innerHTML = SOL_D.REPEAT_BENEFITS_LIST.map((b) => `
+        <label class="sol-ben-item">
+          <input type="checkbox" class="sol-ben-chk" value="${solEsc(b.labelEn)}" />
+          <span>${solEsc(b.labelEn)}<br/><small style="color:var(--muted);font-weight:700;">${solEsc(b.labelHi)}</small></span>
+        </label>
+      `).join("");
+      document.getElementById("solTestimonyText").value = "";
+      document.getElementById("testimonyModal").classList.add("open");
+    }
+
+    function submitTestimonyAndOpenDisclaimer() {
+      const checked = [...document.querySelectorAll(".sol-ben-chk:checked")].map((x) => x.value);
+      const txt = (document.getElementById("solTestimonyText").value || "").trim();
+      if (solState.pendingPayload) {
+        solState.pendingPayload.testimony = txt;
+        solState.pendingPayload.testimonyBenefits = checked;
+      }
+      closeModal("testimonyModal");
+      openAndroidDisclaimerPopup(solState.pendingCalc || SOL_D.calculatePublicPackageTotal(solState.pendingPayload.pkgId, solState.pendingPayload.packageMode, solState.pendingPayload.kundliCount, solState.pendingPayload.vastuCount));
     }
 
     function openAndroidDisclaimerPopup(calc) {
@@ -3669,19 +3860,53 @@
       showToast(`Ticket ${res.ticketNumber} created & saved as Fresher!`);
     }
 
+    function openSurprisePromoterPopup(res) {
+      if (!res.issuedPromoterId) return;
+      const body = document.getElementById("surprisePromoterBody");
+      const waRefMsg = `Namaste! Check Astrolab△E (Triangle of Life) — Kundli, MahaVastu & Karma Jaap. Use my Promoter Link: ${res.referralLink}`;
+      body.innerHTML = `
+        <div style="text-align:center;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:2.4rem;line-height:1;">🎉🏆</div>
+          <h2 style="font-size:1.25rem;color:#ffd54f;">Surprise For You! You Are Now a PROMOTER!</h2>
+          <p style="font-size:0.86rem;color:#ffe7c2;">Because you showed serious interest in us (${solEsc(res.calc.pkg.title)} · ${solEsc(res.calc.packageMode)}), we have unlocked your Promoter ID &amp; Commission Program!</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.12);border:1.8px solid #ffd54f;border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:0.74rem;color:#ffd54f;font-weight:800;">YOUR OFFICIAL PROMOTER ID</div>
+          <div style="font-size:1.45rem;font-weight:900;letter-spacing:0.05em;">${solEsc(res.issuedPromoterId)}</div>
+          <div style="font-size:0.76rem;color:#fff8ee;">Group ID: <strong>${solEsc(res.groupId)}</strong> · Earn <strong>10% / 20% / 30%</strong> Gift Bonus!</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.28);border-radius:11px;padding:10px;font-size:0.76rem;word-break:break-all;color:#69f0ae;">
+          <strong>Your Referral Link:</strong><br/>${solEsc(res.referralLink)}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" style="flex:1;" onclick="copyText('${solEsc(res.referralLink)}','Referral link copied!')">🔗 Copy Referral Link</button>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waRefMsg)}">📲 Share on WhatsApp</a>
+        </div>
+        <button type="button" class="btn btn-white" onclick="closeModal('surprisePromoterModal')">Awesome, Continue →</button>
+      `;
+      document.getElementById("surprisePromoterModal").classList.add("open");
+    }
+
     function renderSolutionTicketCreated(res) {
       const c = res.calc;
       const e = res.entry;
+      const fac = res.facilities || SOL_D.evaluatePackageFacilities(c.pkg.id, c.packageMode);
+      const isRepeat = e.clientType === "REPEAT";
+      const dbLabel = isRepeat
+        ? (e.repeatChanged ? "REPEAT CLIENT — PAYMENT TO CONFIRM" : "REPEAT (SAME RECORDS DB) — PAYMENT TO CONFIRM")
+        : "FRESHER";
       const upiUrl = `upi://pay?pa=${encodeURIComponent(res.upiId)}&pn=${encodeURIComponent("Astrolabe Triangle of Life")}&am=${c.totalAmount}&cu=INR&tn=${encodeURIComponent("Ticket " + res.ticketNumber)}`;
       const waClientMsg = [
         `Namaste ${e.personName},`,
         `Your Astrolab△E Ticket Number is: ${res.ticketNumber}`,
+        `• Group ID: ${res.groupId}`,
+        `• Type: ${isRepeat ? "Repeat Client" : "New Client"}`,
         `• Package: ${c.pkg.title} (${c.isFamily ? "Family 50% OFF" : "Individual"})`,
         `• Breakdown: ${c.kundliCount} Kundli + ${c.vastuCount} Vastu (${c.totalPackages} total)`,
         `• Total Payable Amount: Rs ${c.totalAmount}`,
         `• GPay Number: ${res.gpayNumber}`,
         `• UPI ID: ${res.upiId}`,
-        `After payment, tap 'Confirm Payment' on our website using Ticket ${res.ticketNumber}.`
+        `After payment, tap 'Confirm Payment' on our website using Ticket ${res.ticketNumber} OR your WhatsApp phone ${e.phoneNumber}.`
       ].join("\n");
       const waOwnerUrl = `https://wa.me/91${res.gpayNumber}?text=${encodeURIComponent(waClientMsg)}`;
       const waSelfUrl = `https://wa.me/91${e.phoneNumber}?text=${encodeURIComponent(waClientMsg)}`;
@@ -3691,14 +3916,21 @@
       box.style.display = "flex";
       box.innerHTML = `
         <div class="sol-status-ok" style="text-align:center;font-size:0.94rem;">
-          🎉 Ticket Generated &amp; Saved to Master DB as <strong>FRESHER</strong>!
+          🎉 Ticket Generated &amp; Saved to Master DB as <strong>${solEsc(dbLabel)}</strong>!
         </div>
         <div style="background:var(--espresso-deep);color:#fff8ee;border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:6px;">
           <div style="font-size:0.74rem;color:var(--gold-bright);font-weight:800;letter-spacing:0.08em;">YOUR WHATSAPP TICKET NUMBER</div>
           <div style="font-size:1.6rem;font-weight:900;letter-spacing:0.04em;" id="createdTicketCode">${solEsc(res.ticketNumber)}</div>
+          <div style="font-size:0.8rem;color:#69f0ae;">Group Package ID: <strong>${solEsc(res.groupId)}</strong></div>
           <div style="font-size:0.86rem;color:#ffe7c2;">${solEsc(e.personName)} · WhatsApp: <strong>${solEsc(e.phoneNumber)}</strong></div>
           <div style="font-size:0.82rem;color:#d6c3b0;">Source: ${solEsc(e.discoverySourceLabel)} · ${c.kundliCount} Kundli + ${c.vastuCount} Vastu (${c.isFamily ? "Family" : "Individual"})</div>
         </div>
+        ${res.issuedPromoterId ? `<div style="background:#e3f7ec;border:2px solid #1b8a4e;border-radius:12px;padding:10px;font-size:0.82rem;color:#0b5d32;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>🎉 <strong>Promoter ID Issued:</strong> ${solEsc(res.issuedPromoterId)} (Commission &amp; Referral Link Unlocked!)</span>
+          <button type="button" class="btn btn-green" style="min-height:38px;padding:4px 10px;font-size:0.76rem;" onclick="openSurprisePromoterPopup(solState.lastTicket)">🎁 Open Surprise</button>
+        </div>` : `<div style="background:#f6f2ec;border:1.4px solid var(--border-strong);border-radius:11px;padding:9px 11px;font-size:0.78rem;color:var(--muted);">
+          ℹ <strong>Package Facility Note:</strong> Full personalized PDFs &amp; Promoter Commission unlock on <strong>Individual 3 Months+</strong> or <strong>Family 1 Month+</strong>. PDF download is for the <strong>1 Year Package</strong>.
+        </div>`}
         <div style="background:#fff6d6;border:2px solid var(--gold);border-radius:14px;padding:14px;color:#5c3522;display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
             <strong>Package Total Amount:</strong>
@@ -3722,6 +3954,9 @@
           <button type="button" class="btn btn-white" style="min-height:48px;" onclick="closeModal('solutionModal')">Done</button>
         </div>
       `;
+      if (fac.isQualifiedPromoter && res.issuedPromoterId) {
+        setTimeout(() => openSurprisePromoterPopup(res), 260);
+      }
     }
 
     /* ---- Confirm Payment Flow ---- */
@@ -3743,27 +3978,49 @@
     }
 
     function lookupConfirmPayTicket() {
-      const tNum = (document.getElementById("cpTicketInput").value || "").trim().toUpperCase();
+      const qRaw = (document.getElementById("cpTicketInput").value || "").trim();
+      const tNum = qRaw.toUpperCase();
       const stBox = document.getElementById("cpLookupStatus");
+      const multiBox = document.getElementById("cpMultiMatchBox");
       const detailBox = document.getElementById("cpTicketDetailsBox");
       const proofSec = document.getElementById("cpProofSection");
       document.getElementById("cpDoneBox").style.display = "none";
+      if (multiBox) { multiBox.style.display = "none"; multiBox.innerHTML = ""; }
 
       if (!tNum) {
-        stBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your Ticket Number.</div>`;
+        stBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your Ticket Number OR 10-digit verified WhatsApp number.</div>`;
         detailBox.style.display = "none"; proofSec.style.display = "none"; return;
       }
+
+      // If user typed a 10-digit phone number and multiple tickets match, let them pick!
+      const digitsOnly = SOL_D.normalizePhone10(tNum);
+      if (!tNum.startsWith("SOL-") && !tNum.startsWith("REP-") && !tNum.startsWith("UP-") && digitsOnly.length === 10) {
+        const list = SOL_D.findPublicTicketsByPhone(digitsOnly);
+        if (list.length > 1) {
+          stBox.innerHTML = `<div class="sol-status-ok">✓ Found ${list.length} tickets for WhatsApp <strong>${solEsc(digitsOnly)}</strong>. Select one below:</div>`;
+          multiBox.style.display = "flex";
+          multiBox.innerHTML = list.map((it) => `<button type="button" class="btn btn-white" style="justify-content:space-between;text-align:left;" onclick="document.getElementById('cpTicketInput').value='${solEsc(it.ticketNumber)}';lookupConfirmPayTicket();">
+            <span>🎫 <strong>${solEsc(it.ticketNumber)}</strong> — ${solEsc(it.personName)}</span>
+            <span>₹${Number(it.expectedAmountInr || 0).toLocaleString("en-IN")} (${solEsc(it.leadStage)})</span>
+          </button>`).join("");
+          detailBox.style.display = "none"; proofSec.style.display = "none"; return;
+        }
+      }
+
       const found = SOL_D.findPublicTicket(tNum);
       if (!found) {
         solState.cpTicket = null;
-        stBox.innerHTML = `<div class="sol-status-err">⚠ Ticket <strong>${solEsc(tNum)}</strong> not found. Please check the ticket number sent on WhatsApp.</div>`;
+        stBox.innerHTML = `<div class="sol-status-err">⚠ No ticket found for <strong>${solEsc(tNum)}</strong>. Check your WhatsApp Ticket No. or verified phone number.</div>`;
         detailBox.style.display = "none"; proofSec.style.display = "none"; return;
       }
 
       solState.cpTicket = found;
-      const isAlreadyWaitingPaid = found.leadStage === "WAITING_PAID" || found.status === "WAITING_PAID";
-      stBox.innerHTML = isAlreadyWaitingPaid
-        ? `<div class="sol-status-ok">✓ Ticket found — Already in <strong>Waiting List Paid Client</strong>! You may update your UTR/screenshot below if needed.</div>`
+      const isAlreadyMoved = ["WAITING_PAID", "REPEAT_CONFIRMED_PAYMENT"].includes(found.leadStage) || ["WAITING_PAID", "REPEAT_CONFIRMED_PAYMENT"].includes(found.status);
+      const badgeTxt = found.leadStage === "REPEAT_CONFIRMED_PAYMENT" ? "REPEATED CONFIRMED PAYMENT"
+        : (found.leadStage === "REPEAT_PAYMENT_TO_CONFIRM" ? "REPEAT — PAYMENT TO CONFIRM"
+        : (found.leadStage === "WAITING_PAID" ? "WAITING LIST PAID CLIENT" : found.leadStage));
+      stBox.innerHTML = isAlreadyMoved
+        ? `<div class="sol-status-ok">✓ Ticket found — Already in <strong>${solEsc(badgeTxt)}</strong>! You may update your UTR/screenshot below if needed.</div>`
         : `<div class="sol-status-ok">✓ Ticket found! Verify your info below and click to submit payment proof.</div>`;
 
       detailBox.style.display = "block";
@@ -3771,10 +4028,10 @@
         <div style="background:#f6f2ec;border:1.8px solid var(--gold);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:5px;font-size:0.86rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
             <strong style="font-size:1rem;">🎫 ${solEsc(found.ticketNumber)}</strong>
-            <span style="padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:900;background:${isAlreadyWaitingPaid ? "#1b8a4e" : "#d97706"};color:#fff;">${solEsc(isAlreadyWaitingPaid ? "WAITING LIST PAID CLIENT" : found.leadStage)}</span>
+            <span style="padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:900;background:${isAlreadyMoved ? "#1b8a4e" : "#d97706"};color:#fff;">${solEsc(badgeTxt)}</span>
           </div>
           <div>Client Name: <strong>${solEsc(found.personName)}</strong> (${solEsc(found.clientType)})</div>
-          <div>Mobile / WhatsApp: <strong>${solEsc(found.phone)}</strong></div>
+          <div>Mobile / WhatsApp: <strong>${solEsc(found.phone)}</strong> · Group: <strong>${solEsc(found.groupId || "—")}</strong></div>
           <div>Package: <strong>${solEsc(found.packageTitle)}</strong> · ${solEsc(found.packageMode)} (${found.kundliCount} Kundli, ${found.vastuCount} Vastu)</div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--border-strong);padding-top:6px;margin-top:4px;">
             <strong>Payable Total Amount:</strong>
@@ -3874,6 +4131,7 @@
       document.getElementById("cpTicketDetailsBox").style.display = "none";
       document.getElementById("cpLookupStatus").innerHTML = "";
       const done = document.getElementById("cpDoneBox");
+      const doneLabel = res.stageLabel || (res.isRepeat ? "Repeated Confirmed Payment DB" : "Waiting List Paid Client");
       const waMsg = [
         `Namaste Astrolab△E,`,
         `Payment Confirmed for Ticket: ${res.ticketNumber}`,
@@ -3882,7 +4140,7 @@
         `• Amount Paid: Rs ${res.paidAmountInr}`,
         res.upiRef ? `• UPI Ref (UTR): ${res.upiRef}` : "",
         res.hasScreenshot ? `• Payment Screenshot Uploaded on Website` : "",
-        `Status shifted to: Waiting List Paid Client.`
+        `Status shifted to: ${doneLabel}.`
       ].filter(Boolean).join("\n");
 
       done.style.display = "flex";
@@ -3890,7 +4148,7 @@
       done.style.gap = "10px";
       done.innerHTML = `
         <div class="sol-status-ok" style="text-align:center;font-size:0.94rem;">
-          ✅ Ticket <strong>${solEsc(res.ticketNumber)}</strong> shifted to <strong>Waiting List Paid Client</strong>!
+          ✅ Ticket <strong>${solEsc(res.ticketNumber)}</strong> shifted to <strong>${solEsc(doneLabel)}</strong>!
         </div>
         <div style="background:#f6f2ec;border:1.6px solid var(--green);border-radius:13px;padding:12px;font-size:0.84rem;display:flex;flex-direction:column;gap:4px;">
           <div>Client: <strong>${solEsc(solState.cpTicket.personName)}</strong> · ${solEsc(solState.cpTicket.phone)}</div>
@@ -3898,14 +4156,14 @@
           <div>Amount Recorded: <strong>₹${Number(res.paidAmountInr).toLocaleString("en-IN")}</strong></div>
           ${res.upiRef ? `<div>UPI Ref No. (UTR): <strong>${solEsc(res.upiRef)}</strong></div>` : ""}
           ${res.hasScreenshot ? `<div>Screenshot: <strong>Attached &amp; saved for verification</strong></div>` : ""}
-          <div style="color:#0b5d32;font-weight:800;margin-top:4px;">Our team will verify and start your active solution clock soon.</div>
+          <div style="color:#0b5d32;font-weight:800;margin-top:4px;">Please wait for the remedy process and start of your package in the next 2–3 days.</div>
         </div>
         <div class="btn-row">
           <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/91${SOL_D.GPAY_NUMBER}?text=${encodeURIComponent(waMsg)}">💬 Notify Office on WhatsApp</a>
           <button type="button" class="btn btn-white" onclick="closeModal('confirmPayModal')">Done</button>
         </div>
       `;
-      showToast(`Ticket ${res.ticketNumber} moved to Waiting List Paid Client!`);
+      showToast(`Ticket ${res.ticketNumber} moved to ${doneLabel}!`);
     }
   </script>
 </body>

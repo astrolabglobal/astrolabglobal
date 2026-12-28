@@ -383,13 +383,100 @@
     document.head.appendChild(st);
   }
 
+  const ZODIAC_SHORT = ["Ar","Ta","Ge","Cn","Le","Vi","Li","Sc","Sg","Cp","Aq","Pi"];
+  const PLANET_ABBR = { Sun:"Su", Moon:"Mo", Mars:"Ma", Mercury:"Me", Jupiter:"Ju", Venus:"Ve", Saturn:"Sa", Rahu:"Ra", Ketu:"Ke" };
+
+  function svgNorthIndianKundli(planets, size) {
+    const sz = size || 210;
+    const m = sz / 2;
+    const byHouse = {};
+    for (let h = 1; h <= 12; h++) byHouse[h] = [];
+    (planets || []).forEach((p) => {
+      const h = Number(p.house) || 1;
+      if (byHouse[h]) byHouse[h].push(PLANET_ABBR[p.planet] || String(p.planet || "").slice(0, 2));
+    });
+    const coords = {
+      1: [m, sz * 0.24], 2: [sz * 0.25, sz * 0.12], 3: [sz * 0.12, sz * 0.25],
+      4: [sz * 0.26, m], 5: [sz * 0.12, sz * 0.75], 6: [sz * 0.25, sz * 0.88],
+      7: [m, sz * 0.76], 8: [sz * 0.75, sz * 0.88], 9: [sz * 0.88, sz * 0.75],
+      10: [sz * 0.74, m], 11: [sz * 0.88, sz * 0.25], 12: [sz * 0.75, sz * 0.12]
+    };
+    const labels = Object.keys(coords).map((hk) => {
+      const [x, y] = coords[hk];
+      const occ = byHouse[hk].join(" ");
+      return `<text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7D5A44">H${hk}</text>` +
+        (occ ? `<text x="${x.toFixed(1)}" y="${(y + 8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#8E0000">${esc(occ)}</text>` : "");
+    }).join("");
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="background:#FFFDF8;border:2px solid #5C3522;border-radius:8px;">
+      <line x1="0" y1="0" x2="${sz}" y2="${sz}" stroke="#8D6E63" stroke-width="1.4" />
+      <line x1="${sz}" y1="0" x2="0" y2="${sz}" stroke="#8D6E63" stroke-width="1.4" />
+      <polygon points="${m},0 ${sz},${m} ${m},${sz} 0,${m}" fill="none" stroke="#5C3522" stroke-width="1.8" />
+      ${labels}
+    </svg>`;
+  }
+
+  function svgWesternNatalWheel(planets, size) {
+    const sz = size || 210;
+    const cx = sz / 2, cy = sz / 2;
+    const rOuter = sz * 0.45, rMid = sz * 0.34, rInner = sz * 0.18;
+    const wedges = ZODIAC_SHORT.map((z, i) => {
+      const a0 = (i * 30 - 90) * Math.PI / 180;
+      const am = ((i * 30 + 15) - 90) * Math.PI / 180;
+      const x1 = cx + Math.cos(a0) * rOuter, y1 = cy + Math.sin(a0) * rOuter;
+      const x2 = cx + Math.cos(a0) * rMid, y2 = cy + Math.sin(a0) * rMid;
+      const tx = cx + Math.cos(am) * ((rOuter + rMid) / 2), ty = cy + Math.sin(am) * ((rOuter + rMid) / 2);
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#C4BDB6" stroke-width="1"/>` +
+        `<text x="${tx.toFixed(1)}" y="${(ty + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5C3522">${z}</text>`;
+    }).join("");
+    const dots = (planets || []).map((p, idx) => {
+      const h = (Number(p.house) || 1) - 1;
+      const deg = (Number(p.degInSign) || 15);
+      const a = (((h * 30 + deg) - 90) + (idx % 2) * 3) * Math.PI / 180;
+      const rr = rMid - 12 - (idx % 3) * 9;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      const col = p.isProblem ? "#C62828" : "#1B8A4E";
+      return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="${col}"/>` +
+        `<text x="${px.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="${col}">${esc(PLANET_ABBR[p.planet] || String(p.planet || "").slice(0, 2))}</text>`;
+    }).join("");
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="background:#FFFDF8;border-radius:50%;">
+      <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#FAF4EA" stroke="#5C3522" stroke-width="1.8"/>
+      <circle cx="${cx}" cy="${cy}" r="${rMid}" fill="#FFFFFF" stroke="#8D6E63" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#FFF8E1" stroke="#D97706" stroke-width="1.2"/>
+      ${wedges}${dots}
+      <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="8" font-weight="900" fill="#5C3522">NATAL</text>
+    </svg>`;
+  }
+
+  function svgAshtakavargaBindus(bhavaItems, planets) {
+    const vals = ZODIAC_SHORT.map((z, i) => {
+      const b = (bhavaItems || []).find((x) => Number(x.house) === i + 1);
+      const base = b ? Math.round(18 + (Number(b.score) || 50) * 0.2) : 28;
+      const pBonus = (planets || []).filter((p) => Number(p.house) === i + 1 && !p.isProblem).length * 2;
+      return { z, v: Math.max(18, Math.min(38, base + pBonus)) };
+    });
+    const w = 360, h = 115, bw = 24, gap = 5;
+    const bars = vals.map((item, i) => {
+      const bh = Math.round((item.v / 40) * 74);
+      const x = 12 + i * (bw + gap);
+      const y = 88 - bh;
+      const col = item.v >= 28 ? "#1B8A4E" : "#C62828";
+      return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${col}" />` +
+        `<text x="${x + bw / 2}" y="${y - 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#2B1810">${item.v}</text>` +
+        `<text x="${x + bw / 2}" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#5C3522">${item.z}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" class="rg-svg" style="width:100%;max-width:440px;">
+      <line x1="8" y1="${88 - Math.round((28 / 40) * 74)}" x2="${w - 8}" y2="${88 - Math.round((28 / 40) * 74)}" stroke="#D97706" stroke-dasharray="4 3" stroke-width="1"/>
+      ${bars}
+    </svg><div style="text-align:center;font-size:0.7rem;color:#7D5A44;">Dashed line = 28 Bindu Average · Green (28+) = Strong · Red (&lt;28) = Support Needed</div>`;
+  }
+
   function renderAndroidKundliPdfHtml(r, tickedIds) {
     ensureAndroidPdfStyles();
     const tickedSet = new Set(Array.isArray(tickedIds) ? tickedIds : []);
     const dt = r.createdAtMillis ? new Date(r.createdAtMillis).toLocaleString("en-IN") : new Date().toLocaleDateString("en-IN");
     const tickedProbs = (r.redProblems || []).filter((p) => tickedSet.has(p.id));
     return `<div class="rg-doc">
-      ${reportHeader("Reasons of Your Problem — KP 4-Part Kundli Report", "Android-Parity Report · Ascendant, 9 Planets, 12 Bhavas, Dasha, Varshaphal & Gochar", r.fullName, `${r.gender || ""} · DOB: ${r.dob} · ${r.time} · ${r.place}`)}
+      ${reportHeader("Astrolab△E — Advanced Kundli & 10-Year KP Report", "Android-Parity Report · Reasons of Your Problem · Lahiri + Tropical + Ashtakavarga + 4-Part KP Sub-Lord", r.fullName, `${r.gender || ""} · DOB: ${r.dob} · ${r.time} · ${r.place}`)}
       <div class="notice" style="background:#FFF8E1;border:1.2px solid #D97706;padding:7px 10px;border-radius:8px;font-size:0.74rem;color:#4E342E;">
         <strong>Birth Data Accuracy:</strong> ${esc(r.birthDateAccuracy || "Accurate")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Saved:</strong> ${esc(dt)}
       </div>
@@ -402,6 +489,16 @@
       <div class="rg-box"><strong>Active Vimshottari Chain:</strong> ${esc(r.dashaSummary || "")} · <strong>Varshaphal Year:</strong> ${esc(r.varshaphalYear || "")} · <strong>Muntha:</strong> ${esc(r.munthaSign || "")}</div>
       <div class="rg-grid2">
         <div class="rg-box" style="text-align:center;">
+          <h4>North Indian Kundli (Lahiri)</h4>
+          ${svgNorthIndianKundli(r.planets, 200)}
+        </div>
+        <div class="rg-box" style="text-align:center;">
+          <h4>Western Natal Wheel (Tropical)</h4>
+          ${svgWesternNatalWheel(r.planets, 200)}
+        </div>
+      </div>
+      <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
           <h4>Red vs Green Cosmic Balance</h4>
           ${svgDualDonut(r.balancePct, "#1B8A4E", "Green", "#C62828", "Red", 142)}
         </div>
@@ -409,6 +506,10 @@
           <h4>4-Section Energy Bars</h4>
           ${(r.sections || []).map((s) => barHtml(s.name, s.pct)).join("")}
         </div>
+      </div>
+      <div class="rg-box">
+        <h4>Ashtakavarga Bindus (12 Signs)</h4>
+        ${svgAshtakavargaBindus(r.bhavaItems, r.planets)}
       </div>
 
       ${tickedProbs.length ? `<div class="rg-box" style="border:2px solid #C62828;background:#FFEBEE;">

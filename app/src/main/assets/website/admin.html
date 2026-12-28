@@ -581,6 +581,10 @@
             <button class="chip active" data-f="all" type="button">All</button>
             <button class="chip" data-f="fresher" type="button">Freshers</button>
             <button class="chip" data-f="waiting_paid" type="button">Waiting List (Paid Clients)</button>
+            <button class="chip" data-f="repeat_same" type="button">Repeat (Same Records DB)</button>
+            <button class="chip" data-f="repeat_payment_pending" type="button">Repeat — Payment to Confirm</button>
+            <button class="chip" data-f="repeat_confirmed_payment" type="button">Repeated Confirmed Payment</button>
+            <button class="chip" data-f="completed_not_repeated" type="button">Completed — Not Repeated</button>
             <button class="chip" data-f="pending" type="button">Pending</button>
             <button class="chip" data-f="paid" type="button">Payment Confirmed</button>
             <button class="chip" data-f="confirmed" type="button">Confirmed (Active Clock)</button>
@@ -776,7 +780,7 @@
       <div class="modal-hdr">
         <h3 id="modalTitle">Details</h3>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button id="modalPrintBtn" class="btn btn-sm btn-green hidden" type="button" onclick="window.print()">🖨 Print / Save PDF</button>
+          <button id="modalPrintBtn" class="btn btn-sm btn-green hidden" type="button" onclick="handleModalPdfDownload()">🖨 Print / Download PDF</button>
           <button class="btn btn-sm btn-red" type="button" onclick="closeModal()">✕ Close</button>
         </div>
       </div>
@@ -1054,19 +1058,22 @@
           ? `<span class="clock-chip" data-clock-end="${dur.latestActiveEndMs}">${D.formatCountdown(dur.latestActiveEndMs, Date.now()).text}</span>`
           : `<span class="badge b-yellow">No Active Package Clock Yet</span>`);
 
+      const fac = getActiveClientPackageFacilities();
+      const showComm = Boolean(isEffectiveAdmin() || fac.showCommission || s.isQualified);
+
       box.innerHTML = `<div class="client-status-box">
         <div class="entry-top">
           <div>
             <div style="font-size:0.72rem;font-weight:900;color:var(--brown);letter-spacing:0.04em;">MY CLIENT ACCOUNT &amp; STATUS BOX</div>
-            <h2 style="font-size:1.18rem;margin-top:2px;">${esc(s.selfName)} <span class="badge" style="background:${s.rank.color};color:#fff;margin-left:5px;">${esc(s.rank.titleEn)} (${esc(s.rank.titleHi)}) · ${s.rank.pct}%</span></h2>
+            <h2 style="font-size:1.18rem;margin-top:2px;">${esc(s.selfName)} ${showComm ? `<span class="badge" style="background:${s.rank.color};color:#fff;margin-left:5px;">${esc(s.rank.titleEn)} (${esc(s.rank.titleHi)}) · ${s.rank.pct}%</span>` : `<span class="badge b-brown" style="margin-left:5px;">Starter / Basic Tier</span>`}</h2>
             <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
-              Group ID: <strong>${esc(s.groupId)}</strong> · Promoter ID: <strong>${esc(s.promoterId || "Pending (5 packs unlock)")}</strong> · ${esc(em)}
+              Group ID: <strong>${esc(s.groupId)}</strong>${showComm ? ` · Promoter ID: <strong>${esc(s.promoterId || D.promoterIdForGroup(s.groupId))}</strong>` : ""} · ${esc(em)}
             </div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${durBadge}</div>
         </div>
 
-        <div class="grid-4">
+        ${showComm ? `<div class="grid-4">
           <div class="kpi"><small>Own / Family Packs</small><strong>${s.purchasedCount}</strong></div>
           <div class="kpi"><small>Qualified 3M+ Refs</small><strong style="color:var(--blue);">${s.qualifiedRefCount}</strong></div>
           <div class="kpi"><small>Bonus Earned</small><strong style="color:var(--green);">₹${s.totalEarned.toLocaleString("en-IN")}</strong></div>
@@ -1080,16 +1087,25 @@
           </div>
           <div class="prog-track"><div class="prog-fill" style="width:${goal.pct}%;background:${s.rank.color};"></div></div>
           <div style="font-size:0.73rem;color:var(--dim);margin-top:3px;">${esc(goal.hint)}${s.family5.isQualified ? " · ★ Family 5×3M+/24h Unlocked!" : ""}</div>
-        </div>
+        </div>` : `<div class="notice" style="font-size:0.78rem;">
+          ℹ <strong>Commission &amp; Promoter Program Hidden:</strong> Full personalized PDFs, 27-item Vastu Audit &amp; Promoter Commission unlock on <strong>Individual 3 Months+</strong> or <strong>Family 1 Month+</strong> packages. PDF Download is available only on the <strong>1 Year Package</strong>.
+        </div>`}
 
         ${s.repeats.length ? `<div class="notice ok" style="font-size:0.78rem;">🔁 <strong>Repeat Package History:</strong> Cycle ${s.repeats[0].cycle} (${esc(s.repeats[0].prevPkg)} → ${esc(s.repeats[0].currPkg)})${s.repeats[0].testimony ? ` · Testimony: "${esc(s.repeats[0].testimony)}"` : ""}</div>` : ""}
 
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
-          <button class="btn btn-sm btn-brown" type="button" onclick="viewPromoterLedger('${esc(s.groupId)}')">📋 Your Referral Records (${s.referralRecords.length})</button>
-          <button class="btn btn-sm btn-gold" type="button" onclick="openGiftBonusRequestModal('${esc(s.groupId)}')">🎁 Request Gift Bonus Coupon</button>
+          ${showComm ? `<button class="btn btn-sm btn-brown" type="button" onclick="viewPromoterLedger('${esc(s.groupId)}')">📋 Your Referral Records (${s.referralRecords.length})</button>` : ""}
+          ${showComm ? `<button class="btn btn-sm btn-gold" type="button" onclick="openGiftBonusRequestModal('${esc(s.groupId)}')">🎁 Request Gift Bonus Coupon</button>` : ""}
+          ${showComm ? `<button class="btn btn-sm btn-green" type="button" onclick="openAdminSurprisePromoter('${esc(s.groupId)}')">🎉 Surprise Promoter Card</button>` : ""}
           <button class="btn btn-sm btn-blue" type="button" onclick="openClientUpiTicketModal()">🎫 Raise UPI / Joint Payment Ticket</button>
-          ${s.referenceLink ? `<button class="btn btn-sm btn-outline" type="button" onclick="copyText('${esc(s.referenceLink)}')">🔗 Copy Referral Link</button>` : ""}
-          ${s.family5.isQualified ? `<button class="btn btn-sm btn-green" type="button" onclick="viewFamilyPackReports('${esc(s.groupId)}')">★ Family 5× Reports</button>` : ""}
+          ${showComm && s.referenceLink ? `<button class="btn btn-sm btn-outline" type="button" onclick="copyText('${esc(s.referenceLink)}')">🔗 Copy Referral Link</button>` : ""}
+          ${showComm && s.family5.isQualified ? `<button class="btn btn-sm btn-green" type="button" onclick="viewFamilyPackReports('${esc(s.groupId)}')">★ Family 5× Reports</button>` : ""}
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:7px;border-top:1px dashed var(--border-strong);padding-top:8px;">
+          <button class="btn btn-xs btn-outline" type="button" onclick="openQuickFacilityReport('palmistry')">✋ Palmistry ${fac.allowFullPalmistryNumerology ? "(Full Report)" : "(Sample Preview)"}</button>
+          <button class="btn btn-xs btn-outline" type="button" onclick="openQuickFacilityReport('numerology')">🔢 Numerology / Lo Shu ${fac.allowFullPalmistryNumerology ? "(Full Report)" : "(Sample Preview)"}</button>
+          <button class="btn btn-xs btn-outline" type="button" onclick="openVastuPaperCompassTutorial()">🧭 How to Get Vastu Degree (Tutorial)</button>
         </div>
 
         <div class="grid-2">
@@ -1394,8 +1410,107 @@
     document.querySelectorAll("#mdbFilters .chip").forEach((c) => {
       c.onclick = () => { document.querySelectorAll("#mdbFilters .chip").forEach((x) => x.classList.remove("active")); c.classList.add("active"); mdbFilter = c.dataset.f; renderMasterDb(); };
     });
+    function getActiveClientPackageFacilities() {
+      if (isEffectiveAdmin()) return D.evaluatePackageFacilities("one_year", "FAMILY");
+      const em = activeClientEmail();
+      const entries = allEntriesFull().filter((e) => [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em));
+      if (!entries.length) return D.evaluatePackageFacilities("starter", "INDIVIDUAL");
+      // Pick best facility tier owned by client
+      let best = D.evaluatePackageFacilities(entries[0].packageId || "starter", entries[0].packageMode || "INDIVIDUAL");
+      entries.forEach((e) => {
+        const f = D.evaluatePackageFacilities(e.packageId || "starter", e.packageMode || "INDIVIDUAL");
+        if (f.canDownloadPdf && !best.canDownloadPdf) best = f;
+        else if (f.isQualifiedPromoter && !best.isQualifiedPromoter) best = f;
+      });
+      return best;
+    }
+
+    window.handleModalPdfDownload = () => {
+      const fac = getActiveClientPackageFacilities();
+      if (!isEffectiveAdmin() && !fac.canDownloadPdf) {
+        alert(`🔒 ${fac.downloadOnlyMsgEn}\n${fac.downloadOnlyMsgHi}`);
+        toast("🔒 PDF download is only for the 1 Year Package plan.");
+        return;
+      }
+      window.print();
+    };
+
+    window.openAdminSurprisePromoter = (gid) => {
+      const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid) || getClientSummaryForEmail(activeClientEmail());
+      const prm = s.promoterId || D.promoterIdForGroup(s.groupId);
+      const link = s.referenceLink || D.buildReferenceLink(prm, s.selfName);
+      $("modalTitle").textContent = "🎉 Surprise For You — You Are Now a Promoter!";
+      $("modalBody").innerHTML = `<div style="background:linear-gradient(155deg,#26160e,#5c3522);color:#fff8ee;border:2px solid #ffd54f;border-radius:16px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:2.4rem;">🎉🏆</div>
+        <h3 style="color:#ffd54f;">Congratulations ${esc(s.selfName)}!</h3>
+        <p style="font-size:0.86rem;color:#ffe7c2;">Because you showed serious interest in us, you are now an official <strong>Astrolab△E Promoter</strong>! Share your referral link to earn 10% / 20% / 30% complementary gift bonuses.</p>
+        <div style="background:rgba(255,255,255,0.12);border:1.5px solid #ffd54f;border-radius:12px;padding:10px;">
+          <div style="font-size:0.72rem;color:#ffd54f;">PROMOTER ID</div>
+          <div style="font-size:1.35rem;font-weight:900;">${esc(prm)}</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.28);border-radius:10px;padding:8px;font-size:0.76rem;word-break:break-all;color:#69f0ae;">${esc(link)}</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-gold" type="button" onclick="copyText('${esc(link)}')">🔗 Copy Referral Link</button>
+          <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Check Astrolab△E (Triangle of Life)! Use my Promoter Link: ${link}`)}">📲 Share on WhatsApp</a>
+        </div>
+      </div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    window.openQuickFacilityReport = (kind) => {
+      const fac = getActiveClientPackageFacilities();
+      if (!isEffectiveAdmin() && !fac.allowFullPalmistryNumerology) {
+        const sampleTitle = kind === "palmistry" ? "Sample Palmistry Report" : "Sample Numerology / Lo Shu Report";
+        $("modalTitle").textContent = `${sampleTitle} (Preview Only)`;
+        $("modalBody").innerHTML = `<div class="notice"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/>${esc(fac.sampleOnlyMsgHi)}</div>
+          ${kind === "palmistry"
+            ? R.renderPalmistryHtml(D.buildPalmistryReport("Sample Preview", "Right (Active)", 42), "")
+            : R.renderNumerologyHtml(D.buildLoShuReport("Sample Preview", "1990-05-15", "9855892912", "Male"))}`;
+        $("modalPrintBtn").classList.add("hidden");
+        $("universalModal").classList.remove("hidden");
+        return;
+      }
+      openTab("reports", () => {
+        const btn = document.querySelector(`#reportTypeTabs [data-rt="${kind}"]`);
+        if (btn) btn.click();
+      });
+    };
+
+    window.openWaNoticeModal = (title, phoneRaw, msgText, bannerText) => {
+      window._lastWaMsg = String(msgText || "");
+      const cleanPh = String(phoneRaw || "").replace(/\D/g, "").slice(-10);
+      const waHref = cleanPh.length === 10 ? `https://wa.me/91${cleanPh}?text=${encodeURIComponent(window._lastWaMsg)}` : `https://wa.me/?text=${encodeURIComponent(window._lastWaMsg)}`;
+      $("modalTitle").textContent = title;
+      $("modalBody").innerHTML = `<div class="notice ok">${esc(bannerText)}</div>
+        <div style="background:#f6f2ec;border:1.5px solid var(--border-strong);border-radius:11px;padding:11px;font-size:0.84rem;white-space:pre-line;">${esc(window._lastWaMsg)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="${esc(waHref)}">📲 Send WhatsApp Message</a>
+          <button class="btn btn-sm btn-outline" type="button" onclick="copyText(window._lastWaMsg)">📋 Copy Message</button>
+          <button class="btn btn-sm btn-brown" type="button" onclick="closeModal()">Done</button>
+        </div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    window.toggleCompletedRemedyStopped = (enc, checked) => {
+      const e = findEntry(enc); if (!e) return;
+      e.reportsStopped = Boolean(checked);
+      if (e.cloud) updateDoc(doc(db, "master_db", e.id), { reportsStopped: Boolean(checked), updatedAt: serverTimestamp() }).catch(() => {});
+      else persist();
+      renderMasterDb();
+      if (checked) {
+        const msg = `Namaste ${e.personName},\nYour Astrolab△E package (${e.packageBaseTitle || e.packageTitle}) duration has completed and your remedy process has now been stopped.\n\nThank you for walking with Astrolab△E — Triangle of Life. May God Bless You! 🙏\n\n(If you wish to continue your protection, reply anytime to start a Repeat Package.)`;
+        openWaNoticeModal(`Remedy Stopped — ${e.personName}`, e.phoneNumber || e.whatsappNumber, msg, `✓ Marked as Remedy Stopped. Send this positive "May God Bless You" WhatsApp message to ${e.personName}:`);
+      } else {
+        toast(`Remedy resumed for ${e.personName}.`);
+      }
+    };
+
     function entryStatus(e, now) {
       if (e.confirmed && e.confirmedAtMillis) return (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) <= now ? "expired" : "confirmed";
+      if (e.leadStage === "REPEAT_CONFIRMED_PAYMENT" || e.status === "REPEAT_CONFIRMED_PAYMENT") return "repeat_confirmed_payment";
+      if (e.leadStage === "REPEAT_PAYMENT_TO_CONFIRM" || e.status === "REPEAT_PAYMENT_TO_CONFIRM") return "repeat_payment_pending";
       if (e.leadStage === "WAITING_PAID" || e.status === "WAITING_PAID") return "waiting_paid";
       if (e.leadStage === "FRESHER" || e.status === "FRESHER") return "fresher";
       return e.paymentConfirmed ? "paid" : "pending";
@@ -1419,28 +1534,60 @@
     };
     function renderMasterDb() {
       const now = Date.now(), list = allEntries(), q = ($("mdbSearch").value || "").trim().toLowerCase();
-      const counts = { all: list.length, fresher: 0, waiting_paid: 0, pending: 0, paid: 0, confirmed: 0, expired: 0 };
-      list.forEach((e) => { const s = entryStatus(e, now); counts[s] = (counts[s] || 0) + 1; });
-      $("clockBannerSummary").textContent = `${counts.confirmed} Active Solution Clocks · ${counts.expired} Completed Duration`;
+      const counts = { all: list.length, fresher: 0, waiting_paid: 0, repeat_payment_pending: 0, repeat_confirmed_payment: 0, pending: 0, paid: 0, confirmed: 0, expired: 0, completed_not_repeated: 0 };
+      list.forEach((e) => {
+        const s = entryStatus(e, now);
+        counts[s] = (counts[s] || 0) + 1;
+        if (D.isEntryCompletedNotRepeated(e, list, now)) counts.completed_not_repeated++;
+      });
+      $("clockBannerSummary").textContent = `${counts.confirmed} Active Solution Clocks · ${counts.completed_not_repeated} Completed (Not Repeated)`;
       $("mdbKpis").innerHTML = `
         <div class="kpi"><small>Total Entries</small><strong>${counts.all}</strong></div>
-        <div class="kpi"><small>Freshers</small><strong style="color:#d97706;">${counts.fresher}</strong></div>
-        <div class="kpi"><small>Waiting Paid</small><strong style="color:var(--orange);">${counts.waiting_paid + counts.paid}</strong></div>
-        <div class="kpi"><small>Active Clocks</small><strong style="color:var(--green);">${counts.confirmed}</strong></div>`;
+        <div class="kpi"><small>Freshers / Repeat</small><strong style="color:#d97706;">${counts.fresher} / ${counts.repeat_payment_pending + counts.repeat_confirmed_payment}</strong></div>
+        <div class="kpi"><small>Waiting Paid</small><strong style="color:var(--orange);">${counts.waiting_paid + counts.paid + counts.repeat_confirmed_payment}</strong></div>
+        <div class="kpi"><small>Done (No Repeat)</small><strong style="color:var(--red);">${counts.completed_not_repeated}</strong></div>`;
+
+      // Dedicated separate DB view: Repeat (Same Records DB)
+      if (mdbFilter === "repeat_same") {
+        const sameList = (appState?.repeatSameRecordsDb || []).filter((r) => !q || [r.personName, r.phone, r.groupId, r.ticketNumber, r.packageTitle, r.testimony].some((v) => String(v || "").toLowerCase().includes(q)));
+        $("mdbList").innerHTML = sameList.map((r) => `<div class="entry-card paid">
+          <div class="entry-top">
+            <div>
+              <strong>🔁 ${esc(r.personName)}</strong> <span class="badge b-blue">🎫 ${esc(r.ticketNumber)}</span> <span class="badge b-brown">${esc(r.groupId)}</span> <span class="badge b-yellow">SAME RECORDS DB</span>
+              <div style="font-size:0.78rem;color:var(--muted);">${esc(r.packageTitle)} · <strong>₹${esc(r.amountInr)}</strong> (K:${esc(r.kundliCount)}, V:${esc(r.vastuCount)})</div>
+              <div style="font-size:0.74rem;color:var(--dim);">📞 ${esc(r.phone)} · Members: ${(r.memberRecords || []).map((m) => esc(m.name)).join(", ") || "—"}</div>
+              ${r.testimony ? `<div style="font-size:0.76rem;color:var(--green);margin-top:3px;">💬 Testimony: "${esc(r.testimony)}"${(r.testimonyBenefits || []).length ? ` · Benefits: ${esc(r.testimonyBenefits.join(", "))}` : ""}</div>` : ""}
+            </div>
+            <span class="badge ${r.status === "REPEAT_CONFIRMED_PAYMENT" ? "b-green" : "b-yellow"}">${esc(r.status)}</span>
+          </div>
+        </div>`).join("") || `<div class="card" style="text-align:center;">No Repeat (Same Records) entries yet.</div>`;
+        return;
+      }
+
       const filtered = list.filter((e) => {
         const st = entryStatus(e, now);
-        if (mdbFilter === "referred" && (!e.promoterRef || e.promoterRef === "SELF")) return false;
-        else if (mdbFilter === "paid" && st !== "paid" && st !== "waiting_paid") return false;
-        else if (mdbFilter !== "all" && mdbFilter !== "referred" && mdbFilter !== "paid" && st !== mdbFilter) return false;
+        if (mdbFilter === "completed_not_repeated") {
+          if (!D.isEntryCompletedNotRepeated(e, list, now)) return false;
+        } else if (mdbFilter === "referred") {
+          if (!e.promoterRef || e.promoterRef === "SELF") return false;
+        } else if (mdbFilter === "paid") {
+          if (st !== "paid" && st !== "waiting_paid" && st !== "repeat_confirmed_payment") return false;
+        } else if (mdbFilter !== "all" && st !== mdbFilter) {
+          return false;
+        }
         if (!q) return true;
-        return [e.personName, e.phoneNumber, e.emailAddress, e.paymentReference, e.groupId, e.promoterRef, e.packageTitle, e.id, e.ticketNumber, e.discoverySourceLabel, e.discoveryPersonName, e.leadStage].some((v) => String(v || "").toLowerCase().includes(q));
+        return [e.personName, e.phoneNumber, e.emailAddress, e.paymentReference, e.groupId, e.promoterRef, e.packageTitle, e.id, e.ticketNumber, e.discoverySourceLabel, e.discoveryPersonName, e.leadStage, e.testimony].some((v) => String(v || "").toLowerCase().includes(q));
       });
       $("mdbList").innerHTML = filtered.slice(0, 120).map((e) => {
         const st = entryStatus(e, now), endMs = e.confirmedAtMillis ? (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) : 0;
         const enc = encodeURIComponent(e.id);
-        const cardCls = st === "waiting_paid" ? "paid" : (st === "fresher" ? "pending" : st);
-        const badgeCls = st === "confirmed" ? "b-green" : st === "expired" ? "b-orange" : (st === "paid" || st === "waiting_paid") ? "b-yellow" : "b-red";
-        const badgeLbl = st === "waiting_paid" ? "WAITING LIST PAID" : (st === "fresher" ? "FRESHER" : st.toUpperCase());
+        const isDoneNoRepeat = D.isEntryCompletedNotRepeated(e, list, now);
+        const cardCls = (st === "waiting_paid" || st === "repeat_confirmed_payment") ? "paid" : ((st === "fresher" || st === "repeat_payment_pending") ? "pending" : st);
+        const badgeCls = (st === "confirmed" || st === "repeat_confirmed_payment") ? "b-green" : st === "expired" ? "b-orange" : (st === "paid" || st === "waiting_paid" || st === "repeat_payment_pending") ? "b-yellow" : "b-red";
+        const badgeLbl = st === "waiting_paid" ? "WAITING LIST PAID"
+          : (st === "repeat_confirmed_payment" ? "REPEAT CONFIRMED PAY"
+          : (st === "repeat_payment_pending" ? "REPEAT PAY TO CONFIRM"
+          : (st === "fresher" ? "FRESHER" : st.toUpperCase())));
         return `<div class="entry-card ${cardCls}">
           <div class="entry-top">
             <div>
@@ -1449,17 +1596,20 @@
               ${e.ticketNumber ? `<span class="badge b-blue">🎫 ${esc(e.ticketNumber)}</span>` : ""}
               ${e.clientType ? `<span class="badge b-brown">${esc(e.clientType)}</span>` : ""}
               ${e.phoneVerified ? `<span class="badge b-green">✓ Ph Verified</span>` : ""}
+              ${e.promoterId ? `<span class="badge b-green">★ ${esc(e.promoterId)}</span>` : ""}
               ${e.groupId ? `<span class="badge b-blue">${esc(e.groupId)}</span>` : ""}
               ${e.promoterRef && e.promoterRef !== "SELF" ? `<span class="badge b-yellow">Ref: ${esc(e.promoterRef)}</span>` : ""}
-              ${e.reportsStopped ? `<span class="badge b-red">STOPPED</span>` : ""}
+              ${e.reportsStopped ? `<span class="badge b-red">REMEDY STOPPED</span>` : ""}
               <div style="font-size:0.78rem;color:var(--muted);">${esc(e.packageTitle)} · <strong>${esc(e.priceLabel)}</strong> (${esc(e.durationDays)}d)</div>
               ${e.discoverySourceLabel ? `<div style="font-size:0.74rem;color:var(--brown);">Source: <strong>${esc(e.discoverySourceLabel)}</strong>${e.packageMode ? ` · ${esc(e.packageMode)} (K:${esc(e.kundliCount ?? 0)}, V:${esc(e.vastuCount ?? 0)})` : ""}</div>` : ""}
+              ${e.testimony ? `<div style="font-size:0.74rem;color:var(--green);">💬 "${esc(e.testimony)}"${(e.testimonyBenefits || []).length ? ` · Ticked: ${esc(e.testimonyBenefits.join(", "))}` : ""}</div>` : ""}
               <div style="font-size:0.74rem;color:var(--dim);">📞 ${esc(e.phoneNumber)} · ✉ ${esc(e.emailAddress || "—")} · ${esc(e.birthDetails || "")}</div>
               ${e.paymentReference || e.paidAmountInr ? `<div style="font-size:0.73rem;color:var(--brown);">${e.paymentReference ? `UTR: <strong>${esc(e.paymentReference)}</strong>` : ""}${e.paidAmountInr ? ` · Paid: <strong>₹${esc(e.paidAmountInr)}</strong>` : ""}</div>` : ""}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
               <span class="badge ${badgeCls}">${badgeLbl}</span>
               ${(st==="confirmed"||st==="expired")?`<span class="clock-chip ${st==="expired"?"exp":""}" data-clock-end="${endMs}">${D.formatCountdown(endMs,now).text}</span>`:""}
+              ${isDoneNoRepeat ? `<label style="display:flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:900;color:#c62828;cursor:pointer;margin-top:4px;"><input type="checkbox" ${e.reportsStopped ? "checked" : ""} onchange="toggleCompletedRemedyStopped('${enc}',this.checked)" /> Remedy Stopped</label>` : ""}
             </div>
           </div>
           <div class="entry-btns">
@@ -1500,16 +1650,32 @@
     window.togglePaid = async (enc, val) => {
       const e = findEntry(enc); if (!e) return;
       const ts = val ? Date.now() : 0;
+      const isRep = e.clientType === "REPEAT" || e.leadStage === "REPEAT_PAYMENT_TO_CONFIRM";
       if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val, paymentConfirmedAtMillis: ts, updatedAt: serverTimestamp() });
-      else { e.paymentConfirmed = val; e.paymentConfirmedAtMillis = ts; if (!val) { e.confirmed = false; e.confirmedAtMillis = 0; } persist(); renderAll(); }
-      toast(val ? "💰 Marked Paid." : "Marked Unpaid.");
+      else {
+        e.paymentConfirmed = val; e.paymentConfirmedAtMillis = ts;
+        if (val && isRep) { e.leadStage = "REPEAT_CONFIRMED_PAYMENT"; e.status = "REPEAT_CONFIRMED_PAYMENT"; }
+        if (!val) { e.confirmed = false; e.confirmedAtMillis = 0; }
+        persist(); renderAll();
+      }
+      if (val) {
+        const waMsg = `Namaste ${e.personName},\nYour payment for Astrolab△E${e.ticketNumber ? ` (Ticket ${e.ticketNumber})` : ""} — ${e.packageBaseTitle || e.packageTitle} (${e.priceLabel}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
+        openWaNoticeModal(`Payment Confirmed — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `💰 Payment Confirmed! Send this WhatsApp update to ${e.personName}:`);
+      } else {
+        toast("Marked Unpaid.");
+      }
     };
     window.toggleConfirm = async (enc, val) => {
       const e = findEntry(enc); if (!e) return;
       const ts = val ? Date.now() : 0;
       if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val || e.paymentConfirmed, confirmed: val, confirmedAtMillis: ts, paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || ts, updatedAt: serverTimestamp() });
       else { if (val) { e.paymentConfirmed = true; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts; } e.confirmed = val; e.confirmedAtMillis = ts; persist(); renderAll(); }
-      toast(val ? `⏰ Confirmed! ${e.durationDays}-day Solution Clock started.` : "Order unconfirmed.");
+      if (val) {
+        const waMsg = `Namaste ${e.personName},\nYour payment & order for Astrolab△E${e.ticketNumber ? ` (Ticket ${e.ticketNumber})` : ""} — ${e.packageBaseTitle || e.packageTitle} (${e.priceLabel}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. Your ${e.durationDays}-day Solution Clock is now active. 🙏`;
+        openWaNoticeModal(`Order Confirmed — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `⏰ Confirmed! ${e.durationDays}-day clock started. Send WhatsApp confirmation to ${e.personName}:`);
+      } else {
+        toast("Order unconfirmed.");
+      }
     };
     window.deleteEntry = async (enc) => {
       const e = findEntry(enc); if (!e || !confirm(`Delete ${e.personName}?`)) return;
@@ -1713,7 +1879,26 @@
       t.status = t.receivedAmountInr >= t.expectedAmountInr ? "CONFIRMED" : "PARTIAL_BUNDLE";
       persist(); renderClientStatusBox(); openMasterModal(t.isJointPayment ? "joint" : "tickets"); toast(`Updated ₹${t.receivedAmountInr}/₹${t.expectedAmountInr}`);
     };
-    window.confirmTicket = (id) => { const t = appState.tickets.find((x) => x.id === id); if (t) { t.status = "CONFIRMED"; t.receivedAmountInr = t.expectedAmountInr; persist(); renderClientStatusBox(); openMasterModal("tickets"); toast("Ticket confirmed!"); } };
+    window.confirmTicket = (id) => {
+      const t = appState.tickets.find((x) => x.id === id);
+      if (!t) return;
+      t.status = "CONFIRMED";
+      t.receivedAmountInr = t.expectedAmountInr;
+      if (t.linkedEntryId) {
+        const linked = (appState.entries || []).find((x) => x.id === t.linkedEntryId);
+        if (linked) {
+          linked.paymentConfirmed = true;
+          linked.paymentConfirmedAtMillis = Date.now();
+          if (linked.clientType === "REPEAT" || linked.leadStage === "REPEAT_PAYMENT_TO_CONFIRM") {
+            linked.leadStage = "REPEAT_CONFIRMED_PAYMENT";
+            linked.status = "REPEAT_CONFIRMED_PAYMENT";
+          }
+        }
+      }
+      persist(); renderClientStatusBox(); renderMasterDb();
+      const waMsg = `Namaste ${t.personName},\nYour payment for Astrolab△E Ticket ${t.ticketNumber} (Rs ${t.expectedAmountInr}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
+      openWaNoticeModal(`Ticket Payment Confirmed — ${t.ticketNumber}`, t.phone, waMsg, `✓ Ticket ${t.ticketNumber} confirmed! Send this WhatsApp confirmation to ${t.personName}:`);
+    };
     window.deleteTicket = (id) => { appState.tickets = appState.tickets.filter((x) => x.id !== id); persist(); renderClientStatusBox(); openMasterModal("tickets"); };
 
     window.addGiftTicket = () => {
@@ -2104,7 +2289,12 @@
 
     window.openWeakKundliForm = () => {
       wkPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
-      const html = `<div class="notice ok"><strong>Exact Android Flow — "Your Kundli":</strong> Enter accurate birth details to generate your 4-Part KP Sub-Lord Report (1. Natal/Bhavas, 2. Mahadasha→Antardasha→Shukshma, 3. Varshaphal + Muntha, 4. Gochar Transits).</div>
+      const fac = getActiveClientPackageFacilities();
+      const isFullKundli = isEffectiveAdmin() || fac.allowFullKundliPdf;
+      const tierBanner = isFullKundli
+        ? `<div class="notice ok"><strong>Exact Android Flow — "Your Kundli":</strong> Enter accurate birth details to generate your 4-Part KP Sub-Lord Report (1. Natal/Bhavas, 2. Mahadasha→Antardasha→Shukshma, 3. Varshaphal + Muntha, 4. Gochar Transits). ${!isEffectiveAdmin() && !fac.canDownloadPdf ? "<br/><small>🔒 View-only PDF saved to your record (download unlocks on the 1 Year Package plan).</small>" : ""}</div>`
+        : `<div class="notice"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/>${esc(fac.sampleOnlyMsgHi)}<br/><small>You can save your Kundli details now and preview Sample PDF pages. Upgrade to Individual 3 Months+ or Family 1 Month+ to unlock your full personalized KP PDF &amp; Promoter ID.</small></div>`;
+      const html = `${tierBanner}
         <form id="wkForm" style="display:flex;flex-direction:column;gap:10px;">
           <div class="form-grid">
             <div class="field"><label>Full Name *</label><input id="wkName" class="input" required placeholder="e.g. Rajesh Kumar" value="${esc(activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || ""))}" /></div>
@@ -2171,19 +2361,31 @@
     window.showAndroidKundliReportModal = (tab) => {
       const r = window._activeKundliRpt;
       if (!r) return;
+      const fac = getActiveClientPackageFacilities();
+      const isFullKundli = isEffectiveAdmin() || fac.allowFullKundliPdf;
+      const canDl = isEffectiveAdmin() || fac.canDownloadPdf;
       const ticks = window._activeKundliTicks || new Set();
       const t = tab || "summary";
-      const tabsHtml = `<div class="filter-row" style="border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+      const gateBanner = !isFullKundli
+        ? `<div class="notice" style="border-color:#d97706;background:#fff8e1;"><strong>🔒 Sample Kundli PDF Preview Only</strong><br/>${esc(fac.sampleOnlyMsgEn)}<br/><small>${esc(fac.sampleOnlyMsgHi)}</small></div>`
+        : (!canDl ? `<div class="notice ok" style="font-size:0.78rem;">👁 <strong>View-Only Full Report:</strong> Saved on your record. PDF download/print is available only for the <strong>1 Year Package</strong> plan.</div>` : "");
+      const tabsHtml = `${gateBanner}<div class="filter-row" style="border-bottom:1.5px solid var(--border);padding-bottom:8px;">
         <button class="chip ${t==="summary"?"active":""}" type="button" onclick="showAndroidKundliReportModal('summary')">Summary &amp; Tick Problems</button>
         <button class="chip ${t==="natal"?"active":""}" type="button" onclick="showAndroidKundliReportModal('natal')">1. Natal / 12 Bhavas</button>
         <button class="chip ${t==="dasha"?"active":""}" type="button" onclick="showAndroidKundliReportModal('dasha')">2. Dasha</button>
         <button class="chip ${t==="varshaphal"?"active":""}" type="button" onclick="showAndroidKundliReportModal('varshaphal')">3. Varshaphal</button>
         <button class="chip ${t==="transits"?"active":""}" type="button" onclick="showAndroidKundliReportModal('transits')">4. Transits</button>
-        <button class="chip ${t==="pdf"?"active":""}" type="button" onclick="showAndroidKundliReportModal('pdf')">📄 Full Android PDF</button>
+        <button class="chip ${t==="pdf"?"active":""}" type="button" onclick="showAndroidKundliReportModal('pdf')">📄 ${isFullKundli ? "Full Android PDF" : "Sample PDF Pages"}</button>
       </div>`;
 
       let content = "";
-      if (t === "pdf") {
+      if (!isFullKundli && t !== "summary") {
+        const sampleRpt = D.buildAndroidKundliReport({ fullName: "Sample Kundli Preview", gender: "Male", dob: "1990-05-14", time: "08:30 AM", place: "Chandigarh, India", birthDateAccuracy: "Sample Only", promoterMode: "SELF", promoterId: "SAMPLE" });
+        content = `<div style="position:relative;">
+          <div style="background:#880e4f;color:#fff;padding:7px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;margin-bottom:8px;text-align:center;">SAMPLE PREVIEW — Upgrade to Individual 3 Months+ or Family 1 Month+ for your personal report</div>
+          ${R.renderAndroidKundliPdfHtml(sampleRpt, [])}
+        </div>`;
+      } else if (t === "pdf") {
         content = R.renderAndroidKundliPdfHtml(r, [...ticks]);
       } else if (t === "summary") {
         content = `<div class="grid-2">
@@ -2221,14 +2423,14 @@
       const footerActions = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:2px solid var(--border);position:sticky;bottom:0;background:#fff;">
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-outline" type="button" onclick="saveActiveKundliPdf()">💾 Save PDF Link to Record</button>
-          <button class="btn btn-sm btn-green" type="button" onclick="showAndroidKundliReportModal('pdf');setTimeout(()=>window.print(),150);">🖨 Print Android PDF</button>
+          <button class="btn btn-sm btn-green" type="button" onclick="showAndroidKundliReportModal('pdf');setTimeout(()=>handleModalPdfDownload(),150);">${canDl ? "🖨 Print / Download PDF" : "🔒 Download PDF (1Y Only)"}</button>
         </div>
         <button class="btn btn-red" type="button" onclick="iWantSolutionFromKundli()">I Want Solution / मुझे समाधान चाहिए →</button>
       </div>`;
 
-      $("modalTitle").textContent = `Reasons of Your Problem — ${r.fullName} (KP Kundli)`;
+      $("modalTitle").textContent = `Reasons of Your Problem — ${isFullKundli ? r.fullName : "Sample Preview"} (KP Kundli)`;
       $("modalBody").innerHTML = tabsHtml + content + footerActions;
-      $("modalPrintBtn").classList.remove("hidden");
+      $("modalPrintBtn").classList.toggle("hidden", !isFullKundli);
       $("universalModal").classList.remove("hidden");
     };
 
@@ -2280,9 +2482,14 @@
     window.openVastuTreatmentForm = () => {
       if (!vtItems.length) vtItems = defaultVastuItems();
       vtPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
+      const fac = getActiveClientPackageFacilities();
+      const isFullVastu = isEffectiveAdmin() || fac.allowFullVastu27Items;
+      const tierMsg = isFullVastu
+        ? `<small style="color:#fce4ec;">Fill address, mark degrees on paper with mobile compass, then enter all 27 items' degrees manually.</small>`
+        : `<small style="color:#ffd54f;"><strong>Starter / Individual 1M Mode:</strong> Save Main Door Entry Degree only &amp; preview Pt 2 Sample PDF. Upgrade to Individual 3M+ or Family 1M+ to unlock all 27 items.</small>`;
       const html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#880e4f;color:#fff;padding:10px 12px;border-radius:12px;">
-          <div><strong>Manual Vastu Treatment Form (Android Parity)</strong><br/><small style="color:#fce4ec;">Fill address, mark degrees on paper with mobile compass, then enter each item's degree manually.</small></div>
-          <button class="btn btn-sm btn-gold" type="button" onclick="openVastuPaperCompassTutorial()">🎬 Tutorial: Compass on Paper</button>
+          <div><strong>Manual Vastu Treatment Form ${isFullVastu ? "(27 Items · Android Parity)" : "(Main Door Entry Only)"}</strong><br/>${tierMsg}</div>
+          <button class="btn btn-sm btn-gold" type="button" onclick="openVastuPaperCompassTutorial()">🎬 How to Get Degree (Tutorial)</button>
         </div>
         <form id="vtForm" style="display:flex;flex-direction:column;gap:11px;">
           <div class="form-grid">
@@ -2307,17 +2514,17 @@
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-              <strong style="font-size:0.92rem;color:#880e4f;">27-Item Manual Degree Checklist (0°–360°)</strong>
-              <span style="font-size:0.74rem;color:var(--dim);">Tick every item present &amp; type its compass degree from your paper map</span>
+              <strong style="font-size:0.92rem;color:#880e4f;">${isFullVastu ? "27-Item Manual Degree Checklist (0°–360°)" : "Main Door Entry Degree (0°–360°)"}</strong>
+              <span style="font-size:0.74rem;color:var(--dim);">${isFullVastu ? "Tick every item present &amp; type its compass degree from your paper map" : "Enter Main Door degree (other 26 items unlock on Individual 3M+ / Family 1M+)"}</span>
             </div>
             <div id="vtItemsWrap" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;padding-right:4px;"></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;border-top:1.5px solid var(--border);padding-top:9px;">
             <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
-            <button class="btn btn-red" type="submit">🏛 Generate Android 16-Zone &amp; 32-Entry Report</button>
+            <button class="btn btn-red" type="submit">${isFullVastu ? "🏛 Generate Android 16-Zone &amp; 32-Entry Report" : "💾 Save Main Door Entry &amp; View Pt 2 Sample PDF"}</button>
           </div>
         </form>`;
-      $("modalTitle").textContent = "Vastu Treatment Form — Manual Entry (27 Items)";
+      $("modalTitle").textContent = isFullVastu ? "Vastu Treatment Form — Manual Entry (27 Items)" : "Vastu Entry Form — Main Door Degree Only";
       $("modalBody").innerHTML = html;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
@@ -2328,8 +2535,9 @@
         ev.preventDefault();
         const prmId = vtPrmMode === "PROMOTER_ID" ? ($("vtPrmId").value.trim().toUpperCase()) : "SELF";
         if (vtPrmMode === "PROMOTER_ID" && !prmId) return toast("Please enter Promoter ID or choose SELF.");
-        const picked = vtItems.filter((x) => x.checked && x.degree !== "" && !isNaN(Number(x.degree)));
-        if (!picked.length) return toast("Tick at least Main Entry and enter its compass degree (0–360°).");
+        const pickedPool = isFullVastu ? vtItems : vtItems.filter((x) => x.typeId === "MAIN_ENTRY");
+        const picked = pickedPool.filter((x) => x.checked && x.degree !== "" && !isNaN(Number(x.degree)));
+        if (!picked.length) return toast("Tick Main Entry and enter its compass degree (0–360°).");
         const rpt = D.buildAndroidVastuReport({
           name: $("vtName").value.trim(),
           houseNo: $("vtHouse").value.trim(),
@@ -2345,7 +2553,7 @@
         window._activeVastuRpt = rpt;
         window._activeVastuTicks = new Set(rpt.findings.filter((f) => f.isProblem).map((f) => f.id));
         saveReportToRecord(rpt, [...window._activeVastuTicks]);
-        toast("✓ Android Vastu 16-Zone & 32-Entry Report saved as PDF link on your record!");
+        toast(isFullVastu ? "✓ Android Vastu 16-Zone & 32-Entry Report saved as PDF link on your record!" : "✓ Main Door Entry saved! Showing Pt 2 Sample PDF preview.");
         window.showAndroidVastuReportModal("summary");
       };
     };
@@ -2353,7 +2561,10 @@
     function renderVtItemsChecklist() {
       const wrap = $("vtItemsWrap");
       if (!wrap) return;
-      wrap.innerHTML = vtItems.map((it) => {
+      const fac = getActiveClientPackageFacilities();
+      const isFullVastu = isEffectiveAdmin() || fac.allowFullVastu27Items;
+      const sourceItems = isFullVastu ? vtItems : vtItems.filter((x) => x.typeId === "MAIN_ENTRY");
+      wrap.innerHTML = sourceItems.map((it) => {
         const def = D.VASTU_ITEM_TYPES.find((t) => t.id === it.typeId);
         if (!def) return "";
         const hasDeg = it.degree !== "" && !isNaN(Number(it.degree));
@@ -2436,14 +2647,20 @@
     window.showAndroidVastuReportModal = (tab) => {
       const r = window._activeVastuRpt;
       if (!r) return;
+      const fac = getActiveClientPackageFacilities();
+      const isFullVastu = isEffectiveAdmin() || fac.allowFullVastu27Items;
+      const canDl = isEffectiveAdmin() || fac.canDownloadPdf;
       const ticks = window._activeVastuTicks || new Set();
       const t = tab || "summary";
-      const tabsHtml = `<div class="filter-row" style="border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+      const gateBanner = !isFullVastu
+        ? `<div class="notice" style="border-color:#d97706;background:#fff8e1;"><strong>🔒 Pt 2 Sample Vastu PDF Preview Only</strong><br/>${esc(fac.sampleOnlyMsgEn)}<br/><small>${esc(fac.sampleOnlyMsgHi)}</small><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-xs btn-outline" type="button" onclick="openQuickFacilityReport('palmistry')">✋ Sample Palmistry PDF</button><button class="btn btn-xs btn-outline" type="button" onclick="openQuickFacilityReport('numerology')">🔢 Sample Numerology PDF</button></div></div>`
+        : (!canDl ? `<div class="notice ok" style="font-size:0.78rem;">👁 <strong>View-Only Full Report:</strong> Saved on your record. PDF download/print is available only for the <strong>1 Year Package</strong> plan.</div>` : "");
+      const tabsHtml = `${gateBanner}<div class="filter-row" style="border-bottom:1.5px solid var(--border);padding-bottom:8px;">
         <button class="chip ${t==="summary"?"active":""}" type="button" onclick="showAndroidVastuReportModal('summary')">Summary</button>
         <button class="chip ${t==="zones"?"active":""}" type="button" onclick="showAndroidVastuReportModal('zones')">16 Directions</button>
         <button class="chip ${t==="gates"?"active":""}" type="button" onclick="showAndroidVastuReportModal('gates')">32 Entry Gates</button>
         <button class="chip ${t==="remedies"?"active":""}" type="button" onclick="showAndroidVastuReportModal('remedies')">Remedies &amp; Products</button>
-        <button class="chip ${t==="pdf"?"active":""}" type="button" onclick="showAndroidVastuReportModal('pdf')">📄 Full Android PDF</button>
+        <button class="chip ${t==="pdf"?"active":""}" type="button" onclick="showAndroidVastuReportModal('pdf')">📄 ${isFullVastu ? "Full Android PDF" : "Pt 2 Sample PDF"}</button>
       </div>`;
 
       let content = "";
@@ -2473,14 +2690,14 @@
       const footerActions = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:2px solid var(--border);position:sticky;bottom:0;background:#fff;">
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-outline" type="button" onclick="saveActiveVastuPdf()">💾 Save PDF Link to Record</button>
-          <button class="btn btn-sm btn-green" type="button" onclick="showAndroidVastuReportModal('pdf');setTimeout(()=>window.print(),150);">🖨 Print Android PDF</button>
+          <button class="btn btn-sm btn-green" type="button" onclick="showAndroidVastuReportModal('pdf');setTimeout(()=>handleModalPdfDownload(),150);">${canDl ? "🖨 Print / Download PDF" : "🔒 Download PDF (1Y Only)"}</button>
         </div>
         <button class="btn btn-red" type="button" onclick="yesIWantRemedyFromVastu()">Yes, I Want Remedy / हाँ, मुझे उपाय चाहिए →</button>
       </div>`;
 
-      $("modalTitle").textContent = `Vastu Treatment Report — ${r.fullName} (16 Zones / 32 Entries)`;
+      $("modalTitle").textContent = `Vastu Treatment Report — ${r.fullName} (${isFullVastu ? "16 Zones / 32 Entries" : "Main Door Entry + Sample Pt 2"})`;
       $("modalBody").innerHTML = tabsHtml + content + footerActions;
-      $("modalPrintBtn").classList.remove("hidden");
+      $("modalPrintBtn").classList.toggle("hidden", !isFullVastu);
       $("universalModal").classList.remove("hidden");
     };
 
