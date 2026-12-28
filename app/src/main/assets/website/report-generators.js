@@ -357,12 +357,213 @@
     </div>`;
   }
 
+  // ================= ANDROID-PARITY KUNDLI (4-PART KP) & VASTU (16-ZONE / 32-ENTRY) PDF RENDERERS =================
+  function ensureAndroidPdfStyles() {
+    injectReportStyles();
+    if (document.getElementById("rg-andr-styles")) return;
+    const st = document.createElement("style");
+    st.id = "rg-andr-styles";
+    st.textContent = `
+      .rg-tbl-wrap { width:100%; overflow-x:auto; }
+      .rg-tbl { width:100%; border-collapse:collapse; font-size:0.74rem; }
+      .rg-tbl th, .rg-tbl td { border:1px solid #D7CFC7; padding:5px 7px; text-align:left; vertical-align:top; }
+      .rg-tbl th { background:#5C3522; color:#FFD54F; font-weight:800; }
+      .rg-tbl tr.bad td { background:#FFEBEE; color:#8E0000; }
+      .rg-tbl tr.good td { background:#E8F5E9; color:#1B5E20; }
+      .rg-tbl tr.sel td { outline:2px solid #D97706; font-weight:800; }
+      .rg-tag-red { display:inline-block; background:#C62828; color:#fff; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; }
+      .rg-tag-green { display:inline-block; background:#1B8A4E; color:#fff; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; }
+      .rg-gate-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:6px; }
+      .rg-gate { border:1.2px solid #D7CFC7; border-radius:8px; padding:6px; font-size:0.7rem; background:#fff; }
+      .rg-gate.ausp { border-color:#1B8A4E; background:#E8F5E9; }
+      .rg-gate.def { border-color:#C62828; background:#FFEBEE; }
+      .rg-gate.picked { box-shadow:0 0 0 2.5px #D97706; font-weight:800; }
+      .rg-sec-hdr { background:#26160E; color:#FFD54F; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:900; letter-spacing:0.02em; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function renderAndroidKundliPdfHtml(r, tickedIds) {
+    ensureAndroidPdfStyles();
+    const tickedSet = new Set(Array.isArray(tickedIds) ? tickedIds : []);
+    const dt = r.createdAtMillis ? new Date(r.createdAtMillis).toLocaleString("en-IN") : new Date().toLocaleDateString("en-IN");
+    const tickedProbs = (r.redProblems || []).filter((p) => tickedSet.has(p.id));
+    return `<div class="rg-doc">
+      ${reportHeader("Reasons of Your Problem — KP 4-Part Kundli Report", "Android-Parity Report · Ascendant, 9 Planets, 12 Bhavas, Dasha, Varshaphal & Gochar", r.fullName, `${r.gender || ""} · DOB: ${r.dob} · ${r.time} · ${r.place}`)}
+      <div class="notice" style="background:#FFF8E1;border:1.2px solid #D97706;padding:7px 10px;border-radius:8px;font-size:0.74rem;color:#4E342E;">
+        <strong>Birth Data Accuracy:</strong> ${esc(r.birthDateAccuracy || "Accurate")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Saved:</strong> ${esc(dt)}
+      </div>
+      <div class="rg-grid4">
+        <div class="rg-kpi"><small>KP Lagna</small><strong style="font-size:0.9rem;">${esc(r.ascendant)}</strong></div>
+        <div class="rg-kpi"><small>Moon Sign</small><strong style="font-size:0.9rem;">${esc(r.moonSign)}</strong></div>
+        <div class="rg-kpi"><small>Red Problems</small><strong style="color:#C62828;">${r.redCount ?? (r.redProblems || []).length}</strong></div>
+        <div class="rg-kpi"><small>Green Supports</small><strong style="color:#1B8A4E;">${r.greenCount ?? (r.greenSupports || []).length}</strong></div>
+      </div>
+      <div class="rg-box"><strong>Active Vimshottari Chain:</strong> ${esc(r.dashaSummary || "")} · <strong>Varshaphal Year:</strong> ${esc(r.varshaphalYear || "")} · <strong>Muntha:</strong> ${esc(r.munthaSign || "")}</div>
+      <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
+          <h4>Red vs Green Cosmic Balance</h4>
+          ${svgDualDonut(r.balancePct, "#1B8A4E", "Green", "#C62828", "Red", 142)}
+        </div>
+        <div class="rg-box">
+          <h4>4-Section Energy Bars</h4>
+          ${(r.sections || []).map((s) => barHtml(s.name, s.pct)).join("")}
+        </div>
+      </div>
+
+      ${tickedProbs.length ? `<div class="rg-box" style="border:2px solid #C62828;background:#FFEBEE;">
+        <h4 style="color:#B71C1C;">Selected Problems for Solution (${tickedProbs.length})</h4>
+        <ul class="rg-list">${tickedProbs.map((p) => `<li><strong>${esc(p.title)}</strong> — ${esc(p.detail)}</li>`).join("")}</ul>
+      </div>` : ""}
+
+      <div class="rg-sec-hdr">PART 1 · ASCENDANT, 9 PLANETS &amp; 12 BHAVAS (RASHI · NAKSHATRA · PADA · KP SUB-LORD)</div>
+      <div class="rg-tbl-wrap">
+        <table class="rg-tbl">
+          <thead><tr><th>Planet</th><th>House</th><th>Rashi &amp; Deg</th><th>Nakshatra (Pada)</th><th>Star / Sub-Lord</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>
+            ${(r.planets || []).map((p) => `<tr class="${p.isProblem ? "bad" : (p.score >= 68 ? "good" : "")}">
+              <td><strong>${esc(p.planet)}</strong></td>
+              <td>H${p.house} (${esc(p.houseDomain)})</td>
+              <td>${esc(p.sign)} ${esc(p.degInSign)}°</td>
+              <td>${esc(p.nakshatra)} (P${p.pada})</td>
+              <td>${esc(p.starLord)} / <strong>${esc(p.subLord)}</strong></td>
+              <td><strong>${p.score}%</strong></td>
+              <td>${p.isProblem ? `<span class="rg-tag-red">RED</span>` : `<span class="rg-tag-green">${esc(p.status)}</span>`}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="rg-box">
+        <h4>12-Bhava Strength Graph</h4>
+        <div class="rg-grid2">${(r.bhavaItems || []).map((b) => barHtml(`H${b.house} ${b.label} (${b.sign} · SL ${b.subLord})`, b.score, null, b.occupants)).join("")}</div>
+      </div>
+
+      <div class="rg-sec-hdr">PART 2 · MAHADASHA → ANTARDASHA → SHUKSHMA</div>
+      <div class="rg-grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;">
+        ${(r.dashaFindings || []).map((d) => `<div class="${d.isProblem ? "rg-pill-red" : "rg-pill-green"}">
+          <strong>${esc(d.level)}: ${esc(d.lord)} (${d.score}%)</strong><br/><span>${esc(d.detail)}</span>
+        </div>`).join("")}
+      </div>
+
+      <div class="rg-sec-hdr">PART 3 · VARSHAPHAL (SOLAR RETURN ${esc(r.varshaphalYear || "")} · MUNTHA ${esc(r.munthaSign || "")})</div>
+      <div class="rg-grid2">
+        ${(r.varshaphalFindings || []).map((v) => `<div class="${v.isProblem ? "rg-pill-red" : "rg-pill-green"}">
+          <strong>${esc(v.title)} (${v.score}%)</strong><br/><span>${esc(v.detail)}</span>
+        </div>`).join("")}
+      </div>
+
+      <div class="rg-sec-hdr">PART 4 · CURRENT TRANSITS (GOCHAR FROM LAGNA)</div>
+      <div class="rg-tbl-wrap">
+        <table class="rg-tbl">
+          <thead><tr><th>Transit</th><th>From Lagna</th><th>Score</th><th>Observation</th></tr></thead>
+          <tbody>
+            ${(r.transitFindings || []).map((t) => `<tr class="${t.isProblem ? "bad" : "good"}">
+              <td><strong>${esc(t.planet)}</strong></td><td>${esc(t.fromLagna)}</td><td><strong>${t.score}%</strong></td><td>${esc(t.detail)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4 style="color:#C62828;">All Red Problems Identified (${(r.redProblems || []).length})</h4>
+          ${(r.redProblems || []).map((p) => `<div class="rg-pill-red"><strong>${tickedSet.has(p.id) ? "☑ " : ""}${esc(p.title)}</strong><br/>${esc(p.detail)}<br/><em>Remedy: ${esc(p.remedy)}</em></div>`).join("")}
+        </div>
+        <div class="rg-box">
+          <h4 style="color:#1B8A4E;">Green Supportive Areas &amp; Remedies</h4>
+          ${(r.greenSupports || []).map((s) => `<div class="rg-pill-green"><strong>${esc(s.title)}</strong><br/>${esc(s.detail)}</div>`).join("")}
+          <h4 style="margin-top:8px;">Vedic / Lal Kitab Daily Remedies</h4>
+          <ol class="rg-list">${(r.remedies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+        </div>
+      </div>
+      <div class="rg-foot"><span>Astrolab△E · Android-Parity KP Kundli PDF</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
+    </div>`;
+  }
+
+  function renderAndroidVastuPdfHtml(r, tickedIds) {
+    ensureAndroidPdfStyles();
+    const tickedSet = new Set(Array.isArray(tickedIds) ? tickedIds : []);
+    const dt = r.createdAtMillis ? new Date(r.createdAtMillis).toLocaleString("en-IN") : new Date().toLocaleDateString("en-IN");
+    const addr = [r.houseNo, r.floor, r.roadColony, r.city, r.state, r.country].filter(Boolean).join(", ");
+    const defectFindings = (r.findings || []).filter((f) => f.isProblem);
+    return `<div class="rg-doc">
+      ${reportHeader("Vastu Treatment Audit Report — 16 Zones & 32 Entries", "Android-Parity Report · Vedic + MahaVastu + Feng Shui Remedies (Zero Demolition)", r.fullName, `${addr || r.city} · Phone: ${r.contactNumber || "—"}`)}
+      <div class="notice" style="background:#FFF8E1;border:1.2px solid #D97706;padding:7px 10px;border-radius:8px;font-size:0.74rem;color:#4E342E;">
+        <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Main Entry:</strong> ${esc(r.entryDegree)}° (${esc(r.entryDir)} · Gate ${esc(r.entryCode)}) · <strong>Saved:</strong> ${esc(dt)}
+      </div>
+      <div class="rg-grid4">
+        <div class="rg-kpi"><small>Harmony Score</small><strong style="color:${r.harmonyPct >= 60 ? "#1B8A4E" : "#C62828"};">${r.harmonyPct}%</strong></div>
+        <div class="rg-kpi"><small>Red Defects</small><strong style="color:#C62828;">${r.redCount}</strong></div>
+        <div class="rg-kpi"><small>Green Balanced</small><strong style="color:#1B8A4E;">${r.greenCount}</strong></div>
+        <div class="rg-kpi"><small>Main Gate</small><strong>${esc(r.entryCode)}</strong></div>
+      </div>
+
+      <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
+          <h4>Balanced vs Defects Donut</h4>
+          ${svgDualDonut(r.harmonyPct, "#1B8A4E", "Balanced", "#C62828", "Defects", 142)}
+        </div>
+        <div class="rg-box">
+          <h4>Required Vastu Products List</h4>
+          <ul class="rg-list">${(r.requiredProducts || []).map((x) => `<li><strong>${esc(x)}</strong></li>`).join("")}</ul>
+        </div>
+      </div>
+
+      <div class="rg-sec-hdr">PART 1 · ITEM-BY-ITEM MANUAL DEGREE AUDIT (${(r.findings || []).length} ITEMS CHECKED)</div>
+      <div class="rg-tbl-wrap">
+        <table class="rg-tbl">
+          <thead><tr><th>Item</th><th>Deg</th><th>Zone / Element</th><th>Status</th><th>Vedic · MahaVastu · Feng Shui Remedies</th></tr></thead>
+          <tbody>
+            ${(r.findings || []).map((f) => `<tr class="${f.isProblem ? "bad" : "good"} ${tickedSet.has(f.id) ? "sel" : ""}">
+              <td><strong>${tickedSet.has(f.id) ? "☑ " : ""}${esc(f.itemLabel)}</strong><br/><small>${esc(f.titleHi || "")}${f.stairsDirection ? ` · ${esc(f.stairsDirection)}` : ""}</small></td>
+              <td><strong>${esc(f.degree)}°</strong></td>
+              <td><strong>${esc(f.zoneCode)}</strong> (${esc(f.zoneName)})<br/><small>${esc(f.element)} · ${esc(f.deity)}${f.gateCode ? ` · Gate ${esc(f.gateCode)}` : ""}</small></td>
+              <td>${f.isProblem ? `<span class="rg-tag-red">${esc(f.statusTag)}</span>` : `<span class="rg-tag-green">${esc(f.statusTag)}</span>`}</td>
+              <td><strong>Vedic:</strong> ${esc(f.vedic)}<br/><strong>MahaVastu:</strong> ${esc(f.maha)}<br/><strong>Feng Shui:</strong> ${esc(f.fengShui)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rg-sec-hdr">PART 2 · 16-DIRECTION ZONE STATUS TABLE</div>
+      <div class="rg-tbl-wrap">
+        <table class="rg-tbl">
+          <thead><tr><th>Zone</th><th>Deg</th><th>Element</th><th>Deity</th><th>Focus</th><th>Status &amp; Items</th></tr></thead>
+          <tbody>
+            ${(r.zones16 || []).map((z) => `<tr class="${z.status === "Defect" ? "bad" : (z.status === "Balanced" ? "good" : "")}">
+              <td><strong>${esc(z.code)}</strong></td><td>${esc(z.deg)}°</td><td>${esc(z.element)}</td><td>${esc(z.deity)}</td><td>${esc(z.focus)}</td>
+              <td><strong>${esc(z.status)}</strong>${z.issues.length ? ` · Defects: ${esc(z.issues.join(", "))}` : ""}${z.balanced.length ? ` · OK: ${esc(z.balanced.join(", "))}` : ""}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rg-sec-hdr">PART 3 · 32-ENTRY GATE STATUS (HIGHLIGHTED = YOUR AUDITED DOOR)</div>
+      <div class="rg-gate-grid">
+        ${(r.gates32 || []).map((g) => `<div class="rg-gate ${g.auspicious ? "ausp" : "def"} ${g.isSelected ? "picked" : ""}">
+          <strong>${esc(g.code)} · ${esc(g.deity)}</strong> ${g.isSelected ? "◀ YOUR DOOR" : ""}<br/>
+          <span>${g.auspicious ? "✅ Auspicious" : "⚠ Defect"}</span><br/>
+          <small>${esc(g.effect)}</small>
+        </div>`).join("")}
+      </div>
+
+      ${defectFindings.some((f) => (f.favDirs || []).length) ? `<div class="rg-sec-hdr">PART 4 · FAVORABLE DIRECTIONS FOR DEFECTIVE ITEMS</div>
+      <div class="rg-box">
+        <ul class="rg-list">${defectFindings.filter((f) => (f.favDirs || []).length).map((f) => `<li><strong>${esc(f.itemLabel)}</strong> (currently ${esc(f.zoneCode)} ${esc(f.degree)}°): Shift/align toward <strong>${esc(f.favDirs.join(" · "))}</strong></li>`).join("")}</ul>
+      </div>` : ""}
+
+      <div class="rg-foot"><span>Astrolab△E · Android-Parity Vastu Treatment PDF</span><span>Zero-Demolition Remedies · GPay 9855892912</span></div>
+    </div>`;
+  }
+
   global.AstrolabeReports = {
     renderKundliHtml,
     renderVastuHtml,
     renderPalmistryHtml,
     renderNumerologyHtml,
     renderLabelSheet24,
+    renderAndroidKundliPdfHtml,
+    renderAndroidVastuPdfHtml,
     svgDonut,
     svgRadar
   };

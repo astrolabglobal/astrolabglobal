@@ -168,6 +168,41 @@
     .prm-opt { flex:1; min-width:140px; min-height:42px; border-radius:11px; border:1.8px solid var(--border-strong); background:#fff; color:var(--espresso); font-weight:800; font-size:0.8rem; padding:7px 10px; }
     .prm-opt.sel { background:#efe5d8; border-color:var(--brown); color:var(--deep); box-shadow:inset 0 0 0 1px var(--gold); }
 
+    /* Your Triangle of Life — Android-parity 3 sub-tabs, vivid dark boxes & red-on-white headers */
+    .tri-subtabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    @media (max-width:640px) { .tri-subtabs { grid-template-columns:1fr; } }
+    .tri-subbtn { min-height:48px; padding:9px 12px; border-radius:14px; border:2px solid var(--border-strong); background:#fff; color:var(--espresso); font-weight:900; font-size:0.84rem; display:flex; align-items:center; justify-content:center; gap:6px; text-align:center; transition:all .12s; }
+    .tri-subbtn.active { background:linear-gradient(135deg,#2b1810,#5c3522); color:var(--gold-bright); border-color:var(--gold); box-shadow:0 6px 16px rgba(43,24,16,0.22); }
+    .tri-subpanel { display:none; flex-direction:column; gap:13px; }
+    .tri-subpanel.active { display:flex; }
+    .andr-dark-card { border-radius:20px; padding:15px; color:#fff; border:1.6px solid rgba(255,255,255,0.65); box-shadow:0 8px 22px rgba(0,0,0,0.16); display:flex; flex-direction:column; gap:11px; }
+    .andr-indigo { background:#1a237e; }
+    .andr-sapphire { background:#01579b; }
+    .andr-crimson { background:#880e4f; }
+    .andr-purple { background:#4a148c; }
+    .andr-emerald { background:#0b5d32; }
+    .andr-rw-hdr { background:#fff; border:1.8px solid #c62828; border-radius:13px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; box-shadow:0 3px 8px rgba(0,0,0,0.12); }
+    .andr-rw-hdr h3 { color:#c62828; font-size:1.05rem; font-weight:900; margin:0; }
+    .andr-rw-hdr small { color:#c62828; font-weight:800; display:block; font-size:0.78rem; }
+    .andr-check-btn { min-height:48px; padding:8px 14px; border-radius:11px; border:none; background:#c62828; color:#fff; font-weight:900; font-size:0.82rem; line-height:1.25; box-shadow:0 4px 10px rgba(198,40,40,0.35); }
+    .andr-note-white { background:#fff; border:1.8px solid #c62828; border-radius:12px; padding:10px 12px; color:#c62828; font-size:0.8rem; font-weight:800; line-height:1.45; }
+    .andr-img-frame { position:relative; border-radius:13px; overflow:hidden; border:1.6px solid #fff; background:#fff; }
+    .andr-img-frame img { width:100%; display:block; object-fit:cover; }
+    .ov-pill { position:absolute; font-size:0.68rem; font-weight:900; color:#fff; padding:4px 8px; border-radius:8px; }
+    .vastu-item-row { display:grid; grid-template-columns:28px 1fr 120px auto; gap:8px; align-items:center; padding:8px 10px; border:1.3px solid var(--border-strong); border-radius:11px; background:#fff; }
+    @media (max-width:640px) { .vastu-item-row { grid-template-columns:28px 1fr; } }
+    .vastu-item-row.checked { background:#fffaf0; border-color:var(--gold); }
+    .tut-palm-stage { position:relative; max-width:310px; width:100%; margin:0 auto; border-radius:14px; overflow:hidden; border:2.5px solid #ffd54f; background:#0c1226; }
+    .tut-palm-stage img { width:100%; display:block; opacity:0.94; }
+    .tut-active-dot { position:absolute; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; border:3px solid #fff; color:#fff; font-weight:900; font-size:0.8rem; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 7px rgba(255,213,79,0.55), 0 0 18px rgba(255,255,255,0.85); animation:pulseDot .9s infinite alternate; pointer-events:none; }
+    @keyframes pulseDot { from { transform:translate(-50%,-50%) scale(1.0); } to { transform:translate(-50%,-50%) scale(1.24); } }
+    .prob-chk-card { border:1.6px solid #ef9a9a; background:#ffebee; border-radius:11px; padding:9px 11px; display:flex; gap:9px; align-items:flex-start; cursor:pointer; }
+    .prob-chk-card.ticked { border-color:#c62828; box-shadow:0 0 0 2px rgba(198,40,40,0.22); }
+    .saved-rpt-link { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:9px; background:#fff; border:1.4px solid var(--brown); color:var(--brown); font-size:0.75rem; font-weight:800; text-decoration:none; }
+    .saved-rpt-link:hover { background:#fff6d6; border-color:var(--gold); }
+    .jaap-slot-card { background:#fff; border:1.6px solid var(--border-strong); border-radius:13px; padding:11px; display:flex; flex-direction:column; gap:6px; }
+    .jaap-slot-card.done { border-color:var(--green); background:var(--green-soft); }
+
     @media print {
       body { background:#fff !important; }
       .hdr,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
@@ -188,7 +223,6 @@
       </a>
       <div class="hdr-right">
         <select id="viewAsSelect" class="hdr-select hidden" title="Parent Admin: Preview any Client or Parent mode"></select>
-        <span id="discHeaderPill" class="pill disc hidden">Discount Active</span>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
         <span id="rolePill" class="pill hidden">Signed Out</span>
         <a href="index.html" class="btn btn-sm btn-ghost">🌐 Public Site</a>
@@ -207,7 +241,7 @@
       <img src="images/life-journey-success.jpg" alt="Astrolab Triangle of Life" style="width:100%;max-height:185px;object-fit:cover;border-radius:12px;border:1.5px solid var(--gold);" />
       <h1 style="font-size:1.48rem;">Astrolab△E Web Software</h1>
       <p style="font-size:0.86rem;color:var(--muted);max-width:440px;">
-        Sign in with your Gmail / Google account to launch the complete Android-matched software — Home, Discount Clock &amp; Admin Scheme, Rank Achievers, 12-Language Audio-Synced Video, 108 Hand Jaap, 4 Printable A4 PDFs, and full Master DB.
+        Sign in with your Gmail / Google account to launch the complete Android-matched software — Your Triangle of Life (Kundli, Vastu, Daily 2× Jaap), Rank Achievers, 12-Language Audio-Synced Video, 4 Printable A4 PDFs, and full Master DB.
       </p>
       <div id="authError" class="notice err hidden"></div>
       <button id="googleSignInBtn" class="btn btn-brown" style="width:100%;max-width:320px;" type="button">🔐 Continue with Google / Gmail</button>
@@ -216,60 +250,266 @@
 
     <div id="appWorkspace" class="hidden">
       <nav class="tabs no-print" id="mainTabs">
-        <button class="tab-btn active" data-tab="home" type="button">🏠 Home</button>
+        <button class="tab-btn active" data-tab="home" type="button">△ Your Triangle of Life</button>
         <button class="tab-btn" data-tab="ranks" type="button">🏆 Rank Achievers</button>
         <button class="tab-btn" data-tab="masterdb" type="button">🗄 Master DB &amp; Clocks</button>
         <button class="tab-btn" data-tab="reports" type="button">📄 Reports &amp; PDFs</button>
-        <button class="tab-btn" data-tab="video" type="button">🎬 Video (12-Lang Voice) &amp; Jaap</button>
+        <button class="tab-btn" data-tab="video" type="button">🎬 Video (12-Lang Voice)</button>
         <button class="tab-btn" data-tab="utilities" type="button">🧭 Utilities</button>
         <button class="tab-btn" data-tab="packages" type="button">💎 5 Packages</button>
         <button class="tab-btn" data-tab="about" type="button">ℹ About</button>
       </nav>
 
-      <!-- TAB 1: HOME -->
+      <!-- TAB 1: YOUR TRIANGLE OF LIFE (3 Pillars: Kundli Problems · Vastu Problems · Daily 2x Jaap) -->
       <section class="tab-panel active" id="panel-home">
-        <div id="homeDiscountBanner"></div>
         <div id="clientStatusBox" class="hidden"></div>
-        <div class="hero-banner">
-          <div class="hero-text">
-            <span class="pill" style="align-self:flex-start;background:var(--gold-bright);color:#2B1810;border:none;">Astrology + Vastu + 108 Naam Jaap</span>
-            <h1>Change Your Life Journey With Astrolab△E</h1>
-            <p style="font-size:0.86rem;color:#f5ebe0;">Every Android module in your browser — Rank Achievers (10%/20%/30%), Discount Scheme &amp; 24h Clock, 12-language voice-synced Presentation Video, 4 A4 PDF Reports, and fully working Master DB commands.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button class="btn btn-gold" type="button" onclick="openTab('video', () => window._webVideo && window._webVideo.startAuto())">▶ Watch 12-Lang Video</button>
-              <button class="btn btn-green" type="button" onclick="openTab('ranks')">🏆 Rank Achievers</button>
-              <button class="btn btn-ghost" type="button" onclick="openTab('masterdb')">🗄 Master DB</button>
+
+        <div class="card" style="border:2px solid var(--gold);background:linear-gradient(155deg,#fffaf0,#fff);display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span class="badge b-brown">ASTROLAB△E · EXACT ANDROID FLOW</span>
+              <h1 style="font-size:1.35rem;margin-top:4px;color:#c62828;">△ Your Triangle of Life</h1>
+              <p style="font-size:0.82rem;color:var(--muted);">1. Check Your Kundli Problems · 2. Create Your Vastu Problems · 3. Daily 2× Jaap Commitment &amp; Counter</p>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-gold" type="button" onclick="openTab('video', () => window._webVideo && window._webVideo.startAuto())">▶ Watch 12-Lang Video</button>
+              <button class="btn btn-sm btn-outline" type="button" onclick="openTab('ranks')">🏆 Rank Achievers</button>
             </div>
           </div>
-          <div class="hero-img-wrap"><img src="images/life-journey-success.jpg" alt="Success journey" /></div>
+          <div class="tri-subtabs" id="triSubTabs">
+            <button class="tri-subbtn active" data-tri="kundli" type="button" onclick="selectTriangleTab('kundli')">🪔 1. Check Your Kundli Problems</button>
+            <button class="tri-subbtn" data-tri="vastu" type="button" onclick="selectTriangleTab('vastu')">🏛 2. Create Your Vastu Problems</button>
+            <button class="tri-subbtn" data-tri="jaap" type="button" onclick="selectTriangleTab('jaap')">🙏 3. Daily 2× Jaap</button>
+          </div>
         </div>
 
-        <!-- Live Top Rank Achievers Strip on Home -->
+        <!-- TRI SUB-TAB 1: YOUR WEAK KUNDLI (Android DownfallFiveReasonsSection Box 1 + Umbrella Solution + Form + KP Report) -->
+        <div class="tri-subpanel active" id="triPanel-kundli">
+          <div class="andr-dark-card andr-indigo">
+            <div class="andr-rw-hdr">
+              <div>
+                <h3>1. Your Weak Kundli</h3>
+                <small>1. आपकी कमजोर कुंडली</small>
+              </div>
+              <button class="andr-check-btn" type="button" onclick="openWeakKundliForm()">Click here<br/>to check</button>
+            </div>
+            <p style="font-size:0.86rem;font-weight:700;line-height:1.5;">Your Kundli (9 Stars × 12 Rashis/Bhavas) — Sometimes we are very hard workers and still getting no result — here comes your astro remedy part where we are expert.</p>
+            <p style="font-size:0.82rem;color:#f1f5f9;line-height:1.5;">आपकी कुंडली (9 ग्रह × 12 राशियां/भाव) — कभी-कभी हम बहुत कड़ी मेहनत करते हैं और फिर भी कोई परिणाम नहीं मिलता — यहीं से आपके ज्योतिषीय उपाय का भाग आता है, जिसमें हम विशेषज्ञ हैं।</p>
+            <div class="andr-img-frame" style="border-color:#c62828;padding:6px;max-width:520px;margin:0 auto;width:100%;">
+              <img src="images/rashi-chakra.jpg" alt="Rashi Chakra wheel showing 12 zodiac signs, 27 nakshatras, and planetary rulers" style="max-height:430px;object-fit:contain;" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn btn-gold" type="button" onclick="openWeakKundliForm()">🪔 Open "Your Kundli" Birth Form →</button>
+              <button class="btn btn-ghost" type="button" onclick="openLatestSavedReport('KUNDLI_ANDROID')">📄 View Latest Saved Kundli PDF</button>
+            </div>
+          </div>
+
+          <!-- Android Solution: Astrolabe Protection (50°C Sunlight / Umbrella) -->
+          <div class="andr-dark-card andr-sapphire">
+            <div class="andr-rw-hdr">
+              <div>
+                <h3>Solution: Astrolabe Protection</h3>
+                <small>समाधान: एस्ट्रोलेब सुरक्षा</small>
+              </div>
+            </div>
+            <div class="andr-img-frame" style="max-width:680px;margin:0 auto;width:100%;">
+              <img src="images/sunlight-umbrella.jpg" alt="Two persons under 50 degree sunlight representing Astrolabe Protection" style="max-height:310px;object-fit:cover;" />
+              <span class="ov-pill" style="left:8px;bottom:8px;background:rgba(198,40,40,0.88);">50°C Sun · Uncomfortable</span>
+              <span class="ov-pill" style="right:8px;top:8px;background:rgba(11,93,50,0.92);border:1px solid #fff;">Umbrella = Astrolabe Protection</span>
+              <span class="ov-pill" style="right:8px;bottom:8px;background:rgba(11,93,50,0.88);">Same 50°C · Comfortable</span>
+            </div>
+            <div class="andr-note-white">
+              NOTE: Whether you belong to any religion, the Sun and all planets' vibes affect you — you have to admit it and seek a solution. Also, we are very expert in this.<br/>
+              <span style="display:block;margin-top:4px;font-weight:700;">नोट: आप किसी भी धर्म से हों, सूर्य और सभी ग्रहों की तरंगें (ऊर्जा) आप पर प्रभाव डालती हैं — आपको यह स्वीकार करना होगा और समाधान खोजना होगा। हम इसमें अत्यंत विशेषज्ञ हैं।</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h3 style="font-size:1rem;">📄 Saved Kundli Problem Reports (Clickable PDF Links on Record)</h3>
+              <button class="btn btn-xs btn-brown" type="button" onclick="openWeakKundliForm()">➕ New Kundli Check</button>
+            </div>
+            <div id="triSavedKundliList"></div>
+          </div>
+        </div>
+
+        <!-- TRI SUB-TAB 2: YOUR WEAK VASTU (Android Box 2 + Manual Vastu Treatment Form + Tutorial Video + 27 Items) -->
+        <div class="tri-subpanel" id="triPanel-vastu">
+          <div class="andr-dark-card andr-crimson">
+            <div class="andr-rw-hdr">
+              <div>
+                <h3>2. Your Weak Vastu of Home &amp; Office/Factory</h3>
+                <small>2. आपके घर और ऑफिस/फैक्ट्री का कमजोर वास्तु</small>
+              </div>
+              <button class="andr-check-btn" type="button" onclick="openVastuTreatmentForm()">Click here<br/>to check</button>
+            </div>
+            <p style="font-size:0.86rem;font-weight:700;line-height:1.5;">Now the driver is perfect, but the vehicle which brings the driver from one place to another is your Vastu part. Don't worry, we are expert in Vastu also.</p>
+            <p style="font-size:0.82rem;color:#fce4ec;line-height:1.5;">अब ड्राइवर तो बिल्कुल सही है, लेकिन जो वाहन ड्राइवर को एक स्थान से दूसरे स्थान तक ले जाता है, वह आपके घर/कार्यस्थल का वास्तु है। चिंता न करें, हम वास्तु में भी विशेषज्ञ हैं।</p>
+            <div class="andr-img-frame" style="max-width:680px;margin:0 auto;width:100%;">
+              <img src="images/vastu-energy-harmony.jpg" alt="Vastu energy harmony cutaway" style="max-height:320px;object-fit:cover;" />
+            </div>
+            <div class="andr-note-white" style="text-align:center;">
+              "First you build your home and workplace, and then your home and workplace build you — according to Vastu vibes."<br/>
+              <span style="display:block;margin-top:4px;font-weight:700;">"पहले आप अपना घर और कार्यस्थल बनाते हैं, और फिर आपका घर और कार्यस्थल वास्तु ऊर्जा (वाइब्स) के अनुसार आपको बनाते हैं।"</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn btn-gold" type="button" onclick="openVastuTreatmentForm()">🏛 Open Vastu Treatment Form (27 Items) →</button>
+              <button class="btn btn-ghost" type="button" onclick="openVastuPaperCompassTutorial()">🎬 Tutorial: Mobile Compass on Paper</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h3 style="font-size:1rem;">📄 Saved Vastu Audit Reports (Clickable PDF Links on Record)</h3>
+              <button class="btn btn-xs btn-brown" type="button" onclick="openVastuTreatmentForm()">➕ New Vastu Treatment</button>
+            </div>
+            <div id="triSavedVastuList"></div>
+          </div>
+        </div>
+
+        <!-- TRI SUB-TAB 3: DAILY 2x JAAP (Karma Bandhan + 108 Tutorial Video + 9AM/7PM WhatsApp + Counter) -->
+        <div class="tri-subpanel" id="triPanel-jaap">
+          <div class="andr-dark-card andr-purple">
+            <div class="andr-rw-hdr">
+              <div>
+                <h3>3. Your Karma Bandhan (Paap Karmas — This Life &amp; Last Lives)</h3>
+                <small>3. आपका कर्म बंधन (पाप कर्म — इस जन्म और पूर्व जन्म के)</small>
+              </div>
+            </div>
+            <p style="font-size:0.86rem;font-weight:700;line-height:1.5;">Your sanchit paap karmas carry with you always, but they can be burnt also with true awareness, regret and naam jaap. We will suggest you according to your Kundali.</p>
+            <p style="font-size:0.82rem;color:#f3e5f5;line-height:1.5;">आपके संचित पाप कर्म हमेशा आपके साथ चलते हैं, लेकिन सच्ची जागरूकता, पश्चाताप और नाम जाप से इन्हें जलाया (नष्ट किया) जा सकता है। हम आपकी कुंडली के अनुसार आपको सही जाप का सुझाव देंगे।</p>
+            <div class="andr-img-frame" style="max-width:680px;margin:0 auto;width:100%;">
+              <img src="images/karma-luggage.jpg" alt="Karma Bandhan heavy luggage illustration" style="max-height:280px;object-fit:cover;" />
+              <div style="position:absolute;right:10px;bottom:10px;background:#fff;border:1.8px solid #c62828;border-radius:10px;padding:7px 10px;max-width:230px;">
+                <strong style="color:#c62828;font-size:0.84rem;display:block;">Karma Bandhan</strong>
+                <span style="font-size:0.7rem;color:#4e342e;font-weight:700;">This life &amp; past life paap karmas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="andr-dark-card andr-emerald">
+            <div class="andr-rw-hdr">
+              <div>
+                <h3>Astrolabe Solution — Daily 2× Scientific Naam Jaap</h3>
+                <small>एस्ट्रोलेब समाधान — प्रतिदिन 2 बार वैज्ञानिक नाम जाप</small>
+              </div>
+            </div>
+            <p style="font-size:0.84rem;font-weight:700;">Astrolabe will daily send you your religion-related scientific Naam Jaap technique twice a day (9:00 AM Morning &amp; 7:00 PM Evening) on WhatsApp up to your package validity.</p>
+            <div style="background:rgba(74,20,140,0.78);border:1.4px solid #ffd54f;border-radius:12px;padding:10px 12px;text-align:center;">
+              <div style="color:#ffd54f;font-weight:900;font-size:0.96rem;">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
+              <div style="color:#fff;font-size:0.78rem;font-weight:800;margin-top:2px;">Nanak Dukhiya Sabh Sansaar, So Sukhiya Jis Naam Aadhaar</div>
+              <div style="color:#fff8e1;font-size:0.73rem;margin-top:2px;">All the world is in suffering; only the one supported by God's Naam is truly happy. · सारा संसार दुःखी है; वही सुखी है जिसे ईश्वर के नाम का आधार है।</div>
+            </div>
+          </div>
+
+          <!-- Embedded 108-Chant Hand Jaap Tutorial Video -->
+          <div class="card" style="background:#0c1226;color:#fff;border:2px solid #ffd54f;display:flex;flex-direction:column;gap:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="color:#ffd54f;font-size:1.08rem;">🎬 Interactive 108-Chant Hand Jaap Tutorial Video</h3>
+                <small style="color:#cbd5e1;">18 Parts/Hand × 2 Hands × 3 Cycles = 108 Chants (Auto-playing animated guide)</small>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-xs btn-gold" id="jaapTutPlayBtn" type="button" onclick="toggleJaapTutPlay()">▶ Play Tutorial</button>
+                <button class="btn btn-xs btn-ghost" type="button" onclick="stepJaapTut(-1)">◀ Prev</button>
+                <button class="btn btn-xs btn-ghost" type="button" onclick="stepJaapTut(1)">Next ▶</button>
+                <button class="btn btn-xs btn-ghost" type="button" onclick="setJaapTutSpeed(1700)">Slow</button>
+                <button class="btn btn-xs btn-ghost" type="button" onclick="setJaapTutSpeed(1050)">Normal</button>
+                <button class="btn btn-xs btn-ghost" type="button" onclick="setJaapTutSpeed(620)">Fast</button>
+              </div>
+            </div>
+            <div class="jaap-wrap">
+              <div class="tut-palm-stage">
+                <img src="images/natural-palm-jaap.jpg" alt="18-point Naam Jaap Tutorial Hand" />
+                <div id="jaapTutDot" class="tut-active-dot" style="left:58.5%;top:32.5%;background:#0288D1;">1</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:9px;">
+                <div style="background:#162040;border:1.5px solid #ffd54f;border-radius:12px;padding:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span class="badge" id="jaapTutGroupBadge" style="background:#0288D1;color:#fff;">Fingers 1–12</span>
+                    <strong style="color:#ffd54f;font-size:1rem;" id="jaapTutChant">Chant 1 / 108</strong>
+                  </div>
+                  <div style="font-size:1.08rem;font-weight:900;margin-top:6px;" id="jaapTutPartName">Index Base · तर्जनी निचला भाग</div>
+                  <div style="font-size:0.84rem;color:#93c5fd;margin-top:2px;" id="jaapTutMeta">Cycle 1 of 3 · Left Hand (बायाँ हाथ) · Point 1/18</div>
+                  <div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,0.08);font-size:0.84rem;">
+                    <strong id="jaapTutRuleEn" style="color:#fde047;">Press with SAME hand's thumb</strong><br/>
+                    <span id="jaapTutRuleHi" style="color:#f8fafc;">उसी हाथ के अँगूठे से दबाएँ</span>
+                  </div>
+                </div>
+                <div style="font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.06);border-radius:10px;padding:9px 11px;line-height:1.45;">
+                  <strong style="color:#38bdf8;">● Parts 1–12 (Blue):</strong> 4 fingers × 3 segments — SAME hand thumb<br/>
+                  <strong style="color:#fb923c;">● Parts 13–15 (Orange):</strong> Thumb × 3 segments — OTHER hand thumb<br/>
+                  <strong style="color:#4ade80;">● Parts 16–18 (Green):</strong> 1st wrist bracelet, +2 fingers up, +4 fingers up toward shoulder — OTHER hand thumb
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily 2× Jaap Commitment + WhatsApp Messages + Record Log -->
+          <div class="card" style="border:2px solid var(--green);display:flex;flex-direction:column;gap:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="font-size:1.06rem;color:var(--green);">📲 Daily 2× Jaap Commitment &amp; WhatsApp Reminders</h3>
+                <small style="color:var(--muted);">Commit to 9:00 AM Morning &amp; 7:00 PM Evening Jaap with daily WhatsApp reminder messages &amp; click records</small>
+              </div>
+              <span class="badge b-green" id="jaapStreakBadge">Streak: 0 Days</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Your WhatsApp Number (for 2× daily message)</label><input id="jaapWaPhone" class="input" placeholder="e.g. 9876543210" /></div>
+              <div class="field"><label>Preferred Faith / Mantra</label><select id="jaapMantraSel" class="input"></select></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-sm btn-green" id="jaapCommitBtn" type="button" onclick="toggleJaapCommitment()">✓ Commit to Daily 2× Jaap (9 AM &amp; 7 PM)</button>
+              <a class="btn btn-sm btn-gold" id="jaapWaMorningLink" target="_blank" rel="noopener" href="#">📲 Send 9:00 AM WhatsApp Message</a>
+              <a class="btn btn-sm btn-orange" id="jaapWaEveningLink" target="_blank" rel="noopener" href="#">🌙 Send 7:00 PM WhatsApp Message</a>
+            </div>
+            <div class="grid-2" id="jaapTodaySlots"></div>
+            <div>
+              <strong style="font-size:0.84rem;color:var(--brown);">📅 Daily Jaap Click History (Last 10 Days)</strong>
+              <div id="jaapHistoryList" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Daily 108 Counter inside Triangle Tab -->
+          <div class="card" id="triJaapCounterBox">
+            <h3 style="font-size:1.06rem;margin-bottom:4px;">🙏 Live Daily 108 Naam Jaap Counter (Click Daily Here)</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Tap each point or press "+1 Next Point". When done, log directly to Today's Morning (9 AM) or Evening (7 PM) record!</p>
+            <div id="jaapLockBanner" class="notice err hidden" style="margin-bottom:10px;"></div>
+            <div class="jaap-wrap" id="jaapInteractiveBody">
+              <div class="palm-box">
+                <img src="images/natural-palm-jaap.jpg" alt="18-point Naam Jaap hand guide" />
+                <div id="webPalmDots"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:9px;">
+                <div class="kpi"><small>Current Jaap Count</small><strong id="webJaapCount" style="color:var(--green);">0 / 108</strong></div>
+                <div class="notice ok" id="webJaapMeta">Cycle 1 of 3 · Left Hand · Malas: 0</div>
+                <div class="notice" id="webJaapPointLbl">Point 1 / 18: Index Base</div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                  <button class="btn btn-sm btn-green" type="button" onclick="stepJaap()">+1 Next Point</button>
+                  <button class="btn btn-sm btn-gold" type="button" id="webJaapAutoBtn" onclick="toggleJaapAuto()">▶ Auto Guide</button>
+                  <button class="btn btn-sm btn-outline" type="button" onclick="resetJaap()">↺ Reset</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;padding-top:4px;border-top:1px dashed var(--border-strong);">
+                  <button class="btn btn-sm btn-brown" type="button" onclick="logDailyJaapSlot('MORNING_9AM')">☀ Complete 9:00 AM Morning Jaap</button>
+                  <button class="btn btn-sm btn-blue" type="button" onclick="logDailyJaapSlot('EVENING_7PM')">🌙 Complete 7:00 PM Evening Jaap</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Overview Strip at Bottom of Triangle Tab -->
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <h2 style="font-size:1.08rem;">🏆 Our Created Rank Achievers (Live Promoter Engine)</h2>
+            <h2 style="font-size:1.05rem;">🏆 Our Created Rank Achievers (Live Promoter Engine)</h2>
             <button class="btn btn-sm btn-outline" type="button" onclick="openTab('ranks')">View Full Leaderboard →</button>
           </div>
           <div class="grid-3" id="homeRankPreview"></div>
         </div>
 
         <div class="card">
-          <h2 style="font-size:1.06rem;margin-bottom:9px;">Quick Software Tools</h2>
-          <div class="grid-4">
-            <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('kundli'))"><span class="ti">🪔</span><strong>Kundli Report</strong><small>12-Bhava + PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('vastu'))"><span class="ti">🏛</span><strong>Vastu 16-Zone</strong><small>Radar + 32-Entry PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openUtilityPalmistry()"><span class="ti">✋</span><strong>Palmistry</strong><small>Photo + Mounts PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('reports', () => selectReportBuilder('numerology'))"><span class="ti">🔢</span><strong>Numerology / Lo Shu</strong><small>Grid + Mobile PDF</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('utilities', () => { selectUtilityView('tarot'); drawTarotCard(); })"><span class="ti">🃏</span><strong>Tarot Reading</strong><small>22-Card Spread</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('utilities', () => selectUtilityView('panchang'))"><span class="ti">📅</span><strong>Daily Panchang</strong><small>8 Cities · Muhurta</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('masterdb', () => openMasterModal('discount'))"><span class="ti">🏷</span><strong>Discount Scheme</strong><small>Admin % &amp; 24h Clock</small></button>
-            <button class="tile-btn" type="button" onclick="openTab('video', () => document.getElementById('webJaapBox').scrollIntoView({behavior:'smooth'}))"><span class="ti">🙏</span><strong>108 Hand Jaap</strong><small>18 red zooming dots</small></button>
-          </div>
-        </div>
-
-        <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
-            <h2 style="font-size:1.06rem;">5 Official Solution Packages</h2>
+            <h2 style="font-size:1.04rem;">5 Official Solution Packages</h2>
             <button class="btn btn-sm btn-outline" type="button" onclick="openTab('packages')">All Details →</button>
           </div>
           <div class="grid-3" id="homePackagesGrid"></div>
@@ -304,7 +544,6 @@
           <div class="clock-live" id="globalClockTick">--:--:--</div>
         </div>
 
-        <div id="mdbDiscountBanner"></div>
         <div class="grid-4" id="mdbKpis"></div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
@@ -316,7 +555,6 @@
             <button class="btn btn-sm btn-brown" type="button" onclick="openEntryModal()">➕ Add Entry</button>
             <button class="btn btn-sm btn-green" id="seed100Btn" type="button" onclick="handleSeed100()">🌱 Seed 100 Fresh</button>
             <button class="btn btn-sm btn-red hidden" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Unseed 100</button>
-            <button class="btn btn-sm btn-gold" type="button" onclick="openMasterModal('discount')">🏷 Discount Scheme &amp; Clock</button>
             <button class="btn btn-sm btn-blue" type="button" onclick="openMasterModal('groups')">🏆 Group ID &amp; Rank Achievers</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('tickets')">🎫 Tickets Pending</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('joint')">💳 Joint Payment (5×₹100)</button>
@@ -372,7 +610,7 @@
             <div class="field"><label>Palm Photo (optional)</label><input id="rgPalmFile" class="input" type="file" accept="image/*" /></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="btn btn-brown" type="button" onclick="generateStudioReport()">⚡ Generate &amp; Save (+1 Discount Save!)</button>
+            <button class="btn btn-brown" type="button" onclick="generateStudioReport()">⚡ Generate &amp; Save PDF Report</button>
             <button class="btn btn-green" type="button" onclick="openModalWithPrint(window.lastStudioHtml, 'Astrolab△E Report')">🖨 Print / Save as A4 PDF</button>
           </div>
         </div>
@@ -390,22 +628,8 @@
             <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>3. 108 Naam Jaap</strong><br/><small>Faith mantra on 18 hand points.</small></div>
             <div style="background:rgba(255,255,255,0.1);padding:10px;border-radius:10px;"><strong>4. Gratitude</strong><br/><small>Seal positive vibration at home.</small></div>
           </div>
-        </div>
-        <div class="card" id="webJaapBox" style="border:2px solid var(--green);">
-          <h2 style="font-size:1.12rem;color:var(--green);margin-bottom:9px;">🙏 Natural-Hand 108 Naam Jaap (18 Zooming Red Dots)</h2>
-          <div id="jaapLockBanner" class="notice err hidden" style="margin-bottom:10px;"></div>
-          <div id="jaapInteractiveBody" class="jaap-wrap">
-            <div class="palm-box"><img src="images/natural-palm-jaap.jpg" alt="18-point natural hand Jaap" /><div id="webPalmDots"></div></div>
-            <div style="display:flex;flex-direction:column;gap:9px;">
-              <div class="notice ok" id="webJaapPointLbl">Point 1 / 18: Index Base</div>
-              <div class="field"><label>Faith Chant</label><select id="webJaapMantra" class="input"><option>Sita Ram · सीता राम</option><option>Om Namah Shivaya · ॐ नमः शिवाय</option><option>Waheguru · ਵਾਹਿਗੁਰੂ</option><option>Radhe Radhe · राधे राधे</option><option>SubhanAllah / Ya Rahim</option><option>Lord Have Mercy / Peace</option></select></div>
-              <div class="kpi" style="text-align:center;"><small>Current Mala Count</small><strong id="webJaapCount">0 / 108</strong><span id="webJaapMeta" style="font-size:0.78rem;color:var(--green);font-weight:800;">Cycle 1 of 3 · Left Hand · Malas: 0</span></div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <button class="btn btn-red" type="button" onclick="stepJaap()">Next Point → (+1)</button>
-                <button class="btn btn-gold" id="webJaapAutoBtn" type="button" onclick="toggleJaapAuto()">▶ Auto Guide</button>
-                <button class="btn btn-outline" type="button" onclick="resetJaap()">Reset</button>
-              </div>
-            </div>
+          <div style="margin-top:10px;">
+            <button class="btn btn-sm btn-gold" type="button" onclick="openTab('home', () => selectTriangleTab('jaap'))">🙏 Open Daily 2× Jaap Tutorial, WhatsApp &amp; Counter →</button>
           </div>
         </div>
       </section>
@@ -525,9 +749,7 @@
               <h2 style="font-size:1.22rem;">All 5 Solution Packages</h2>
               <p style="font-size:0.84rem;color:var(--muted);">GPay / UPI: <strong>9855892912</strong> · <strong>888healthcaresystems@okicici</strong></p>
             </div>
-            <button class="btn btn-sm btn-gold" id="pkgDiscBtn" type="button" onclick="openMasterModal('discount')">🏷 Manage Discount Scheme</button>
           </div>
-          <div id="pkgDiscountBanner" style="margin-top:10px;"></div>
           <div class="grid-3" id="allPackagesGrid" style="margin-top:11px;"></div>
         </div>
       </section>
@@ -536,7 +758,7 @@
       <section class="tab-panel" id="panel-about">
         <div class="card" style="display:flex;flex-direction:column;gap:9px;">
           <h2>About Astrolab△E — Triangle of Life</h2>
-          <p style="font-size:0.88rem;color:var(--muted);">Uniting Vedic &amp; Lal Kitab Astrology, 16-Zone Scientific Vastu, and 108 Natural-Hand Naam Jaap — synced with live Solution Clocks, Rank Achiever rewards (10%/20%/30%), Discount Clock &amp; Admin Scheme, and A4 PDF reports.</p>
+          <p style="font-size:0.88rem;color:var(--muted);">Uniting Vedic &amp; Lal Kitab Astrology, 16-Zone Scientific Vastu, and 108 Natural-Hand Naam Jaap — synced with live Solution Clocks, Rank Achiever rewards (10%/20%/30%), and Android-parity A4 PDF reports.</p>
           <div class="grid-2">
             <div class="notice ok"><strong>Mission:</strong> Clear, practical, zero-fear cosmic and Vastu guidance for every family.</div>
             <div class="notice"><strong>Vision:</strong> Seamless parity between Android APK and Web Software.</div>
@@ -660,13 +882,7 @@
       return D.computeClientDurationStatus(allEntriesFull(), activeClientEmail());
     };
 
-    function getActiveDiscountPct() {
-      const cfg = appState?.discountConfig;
-      if (cfg && D.computeDiscountConfigActive(cfg)) return Number(cfg.discountPercent) || 50;
-      const clk = D.evaluateDiscountClock(appState?.discountClockState);
-      if (clk.eligible) return 50;
-      return 0;
-    }
+    function getActiveDiscountPct() { return 0; }
     window.AstrolabeGetActiveDiscountPct = getActiveDiscountPct;
 
     function persist() { D.saveAppState(appState); }
@@ -714,7 +930,6 @@
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
-      $("pkgDiscBtn").classList.toggle("hidden", !effAdmin);
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -722,7 +937,7 @@
       unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = [];
       if (!user) {
         $("authGate").classList.remove("hidden"); $("appWorkspace").classList.add("hidden");
-        $("signOutBtn").classList.add("hidden"); $("rolePill").classList.add("hidden"); $("seedPill").classList.add("hidden"); $("discHeaderPill").classList.add("hidden"); $("viewAsSelect").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden"); $("rolePill").classList.add("hidden"); $("seedPill").classList.add("hidden"); $("viewAsSelect").classList.add("hidden");
         return;
       }
       isAdmin = Boolean(user.emailVerified && user.email && user.email.toLowerCase() === PARENT_ADMIN_EMAIL);
@@ -747,13 +962,15 @@
 
     function renderAll() {
       renderSeedState();
-      renderDiscountBanners();
       renderClientStatusBox();
+      renderSavedReportsLists();
       renderPackages();
       renderRanks();
       renderMasterDb();
       renderUtilities();
       renderJaap();
+      renderJaapTutorial();
+      renderJaapCommitmentAndRecords();
     }
 
     window.openTab = (tabId, cb) => {
@@ -762,22 +979,6 @@
       if (cb) setTimeout(cb, 30);
     };
     document.querySelectorAll(".tab-btn").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
-
-    // ---- Discount Scheme & 24h Clock Banners ----
-    function renderDiscountBanners() {
-      const pct = getActiveDiscountPct();
-      const cfg = appState?.discountConfig || {};
-      const clk = D.evaluateDiscountClock(appState?.discountClockState);
-      const pill = $("discHeaderPill");
-      pill.classList.toggle("hidden", pct <= 0);
-      pill.textContent = pct > 0 ? `${pct}% OFF Active` : "";
-      const html = pct > 0
-        ? `<div class="disc-banner"><div><strong>🏷 DISCOUNT SCHEME ACTIVE: ${pct}% OFF</strong><br/><span style="font-size:0.78rem;">${esc(cfg.isActive ? `Admin Scheme · Window active until ${new Date(cfg.toDateMillis).toLocaleDateString("en-IN")}` : clk.label)}</span></div><div class="clock-live" data-disc-clock="1">${D.formatCountdown(Date.now() + clk.remMs).hms}</div></div>`
-        : `<div class="notice" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span><strong>⏱ 24h Discount Clock:</strong> ${esc(clk.label)} (${clk.savedCount}/5 saves)</span>${isAdmin ? `<button class="btn btn-xs btn-gold" type="button" onclick="openMasterModal('discount')">Activate Admin Scheme</button>` : ""}</div>`;
-      $("homeDiscountBanner").innerHTML = html;
-      $("mdbDiscountBanner").innerHTML = html;
-      $("pkgDiscountBanner").innerHTML = html;
-    }
 
     // ---- Packages (Applies live Discount Scheme when active!) ----
     function renderPackages() {
@@ -911,6 +1112,14 @@
             </div>`).join("") : `<div style="font-size:0.76rem;color:var(--dim);">No Gift Bonus requests submitted yet.</div>`}
           </div>
         </div>
+        ${(() => {
+          const mySaved = getSavedReportsForEmail(em, s.groupId);
+          return `<div style="background:var(--paper);border:1.3px solid var(--brown);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="font-size:0.84rem;color:var(--brown);">📄 My Saved Android PDF Reports (${mySaved.length})</strong>
+            ${mySaved.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${mySaved.map((sr) => `<button type="button" class="saved-rpt-link" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🪔":"🏛"} ${esc(sr.fullName)} · ${esc(sr.reportType==="KUNDLI_ANDROID"?"Kundli KP PDF":"Vastu 16Z PDF")} (${new Date(sr.createdAtMillis).toLocaleDateString("en-IN")})</button>`).join("")}</div>`
+              : `<div style="font-size:0.76rem;color:var(--dim);">No saved Kundli or Vastu reports yet — use the Triangle of Life tabs above to check &amp; save PDF links to your record.</div>`}
+          </div>`;
+        })()}
       </div>`;
     }
 
@@ -1231,6 +1440,10 @@
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','vastu')">🏛 Vastu</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','palmistry')">✋ Palm</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','numerology')">🔢 Lo Shu</button>
+            ${(() => {
+              const linked = (appState?.savedReports || []).filter((sr) => (e.emailAddress && sr.ownerEmail && sr.ownerEmail.toLowerCase() === e.emailAddress.toLowerCase()) || (e.personName && sr.fullName && sr.fullName.toLowerCase() === e.personName.toLowerCase()));
+              return linked.length ? linked.slice(0, 3).map((sr) => `<button class="btn btn-xs btn-gold" type="button" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🔗 Kundli PDF":"🔗 Vastu PDF"}</button>`).join("") : "";
+            })()}
             ${e.phoneNumber ? `<a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, Astrolab△E update for ${e.packageTitle}.`)}">WA</a>` : ""}
             ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-outline" type="button" onclick="editEntry('${enc}')">Edit</button>` : ""}
@@ -1374,33 +1587,7 @@
     // ---- ALL FULLY INTERACTIVE MASTER DB MODALS ----
     window.openMasterModal = (kind) => {
       let title = "", html = "", printable = false;
-      if (kind === "discount") {
-        title = "Admin Discount Scheme & 24h Discount Clock";
-        const cfg = appState.discountConfig || { isActive: false, discountPercent: 50, fromDateMillis: Date.now(), toDateMillis: Date.now() + 30 * D.DAY_MS };
-        const toIso = (ms) => new Date(ms || Date.now()).toISOString().slice(0, 10);
-        const clk = D.evaluateDiscountClock(appState.discountClockState);
-        html = `<div class="card" style="background:var(--paper);">
-          <h4>1. Admin Global Discount Scheme (Live Override)</h4>
-          <div class="form-grid" style="margin-top:8px;">
-            <div class="field"><label>Discount % (1–95)</label><input id="dsPct" type="number" min="1" max="95" class="input" value="${cfg.discountPercent || 50}" /></div>
-            <div class="field"><label>From Date</label><input id="dsFrom" type="date" class="input" value="${toIso(cfg.fromDateMillis)}" /></div>
-            <div class="field"><label>To Date</label><input id="dsTo" type="date" class="input" value="${toIso(cfg.toDateMillis)}" /></div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="btn btn-sm btn-green" type="button" onclick="saveDiscountScheme(true)">✓ Activate Discount Scheme</button>
-            <button class="btn btn-sm btn-red" type="button" onclick="saveDiscountScheme(false)">⏸ Deactivate Scheme</button>
-          </div>
-        </div>
-        <div class="card">
-          <h4>2. Client 24h Discount Clock (5 Saves → 50% OFF, max 5 orders)</h4>
-          <div class="notice" style="margin:8px 0;"><strong>Phase:</strong> ${esc(clk.phase)} · ${esc(clk.label)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm btn-gold" type="button" onclick="simulateDiscountSave()">+1 Kundli/Vastu Save</button>
-            <button class="btn btn-sm btn-brown" type="button" onclick="simulateDiscountPay()">+1 Discounted Payment</button>
-            <button class="btn btn-sm btn-outline" type="button" onclick="resetDiscountClock()">Reset 24h Clock</button>
-          </div>
-        </div>`;
-      } else if (kind === "groups") {
+      if (kind === "groups") {
         title = "Group ID & Rank Achievers DB";
         const sums = D.computeAllGroupSummaries(allEntriesFull()).filter((s) => s.isQualified || s.purchasedCount >= 2);
         html = sums.map((s) => `<div class="rank-card ${s.rank.code==="LIFE_CHANGER"?"life":s.rank.code==="SOCIETY_HELPER"?"helper":"promoter"}">
@@ -1480,27 +1667,6 @@
     };
 
     // ---- Modal Action Handlers (100% Working!) ----
-    window.saveDiscountScheme = (active) => {
-      const pct = Math.max(1, Math.min(95, Number($("dsPct").value) || 50));
-      const fromMs = $("dsFrom").value ? new Date($("dsFrom").value + "T00:00:00").getTime() : Date.now();
-      const toMs = $("dsTo").value ? new Date($("dsTo").value + "T23:59:59").getTime() : Date.now() + 30 * D.DAY_MS;
-      appState.discountConfig = { isActive: active, discountPercent: pct, fromDateMillis: fromMs, toDateMillis: toMs, activatedAtMillis: active ? Date.now() : 0 };
-      persist(); renderAll(); closeModal(); toast(active ? `🏷 ${pct}% Discount Scheme Activated!` : "Discount Scheme Deactivated.");
-    };
-    window.simulateDiscountSave = () => {
-      const s = appState.discountClockState || { firstSaveAtMillis: 0, savedCount: 0, unlocked: false, firstDiscountedPaymentAtMillis: 0, discountedPaymentsCount: 0 };
-      if (!s.firstSaveAtMillis) s.firstSaveAtMillis = Date.now();
-      if (!s.unlocked) { s.savedCount = Math.min(5, s.savedCount + 1); if (s.savedCount >= 5) s.unlocked = true; }
-      appState.discountClockState = s; persist(); renderAll(); openMasterModal("discount");
-    };
-    window.simulateDiscountPay = () => {
-      const s = appState.discountClockState; if (!s.unlocked) return toast("Unlock 5/5 saves first!");
-      if (!s.firstDiscountedPaymentAtMillis) s.firstDiscountedPaymentAtMillis = Date.now();
-      s.discountedPaymentsCount = Math.min(5, s.discountedPaymentsCount + 1);
-      persist(); renderAll(); openMasterModal("discount");
-    };
-    window.resetDiscountClock = () => { appState.discountClockState = { firstSaveAtMillis: 0, savedCount: 0, unlocked: false, firstDiscountedPaymentAtMillis: 0, discountedPaymentsCount: 0 }; persist(); renderAll(); openMasterModal("discount"); };
-
     window.setTicketFilter = (f, kind) => { ticketFilter = f; openMasterModal(kind); };
     window.addTicket = () => {
       const name = prompt("Client / Group name:"); if (!name) return;
@@ -1620,7 +1786,7 @@
         : R.renderNumerologyHtml(D.buildLoShuReport(name, dob, mobile, gender));
       window.lastStudioHtml = html;
       $("studioReportPreview").innerHTML = html;
-      if (!silent) { simulateDiscountSave(); toast("✓ Report generated & counted toward 24h Discount Clock!"); }
+      if (!silent) toast("✓ PDF report generated!");
     };
 
     // ---- Utilities (EXACT Android FrontPageScreen.kt Parity) ----
@@ -1774,6 +1940,678 @@
     window.jumpJaap = (i) => { if (activeClientDuration().durationFinished) return; jCount = Math.floor(jCount / 18) * 18 + i; renderJaap(); };
     window.toggleJaapAuto = () => { if (activeClientDuration().durationFinished) return; if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; return; } jTimer = setInterval(() => window.stepJaap(), 1800); $("webJaapAutoBtn").textContent = "⏸ Stop Auto"; };
     window.resetJaap = () => { if (jTimer) { clearInterval(jTimer); jTimer = null; $("webJaapAutoBtn").textContent = "▶ Auto Guide"; } jCount = 0; localStorage.setItem("astrolabe_jaap_count", "0"); renderJaap(); };
+
+    // =========================================================================
+    // YOUR TRIANGLE OF LIFE — ANDROID-PARITY KUNDLI, VASTU & DAILY 2x JAAP
+    // =========================================================================
+    window.selectTriangleTab = (sub) => {
+      document.querySelectorAll("#triSubTabs .tri-subbtn").forEach((b) => b.classList.toggle("active", b.dataset.tri === sub));
+      document.querySelectorAll(".tri-subpanel").forEach((p) => p.classList.toggle("active", p.id === `triPanel-${sub}`));
+    };
+
+    function ensureTriState() {
+      if (!appState) return;
+      if (!Array.isArray(appState.savedReports)) appState.savedReports = [];
+      if (!appState.jaapCommitment || typeof appState.jaapCommitment !== "object") appState.jaapCommitment = {};
+      if (!Array.isArray(appState.jaapRecords)) appState.jaapRecords = [];
+    }
+
+    function getSavedReportsForEmail(em, gid) {
+      ensureTriState();
+      const clean = String(em || "").trim().toLowerCase();
+      const g = String(gid || D.groupIdFromEmail(clean)).toUpperCase();
+      return (appState.savedReports || []).filter((sr) =>
+        isEffectiveAdmin() ||
+        (sr.ownerEmail && sr.ownerEmail.toLowerCase() === clean) ||
+        (sr.groupId && sr.groupId.toUpperCase() === g)
+      ).sort((a, b) => (b.createdAtMillis || 0) - (a.createdAtMillis || 0));
+    }
+
+    function saveReportToRecord(reportObj, tickedIds) {
+      ensureTriState();
+      const em = activeClientEmail() || currentUser?.email || "";
+      const gid = D.groupIdFromEmail(em);
+      const record = {
+        ...reportObj,
+        ownerEmail: em,
+        groupId: gid,
+        tickedIds: Array.isArray(tickedIds) ? [...tickedIds] : [],
+        savedAtIso: new Date().toISOString()
+      };
+      const existingIdx = appState.savedReports.findIndex((x) => x.id === record.id);
+      if (existingIdx >= 0) appState.savedReports[existingIdx] = record;
+      else appState.savedReports.unshift(record);
+      persist();
+      renderSavedReportsLists();
+      renderClientStatusBox();
+      renderMasterDb();
+      return record;
+    }
+
+    function renderSavedReportsLists() {
+      const kEl = $("triSavedKundliList"), vEl = $("triSavedVastuList");
+      if (!kEl || !vEl) return;
+      const list = getSavedReportsForEmail(activeClientEmail());
+      const renderList = (type, emptyTxt) => {
+        const items = list.filter((x) => x.reportType === type);
+        if (!items.length) return `<div class="notice" style="font-size:0.8rem;">${emptyTxt}</div>`;
+        return `<div class="entry-list">${items.map((sr) => `<div class="entry-card ${type === "KUNDLI_ANDROID" ? "paid" : "confirmed"}">
+          <div class="entry-top">
+            <div>
+              <strong>${type === "KUNDLI_ANDROID" ? "🪔" : "🏛"} ${esc(sr.fullName)}</strong>
+              <span class="badge b-brown">${esc(sr.id)}</span>
+              <span class="badge b-green">${type === "KUNDLI_ANDROID" ? `${sr.balancePct}% Balance · ${sr.redCount} Red` : `${sr.harmonyPct}% Harmony · ${sr.redCount} Defects`}</span>
+              <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">
+                ${type === "KUNDLI_ANDROID" ? `${esc(sr.dob)} · ${esc(sr.time)} · ${esc(sr.place)}` : `${esc(sr.city)} · Main Entry: ${esc(sr.entryDegree)}° (${esc(sr.entryCode)})`}
+                · Saved ${new Date(sr.createdAtMillis).toLocaleString("en-IN")}
+              </div>
+              ${sr.tickedIds && sr.tickedIds.length ? `<div style="font-size:0.73rem;color:#c62828;font-weight:800;">☑ ${sr.tickedIds.length} problem(s) selected for remedy</div>` : ""}
+            </div>
+            <div class="entry-btns">
+              <button class="btn btn-xs btn-brown" type="button" onclick="openSavedReportById('${esc(sr.id)}')">📄 Open Android PDF</button>
+              <button class="btn btn-xs btn-gold" type="button" onclick="remedyFromSavedReport('${esc(sr.id)}')">${type === "KUNDLI_ANDROID" ? "I Want Solution →" : "Yes, I Want Remedy →"}</button>
+              <button class="btn btn-xs btn-red" type="button" onclick="deleteSavedReport('${esc(sr.id)}')">Del</button>
+            </div>
+          </div>
+        </div>`).join("")}</div>`;
+      };
+      kEl.innerHTML = renderList("KUNDLI_ANDROID", "No saved Kundli problem reports yet. Click \"Click here to check\" above to open the Your Kundli form and save your PDF link.");
+      vEl.innerHTML = renderList("VASTU_ANDROID", "No saved Vastu audit reports yet. Click \"Click here to check\" above to fill the manual Vastu Treatment Form and save your PDF link.");
+    }
+
+    window.deleteSavedReport = (id) => {
+      ensureTriState();
+      appState.savedReports = appState.savedReports.filter((x) => x.id !== id);
+      persist(); renderSavedReportsLists(); renderClientStatusBox(); renderMasterDb();
+      toast("Removed saved report link.");
+    };
+
+    window.openLatestSavedReport = (type) => {
+      const found = getSavedReportsForEmail(activeClientEmail()).find((x) => x.reportType === type);
+      if (!found) return toast(`No saved ${type === "KUNDLI_ANDROID" ? "Kundli" : "Vastu"} report yet — create one first!`);
+      window.openSavedReportById(found.id);
+    };
+
+    window.openSavedReportById = (id) => {
+      const sr = (appState?.savedReports || []).find((x) => x.id === id);
+      if (!sr) return toast("Saved report not found.");
+      if (sr.reportType === "KUNDLI_ANDROID") {
+        window._activeKundliRpt = sr;
+        window._activeKundliTicks = new Set(sr.tickedIds || []);
+        window.showAndroidKundliReportModal("summary");
+      } else {
+        window._activeVastuRpt = sr;
+        window._activeVastuTicks = new Set(sr.tickedIds || []);
+        window.showAndroidVastuReportModal("summary");
+      }
+    };
+
+    window.remedyFromSavedReport = (id) => {
+      const sr = (appState?.savedReports || []).find((x) => x.id === id);
+      if (!sr) return;
+      if (sr.reportType === "KUNDLI_ANDROID") {
+        window._activeKundliRpt = sr;
+        window._activeKundliTicks = new Set(sr.tickedIds || []);
+        window.iWantSolutionFromKundli();
+      } else {
+        window._activeVastuRpt = sr;
+        window._activeVastuTicks = new Set(sr.tickedIds || []);
+        window.yesIWantRemedyFromVastu();
+      }
+    };
+
+    // ---- 1. WEAK KUNDLI FORM -> 4-PART KP REPORT -> TICK -> SAVE LINK -> I WANT SOLUTION ----
+    let wkPrmMode = "SELF";
+    window.setWkPrmMode = (m) => {
+      wkPrmMode = m;
+      const sb = $("wkSelfBtn"), pb = $("wkPrmBtn"), iw = $("wkPrmWrap");
+      if (sb) sb.classList.toggle("sel", m === "SELF");
+      if (pb) pb.classList.toggle("sel", m === "PROMOTER_ID");
+      if (iw) iw.classList.toggle("hidden", m !== "PROMOTER_ID");
+    };
+
+    window.openWeakKundliForm = () => {
+      wkPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
+      const html = `<div class="notice ok"><strong>Exact Android Flow — "Your Kundli":</strong> Enter accurate birth details to generate your 4-Part KP Sub-Lord Report (1. Natal/Bhavas, 2. Mahadasha→Antardasha→Shukshma, 3. Varshaphal + Muntha, 4. Gochar Transits).</div>
+        <form id="wkForm" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-grid">
+            <div class="field"><label>Full Name *</label><input id="wkName" class="input" required placeholder="e.g. Rajesh Kumar" value="${esc(activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || ""))}" /></div>
+            <div class="field"><label>Gender *</label><select id="wkGender" class="input"><option>Male</option><option>Female</option></select></div>
+            <div class="field"><label>Accurate Birth Date *</label><input id="wkDob" type="date" class="input" required value="1990-05-14" /></div>
+            <div class="field"><label>Exact Birth Time *</label><input id="wkTime" class="input" required value="08:30 AM" placeholder="e.g. 08:30 AM" /></div>
+            <div class="field"><label>Birth Place (City, State) *</label><input id="wkPlace" class="input" required value="Chandigarh, India" /></div>
+            <div class="field"><label>Birth Time Accuracy</label><select id="wkAcc" class="input"><option>Accurate (Hospital / Kundli)</option><option>Approximate (±15–30 min)</option><option>Estimated (No exact record)</option></select></div>
+          </div>
+          <div class="field">
+            <label>Referral / Promoter Source (Compulsory) *</label>
+            <div class="prm-toggle">
+              <button type="button" id="wkSelfBtn" class="prm-opt sel" onclick="setWkPrmMode('SELF')">SELF (Direct)</button>
+              <button type="button" id="wkPrmBtn" class="prm-opt" onclick="setWkPrmMode('PROMOTER_ID')">Via Promoter ID</button>
+            </div>
+            <div id="wkPrmWrap" class="hidden" style="margin-top:6px;"><input id="wkPrmId" class="input" value="${esc(urlLockedRef || "")}" placeholder="Enter PRM-XXXXXX" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-red" type="submit">🪔 Reasons of Your Problem (Generate KP Report)</button>
+          </div>
+        </form>`;
+      $("modalTitle").textContent = "Your Kundli — Birth Data Form";
+      $("modalBody").innerHTML = html;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      window.setWkPrmMode(wkPrmMode);
+
+      $("wkForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const prmId = wkPrmMode === "PROMOTER_ID" ? ($("wkPrmId").value.trim().toUpperCase()) : "SELF";
+        if (wkPrmMode === "PROMOTER_ID" && !prmId) return toast("Please enter Promoter ID or choose SELF.");
+        const rpt = D.buildAndroidKundliReport({
+          fullName: $("wkName").value.trim(),
+          gender: $("wkGender").value,
+          dob: $("wkDob").value,
+          time: $("wkTime").value.trim(),
+          place: $("wkPlace").value.trim(),
+          birthDateAccuracy: $("wkAcc").value,
+          promoterMode: wkPrmMode,
+          promoterId: prmId
+        });
+        window._activeKundliRpt = rpt;
+        window._activeKundliTicks = new Set(rpt.redProblems.slice(0, 2).map((p) => p.id));
+        saveReportToRecord(rpt, [...window._activeKundliTicks]);
+        toast("✓ KP 4-Part Kundli Report generated & saved as PDF link on your record!");
+        window.showAndroidKundliReportModal("summary");
+      };
+    };
+
+    window.toggleKundliTick = (probId) => {
+      if (!window._activeKundliTicks) window._activeKundliTicks = new Set();
+      if (window._activeKundliTicks.has(probId)) window._activeKundliTicks.delete(probId);
+      else window._activeKundliTicks.add(probId);
+      window.showAndroidKundliReportModal("summary");
+    };
+
+    window.saveActiveKundliPdf = () => {
+      if (!window._activeKundliRpt) return;
+      saveReportToRecord(window._activeKundliRpt, [...(window._activeKundliTicks || [])]);
+      toast("💾 Kundli PDF link saved to your record!");
+    };
+
+    window.showAndroidKundliReportModal = (tab) => {
+      const r = window._activeKundliRpt;
+      if (!r) return;
+      const ticks = window._activeKundliTicks || new Set();
+      const t = tab || "summary";
+      const tabsHtml = `<div class="filter-row" style="border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+        <button class="chip ${t==="summary"?"active":""}" type="button" onclick="showAndroidKundliReportModal('summary')">Summary &amp; Tick Problems</button>
+        <button class="chip ${t==="natal"?"active":""}" type="button" onclick="showAndroidKundliReportModal('natal')">1. Natal / 12 Bhavas</button>
+        <button class="chip ${t==="dasha"?"active":""}" type="button" onclick="showAndroidKundliReportModal('dasha')">2. Dasha</button>
+        <button class="chip ${t==="varshaphal"?"active":""}" type="button" onclick="showAndroidKundliReportModal('varshaphal')">3. Varshaphal</button>
+        <button class="chip ${t==="transits"?"active":""}" type="button" onclick="showAndroidKundliReportModal('transits')">4. Transits</button>
+        <button class="chip ${t==="pdf"?"active":""}" type="button" onclick="showAndroidKundliReportModal('pdf')">📄 Full Android PDF</button>
+      </div>`;
+
+      let content = "";
+      if (t === "pdf") {
+        content = R.renderAndroidKundliPdfHtml(r, [...ticks]);
+      } else if (t === "summary") {
+        content = `<div class="grid-2">
+          <div class="card" style="text-align:center;background:#faf7f2;">${R.svgDualDonut(r.balancePct, "#1B8A4E", "Green", "#C62828", "Red", 136)}<div style="font-size:0.8rem;font-weight:800;margin-top:6px;">${esc(r.dashaSummary)}</div></div>
+          <div class="card" style="background:#faf7f2;">
+            <strong style="font-size:0.86rem;color:var(--brown);">4-Section Energy Balance</strong>
+            ${r.sections.map((s) => `<div style="margin-top:6px;"><div style="display:flex;justify-content:space-between;font-size:0.77rem;font-weight:800;"><span>${esc(s.name)}</span><span>${s.pct}%</span></div><div class="prog-track" style="height:8px;"><div class="prog-fill" style="width:${s.pct}%;background:${s.pct>=60?"var(--green)":s.pct<50?"var(--red)":"var(--gold)"};"></div></div></div>`).join("")}
+          </div>
+        </div>
+        <div class="card" style="border-color:#c62828;">
+          <h4 style="color:#c62828;margin-bottom:7px;">☑ Tick Your Matching Red Problems (${ticks.size} Selected)</h4>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${r.redProblems.map((p) => {
+              const chk = ticks.has(p.id);
+              return `<label class="prob-chk-card ${chk ? "ticked" : ""}">
+                <input type="checkbox" ${chk ? "checked" : ""} onchange="toggleKundliTick('${esc(p.id)}')" style="width:20px;height:20px;margin-top:2px;flex:0 0 auto;" />
+                <div style="font-size:0.8rem;"><strong style="color:#8e0000;">${esc(p.title)}</strong><br/><span>${esc(p.detail)}</span><br/><em style="color:#4e342e;">Remedy: ${esc(p.remedy)}</em></div>
+              </label>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="notice ok"><strong>Recommended Vedic / Lal Kitab Remedies:</strong><ol style="margin-left:18px;margin-top:4px;">${r.remedies.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
+      } else if (t === "natal") {
+        content = `<div class="rg-tbl-wrap"><table class="rg-tbl"><thead><tr><th>Planet</th><th>House</th><th>Rashi</th><th>Nakshatra (P)</th><th>Star/Sub-Lord</th><th>Score</th></tr></thead><tbody>
+          ${r.planets.map((p) => `<tr class="${p.isProblem?"bad":p.score>=68?"good":""}"><td><strong>${esc(p.planet)}</strong></td><td>H${p.house}</td><td>${esc(p.sign)} ${esc(p.degInSign)}°</td><td>${esc(p.nakshatra)} (${p.pada})</td><td>${esc(p.starLord)} / <b>${esc(p.subLord)}</b></td><td><b>${p.score}%</b></td></tr>`).join("")}
+        </tbody></table></div>`;
+      } else if (t === "dasha") {
+        content = r.dashaFindings.map((d) => `<div class="entry-card ${d.isProblem?"pending":"confirmed"}"><strong>${esc(d.level)}: ${esc(d.lord)} (${d.score}%)</strong><div style="font-size:0.82rem;">${esc(d.detail)}</div></div>`).join("");
+      } else if (t === "varshaphal") {
+        content = `<div class="notice"><strong>Solar Return Year:</strong> ${esc(r.varshaphalYear)} · <strong>Muntha:</strong> ${esc(r.munthaSign)}</div>` + r.varshaphalFindings.map((v) => `<div class="entry-card ${v.isProblem?"pending":"confirmed"}"><strong>${esc(v.title)} (${v.score}%)</strong><div style="font-size:0.82rem;">${esc(v.detail)}</div></div>`).join("");
+      } else {
+        content = r.transitFindings.map((tr) => `<div class="entry-card ${tr.isProblem?"pending":"confirmed"}"><strong>${esc(tr.planet)} — ${esc(tr.fromLagna)} (${tr.score}%)</strong><div style="font-size:0.82rem;">${esc(tr.detail)}</div></div>`).join("");
+      }
+
+      const footerActions = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:2px solid var(--border);position:sticky;bottom:0;background:#fff;">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" type="button" onclick="saveActiveKundliPdf()">💾 Save PDF Link to Record</button>
+          <button class="btn btn-sm btn-green" type="button" onclick="showAndroidKundliReportModal('pdf');setTimeout(()=>window.print(),150);">🖨 Print Android PDF</button>
+        </div>
+        <button class="btn btn-red" type="button" onclick="iWantSolutionFromKundli()">I Want Solution / मुझे समाधान चाहिए →</button>
+      </div>`;
+
+      $("modalTitle").textContent = `Reasons of Your Problem — ${r.fullName} (KP Kundli)`;
+      $("modalBody").innerHTML = tabsHtml + content + footerActions;
+      $("modalPrintBtn").classList.remove("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    window.iWantSolutionFromKundli = () => {
+      const r = window._activeKundliRpt;
+      if (!r) return;
+      const ticks = window._activeKundliTicks || new Set();
+      saveReportToRecord(r, [...ticks]);
+      const chosen = r.redProblems.filter((p) => ticks.has(p.id)).map((p) => p.title);
+      closeModal();
+      openEntryModal(null, "three_months");
+      $("efName").value = r.fullName;
+      $("efDob").value = r.dob;
+      $("efPlace").value = r.place;
+      $("efConcerns").value = `[Kundli ${r.id}] ${chosen.length ? chosen.join(" | ") : r.redProblems.slice(0, 2).map((p) => p.title).join(" | ")}`;
+      $("efNotes").value = `Linked Android KP Kundli PDF: ${r.id} · Lagna: ${r.ascendant} · Dasha: ${r.dashaSummary} · GPay: ${D.GPAY_NUMBER} / ${D.UPI_ID}`;
+      if (r.promoterId && r.promoterId !== "SELF") {
+        $("efPrmRef").value = r.promoterId;
+        window.setPromoterMode("PROMOTER_ID", Boolean(urlLockedRef));
+      }
+      toast("Selected Kundli problems & PDF link attached! Choose package & enter GPay UTR.");
+    };
+
+    // ---- 2. VASTU TREATMENT FORM (MANUAL + 27 ITEMS + COMPASS-ON-PAPER TUTORIAL POPUP) ----
+    let vtItems = [];
+    let vtPrmMode = "SELF";
+    let vtTutStep = 0;
+
+    function defaultVastuItems() {
+      return D.VASTU_ITEM_TYPES.map((t) => ({
+        uid: `VI-${t.id}-1`,
+        typeId: t.id,
+        instanceNumber: 1,
+        checked: t.id === "MAIN_ENTRY",
+        degree: t.id === "MAIN_ENTRY" ? "90" : "",
+        customLabel: "",
+        stairsDirection: "CLOCKWISE"
+      }));
+    }
+
+    window.setVtPrmMode = (m) => {
+      vtPrmMode = m;
+      const sb = $("vtSelfBtn"), pb = $("vtPrmBtn"), iw = $("vtPrmWrap");
+      if (sb) sb.classList.toggle("sel", m === "SELF");
+      if (pb) pb.classList.toggle("sel", m === "PROMOTER_ID");
+      if (iw) iw.classList.toggle("hidden", m !== "PROMOTER_ID");
+    };
+
+    window.openVastuTreatmentForm = () => {
+      if (!vtItems.length) vtItems = defaultVastuItems();
+      vtPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
+      const html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#880e4f;color:#fff;padding:10px 12px;border-radius:12px;">
+          <div><strong>Manual Vastu Treatment Form (Android Parity)</strong><br/><small style="color:#fce4ec;">Fill address, mark degrees on paper with mobile compass, then enter each item's degree manually.</small></div>
+          <button class="btn btn-sm btn-gold" type="button" onclick="openVastuPaperCompassTutorial()">🎬 Tutorial: Compass on Paper</button>
+        </div>
+        <form id="vtForm" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="form-grid">
+            <div class="field"><label>Name *</label><input id="vtName" class="input" required placeholder="Client / Owner Name" /></div>
+            <div class="field"><label>House / Property No. *</label><input id="vtHouse" class="input" required placeholder="e.g. Plot 24 / Flat 302" /></div>
+            <div class="field"><label>Floor (Select preset or type)</label><input id="vtFloor" class="input" value="Ground Floor" />
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">${D.VASTU_FLOOR_PRESETS.map((f) => `<button type="button" class="btn btn-xs btn-outline" onclick="$('vtFloor').value='${esc(f)}'">${esc(f)}</button>`).join("")}</div>
+            </div>
+            <div class="field"><label>Road / Colony / Apartment *</label><input id="vtRoad" class="input" required placeholder="Sector / Colony / Street" /></div>
+            <div class="field"><label>City *</label><input id="vtCity" class="input" required value="Chandigarh" /></div>
+            <div class="field"><label>State</label><input id="vtState" class="input" value="Punjab" /></div>
+            <div class="field"><label>Country</label><input id="vtCountry" class="input" value="India" /></div>
+            <div class="field"><label>Contact No. *</label><input id="vtPhone" class="input" required placeholder="10-digit WhatsApp / Phone" /></div>
+          </div>
+          <div class="field">
+            <label>Referral / Promoter Source (Compulsory) *</label>
+            <div class="prm-toggle">
+              <button type="button" id="vtSelfBtn" class="prm-opt sel" onclick="setVtPrmMode('SELF')">SELF (Direct)</button>
+              <button type="button" id="vtPrmBtn" class="prm-opt" onclick="setVtPrmMode('PROMOTER_ID')">Via Promoter ID</button>
+            </div>
+            <div id="vtPrmWrap" class="hidden" style="margin-top:6px;"><input id="vtPrmId" class="input" value="${esc(urlLockedRef || "")}" placeholder="Enter PRM-XXXXXX" /></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <strong style="font-size:0.92rem;color:#880e4f;">27-Item Manual Degree Checklist (0°–360°)</strong>
+              <span style="font-size:0.74rem;color:var(--dim);">Tick every item present &amp; type its compass degree from your paper map</span>
+            </div>
+            <div id="vtItemsWrap" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;padding-right:4px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;border-top:1.5px solid var(--border);padding-top:9px;">
+            <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-red" type="submit">🏛 Generate Android 16-Zone &amp; 32-Entry Report</button>
+          </div>
+        </form>`;
+      $("modalTitle").textContent = "Vastu Treatment Form — Manual Entry (27 Items)";
+      $("modalBody").innerHTML = html;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      window.setVtPrmMode(vtPrmMode);
+      renderVtItemsChecklist();
+
+      $("vtForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const prmId = vtPrmMode === "PROMOTER_ID" ? ($("vtPrmId").value.trim().toUpperCase()) : "SELF";
+        if (vtPrmMode === "PROMOTER_ID" && !prmId) return toast("Please enter Promoter ID or choose SELF.");
+        const picked = vtItems.filter((x) => x.checked && x.degree !== "" && !isNaN(Number(x.degree)));
+        if (!picked.length) return toast("Tick at least Main Entry and enter its compass degree (0–360°).");
+        const rpt = D.buildAndroidVastuReport({
+          name: $("vtName").value.trim(),
+          houseNo: $("vtHouse").value.trim(),
+          floor: $("vtFloor").value.trim(),
+          roadColony: $("vtRoad").value.trim(),
+          city: $("vtCity").value.trim(),
+          state: $("vtState").value.trim(),
+          country: $("vtCountry").value.trim(),
+          contactNumber: $("vtPhone").value.trim(),
+          promoterMode: vtPrmMode,
+          promoterId: prmId
+        }, picked);
+        window._activeVastuRpt = rpt;
+        window._activeVastuTicks = new Set(rpt.findings.filter((f) => f.isProblem).map((f) => f.id));
+        saveReportToRecord(rpt, [...window._activeVastuTicks]);
+        toast("✓ Android Vastu 16-Zone & 32-Entry Report saved as PDF link on your record!");
+        window.showAndroidVastuReportModal("summary");
+      };
+    };
+
+    function renderVtItemsChecklist() {
+      const wrap = $("vtItemsWrap");
+      if (!wrap) return;
+      wrap.innerHTML = vtItems.map((it) => {
+        const def = D.VASTU_ITEM_TYPES.find((t) => t.id === it.typeId);
+        if (!def) return "";
+        const hasDeg = it.degree !== "" && !isNaN(Number(it.degree));
+        const zPreview = hasDeg ? D.zoneForDegree(it.degree) : null;
+        const gPreview = hasDeg && def.isEntryGate ? D.entryGateForDegree(it.degree) : null;
+        const lbl = it.instanceNumber > 1 ? `${def.titleEn} #${it.instanceNumber}` : def.titleEn;
+        return `<div class="vastu-item-row ${it.checked ? "checked" : ""}">
+          <input type="checkbox" ${it.checked ? "checked" : ""} onchange="vtToggleItem('${esc(it.uid)}',this.checked)" style="width:20px;height:20px;" />
+          <div>
+            <strong style="font-size:0.83rem;">${esc(lbl)}</strong> <small style="color:var(--dim);">(${esc(def.titleHi)})</small>
+            ${def.guideNoteEn ? `<div style="font-size:0.7rem;color:#880e4f;">${esc(def.guideNoteEn)}</div>` : ""}
+            ${def.id === "OTHER" && it.checked ? `<input class="input" style="margin-top:4px;min-height:32px;font-size:0.78rem;" placeholder="Specify item name" value="${esc(it.customLabel)}" oninput="vtSetCustom('${esc(it.uid)}',this.value)" />` : ""}
+            ${def.id === "STAIRS" && it.checked ? `<select class="input" style="margin-top:4px;min-height:32px;font-size:0.76rem;" onchange="vtSetStairs('${esc(it.uid)}',this.value)"><option value="CLOCKWISE" ${it.stairsDirection==="CLOCKWISE"?"selected":""}>Clockwise (Right Turn Ascending)</option><option value="ANTICLOCKWISE" ${it.stairsDirection==="ANTICLOCKWISE"?"selected":""}>Anticlockwise (Left Turn Ascending)</option></select>` : ""}
+          </div>
+          <div>
+            <input class="input" type="number" min="0" max="359.9" step="0.5" placeholder="0–360°" value="${esc(it.degree)}" oninput="vtSetDeg('${esc(it.uid)}',this.value)" style="min-height:34px;font-size:0.82rem;" />
+            ${zPreview ? `<div style="font-size:0.68rem;font-weight:800;color:${gPreview?(gPreview.auspicious?"var(--green)":"var(--red)"):"var(--brown)"};margin-top:2px;">${esc(zPreview.code)}${gPreview?` · ${esc(gPreview.code)} ${gPreview.auspicious?"✓":"⚠"}`:""}</div>` : ""}
+          </div>
+          <div style="display:flex;gap:4px;">
+            ${def.isRepeatable ? `<button type="button" class="btn btn-xs btn-outline" title="Add another ${esc(def.titleEn)}" onclick="vtCloneItem('${esc(def.id)}')">+Add</button>` : ""}
+            ${it.instanceNumber > 1 ? `<button type="button" class="btn btn-xs btn-red" onclick="vtRemoveItem('${esc(it.uid)}')">×</button>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.vtToggleItem = (uid, val) => { const it = vtItems.find((x) => x.uid === uid); if (it) { it.checked = val; renderVtItemsChecklist(); } };
+    window.vtSetDeg = (uid, val) => { const it = vtItems.find((x) => x.uid === uid); if (it) { it.degree = val; if (val !== "" && !it.checked) it.checked = true; } };
+    window.vtSetCustom = (uid, val) => { const it = vtItems.find((x) => x.uid === uid); if (it) it.customLabel = val; };
+    window.vtSetStairs = (uid, val) => { const it = vtItems.find((x) => x.uid === uid); if (it) it.stairsDirection = val; };
+    window.vtCloneItem = (typeId) => {
+      const same = vtItems.filter((x) => x.typeId === typeId);
+      const maxN = same.reduce((m, x) => Math.max(m, x.instanceNumber), 1);
+      const lastIdx = vtItems.map((x) => x.typeId).lastIndexOf(typeId);
+      vtItems.splice(lastIdx + 1, 0, { uid: `VI-${typeId}-${Date.now()}`, typeId, instanceNumber: maxN + 1, checked: true, degree: "", customLabel: "", stairsDirection: "CLOCKWISE" });
+      renderVtItemsChecklist();
+    };
+    window.vtRemoveItem = (uid) => { vtItems = vtItems.filter((x) => x.uid !== uid); renderVtItemsChecklist(); };
+
+    // ---- Popup Tutorial: How to Take Pic with Mobile Compass on Paper ----
+    const VASTU_PAPER_STEPS = [
+      { img: "images/vastu-step1.jpg", title: "Step 1 · Draw Rough Floor Plan on Paper & Find Center (Brahmasthan)", hi: "चरण 1 · कागज़ पर घर का कच्चा नक्शा बनाएँ और केंद्र (ब्रह्मस्थान) पहचानें", body: "Sketch your home rectangle on white paper. Draw two diagonal lines from corner to corner — where they cross is your center (Brahmasthan). Mark Main Entry, Toilets, Kitchen, Mandir, Bedrooms & Stairs." },
+      { img: "images/vastu-step2.jpg", title: "Step 2 · Stand Inside Facing Door / Item & Hold Phone Flat (±12°)", hi: "चरण 2 · घर के अंदर खड़े होकर दरवाजे/वस्तु की ओर मुंह करें और फोन सीधा (फ्लैट) रखें", body: "For Main Entry: stand INSIDE facing OUT toward the gate. Hold your mobile flat like a tray (pitch/roll within ±12°) until the balance indicator turns GREEN. Stay away from metal grills, magnets, or speakers." },
+      { img: "images/vastu-step3.jpg", title: "Step 3 · Take Compass Photo / Write Exact Degree on Paper", hi: "चरण 3 · कंपास से फोटो लें / कागज़ के नक्शे पर सटीक डिग्री लिखें", body: "Read the stable heading (0°–359°) at each point from the Brahmasthan (or ground floor beneath Water Tank / Generator). Write the exact degree right next to every item on your paper floor plan." },
+      { img: "images/vastu-chakra.jpg", title: "Step 4 · Enter All Degrees Manually in the Vastu Treatment Form", hi: "चरण 4 · अब वास्तु ट्रीटमेंट फॉर्म में सभी डिग्री मैन्युअल भरें", body: "Return to the 27-item Vastu Treatment Form, tick each item present in your home, and type its paper-recorded degree. Astrolab△E automatically calculates 16 Directions, 32 Entry Gates, Red Defects & Non-Demolition Remedies!" }
+    ];
+
+    window.openVastuPaperCompassTutorial = (stepIdx) => {
+      vtTutStep = typeof stepIdx === "number" ? Math.max(0, Math.min(VASTU_PAPER_STEPS.length - 1, stepIdx)) : 0;
+      const s = VASTU_PAPER_STEPS[vtTutStep];
+      const html = `<div style="background:#162040;color:#fff;border-radius:14px;padding:13px;border:2px solid #ffd54f;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span class="badge" style="background:#ffd54f;color:#26160e;">TUTORIAL VIDEO · STEP ${vtTutStep + 1} / ${VASTU_PAPER_STEPS.length}</span>
+          <div style="display:flex;gap:5px;">
+            ${VASTU_PAPER_STEPS.map((_, i) => `<button type="button" class="btn btn-xs ${i===vtTutStep?"btn-gold":"btn-ghost"}" onclick="openVastuPaperCompassTutorial(${i})">${i + 1}</button>`).join("")}
+          </div>
+        </div>
+        <div class="andr-img-frame" style="border-color:#ffd54f;"><img src="${esc(s.img)}" alt="${esc(s.title)}" style="max-height:300px;object-fit:contain;background:#0c1226;" /></div>
+        <h3 style="color:#ffd54f;font-size:1.05rem;">${esc(s.title)}</h3>
+        <div style="color:#93c5fd;font-size:0.84rem;font-weight:800;">${esc(s.hi)}</div>
+        <p style="font-size:0.84rem;color:#f1f5f9;line-height:1.5;">${esc(s.body)}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.2);">
+          <button type="button" class="btn btn-sm btn-ghost" ${vtTutStep===0?"disabled":""} onclick="openVastuPaperCompassTutorial(${vtTutStep - 1})">◀ Previous Step</button>
+          <button type="button" class="btn btn-sm btn-green" onclick="openVastuTreatmentForm()">✓ Got It — Open Vastu Form</button>
+          <button type="button" class="btn btn-sm btn-gold" ${vtTutStep===VASTU_PAPER_STEPS.length-1?"disabled":""} onclick="openVastuPaperCompassTutorial(${vtTutStep + 1})">Next Step ▶</button>
+        </div>
+      </div>`;
+      $("modalTitle").textContent = "Tutorial: How to Take Pic with Mobile Compass on Paper";
+      $("modalBody").innerHTML = html;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    window.saveActiveVastuPdf = () => {
+      if (!window._activeVastuRpt) return;
+      saveReportToRecord(window._activeVastuRpt, [...(window._activeVastuTicks || [])]);
+      toast("💾 Vastu PDF link saved to your record!");
+    };
+
+    window.showAndroidVastuReportModal = (tab) => {
+      const r = window._activeVastuRpt;
+      if (!r) return;
+      const ticks = window._activeVastuTicks || new Set();
+      const t = tab || "summary";
+      const tabsHtml = `<div class="filter-row" style="border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+        <button class="chip ${t==="summary"?"active":""}" type="button" onclick="showAndroidVastuReportModal('summary')">Summary</button>
+        <button class="chip ${t==="zones"?"active":""}" type="button" onclick="showAndroidVastuReportModal('zones')">16 Directions</button>
+        <button class="chip ${t==="gates"?"active":""}" type="button" onclick="showAndroidVastuReportModal('gates')">32 Entry Gates</button>
+        <button class="chip ${t==="remedies"?"active":""}" type="button" onclick="showAndroidVastuReportModal('remedies')">Remedies &amp; Products</button>
+        <button class="chip ${t==="pdf"?"active":""}" type="button" onclick="showAndroidVastuReportModal('pdf')">📄 Full Android PDF</button>
+      </div>`;
+
+      let content = "";
+      if (t === "pdf") {
+        content = R.renderAndroidVastuPdfHtml(r, [...ticks]);
+      } else if (t === "summary") {
+        content = `<div class="grid-2">
+          <div class="card" style="text-align:center;background:#faf7f2;">${R.svgDualDonut(r.harmonyPct, "#1B8A4E", "Balanced", "#C62828", "Defects", 136)}<div style="font-size:0.8rem;font-weight:800;margin-top:6px;">Main Gate: ${esc(r.entryCode)} (${esc(r.entryDegree)}° · ${esc(r.entryDir)})</div></div>
+          <div class="card" style="background:#faf7f2;"><h4>Required Vastu Products (${r.requiredProducts.length})</h4><ul style="margin-left:18px;font-size:0.8rem;">${r.requiredProducts.map((x) => `<li><strong>${esc(x)}</strong></li>`).join("")}</ul></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${r.findings.map((f) => `<div class="entry-card ${f.isProblem?"pending":"confirmed"}">
+            <div class="entry-top"><strong>${esc(f.itemLabel)} — ${esc(f.degree)}° (${esc(f.zoneCode)}${f.gateCode?` / ${esc(f.gateCode)}`:""})</strong><span class="badge ${f.isProblem?"b-red":"b-green"}">${esc(f.statusTag)}</span></div>
+            <div style="font-size:0.79rem;"><strong>Vedic:</strong> ${esc(f.vedic)}</div>
+          </div>`).join("")}
+        </div>`;
+      } else if (t === "zones") {
+        content = `<div class="rg-tbl-wrap"><table class="rg-tbl"><thead><tr><th>Zone</th><th>Deg</th><th>Element</th><th>Deity</th><th>Focus</th><th>Status</th></tr></thead><tbody>
+          ${r.zones16.map((z) => `<tr class="${z.status==="Defect"?"bad":z.status==="Balanced"?"good":""}"><td><strong>${esc(z.code)}</strong></td><td>${z.deg}°</td><td>${esc(z.element)}</td><td>${esc(z.deity)}</td><td>${esc(z.focus)}</td><td><b>${esc(z.status)}</b> ${esc(z.issues.join(", "))}</td></tr>`).join("")}
+        </tbody></table></div>`;
+      } else if (t === "gates") {
+        content = `<div class="rg-gate-grid">${r.gates32.map((g) => `<div class="rg-gate ${g.auspicious?"ausp":"def"} ${g.isSelected?"picked":""}"><strong>${esc(g.code)} · ${esc(g.deity)}</strong> ${g.isSelected?"◀ YOURS":""}<br/><span>${g.auspicious?"✅ Auspicious":"⚠ Defect"}</span><br/><small>${esc(g.effect)}</small></div>`).join("")}</div>`;
+      } else {
+        content = r.findings.map((f) => `<div class="entry-card ${f.isProblem?"pending":"confirmed"}"><strong>${esc(f.itemLabel)} (${esc(f.zoneCode)} · ${esc(f.degree)}°)</strong><div style="font-size:0.79rem;"><b>Vedic:</b> ${esc(f.vedic)}<br/><b>MahaVastu:</b> ${esc(f.maha)}<br/><b>Feng Shui:</b> ${esc(f.fengShui)}</div></div>`).join("");
+      }
+
+      const footerActions = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:2px solid var(--border);position:sticky;bottom:0;background:#fff;">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" type="button" onclick="saveActiveVastuPdf()">💾 Save PDF Link to Record</button>
+          <button class="btn btn-sm btn-green" type="button" onclick="showAndroidVastuReportModal('pdf');setTimeout(()=>window.print(),150);">🖨 Print Android PDF</button>
+        </div>
+        <button class="btn btn-red" type="button" onclick="yesIWantRemedyFromVastu()">Yes, I Want Remedy / हाँ, मुझे उपाय चाहिए →</button>
+      </div>`;
+
+      $("modalTitle").textContent = `Vastu Treatment Report — ${r.fullName} (16 Zones / 32 Entries)`;
+      $("modalBody").innerHTML = tabsHtml + content + footerActions;
+      $("modalPrintBtn").classList.remove("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    window.yesIWantRemedyFromVastu = () => {
+      const r = window._activeVastuRpt;
+      if (!r) return;
+      saveReportToRecord(r, [...(window._activeVastuTicks || [])]);
+      const defects = r.findings.filter((f) => f.isProblem).map((f) => `${f.itemLabel} (${f.zoneCode} ${f.degree}°)`);
+      closeModal();
+      openEntryModal(null, "three_months");
+      $("efName").value = r.fullName;
+      $("efPhone").value = r.contactNumber || "";
+      $("efPlace").value = [r.houseNo, r.floor, r.roadColony, r.city, r.state].filter(Boolean).join(", ");
+      $("efConcerns").value = `[Vastu ${r.id}] ${defects.length ? defects.join(" | ") : `Main Entry ${r.entryCode}`}`;
+      $("efNotes").value = `Linked Android Vastu PDF: ${r.id} · Main Gate: ${r.entryCode} (${r.entryDegree}°) · Products: ${r.requiredProducts.join(", ")} · GPay: ${D.GPAY_NUMBER} / ${D.UPI_ID}`;
+      if (r.promoterId && r.promoterId !== "SELF") {
+        $("efPrmRef").value = r.promoterId;
+        window.setPromoterMode("PROMOTER_ID", Boolean(urlLockedRef));
+      }
+      toast("Vastu property details, defects & PDF link attached! Choose package & enter GPay UTR.");
+    };
+
+    // ---- 3. JAAP 108 TUTORIAL VIDEO + DAILY 2x COMMITMENT + WHATSAPP + DAILY RECORDS ----
+    let jtChant = 1, jtPlaying = false, jtSpeed = 1050, jtTimer = null;
+
+    function renderJaapTutorial() {
+      const dot = $("jaapTutDot");
+      if (!dot) return;
+      const zero = jtChant - 1;
+      const cycle = Math.floor(zero / 36) + 1;
+      const inCycle = zero % 36;
+      const handEn = inCycle < 18 ? "Left Hand" : "Right Hand";
+      const handHi = inCycle < 18 ? "बायाँ हाथ" : "दायाँ हाथ";
+      const ptIdx = inCycle % 18;
+      const info = D.JAAP_18_PART_INFO[ptIdx] || D.JAAP_18_PART_INFO[0];
+      const [x, y] = D.PALM_DOT_COORDS[ptIdx] || [50, 50];
+      dot.style.left = `${x}%`;
+      dot.style.top = `${y}%`;
+      dot.style.background = info.color;
+      dot.textContent = String(info.part);
+      $("jaapTutGroupBadge").textContent = info.group === "FINGERS_12" ? "Fingers 1–12" : (info.group === "THUMB_3" ? "Thumb 13–15" : "Wrist/Arm 16–18");
+      $("jaapTutGroupBadge").style.background = info.color;
+      $("jaapTutChant").textContent = `Chant ${jtChant} / 108`;
+      $("jaapTutPartName").textContent = `${info.en} · ${info.hi}`;
+      $("jaapTutMeta").textContent = `Cycle ${cycle} of 3 · ${handEn} (${handHi}) · Point ${info.part}/18`;
+      $("jaapTutRuleEn").textContent = info.ruleEn;
+      $("jaapTutRuleHi").textContent = info.ruleHi;
+    }
+
+    window.toggleJaapTutPlay = () => {
+      if (jtTimer) { clearInterval(jtTimer); jtTimer = null; jtPlaying = false; $("jaapTutPlayBtn").textContent = "▶ Play Tutorial"; return; }
+      jtPlaying = true;
+      $("jaapTutPlayBtn").textContent = "⏸ Pause Tutorial";
+      jtTimer = setInterval(() => { jtChant = jtChant >= 108 ? 1 : jtChant + 1; renderJaapTutorial(); }, jtSpeed);
+    };
+    window.stepJaapTut = (delta) => { jtChant = ((jtChant - 1 + delta + 108) % 108) + 1; renderJaapTutorial(); };
+    window.setJaapTutSpeed = (ms) => {
+      jtSpeed = ms;
+      if (jtPlaying) { clearInterval(jtTimer); jtTimer = setInterval(() => { jtChant = jtChant >= 108 ? 1 : jtChant + 1; renderJaapTutorial(); }, jtSpeed); }
+      toast(`Tutorial speed: ${ms >= 1500 ? "Slow" : ms <= 700 ? "Fast" : "Normal"}`);
+    };
+
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    function getJaapCommitForActive() {
+      ensureTriState();
+      const em = activeClientEmail() || "guest";
+      return appState.jaapCommitment[em] || { committed: false, phone: "", mantra: D.JAAP_FAITH_MANTRAS[0].label };
+    }
+
+    function renderJaapCommitmentAndRecords() {
+      const mSel = $("jaapMantraSel");
+      if (!mSel) return;
+      if (!mSel.options.length) {
+        mSel.innerHTML = D.JAAP_FAITH_MANTRAS.map((m) => `<option value="${esc(m.label)}">${esc(m.label)}</option>`).join("");
+      }
+      const c = getJaapCommitForActive();
+      const phEl = $("jaapWaPhone");
+      if (phEl && !phEl.value && c.phone) phEl.value = c.phone;
+      if (c.mantra) mSel.value = c.mantra;
+
+      const btn = $("jaapCommitBtn");
+      btn.textContent = c.committed ? "✓ Daily 2× Jaap Active (Click to Pause)" : "✓ Commit to Daily 2× Jaap (9 AM & 7 PM)";
+      btn.className = `btn btn-sm ${c.committed ? "btn-green" : "btn-outline"}`;
+
+      const cleanPhone = String((phEl && phEl.value) || c.phone || D.GPAY_NUMBER).replace(/\D/g, "").slice(-10) || D.GPAY_NUMBER;
+      const appUrl = "https://gen-lang-client-0521164729.web.app/admin";
+      const morningMsg = `🙏 Namaste! Daily 9:00 AM Morning Naam Jaap Reminder from Astrolab△E.\nMantra: ${mSel.value}\nComplete 108 chants (18 points × 2 hands × 3 cycles) & click Morning ✓ here: ${appUrl}`;
+      const eveningMsg = `🌙 Namaste! Daily 7:00 PM Evening Naam Jaap Reminder from Astrolab△E.\nMantra: ${mSel.value}\nComplete 108 chants calmly & click Evening ✓ here: ${appUrl}`;
+      $("jaapWaMorningLink").href = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(morningMsg)}`;
+      $("jaapWaEveningLink").href = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(eveningMsg)}`;
+
+      ensureTriState();
+      const em = activeClientEmail() || "guest";
+      const mine = appState.jaapRecords.filter((r) => r.email === em);
+      const tKey = todayKey();
+      const mRec = mine.find((r) => r.date === tKey && r.slot === "MORNING_9AM");
+      const eRec = mine.find((r) => r.date === tKey && r.slot === "EVENING_7PM");
+
+      $("jaapTodaySlots").innerHTML = `
+        <div class="jaap-slot-card ${mRec ? "done" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>☀ 9:00 AM Morning Jaap</strong><span class="badge ${mRec?"b-green":"b-yellow"}">${mRec?"DONE ✓":"PENDING"}</span></div>
+          <small style="color:var(--muted);">${mRec ? `Completed at ${new Date(mRec.completedAtMillis).toLocaleTimeString("en-IN")} · ${mRec.chantCount} chants` : "Tap below when you finish your morning 108 Jaap."}</small>
+          <button class="btn btn-xs ${mRec?"btn-outline":"btn-green"}" type="button" onclick="logDailyJaapSlot('MORNING_9AM')">${mRec?"✓ Logged Today":"Mark 9:00 AM Complete"}</button>
+        </div>
+        <div class="jaap-slot-card ${eRec ? "done" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>🌙 7:00 PM Evening Jaap</strong><span class="badge ${eRec?"b-green":"b-yellow"}">${eRec?"DONE ✓":"PENDING"}</span></div>
+          <small style="color:var(--muted);">${eRec ? `Completed at ${new Date(eRec.completedAtMillis).toLocaleTimeString("en-IN")} · ${eRec.chantCount} chants` : "Tap below when you finish your evening 108 Jaap."}</small>
+          <button class="btn btn-xs ${eRec?"btn-outline":"btn-blue"}" type="button" onclick="logDailyJaapSlot('EVENING_7PM')">${eRec?"✓ Logged Today":"Mark 7:00 PM Complete"}</button>
+        </div>`;
+
+      // Compute streak & last 10 days log
+      const byDate = new Map();
+      mine.forEach((r) => {
+        if (!byDate.has(r.date)) byDate.set(r.date, { date: r.date, m: false, e: false });
+        if (r.slot === "MORNING_9AM") byDate.get(r.date).m = true;
+        if (r.slot === "EVENING_7PM") byDate.get(r.date).e = true;
+      });
+      const days = [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+      $("jaapStreakBadge").textContent = `Logged Days: ${byDate.size}`;
+      $("jaapHistoryList").innerHTML = days.length
+        ? days.map((d) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:9px;background:var(--paper);font-size:0.78rem;"><strong>${esc(d.date)}</strong><span>Morning 9 AM: <b style="color:${d.m?"var(--green)":"var(--red)"};">${d.m?"✓":"—"}</b> &nbsp;|&nbsp; Evening 7 PM: <b style="color:${d.e?"var(--green)":"var(--red)"};">${d.e?"✓":"—"}</b></span></div>`).join("")
+        : `<div style="font-size:0.78rem;color:var(--dim);">No daily Jaap records clicked yet. Complete today's 9:00 AM or 7:00 PM session above!</div>`;
+    }
+
+    window.toggleJaapCommitment = () => {
+      ensureTriState();
+      const em = activeClientEmail() || "guest";
+      const cur = getJaapCommitForActive();
+      const next = {
+        committed: !cur.committed,
+        phone: ($("jaapWaPhone")?.value || cur.phone || "").trim(),
+        mantra: $("jaapMantraSel")?.value || cur.mantra
+      };
+      appState.jaapCommitment[em] = next;
+      persist();
+      renderJaapCommitmentAndRecords();
+      toast(next.committed ? "🙏 Committed to Daily 2× Jaap (9:00 AM & 7:00 PM)!" : "Daily 2× Jaap commitment paused.");
+    };
+
+    window.logDailyJaapSlot = (slot) => {
+      if (activeClientDuration().durationFinished) return toast("Package duration finished — renew to continue.");
+      ensureTriState();
+      const em = activeClientEmail() || "guest";
+      const tKey = todayKey();
+      const mantra = $("jaapMantraSel")?.value || D.JAAP_FAITH_MANTRAS[0].label;
+      const idx = appState.jaapRecords.findIndex((r) => r.email === em && r.date === tKey && r.slot === slot);
+      const rec = {
+        id: `JP-${Date.now()}`, email: em, date: tKey, slot,
+        chantCount: 108, mantra, completedAtMillis: Date.now()
+      };
+      if (idx >= 0) appState.jaapRecords[idx] = rec;
+      else appState.jaapRecords.unshift(rec);
+      jMalas++;
+      localStorage.setItem("astrolabe_jaap_malas", String(jMalas));
+      persist();
+      renderJaap();
+      renderJaapCommitmentAndRecords();
+      toast(`🙏 ${slot === "MORNING_9AM" ? "9:00 AM Morning" : "7:00 PM Evening"} 108 Jaap recorded!`);
+    };
+
+    if ($("jaapWaPhone")) $("jaapWaPhone").oninput = () => renderJaapCommitmentAndRecords();
+    if ($("jaapMantraSel")) $("jaapMantraSel").onchange = () => renderJaapCommitmentAndRecords();
   </script>
 </body>
 </html>

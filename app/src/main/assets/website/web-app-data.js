@@ -832,7 +832,10 @@
         unlocked: false,
         firstDiscountedPaymentAtMillis: 0,
         discountedPaymentsCount: 0
-      }
+      },
+      savedReports: [],
+      jaapCommitment: {},
+      jaapRecords: []
     };
     saveAppState(state);
     return state;
@@ -870,16 +873,446 @@
     return { expired, text: `${days}d ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`, hms: `${pad(Math.floor(abs / HOUR_MS))}:${pad(mins)}:${pad(secs)}`, remainingMs: rem };
   }
 
+  // ================= ANDROID-PARITY KUNDLI (KP 4-PART), VASTU (27 ITEMS / 32 GATES) & JAAP (18 PARTS) =================
+
+  const VASTU_FLOOR_PRESETS = ["Ground Floor", "1st Floor", "2nd Floor", "3rd Floor", "Basement", "Top / Penthouse"];
+
+  // Exact 27 VastuItemType definitions from WeakVastuAuditEngine.kt
+  const VASTU_ITEM_TYPES = [
+    { id: "MAIN_ENTRY", titleEn: "Main Entry", titleHi: "मुख्य प्रवेश द्वार", guideNoteEn: "Stand INSIDE the home facing OUT toward the main gate and hold the phone flat.", guideNoteHi: "घर के अंदर खड़े होकर मुख्य द्वार की ओर मुंह करें और फोन को सीधा (फ्लैट) रखें।", isEntryGate: true, isRepeatable: false, idealZones: [], avoidZones: [] },
+    { id: "OTHER_ENTRY", titleEn: "Other Entry Gate", titleHi: "अन्य प्रवेश द्वार", guideNoteEn: "Stand INSIDE facing OUT toward this secondary gate.", guideNoteHi: "अंदर से इस अन्य द्वार की ओर मुंह करके डिग्री लें।", isEntryGate: true, isRepeatable: true, idealZones: [], avoidZones: [] },
+    { id: "BEDROOM", titleEn: "Bed", titleHi: "बेड (बिस्तर)", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SW","S","NW","W","NNW"], avoidZones: ["ESE","SSW","WNW","NE","SE"] },
+    { id: "TOILET", titleEn: "Toilet Seat", titleHi: "टॉयलेट सीट", guideNoteEn: "Repeatable — add every toilet seat separately.", guideNoteHi: "हर टॉयलेट सीट की अलग-अलग डिग्री जोड़ें।", isEntryGate: false, isRepeatable: true, idealZones: ["SSW","WNW","ESE"], avoidZones: ["NE","NNE","N","SW","SE","E","WSW","W"] },
+    { id: "BATHROOM_TAPS", titleEn: "Bathroom Taps", titleHi: "बाथरूम नल (पानी के स्रोत)", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["N","NNE","NE","ENE","E","NW"], avoidZones: ["SE","SSE","S","SW"] },
+    { id: "KITCHEN_TAPS", titleEn: "Kitchen Taps", titleHi: "रसोई के नल / सिंक", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["N","NNE","NE","E","NW"], avoidZones: ["SE","SSE","S","SW"] },
+    { id: "KITCHEN_BURNER", titleEn: "Kitchen Burner (Stove)", titleHi: "रसोई का चूल्हा / बर्नर", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SE","SSE","S","E"], avoidZones: ["N","NNE","NE","SW","WNW","SSW"] },
+    { id: "MANDIR", titleEn: "Prayer Place / Mandir", titleHi: "पूजा स्थान / मंदिर", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["NE","NNE","E","N","W"], avoidZones: ["SSW","SW","SE","WNW","ESE","S"] },
+    { id: "INVERTER", titleEn: "Inverter", titleHi: "इन्वर्टर", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SE","SSE","S","NW"], avoidZones: ["NE","NNE","N","SW"] },
+    { id: "WATER_TANK", titleEn: "Water Tank", titleHi: "पानी की टंकी", guideNoteEn: "Take compass reading from the GROUND FLOOR standing directly beneath/in line with the tank.", guideNoteHi: "भूतल (ग्राउंड फ्लोर) से टंकी की सही दिशा में खड़े होकर डिग्री लें।", isEntryGate: false, isRepeatable: true, idealZones: ["W","NW","SW","S","N","NE"], avoidZones: ["SE","SSE","ESE"] },
+    { id: "GENERATOR", titleEn: "Generator", titleHi: "जनरेटर", guideNoteEn: "Take compass reading from the GROUND FLOOR facing the generator placement from center.", guideNoteHi: "भूतल (ग्राउंड फ्लोर) के केंद्र से जनरेटर की दिशा की डिग्री लें।", isEntryGate: false, isRepeatable: true, idealZones: ["SE","SSE","NW","S"], avoidZones: ["NE","NNE","N","SW","WSW"] },
+    { id: "REFRIGERATOR", titleEn: "Refrigerator", titleHi: "रेफ्रिजरेटर (फ्रिज)", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SE","SSE","W","NW","S"], avoidZones: ["NE","NNE","SW"] },
+    { id: "CLOTHES_PRESS", titleEn: "Clothes Press Area", titleHi: "कपड़े प्रेस करने की जगह", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SE","SSE","ESE","NW","W"], avoidZones: ["NE","NNE","SW"] },
+    { id: "STUDY_TABLE", titleEn: "Study Table", titleHi: "अध्ययन मेज (स्टडी टेबल)", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["WSW","NE","E","N","W"], avoidZones: ["SSW","WNW","ESE","SE"] },
+    { id: "SERVANT_ROOM", titleEn: "Servant Room", titleHi: "नौकर कक्ष (सर्वेंट रूम)", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["NW","SE","WNW","ENE"], avoidZones: ["SW","NE","NNE"] },
+    { id: "GUEST_ROOM_TABLE", titleEn: "Guest Room Table", titleHi: "गेस्ट रूम टेबल", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["NW","ENE","E","W"], avoidZones: ["SW","SSW","WNW"] },
+    { id: "DINING_TABLE", titleEn: "Dining Table", titleHi: "डाइनिंग टेबल", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["W","E","ENE","NW","S","SSE"], avoidZones: ["SSW","WNW","NE","SW"] },
+    { id: "STORE", titleEn: "Store Room", titleHi: "स्टोर रूम", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SW","S","W","NW","SSW"], avoidZones: ["NE","NNE","N","E"] },
+    { id: "PARKING", titleEn: "Parking Vehicle Place", titleHi: "वाहन पार्किंग स्थान", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["NW","SE","ENE","E","N","W"], avoidZones: ["NE","SW","SSW"] },
+    { id: "MEDICINES", titleEn: "Medicines Store Area", titleHi: "दवाइयाँ रखने का स्थान", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["NNE","NE","N","E"], avoidZones: ["SSW","SW","SE","WNW","ESE"] },
+    { id: "GYM", titleEn: "Gym / Workout Area", titleHi: "जिम / व्यायाम क्षेत्र", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SSE","S","SE","NW","W"], avoidZones: ["NE","NNE","SSW","WNW"] },
+    { id: "HEAVY_GOODS", titleEn: "Heavy Goods", titleHi: "भारी सामान", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["SW","S","W","SSW"], avoidZones: ["NE","NNE","N","ENE","E"] },
+    { id: "MIRROR", titleEn: "Looking Mirror", titleHi: "दर्पण (शीशा)", guideNoteEn: "", guideNoteHi: "", isEntryGate: false, isRepeatable: true, idealZones: ["N","NNE","NE","E","ENE","NNW"], avoidZones: ["SE","SSE","S","SW","SSW"] },
+    { id: "STAIRS", titleEn: "Stairs", titleHi: "सीढ़ियाँ (जीना)", guideNoteEn: "Select Clockwise or Anticlockwise ascending direction.", guideNoteHi: "सीढ़ियाँ ऊपर चढ़ते समय दक्षिणावर्त (Clockwise) या वामावर्त (Anticlockwise) चुनें।", isEntryGate: false, isRepeatable: true, idealZones: ["SW","S","W","SSE","NW"], avoidZones: ["NE","NNE","N","ENE"] },
+    { id: "CORNER_EXTENDED", titleEn: "Corner Extended", titleHi: "कोना बढ़ा हुआ", guideNoteEn: "A corner protruding OUTSIDE your home's normal rectangle. Measure compass degree from center.", guideNoteHi: "घर की सामान्य चौकोर सीमा से बाहर निकला कोना। केंद्र से डिग्री लें।", isEntryGate: false, isRepeatable: true, idealZones: ["NE","NNE","ENE"], avoidZones: ["SE","SSE","SW","SSW","WSW","NW","WNW","NNW"] },
+    { id: "CORNER_CUT", titleEn: "Corner Cut", titleHi: "कोना कटा हुआ", guideNoteEn: "A missing corner notched INSIDE your home's normal rectangle. Measure compass degree from center.", guideNoteHi: "घर की सामान्य चौकोर सीमा से अंदर कटा/गायब कोना। केंद्र से डिग्री लें।", isEntryGate: false, isRepeatable: true, idealZones: [], avoidZones: ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"] },
+    { id: "OTHER", titleEn: "Others", titleHi: "अन्य (कृपया लिखें)", guideNoteEn: "Specify the custom item name before entering its degree.", guideNoteHi: "डिग्री दर्ज करने से पहले वस्तु/स्थान का नाम लिखें।", isEntryGate: false, isRepeatable: true, idealZones: ["N","NE","E","SW","W","NW"], avoidZones: ["SSW","WNW","ESE"] }
+  ];
+
+  // Exact 32 MahaVastu / Vedic Entry Gates (11.25° each starting 348.75° / N1)
+  const VASTU_32_GATES = [
+    { code: "N1", deity: "Roga", auspicious: false, effect: "Harassment, legal tension, health drainage." },
+    { code: "N2", deity: "Naga", auspicious: false, effect: "Jealousy, enmity, hidden rivals." },
+    { code: "N3", deity: "Mukhya", auspicious: true, effect: "Wealth, money attraction & career growth." },
+    { code: "N4", deity: "Bhallat", auspicious: true, effect: "Huge abundance, inherited gains & fame." },
+    { code: "N5", deity: "Soma", auspicious: true, effect: "Peaceful mind, spiritual clarity & calm wealth." },
+    { code: "N6", deity: "Bhujaga", auspicious: false, effect: "Social conflict & misunderstanding with others." },
+    { code: "N7", deity: "Aditi", auspicious: false, effect: "Rebellious behavior & family disagreements." },
+    { code: "N8", deity: "Diti", auspicious: false, effect: "Financial tightness & low savings." },
+    { code: "E1", deity: "Shikhi", auspicious: false, effect: "Fire accidents, unexpected losses & restlessness." },
+    { code: "E2", deity: "Parjanya", auspicious: false, effect: "Excessive wasteful expenditure." },
+    { code: "E3", deity: "Jayanta", auspicious: true, effect: "Huge success, money flow & winning attitude." },
+    { code: "E4", deity: "Mahendra", auspicious: true, effect: "Government favors & influential contacts." },
+    { code: "E5", deity: "Surya", auspicious: false, effect: "Short temper, ego clashes & irritability." },
+    { code: "E6", deity: "Satya", auspicious: false, effect: "Unkept promises & trust issues." },
+    { code: "E7", deity: "Bhrisha", auspicious: false, effect: "Insensitive speech & harsh conflicts." },
+    { code: "E8", deity: "Akasha", auspicious: false, effect: "Theft risk, sudden losses & insecurity." },
+    { code: "S1", deity: "Anila", auspicious: false, effect: "Weak vitality & obstacles for male members." },
+    { code: "S2", deity: "Pusha", auspicious: false, effect: "Trouble in job/service & weak bonds." },
+    { code: "S3", deity: "Vitatha", auspicious: true, effect: "Immense prosperity, cash & goal fulfillment." },
+    { code: "S4", deity: "Grihakshat", auspicious: true, effect: "Name, fame, leadership & steady growth." },
+    { code: "S5", deity: "Yama", auspicious: false, effect: "Debts & sluggish business movement." },
+    { code: "S6", deity: "Gandharva", auspicious: false, effect: "Extreme poverty or blocked savings." },
+    { code: "S7", deity: "Bhringaraj", auspicious: false, effect: "Wasted efforts with poor outcomes." },
+    { code: "S8", deity: "Mriga", auspicious: false, effect: "Loss of family harmony & disconnection." },
+    { code: "W1", deity: "Pitri", auspicious: false, effect: "Poor finances & short lifespan worries." },
+    { code: "W2", deity: "Dauvarika", auspicious: false, effect: "Career instability & relationship doubts." },
+    { code: "W3", deity: "Sugriva", auspicious: true, effect: "High profits, growth & business expansion." },
+    { code: "W4", deity: "Pushpadanta", auspicious: true, effect: "Smooth prosperity, gains & fulfillment." },
+    { code: "W5", deity: "Varuna", auspicious: false, effect: "Over-ambition causing restlessness." },
+    { code: "W6", deity: "Asura", auspicious: false, effect: "Mental stress, depression & delays." },
+    { code: "W7", deity: "Shosha", auspicious: false, effect: "Unhealthy habits & unhappiness." },
+    { code: "W8", deity: "Papyakshama", auspicious: false, effect: "Chronic ailments & draining habits." }
+  ];
+
+  const JAAP_18_PART_INFO = [
+    { part: 1, en: "Index Base", hi: "तर्जनी निचला भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 2, en: "Index Middle", hi: "तर्जनी मध्य भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 3, en: "Index Tip", hi: "तर्जनी ऊपरी भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 4, en: "Middle Base", hi: "मध्यमा निचला भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 5, en: "Middle Middle", hi: "मध्यमा मध्य भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 6, en: "Middle Tip", hi: "मध्यमा ऊपरी भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 7, en: "Ring Base", hi: "अनामिका निचला भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 8, en: "Ring Middle", hi: "अनामिका मध्य भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 9, en: "Ring Tip", hi: "अनामिका ऊपरी भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 10, en: "Little Base", hi: "कनिष्ठा निचला भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 11, en: "Little Middle", hi: "कनिष्ठा मध्य भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 12, en: "Little Tip", hi: "कनिष्ठा ऊपरी भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
+    { part: 13, en: "Thumb Base", hi: "अँगूठा निचला भाग", group: "THUMB_3", color: "#EF6C00", ruleEn: "Press with OTHER hand's thumb", ruleHi: "दूसरे हाथ के अँगूठे से दबाएँ" },
+    { part: 14, en: "Thumb Middle", hi: "अँगूठा मध्य भाग", group: "THUMB_3", color: "#EF6C00", ruleEn: "Press with OTHER hand's thumb", ruleHi: "दूसरे हाथ के अँगूठे से दबाएँ" },
+    { part: 15, en: "Thumb Tip", hi: "अँगूठा ऊपरी भाग", group: "THUMB_3", color: "#EF6C00", ruleEn: "Press with OTHER hand's thumb", ruleHi: "दूसरे हाथ के अँगूठे से दबाएँ" },
+    { part: 16, en: "1st Bracelet (Wrist)", hi: "पहली कलाई रेखा (मणिबंध)", group: "WRIST_ARM_3", color: "#1B8A4E", ruleEn: "Press with OTHER hand's thumb", ruleHi: "दूसरे हाथ के अँगूठे से दबाएँ" },
+    { part: 17, en: "+2 Fingers Up (Arm)", hi: "कंधे की ओर 2 उँगली ऊपर", group: "WRIST_ARM_3", color: "#1B8A4E", ruleEn: "Press with OTHER hand's thumb", ruleHi: "दूसरे हाथ के अँगूठे से दबाएँ" },
+    { part: 18, en: "+4 Fingers Up (Arm)", hi: "और 2 उँगली ऊपर (कंधे की ओर)", group: "WRIST_ARM_3", color: "#1B8A4E", ruleEn: "Press with OTHER hand's thumb", ruleHi: "दूसरे हाथ के अँगूठे से दबाएँ" }
+  ];
+
+  const JAAP_FAITH_MANTRAS = [
+    { id: "hindu", label: "Hindu · Om Namah Shivaya / Hare Krishna / Gayatri" },
+    { id: "sikh", label: "Sikh · Waheguru / Satnam Waheguru" },
+    { id: "muslim", label: "Islam · SubhanAllah / Alhamdulillah / Ya Salaam" },
+    { id: "christian", label: "Christian · Lord Have Mercy / Jesus Peace Be With Me" },
+    { id: "buddhist", label: "Buddhist / Jain · Om Mani Padme Hum / Namokar Mantra" },
+    { id: "universal", label: "Universal · Thank You Divine / Peace & Gratitude" }
+  ];
+
+  function normalizeDeg(d) {
+    let x = Number(d) % 360;
+    if (isNaN(x)) x = 0;
+    return x < 0 ? x + 360 : x;
+  }
+
+  function zoneForDegree(deg) {
+    const d = normalizeDeg(deg);
+    const idx = Math.floor(((d + 11.25) % 360) / 22.5);
+    return VASTU_16_ZONES[idx] || VASTU_16_ZONES[0];
+  }
+
+  function entryGateForDegree(deg) {
+    const d = normalizeDeg(deg);
+    // Shift so N1 starts near 337.5° -> index 0..31 (each 11.25°)
+    const idx = Math.floor(((d + 22.5) % 360) / 11.25) % 32;
+    return VASTU_32_GATES[idx] || VASTU_32_GATES[0];
+  }
+
+  // Exact KP Sub-Lord Nakshatras (27) & Vimshottari proportion
+  const KP_NAKSHATRAS = [
+    "Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha",
+    "Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha",
+    "Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"
+  ];
+  const VIM_ORDER = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+  const VIM_YEARS = { Ketu:7, Venus:20, Sun:6, Moon:10, Mars:7, Rahu:18, Jupiter:16, Saturn:19, Mercury:17 };
+  const SIGN_LORDS = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+
+  function kpSubDetails(lonDeg) {
+    const l = normalizeDeg(lonDeg);
+    const signIdx = Math.floor(l / 30);
+    const degInSign = l % 30;
+    const nakSpan = 360 / 27;
+    const nakIdx = Math.floor(l / nakSpan) % 27;
+    const posInNak = l - nakIdx * nakSpan;
+    const pada = Math.floor(posInNak / (nakSpan / 4)) + 1;
+    const starLord = VIM_ORDER[nakIdx % 9];
+    let acc = 0, subLord = starLord;
+    for (let i = 0; i < 9; i++) {
+      const lord = VIM_ORDER[(nakIdx + i) % 9];
+      acc += (VIM_YEARS[lord] / 120) * nakSpan;
+      if (posInNak <= acc + 1e-6) { subLord = lord; break; }
+    }
+    return { signIdx, sign: SIGNS[signIdx], degInSign: degInSign.toFixed(1), signLord: SIGN_LORDS[signIdx], nakshatra: KP_NAKSHATRAS[nakIdx], pada, starLord, subLord };
+  }
+
+  // Exact Android 4-Part KP Sub-Lord Predictive Report (WeakKundliReportEngine.kt parity)
+  function buildAndroidKundliReport(params) {
+    const fullName = (params.fullName || "Client").trim();
+    const dob = params.dob || "1990-05-14";
+    const time = params.time || "08:30 AM";
+    const place = params.place || "Chandigarh";
+    const gender = params.gender || "Male";
+    const birthDateAccuracy = params.birthDateAccuracy || "Accurate";
+    const seedStr = `${fullName}|${dob}|${time}|${place}|${gender}`;
+    const rng = mulberry32(javaHash(seedStr));
+    const ascLon = rng() * 360;
+    const ascInfo = kpSubDetails(ascLon);
+
+    const planets = PLANETS.map((p, idx) => {
+      const lon = normalizeDeg(ascLon + idx * 38.4 + rng() * 31);
+      const kp = kpSubDetails(lon);
+      const house = ((kp.signIdx - ascInfo.signIdx + 12) % 12) + 1;
+      const score = Math.round(28 + rng() * 68);
+      const isProblem = score < 50;
+      const roleTag = isProblem ? "Needs Balance" : (score >= 68 ? "Strong Support" : "Moderate");
+      return {
+        id: `PL-${idx + 1}`, planet: p, house, houseDomain: BHAVAS[house - 1],
+        sign: kp.sign, degInSign: kp.degInSign, signLord: kp.signLord,
+        nakshatra: kp.nakshatra, pada: kp.pada, starLord: kp.starLord, subLord: kp.subLord,
+        score, isProblem, status: roleTag,
+        summary: isProblem
+          ? `${p} in H${house} (${BHAVAS[house - 1]}) ruled by sub-lord ${kp.subLord} creates intermittent delays & pressure.`
+          : `${p} in H${house} (${kp.sign}, Sub-Lord ${kp.subLord}) offers supportive foundation for ${BHAVAS[house - 1].toLowerCase()}.`
+      };
+    });
+
+    const bhavaItems = BHAVAS.map((label, i) => {
+      const cuspLon = normalizeDeg(ascLon + i * 30);
+      const kp = kpSubDetails(cuspLon);
+      const occupants = planets.filter((p) => p.house === i + 1).map((p) => p.planet);
+      const score = Math.round(30 + rng() * 64);
+      return {
+        house: i + 1, label, sign: kp.sign, signLord: kp.signLord,
+        nakshatra: kp.nakshatra, pada: kp.pada, starLord: kp.starLord, subLord: kp.subLord,
+        occupants: occupants.length ? occupants.join(", ") : "Empty (ruled by " + kp.signLord + ")",
+        score, isProblem: score < 50,
+        status: score >= 65 ? "Green / Strong" : (score < 50 ? "Red / Weak" : "Moderate")
+      };
+    });
+
+    // 2. Mahadasha -> Antardasha -> Shukshma
+    const mLord = VIM_ORDER[Math.floor(rng() * 9)];
+    const aLord = VIM_ORDER[Math.floor(rng() * 9)];
+    const sLord = VIM_ORDER[Math.floor(rng() * 9)];
+    const dashaFindings = [
+      { id: "DS-1", level: "Mahadasha", lord: mLord, period: "Active Multi-Year Cycle", score: Math.round(35 + rng() * 58), isProblem: false, detail: `${mLord} Mahadasha sets the major karmic theme for career, family & mind.` },
+      { id: "DS-2", level: "Antardasha", lord: aLord, period: "Active Sub-Period", score: Math.round(32 + rng() * 58), isProblem: false, detail: `${aLord} Antardasha triggers focused results in ${BHAVAS[(Math.floor(rng()*12))]}.` },
+      { id: "DS-3", level: "Shukshma Dasha", lord: sLord, period: "Active Micro-Window", score: Math.round(30 + rng() * 60), isProblem: false, detail: `${sLord} Shukshma influences short-term decisions, mood & cash liquidity.` }
+    ].map((d) => ({ ...d, isProblem: d.score < 50 }));
+
+    // 3. Varshaphal (Solar Return, Muntha & Mudda Dasha)
+    const birthYear = Number(String(dob).slice(0, 4)) || 1990;
+    const varshaphalYear = new Date().getFullYear();
+    const age = Math.max(1, varshaphalYear - birthYear);
+    const munthaSignIdx = (ascInfo.signIdx + age) % 12;
+    const munthaHouse = (age % 12) + 1;
+    const varshaphalFindings = [
+      { id: "VP-1", title: `Muntha in ${SIGNS[munthaSignIdx]} (House ${munthaHouse})`, score: Math.round(36 + rng() * 58), detail: `Annual theme highlights ${BHAVAS[munthaHouse - 1]} with focus on steady planning.` },
+      { id: "VP-2", title: `Varshaphal Year Lord: ${SIGN_LORDS[munthaSignIdx]}`, score: Math.round(34 + rng() * 58), detail: `Solar Return year ${varshaphalYear} activates decisions linked to House ${munthaHouse}.` },
+      { id: "VP-3", title: `Mudda Dasha: ${VIM_ORDER[(age + 2) % 9]} → ${VIM_ORDER[(age + 4) % 9]}`, score: Math.round(30 + rng() * 62), detail: `Next 90-day Mudda window urges disciplined spending and calm communication.` }
+    ].map((v) => ({ ...v, isProblem: v.score < 50 }));
+
+    // 4. Current Transits (Gochar from Lagna)
+    const transitFindings = [
+      { id: "TR-1", planet: "Saturn (Shani)", fromLagna: `House ${((Math.floor(rng()*12)) + 1)}`, score: Math.round(32 + rng() * 56), detail: "Tests patience, discipline, debt management & steady work ethic." },
+      { id: "TR-2", planet: "Jupiter (Guru)", fromLagna: `House ${((Math.floor(rng()*12)) + 1)}`, score: Math.round(48 + rng() * 48), detail: "Brings mentors, family guidance, wisdom & recovery paths." },
+      { id: "TR-3", planet: "Rahu–Ketu Axis", fromLagna: `H${((Math.floor(rng()*6)) + 1)} / H${((Math.floor(rng()*6)) + 7)}`, score: Math.round(28 + rng() * 55), detail: "Amplifies sudden desire, restlessness & karmic detachment lessons." },
+      { id: "TR-4", planet: "Mars & Venus Gochar", fromLagna: `Active Aspect`, score: Math.round(40 + rng() * 52), detail: "Governs short-term cashflow, drive, and domestic harmony." }
+    ].map((t) => ({ ...t, isProblem: t.score < 50 }));
+
+    const redProblems = [];
+    bhavaItems.filter((b) => b.isProblem).forEach((b) => {
+      redProblems.push({
+        id: `PROB-H${b.house}`, source: "Bhava / Natal",
+        title: `House ${b.house}: ${b.label} (${b.sign}) — Weak (${b.score}%)`,
+        detail: `Sub-Lord ${b.subLord} / ${b.occupants}. Pressure or delay noted in ${b.label.toLowerCase()}.`,
+        remedy: `Balance ${b.signLord} with targeted Lal Kitab Upay & 108 daily Naam Jaap.`
+      });
+    });
+    planets.filter((p) => p.isProblem).slice(0, 4).forEach((p) => {
+      redProblems.push({
+        id: `PROB-${p.planet}`, source: "Planet / KP",
+        title: `${p.planet} in H${p.house} (${p.nakshatra} Pada ${p.pada}) — Weak (${p.score}%)`,
+        detail: p.summary,
+        remedy: `Strengthen ${p.planet} via weekly charity, sunrise copper water & disciplined routine.`
+      });
+    });
+    if (dashaFindings.some((d) => d.isProblem)) {
+      const df = dashaFindings.find((d) => d.isProblem);
+      redProblems.push({ id: "PROB-DASHA", source: "Dasha", title: `${df.level}: ${df.lord} Pressure (${df.score}%)`, detail: df.detail, remedy: `Maintain consistency during ${df.lord} cycle with calm evening Jaap.` });
+    }
+    if (!redProblems.length) {
+      redProblems.push({ id: "PROB-BAL", source: "Overall", title: "Minor Karmic Fluctuations Only", detail: "Chart is largely balanced; periodic transit caution advised.", remedy: "Continue daily 108 Naam Jaap & monthly Panchang alignment." });
+    }
+
+    const greenSupports = bhavaItems.filter((b) => b.score >= 62).slice(0, 5).map((b) => ({
+      title: `House ${b.house}: ${b.label} — Strong (${b.score}%)`,
+      detail: `${b.sign} (Sub-Lord ${b.subLord}) supports steady results.`
+    }));
+
+    const avg = (arr) => Math.round(arr.reduce((a, x) => a + x.score, 0) / Math.max(1, arr.length));
+    const sections = [
+      { name: "1. Natal / 12 Bhavas", pct: avg(bhavaItems) },
+      { name: "2. Mahadasha / Antardasha", pct: avg(dashaFindings) },
+      { name: "3. Varshaphal (Solar Return)", pct: avg(varshaphalFindings) },
+      { name: "4. Current Transits (Gochar)", pct: avg(transitFindings) }
+    ];
+    const balancePct = Math.round(sections.reduce((a, s) => a + s.pct, 0) / sections.length);
+    const remedies = [
+      `Daily 108 Natural-Hand Naam Jaap (18 points × 2 hands × 3 cycles) for ${mLord}–${aLord} balance.`,
+      `Offer water to the rising Sun in a copper vessel each morning to strengthen Lagna (${ascInfo.sign}).`,
+      `Lal Kitab Upay: Keep a clean saffron/yellow cloth or donate chana dal on Thursdays for Guru stability.`,
+      `Saturday evening: Light a mustard oil diya facing West to calm Saturn (${transitFindings[0].fromLagna}) pressure.`,
+      `Respect parents & keep your home's North-East clean, bright & clutter-free for Moon/Jupiter grace.`
+    ];
+
+    return {
+      reportType: "KUNDLI_ANDROID",
+      id: `RPT-KND-${Date.now()}-${Math.floor(rng() * 900 + 100)}`,
+      createdAtMillis: Date.now(),
+      fullName, dob, time, place, gender, birthDateAccuracy,
+      promoterMode: params.promoterMode || "SELF",
+      promoterId: params.promoterId || "SELF",
+      ascendant: `${ascInfo.sign} (${ascInfo.degInSign}° · Sub-Lord ${ascInfo.subLord})`,
+      moonSign: `${planets[1].sign} (${planets[1].nakshatra} P${planets[1].pada})`,
+      dashaSummary: `${mLord} MD → ${aLord} AD → ${sLord} SD`,
+      balancePct, redPct: 100 - balancePct,
+      redCount: redProblems.length, greenCount: greenSupports.length,
+      sections, planets, bhavaItems, dashaFindings,
+      varshaphalYear, munthaSign: `${SIGNS[munthaSignIdx]} (H${munthaHouse})`,
+      varshaphalFindings, transitFindings,
+      redProblems, greenSupports, remedies
+    };
+  }
+
+  // Exact Android 16-Direction & 32-Entry Vastu Audit Engine (WeakVastuAuditEngine.kt parity)
+  function buildAndroidVastuReport(formData, checkedItems) {
+    const cleanItems = (checkedItems || []).filter((it) => it && it.degree !== "" && it.degree !== null && !isNaN(Number(it.degree)));
+    const items = cleanItems.length ? cleanItems : [{ typeId: "MAIN_ENTRY", customLabel: "", degree: 90, instanceNumber: 1, stairsDirection: "CLOCKWISE" }];
+    const findings = [];
+    const zoneStats = {};
+    VASTU_16_ZONES.forEach((z) => { zoneStats[z.code] = { ...z, status: "Neutral", issues: [], balanced: [] }; });
+    const requiredProducts = new Set();
+
+    items.forEach((it, idx) => {
+      const def = VASTU_ITEM_TYPES.find((t) => t.id === it.typeId) || VASTU_ITEM_TYPES[VASTU_ITEM_TYPES.length - 1];
+      const deg = normalizeDeg(it.degree);
+      const zone = zoneForDegree(deg);
+      const gate = def.isEntryGate ? entryGateForDegree(deg) : null;
+      const baseLabel = def.id === "OTHER" && it.customLabel ? it.customLabel.trim() : def.titleEn;
+      const label = it.instanceNumber > 1 ? `${baseLabel} #${it.instanceNumber}` : baseLabel;
+
+      let isProblem = false;
+      let statusTag = "Balanced (Green)";
+      let vedic = "";
+      let maha = "";
+      let fengShui = "";
+      let favDirs = [];
+
+      if (def.isEntryGate && gate) {
+        isProblem = !gate.auspicious;
+        statusTag = gate.auspicious ? `Auspicious Entry (${gate.code})` : `Entry Defect (${gate.code})`;
+        vedic = `${label} at ${deg.toFixed(1)}° falls in ${zone.name} (${gate.code} · Deity: ${gate.deity}). ${gate.effect}`;
+        if (isProblem) {
+          maha = `Seal ${gate.code} energy with matching elemental metal strip / color tape across threshold — zero demolition needed.`;
+          fengShui = "Keep entrance bright, clutter-free, and add Brass Gate Swastik pair on outer frame.";
+          requiredProducts.add(`Brass Gate Swastik Pair (${gate.code})`);
+          requiredProducts.add(`Elemental Threshold Strip for ${zone.element} (${zone.code})`);
+          favDirs = ["N3–N4 (337.5°–0°) Money", "E3–E4 (78°–101°) Social & Growth", "S3–S4 (168°–191°) Fame", "W3–W4 (258°–281°) Gains"];
+        } else {
+          maha = `Excellent entrance (${gate.code})! Keep clean, warmly lit, and welcome morning airflow.`;
+          fengShui = "Auspicious qi flow enters naturally through this door.";
+        }
+      } else if (def.id === "CORNER_CUT") {
+        isProblem = true;
+        statusTag = `Corner Cut Defect (${zone.code})`;
+        vedic = `Corner cut in ${zone.name} (${deg.toFixed(1)}°) weakens ${zone.focus}.`;
+        maha = `Virtual expansion remedy using 3×3 Copper/Brass Pyramid & ${zone.element} element color strip.`;
+        fengShui = `Place a clear mirror or bright uplight gently expanding the ${zone.code} boundary.`;
+        requiredProducts.add(`Copper Vastu Pyramid (3×3) for ${zone.code} Cut`);
+        requiredProducts.add(`${zone.element} Balancing Tape (${zone.code})`);
+      } else if (def.id === "CORNER_EXTENDED") {
+        isProblem = def.avoidZones.includes(zone.code);
+        statusTag = isProblem ? `Unfavorable Extension (${zone.code})` : `Beneficial Extension (${zone.code})`;
+        vedic = `${label} in ${zone.name} (${deg.toFixed(1)}°) ${isProblem ? "over-amplifies draining energy" : "enhances positive clarity & growth"}.`;
+        maha = isProblem ? `Cut off excess ${zone.code} projection virtually with appropriate metal strip.` : `Keep this extended ${zone.code} corner clean, light & airy.`;
+        fengShui = isProblem ? "Use subtle earth/metal grounding at the projection line." : "Ideal for plants, quiet seating or light.";
+        if (isProblem) requiredProducts.add(`Virtual Cut Metal Strip (${zone.code} Extension)`);
+      } else if (def.id === "STAIRS") {
+        const anti = it.stairsDirection === "ANTICLOCKWISE";
+        const zoneBad = def.avoidZones.includes(zone.code);
+        isProblem = anti || zoneBad;
+        statusTag = isProblem ? `Stairs Defect (${anti ? "Anticlockwise" : zone.code})` : `Balanced Stairs (${zone.code})`;
+        vedic = `Stairs in ${zone.name} (${deg.toFixed(1)}°) ascending ${it.stairsDirection || "CLOCKWISE"}. ${anti ? "Anticlockwise stairs disturb energy rise & stability." : (zoneBad ? `Stairs weigh down ${zone.code}.` : "Weight & turn direction support stability.")}`;
+        maha = isProblem ? `Place Copper/Brass Helix & color tape on bottom step to harmonize ${zone.code}.` : "Keep under-stair space clean (avoid toilet/mandir underneath).";
+        fengShui = isProblem ? "Use warm lighting along stairwell walls to lift downward chi." : "Smooth ascending flow maintained.";
+        if (isProblem) requiredProducts.add("Copper Helix Strip (Stairs Correction)");
+        favDirs = ["SW (214°–236°) Earth Stability", "S (169°–191°)", "W (259°–281°)"];
+      } else {
+        const avoid = def.avoidZones.includes(zone.code);
+        const ideal = def.idealZones.includes(zone.code);
+        isProblem = avoid;
+        statusTag = avoid ? `Defect (${zone.code} Avoid Zone)` : (ideal ? `Ideal (${zone.code})` : `Neutral (${zone.code})`);
+        vedic = `${label} at ${deg.toFixed(1)}° lies in ${zone.name} (${zone.element} · ${zone.deity}). ${avoid ? `Conflicts with ${zone.focus}.` : (ideal ? `Supports ${zone.focus}.` : "Manageable placement; keep tidy.")}`;
+        if (def.id === "TOILET" && isProblem) {
+          maha = `Cut off toilet energy drain in ${zone.code} using elemental metal strip around WC seat & sea-salt bowl (change weekly).`;
+          fengShui = "Keep toilet lid closed, exhaust on, and bathroom door shut at all times.";
+          requiredProducts.add(`WC Metal/Tape Seal Strip (${zone.code})`);
+          requiredProducts.add("Himalayan Rock Salt Cleansing Bowl");
+        } else if (isProblem) {
+          maha = `Balance ${zone.code} (${zone.element}) with non-demolition elemental tape or small pyramid remedy.`;
+          fengShui = `Declutter ${zone.code}; shift item toward ${def.idealZones.slice(0, 3).join(" / ")} when feasible.`;
+          requiredProducts.add(`${zone.element} Elemental Tape (${zone.code})`);
+        } else {
+          maha = `Maintain cleanliness & good lighting in ${zone.code}.`;
+          fengShui = `Balanced ${zone.element} element supports smooth home energy.`;
+        }
+        if (isProblem && def.idealZones.length) {
+          favDirs = def.idealZones.slice(0, 4).map((zCode) => {
+            const z = VASTU_16_ZONES.find((x) => x.code === zCode);
+            return z ? `${z.code} (${z.deg}°) — ${z.focus}` : zCode;
+          });
+        }
+      }
+
+      findings.push({
+        id: `VAF-${idx + 1}`, itemLabel: label, typeId: def.id, titleHi: def.titleHi,
+        degree: Number(deg.toFixed(1)), zoneCode: zone.code, zoneName: zone.name,
+        element: zone.element, deity: zone.deity, focus: zone.focus,
+        gateCode: gate ? gate.code : "", gateDeity: gate ? gate.deity : "", gateAuspicious: gate ? gate.auspicious : null,
+        stairsDirection: it.stairsDirection || "", isProblem, statusTag,
+        vedic, maha, fengShui, favDirs
+      });
+
+      if (zoneStats[zone.code]) {
+        if (isProblem) { zoneStats[zone.code].status = "Defect"; zoneStats[zone.code].issues.push(label); }
+        else { if (zoneStats[zone.code].status !== "Defect") zoneStats[zone.code].status = "Balanced"; zoneStats[zone.code].balanced.push(label); }
+      }
+    });
+
+    const redCount = findings.filter((f) => f.isProblem).length;
+    const greenCount = findings.filter((f) => !f.isProblem).length;
+    const harmonyPct = Math.round((greenCount / Math.max(1, findings.length)) * 100);
+    const mainEntry = findings.find((f) => f.typeId === "MAIN_ENTRY") || findings[0];
+
+    return {
+      reportType: "VASTU_ANDROID",
+      id: `RPT-VST-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
+      createdAtMillis: Date.now(),
+      fullName: (formData.name || "Client").trim(),
+      houseNo: (formData.houseNo || "").trim(),
+      floor: (formData.floor || "Ground Floor").trim(),
+      roadColony: (formData.roadColony || "").trim(),
+      city: (formData.city || "India").trim(),
+      state: (formData.state || "").trim(),
+      country: (formData.country || "India").trim(),
+      contactNumber: (formData.contactNumber || "").trim(),
+      promoterMode: formData.promoterMode || "SELF",
+      promoterId: formData.promoterId || "SELF",
+      entryCode: mainEntry?.gateCode || "—",
+      entryDir: mainEntry?.zoneName || "—",
+      entryDegree: mainEntry?.degree ?? 0,
+      harmonyPct, redCount, greenCount,
+      findings,
+      zones16: Object.values(zoneStats),
+      gates32: VASTU_32_GATES.map((g) => ({
+        ...g,
+        isSelected: findings.some((f) => f.gateCode === g.code)
+      })),
+      requiredProducts: [...requiredProducts].length ? [...requiredProducts] : ["Pure Brass Shree Yantra / Pyramid (NE)", "Bhimseni Camphor Jar (Daily Space Cleansing)"]
+    };
+  }
+
   global.AstrolabeData = {
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
-    SOLUTION_PACKAGES, VASTU_16_ZONES, DEFAULT_VASTU_CATALOGUE,
-    PALM_DOT_NAMES, PALM_DOT_COORDS, TAROT_DECK, DAILY_SUVICHAR, PANCHANG_CITIES,
+    SOLUTION_PACKAGES, VASTU_16_ZONES, VASTU_32_GATES, VASTU_ITEM_TYPES, VASTU_FLOOR_PRESETS,
+    DEFAULT_VASTU_CATALOGUE, PALM_DOT_NAMES, PALM_DOT_COORDS,
+    JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS,
+    TAROT_DECK, DAILY_SUVICHAR, PANCHANG_CITIES,
     groupIdFromEmail, promoterIdForGroup, isSchemeEligiblePkg,
     commissionPercentForSequence, rankForCounts, generateGiftCouponCode, buildReferenceLink,
     computeDiscountConfigActive, discountPrice, evaluateDiscountClock,
     evaluateFamily5x3m, computeAllGroupSummaries, computeClientDurationStatus, nextRankGoal,
+    normalizeDeg, zoneForDegree, entryGateForDegree,
     getPanchangFor, getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
+    buildAndroidKundliReport, buildAndroidVastuReport,
     seed100FreshEntries, loadAppState, saveAppState, clearSeededEntriesOnly, formatCountdown
   };
 })(typeof window !== "undefined" ? window : globalThis);
