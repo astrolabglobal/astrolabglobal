@@ -7,6 +7,7 @@
   <meta name="description" content="Astrolab△E (Triangle of Life) by Dr. Bhuvnesh Gupta — Gold Medalist in Astro &amp; Vastu Sciences (15+ Years). Explore Kundli 108-step remedies, 16-Zone/32-Entry MahaVastu, Natural-Hand 108 Naam Jaap, live Numerology/Lo Shu Grid, Tarot, Panchang, Suvichar, and Sample Reports." />
   <meta name="theme-color" content="#26160E" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <script src="web-app-data.js"></script>
   <script src="presentation-video.js"></script>
   <style>
     :root {
@@ -1055,6 +1056,57 @@
       #pdfModal .modal-sheet { max-height: none; border: none; box-shadow: none; }
       .no-print { display: none !important; }
     }
+    /* I Want Solution & Confirm Payment Modals */
+    .sol-toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sol-toggle-btn {
+      min-height: 46px; border-radius: 12px; border: 1.8px solid var(--border-strong);
+      background: #fff; color: var(--espresso); font-weight: 900; font-size: 0.9rem; cursor: pointer;
+    }
+    .sol-toggle-btn.active { background: var(--espresso); color: var(--gold-bright); border-color: var(--gold); }
+    .sol-source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .sol-src-btn {
+      min-height: 46px; border-radius: 11px; border: 1.6px solid var(--border-strong);
+      background: var(--paper); color: var(--espresso); font-weight: 800; font-size: 0.82rem; padding: 6px 10px; cursor: pointer;
+    }
+    .sol-src-btn.active { background: #fff6d6; border-color: var(--gold); color: #7a4e00; box-shadow: 0 0 0 2px rgba(217,119,6,0.22); }
+    .sol-verify-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+    .sol-verify-row input { flex: 1; min-width: 150px; }
+    .sol-status-ok { background: #e3f7ec; border: 1.5px solid #1b8a4e; color: #0b5d32; border-radius: 11px; padding: 9px 12px; font-size: 0.82rem; font-weight: 800; }
+    .sol-status-err { background: #ffebee; border: 1.5px solid #c62828; color: #8e0000; border-radius: 11px; padding: 9px 12px; font-size: 0.82rem; font-weight: 800; }
+    .sol-total-bar {
+      background: var(--espresso-deep); color: #fff8ee; border: 2px solid var(--gold);
+      border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .sol-stepper { display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 1.4px solid var(--border-strong); border-radius: 11px; padding: 4px; }
+    .sol-stepper button { width: 40px; height: 40px; border-radius: 8px; border: none; background: var(--espresso); color: var(--gold-bright); font-weight: 900; font-size: 1.1rem; cursor: pointer; }
+    .sol-stepper input { width: 48px; text-align: center; border: none; background: transparent; font-weight: 900; font-size: 1rem; color: var(--espresso); }
+    .sol-disclaimer-card { border-radius: 13px; padding: 12px; border: 1.4px solid var(--border-strong); background: #faf7f3; font-size: 0.8rem; line-height: 1.48; display: flex; flex-direction: column; gap: 6px; }
+    .sol-disclaimer-card.warn { background: #fff5f5; border-color: #ef9a9a; }
+    .sol-disclaimer-card.note { background: #fff8e1; border-color: #d97706; }
+    .sol-disclaimer-card.norefund { background: #ffebee; border-color: #c62828; }
+    .sol-tick-box {
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+      background: #e3f7ec; border: 2px solid #1b8a4e; border-radius: 12px; padding: 11px 12px;
+      font-weight: 900; color: #0b5d32; font-size: 0.86rem; min-height: 48px;
+    }
+    .sol-tick-box input[type="checkbox"] { width: 22px; height: 22px; accent-color: #1b8a4e; flex-shrink: 0; }
+    .sol-shot-preview { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1.6px solid var(--border-strong); object-fit: contain; background: #111; }
+    .hdr-sol-btn {
+      min-height: 40px; padding: 6px 11px; border-radius: 10px; border: 1.5px solid #fff8ee;
+      background: #ffd54f; color: #26160e; font-weight: 900; font-size: 0.76rem; cursor: pointer; white-space: nowrap;
+    }
+    .hdr-pay-btn {
+      min-height: 40px; padding: 6px 11px; border-radius: 10px; border: 1.5px solid #69f0ae;
+      background: #1b8a4e; color: #fff; font-weight: 900; font-size: 0.76rem; cursor: pointer; white-space: nowrap;
+    }
+    .public-action-strip {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #26160e 0%, #5c3522 100%);
+      border: 2px solid var(--gold); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .public-action-strip .pas-title { color: #fff8ee; font-weight: 900; font-size: 0.9rem; margin-right: auto; }
+    .public-action-strip .pas-title small { display: block; color: var(--gold-bright); font-size: 0.74rem; font-weight: 700; }
   </style>
 </head>
 <body class="lang-both">
@@ -1074,6 +1126,12 @@
           <button type="button" class="lang-btn" data-lang-btn="en" onclick="setSiteLang('en')">EN</button>
           <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setSiteLang('hi')">हिं</button>
         </div>
+        <button type="button" class="hdr-sol-btn" onclick="openSolutionModal()" id="hdrIWantSolutionBtn">
+          ✨ I Want Solution
+        </button>
+        <button type="button" class="hdr-pay-btn" onclick="openConfirmPayModal('')" id="hdrConfirmPayBtn">
+          ✅ Confirm Payment
+        </button>
         <a class="hdr-wa-btn" href="admin.html" style="background:#5c3522;border-color:#ffd54f;" title="Owner Admin Portal &amp; Master DB">
           🔐 <span>Owner</span>
         </a>
@@ -1134,9 +1192,10 @@
           <h1 class="hero-title en-only">Your Life Journey Success</h1>
           <p class="hero-sub hi-only">आपकी जीवन यात्रा की सफलता का त्रिकोण</p>
           <div class="btn-row" style="margin-top:6px;">
-            <button type="button" class="btn btn-gold" onclick="openPdfModal('kundli')">Your Kundli = Your Driver</button>
-            <button type="button" class="btn btn-green" onclick="openPdfModal('vastu')">Vehicle = Vastu</button>
-            <button type="button" class="btn btn-outline-white" onclick="openPdfModal('palmistry')">Palmistry = Your Current Status</button>
+            <button type="button" class="btn btn-gold" onclick="openSolutionModal()">✨ I Want Solution</button>
+            <button type="button" class="btn btn-green" onclick="openConfirmPayModal('')">✅ Confirm Payment</button>
+            <button type="button" class="btn btn-outline-white" onclick="openPdfModal('kundli')">Your Kundli = Your Driver</button>
+            <button type="button" class="btn btn-outline-white" onclick="openPdfModal('vastu')">Vehicle = Vastu</button>
             <button type="button" class="btn btn-outline-white" onclick="switchTab('video-jaap');startTutAuto();">How We Work</button>
           </div>
         </div>
@@ -1718,6 +1777,11 @@
           <button type="button" class="pkg-mode-btn active" id="modeSingleBtn" onclick="setPkgMode('single')">👤 Individual (1 Chart)</button>
           <button type="button" class="pkg-mode-btn" id="modeFamilyBtn" onclick="setPkgMode('family')">👨‍👩‍👧‍👦 Family 5-Pack (50% OFF!)</button>
         </div>
+        <div class="public-action-strip" style="margin-top:10px;margin-bottom:0;">
+          <div class="pas-title">Ready to start or already paid?<small>नया टिकट बनाएँ या भुगतान की पुष्टि करें</small></div>
+          <button type="button" class="btn btn-gold" onclick="openSolutionModal()">✨ I Want Solution</button>
+          <button type="button" class="btn btn-green" onclick="openConfirmPayModal('')">✅ Confirm Payment</button>
+        </div>
       </div>
 
       <div class="pkg-grid" id="packagesCardGrid"></div>
@@ -2133,6 +2197,176 @@
           <a id="bkUpiLink" class="btn btn-espresso" href="#">Pay via UPI App</a>
         </div>
         <p style="font-size:0.74rem;color:var(--muted);text-align:center;">Personalized human astrology &amp; Vastu consultation service · व्यक्तिगत ज्योतिष एवं वास्तु परामर्श सेवा</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- I Want Solution Modal (New / Repeat -> Source -> Verify Phone w/ Password -> Packages -> Disclaimer -> Ticket) -->
+  <div class="modal-backdrop" id="solutionModal" onclick="if(event.target===this)closeModal('solutionModal')">
+    <div class="modal-sheet">
+      <div class="pdf-bar" style="background:var(--espresso-deep);border-bottom:2px solid var(--gold);">
+        <strong>✨ I Want Solution · समाधान फॉर्म</strong>
+        <button type="button" class="close-x" onclick="closeModal('solutionModal')" aria-label="Close solution form">×</button>
+      </div>
+      <div class="modal-body" id="solutionFormBody">
+        <div class="sol-toggle-row" role="group" aria-label="Client type">
+          <button type="button" class="sol-toggle-btn active" id="solTypeNewBtn" onclick="setSolClientType('NEW')">🆕 New Client (नया)</button>
+          <button type="button" class="sol-toggle-btn" id="solTypeRepeatBtn" onclick="setSolClientType('REPEAT')">🔁 Repeat Client (पुराना)</button>
+        </div>
+
+        <div id="solRepeatLookupHint" style="display:none;background:#fff6d6;border:1.5px solid var(--gold);border-radius:11px;padding:10px;font-size:0.8rem;color:#5c3522;font-weight:700;">
+          Repeat Client: Enter your registered WhatsApp phone &amp; password below and tap <strong>Verify Phone</strong> to load your previous record.
+        </div>
+
+        <!-- 1. How you came to know us (shown for New) -->
+        <div id="solSourceSection" style="display:flex;flex-direction:column;gap:8px;">
+          <label style="font-size:0.82rem;font-weight:900;color:var(--espresso);">1. How did you come to know us? / आप हमारे बारे में कैसे जाने? *</label>
+          <div class="sol-source-grid">
+            <button type="button" class="sol-src-btn active" data-src="ADV_ONLINE" onclick="setSolSource('ADV_ONLINE')">📢 Adv - Online</button>
+            <button type="button" class="sol-src-btn" data-src="PODCAST" onclick="setSolSource('PODCAST')">🎙 Podcast</button>
+            <button type="button" class="sol-src-btn" data-src="PERSON" onclick="setSolSource('PERSON')">👤 Person (Name)</button>
+          </div>
+          <div id="solPersonNameWrap" class="field" style="display:none;">
+            <label for="solPersonName">Person Name / रेफ़र करने वाले व्यक्ति का नाम *</label>
+            <input id="solPersonName" type="text" placeholder="Enter person's full name" />
+          </div>
+        </div>
+
+        <!-- 2. Name & WhatsApp Phone + Verify with Password -->
+        <div class="field-grid">
+          <div class="field">
+            <label for="solName">2. Full Name / पूरा नाम *</label>
+            <input id="solName" type="text" placeholder="Enter your full name" />
+          </div>
+          <div class="field">
+            <label for="solPhone">WhatsApp Phone (10 digits) *</label>
+            <input id="solPhone" type="tel" maxlength="13" placeholder="e.g. 9876543210" oninput="onSolPhoneEdited()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="solPassword">Verify WhatsApp Phone with Password (min 4 chars) *</label>
+          <div class="sol-verify-row">
+            <input id="solPassword" type="password" placeholder="Create or enter password to verify phone" oninput="onSolPhoneEdited()" />
+            <button type="button" class="btn btn-espresso" id="solVerifyPhoneBtn" onclick="verifySolPhone()" style="min-height:46px;">🔐 Verify Phone</button>
+          </div>
+        </div>
+        <div id="solPhoneVerifyStatus"></div>
+        <div id="solPriorRecordsBox" style="display:none;"></div>
+
+        <!-- 3. Package Selection: Individual vs Family + Kundli & Vastu counts -->
+        <div style="display:flex;flex-direction:column;gap:8px;border-top:1.5px dashed var(--border-strong);padding-top:10px;">
+          <label style="font-size:0.82rem;font-weight:900;color:var(--espresso);">3. Select Package / पैकेज चुनें *</label>
+          <div class="sol-toggle-row">
+            <button type="button" class="sol-toggle-btn active" id="solPkgIndividualBtn" onclick="setSolPkgMode('INDIVIDUAL')">👤 Individual</button>
+            <button type="button" class="sol-toggle-btn" id="solPkgFamilyBtn" onclick="setSolPkgMode('FAMILY')">👨‍👩‍👧‍👦 Family Package (50% OFF)</button>
+          </div>
+          <div class="field">
+            <label for="solPkgTier">Package Duration / अवधि</label>
+            <select id="solPkgTier" onchange="updateSolTotal()"></select>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>No. of Kundli Packages / कुंडली</label>
+              <div class="sol-stepper">
+                <button type="button" onclick="stepSolCount('kundli',-1)" aria-label="Decrease Kundli count">−</button>
+                <input id="solKundliCount" type="number" min="0" max="50" value="1" oninput="updateSolTotal()" />
+                <button type="button" onclick="stepSolCount('kundli',1)" aria-label="Increase Kundli count">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>No. of Vastu Packages / वास्तु</label>
+              <div class="sol-stepper">
+                <button type="button" onclick="stepSolCount('vastu',-1)" aria-label="Decrease Vastu count">−</button>
+                <input id="solVastuCount" type="number" min="0" max="50" value="0" oninput="updateSolTotal()" />
+                <button type="button" onclick="stepSolCount('vastu',1)" aria-label="Increase Vastu count">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="sol-total-bar">
+            <div>
+              <div style="font-size:0.74rem;color:#ffe7c2;font-weight:700;" id="solTotalBreakup">1 package × Rs 200</div>
+              <div style="font-size:0.72rem;color:#d6c3b0;">GPay: 9855892912 · 888healthcaresystems@okicici</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.7rem;color:var(--gold-bright);font-weight:800;">TOTAL AMOUNT</div>
+              <div style="font-size:1.4rem;font-weight:900;color:#69f0ae;" id="solTotalAmt">₹200</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="solFormError" style="display:none;"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" style="flex:1;min-height:48px;" onclick="handleSolSaveClick()" id="solSaveBtn">💾 Save &amp; Read Disclaimer →</button>
+          <button type="button" class="btn btn-white" style="min-height:48px;" onclick="closeModal('solutionModal')">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Ticket Created Result View -->
+      <div class="modal-body" id="solutionTicketResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Exact Android Bilingual Disclaimer Popup with Mandatory Tick -->
+  <div class="modal-backdrop" id="disclaimerModal" style="z-index:240;" onclick="if(event.target===this)closeModal('disclaimerModal')">
+    <div class="modal-sheet">
+      <div class="pdf-bar" style="background:var(--gold);color:#26160e;">
+        <div>
+          <strong style="display:block;">Important Disclaimer · महत्वपूर्ण अस्वीकरण</strong>
+          <small style="font-weight:700;" id="discPkgSummary"></small>
+        </div>
+        <button type="button" class="close-x" style="color:#26160e;border-color:#26160e;" onclick="closeModal('disclaimerModal')" aria-label="Close disclaimer">×</button>
+      </div>
+      <div class="modal-body" id="disclaimerContentBody"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Payment Modal (Ticket Lookup -> Info/Phone/Amount -> UTR/Amount OR Screenshot Upload -> Waiting List Paid Client) -->
+  <div class="modal-backdrop" id="confirmPayModal" onclick="if(event.target===this)closeModal('confirmPayModal')">
+    <div class="modal-sheet">
+      <div class="pdf-bar" style="background:var(--green);">
+        <strong>✅ Confirm Payment · भुगतान की पुष्टि</strong>
+        <button type="button" class="close-x" onclick="closeModal('confirmPayModal')" aria-label="Close confirm payment">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#fff6d6;border:1.5px solid var(--gold);border-radius:12px;padding:10px;font-size:0.8rem;color:#5c3522;font-weight:700;">
+          Enter the <strong>Ticket Number</strong> sent on WhatsApp to load your details, mobile number &amp; total amount. Then enter <strong>UPI Ref No. &amp; Amount</strong> OR upload your <strong>Payment Screenshot</strong>.
+        </div>
+
+        <div class="sol-verify-row">
+          <input id="cpTicketInput" type="text" placeholder="Enter Ticket No. e.g. SOL-101-4821" style="text-transform:uppercase;min-height:46px;padding:10px 12px;border-radius:11px;border:1.6px solid var(--border-strong);font-weight:800;" />
+          <button type="button" class="btn btn-espresso" style="min-height:46px;" onclick="lookupConfirmPayTicket()" id="cpFindBtn">🔍 Find Ticket</button>
+        </div>
+
+        <div id="cpLookupStatus"></div>
+        <div id="cpTicketDetailsBox" style="display:none;"></div>
+
+        <!-- Payment proof section (shown after clicking Proceed) -->
+        <div id="cpProofSection" style="display:none;flex-direction:column;gap:10px;border-top:1.5px dashed var(--border-strong);padding-top:12px;">
+          <div class="field-grid">
+            <div class="field">
+              <label for="cpUpiRef">UPI Reference No. (UTR)</label>
+              <input id="cpUpiRef" type="text" placeholder="e.g. 432198765432" style="text-transform:uppercase;" />
+            </div>
+            <div class="field">
+              <label for="cpAmount">Amount Paid (Rs)</label>
+              <input id="cpAmount" type="number" min="1" placeholder="Total amount" />
+            </div>
+          </div>
+          <div style="text-align:center;font-size:0.78rem;font-weight:900;color:var(--muted);">— AND / OR UPLOAD PAYMENT SCREENSHOT IMAGE —</div>
+          <div class="field">
+            <label for="cpScreenshotFile">Payment Screenshot Image (JPG/PNG)</label>
+            <input id="cpScreenshotFile" type="file" accept="image/*" onchange="handleCpScreenshot(this)" />
+          </div>
+          <div id="cpScreenshotPreviewWrap" style="display:none;flex-direction:column;gap:6px;align-items:center;">
+            <img id="cpScreenshotPreview" class="sol-shot-preview" alt="Uploaded payment screenshot preview" />
+            <button type="button" class="btn btn-white" style="min-height:38px;padding:4px 12px;font-size:0.76rem;" onclick="clearCpScreenshot()">✕ Remove Screenshot</button>
+          </div>
+          <div id="cpSubmitError" style="display:none;"></div>
+          <button type="button" class="btn btn-green" style="min-height:50px;" onclick="submitConfirmPayment()" id="cpSubmitBtn">✅ Submit Payment &amp; Move to Waiting List (Paid Client)</button>
+        </div>
+
+        <div id="cpDoneBox" style="display:none;"></div>
       </div>
     </div>
   </div>
@@ -3196,6 +3430,483 @@
       const h = (location.hash || "").replace("#", "");
       if (VALID_TABS.includes(h)) switchTab(h);
     })();
+  </script>
+
+  <script>
+    /* ================================================================
+       PUBLIC "I WANT SOLUTION", ANDROID DISCLAIMER & "CONFIRM PAYMENT"
+       Shared localStorage key astrolabe_web_state_v2 <-> admin.html Master DB
+       ================================================================ */
+    const SOL_D = window.AstrolabeData;
+    const solEsc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    const solState = {
+      clientType: "NEW",
+      sourceType: "ADV_ONLINE",
+      pkgMode: "INDIVIDUAL",
+      phoneVerified: false,
+      verifiedPhone: "",
+      pendingPayload: null,
+      lastTicket: null,
+      cpTicket: null,
+      cpScreenshotDataUrl: "",
+      cpScreenshotName: ""
+    };
+
+    function initSolPkgSelect() {
+      const sel = document.getElementById("solPkgTier");
+      if (!sel || !SOL_D) return;
+      sel.innerHTML = SOL_D.SOLUTION_PACKAGES.map((p) =>
+        `<option value="${solEsc(p.id)}">${solEsc(p.title)} — ${solEsc(p.priceLabel)} (${p.durationDays} days)</option>`
+      ).join("");
+    }
+
+    function openSolutionModal(prefillPkgId) {
+      initSolPkgSelect();
+      document.getElementById("solutionFormBody").style.display = "flex";
+      document.getElementById("solutionTicketResult").style.display = "none";
+      document.getElementById("solFormError").style.display = "none";
+      if (prefillPkgId) document.getElementById("solPkgTier").value = prefillPkgId;
+      updateSolTotal();
+      document.getElementById("solutionModal").classList.add("open");
+    }
+
+    function setSolClientType(type) {
+      solState.clientType = type === "REPEAT" ? "REPEAT" : "NEW";
+      document.getElementById("solTypeNewBtn").classList.toggle("active", solState.clientType === "NEW");
+      document.getElementById("solTypeRepeatBtn").classList.toggle("active", solState.clientType === "REPEAT");
+      document.getElementById("solSourceSection").style.display = solState.clientType === "NEW" ? "flex" : "none";
+      document.getElementById("solRepeatLookupHint").style.display = solState.clientType === "REPEAT" ? "block" : "none";
+      onSolPhoneEdited();
+    }
+
+    function setSolSource(srcId) {
+      solState.sourceType = srcId;
+      document.querySelectorAll(".sol-src-btn").forEach((b) => b.classList.toggle("active", b.dataset.src === srcId));
+      document.getElementById("solPersonNameWrap").style.display = srcId === "PERSON" ? "flex" : "none";
+    }
+
+    function setSolPkgMode(mode) {
+      solState.pkgMode = mode === "FAMILY" ? "FAMILY" : "INDIVIDUAL";
+      document.getElementById("solPkgIndividualBtn").classList.toggle("active", solState.pkgMode === "INDIVIDUAL");
+      document.getElementById("solPkgFamilyBtn").classList.toggle("active", solState.pkgMode === "FAMILY");
+      if (solState.pkgMode === "FAMILY") {
+        const k = Number(document.getElementById("solKundliCount").value) || 0;
+        const v = Number(document.getElementById("solVastuCount").value) || 0;
+        if (k + v <= 1) {
+          document.getElementById("solKundliCount").value = "4";
+          document.getElementById("solVastuCount").value = "1";
+        }
+      }
+      updateSolTotal();
+    }
+
+    function stepSolCount(which, delta) {
+      const id = which === "vastu" ? "solVastuCount" : "solKundliCount";
+      const el = document.getElementById(id);
+      const next = Math.max(0, Math.min(50, (Number(el.value) || 0) + delta));
+      el.value = String(next);
+      updateSolTotal();
+    }
+
+    function updateSolTotal() {
+      if (!SOL_D) return;
+      const pkgId = document.getElementById("solPkgTier")?.value || "starter";
+      const k = Number(document.getElementById("solKundliCount")?.value) || 0;
+      const v = Number(document.getElementById("solVastuCount")?.value) || 0;
+      const calc = SOL_D.calculatePublicPackageTotal(pkgId, solState.pkgMode, k, v);
+      document.getElementById("solTotalAmt").textContent = "₹" + calc.totalAmount.toLocaleString("en-IN");
+      document.getElementById("solTotalBreakup").textContent = calc.isFamily
+        ? `${calc.totalPackages} pkg (${calc.kundliCount} Kundli + ${calc.vastuCount} Vastu) × ₹${calc.unitPrice} (50% Family OFF from ₹${calc.originalUnitPrice})`
+        : `${calc.totalPackages} pkg (${calc.kundliCount} Kundli + ${calc.vastuCount} Vastu) × ₹${calc.unitPrice}`;
+    }
+
+    function onSolPhoneEdited() {
+      const currentPhone = SOL_D ? SOL_D.normalizePhone10(document.getElementById("solPhone").value) : "";
+      if (solState.phoneVerified && currentPhone !== solState.verifiedPhone) {
+        solState.phoneVerified = false;
+        solState.verifiedPhone = "";
+        document.getElementById("solPhoneVerifyStatus").innerHTML = "";
+        document.getElementById("solPriorRecordsBox").style.display = "none";
+      }
+    }
+
+    function verifySolPhone() {
+      if (!SOL_D) return;
+      const phoneRaw = document.getElementById("solPhone").value;
+      const pass = document.getElementById("solPassword").value;
+      const name = document.getElementById("solName").value.trim();
+      const res = SOL_D.verifyOrRegisterPhoneAccount(phoneRaw, pass, solState.clientType, name);
+      const stBox = document.getElementById("solPhoneVerifyStatus");
+      const priorBox = document.getElementById("solPriorRecordsBox");
+
+      if (!res.ok) {
+        solState.phoneVerified = false;
+        solState.verifiedPhone = "";
+        stBox.innerHTML = `<div class="sol-status-err">⚠ ${solEsc(res.error)}</div>`;
+        priorBox.style.display = "none";
+        return;
+      }
+
+      solState.phoneVerified = true;
+      solState.verifiedPhone = res.phone;
+      if (res.name && !name) document.getElementById("solName").value = res.name;
+      stBox.innerHTML = `<div class="sol-status-ok">✓ ${solEsc(res.message)} (WhatsApp: ${solEsc(res.phone)})</div>`;
+
+      if (res.priorEntries && res.priorEntries.length > 0) {
+        priorBox.style.display = "block";
+        priorBox.innerHTML = `<div style="background:#f6f2ec;border:1.4px solid var(--border-strong);border-radius:11px;padding:10px;font-size:0.78rem;">
+          <strong>Previous Records Found (${res.priorEntries.length}):</strong>
+          <ul style="margin:4px 0 0 18px;">${res.priorEntries.slice(0, 4).map((e) =>
+            `<li>${solEsc(e.ticketNumber || e.id)} — ${solEsc(e.packageBaseTitle || e.packageTitle)} (${solEsc(e.priceLabel)}) · <strong>${solEsc(e.leadStage || e.status || "RECORDED")}</strong></li>`
+          ).join("")}</ul>
+        </div>`;
+      } else {
+        priorBox.style.display = "none";
+      }
+      showToast("Phone verified!");
+    }
+
+    function handleSolSaveClick() {
+      const errBox = document.getElementById("solFormError");
+      const showErr = (m) => { errBox.style.display = "block"; errBox.innerHTML = `<div class="sol-status-err">⚠ ${solEsc(m)}</div>`; };
+      errBox.style.display = "none";
+
+      if (!SOL_D) return showErr("Data module failed to load. Please refresh.");
+      const name = document.getElementById("solName").value.trim();
+      const phone = SOL_D.normalizePhone10(document.getElementById("solPhone").value);
+      const sourcePersonName = document.getElementById("solPersonName").value.trim();
+      const pkgId = document.getElementById("solPkgTier").value;
+      const k = Number(document.getElementById("solKundliCount").value) || 0;
+      const v = Number(document.getElementById("solVastuCount").value) || 0;
+
+      if (solState.clientType === "NEW" && solState.sourceType === "PERSON" && !sourcePersonName) {
+        return showErr("Please enter the Person Name who referred you.");
+      }
+      if (!name) return showErr("Please enter your full name.");
+      if (phone.length !== 10) return showErr("Please enter a valid 10-digit WhatsApp mobile number.");
+      if (!solState.phoneVerified || solState.verifiedPhone !== phone) {
+        return showErr("Please tap 'Verify Phone' with your password before saving.");
+      }
+      const calc = SOL_D.calculatePublicPackageTotal(pkgId, solState.pkgMode, k, v);
+      if (calc.totalPackages < 1) return showErr("Please select at least 1 package (Kundli or Vastu).");
+
+      solState.pendingPayload = {
+        clientType: solState.clientType,
+        sourceType: solState.sourceType,
+        sourcePersonName,
+        name,
+        phone,
+        phoneVerified: true,
+        pkgId,
+        packageMode: solState.pkgMode,
+        kundliCount: calc.kundliCount,
+        vastuCount: calc.vastuCount
+      };
+      openAndroidDisclaimerPopup(calc);
+    }
+
+    function openAndroidDisclaimerPopup(calc) {
+      document.getElementById("discPkgSummary").textContent = `${calc.pkg.title} · ${calc.isFamily ? "Family (50% OFF)" : "Individual"} · ${calc.kundliCount}K + ${calc.vastuCount}V · Total Rs ${calc.totalAmount}`;
+      const body = document.getElementById("disclaimerContentBody");
+      const factorsHtml = SOL_D.ANDROID_DISCLAIMER_FACTORS.map((f) => `
+        <div class="sol-disclaimer-card warn">
+          <strong style="color:#b71c1c;">⚠ ${solEsc(f.titleEn)} / ${solEsc(f.titleHi)}</strong>
+          <div>${solEsc(f.bodyEn)}</div>
+          <div style="color:#3e2723;">${solEsc(f.bodyHi)}</div>
+        </div>`).join("");
+
+      body.innerHTML = `
+        <div class="sol-disclaimer-card">
+          <div>${solEsc(SOL_D.ANDROID_DISCLAIMER_OPENING.en)}</div>
+          <hr style="border:none;border-top:1px solid #dfd7ce;"/>
+          <div style="color:#3e2723;">${solEsc(SOL_D.ANDROID_DISCLAIMER_OPENING.hi)}</div>
+        </div>
+        <div style="font-weight:900;font-size:0.86rem;color:#7a4e00;">Life's journey depends on many factors / जीवन की यात्रा इन मुख्य कारकों पर निर्भर करती है:</div>
+        ${factorsHtml}
+        <div class="sol-disclaimer-card note">
+          <strong style="color:#7a4e00;">ℹ ${solEsc(SOL_D.ANDROID_DISCLAIMER_NOTE.titleEn)} / ${solEsc(SOL_D.ANDROID_DISCLAIMER_NOTE.titleHi)}</strong>
+          <div>${solEsc(SOL_D.ANDROID_DISCLAIMER_NOTE.bodyEn)}</div>
+          <div style="color:#5c3522;">${solEsc(SOL_D.ANDROID_DISCLAIMER_NOTE.bodyHi)}</div>
+        </div>
+        <div class="sol-disclaimer-card norefund">
+          <strong style="color:#c62828;">${solEsc(SOL_D.ANDROID_DISCLAIMER_NO_REFUND.titleEn)}</strong>
+          <div>${solEsc(SOL_D.ANDROID_DISCLAIMER_NO_REFUND.bodyEn)}</div>
+          <div style="color:#3e2723;">${solEsc(SOL_D.ANDROID_DISCLAIMER_NO_REFUND.bodyHi)}</div>
+        </div>
+        <label class="sol-tick-box" for="discAcceptTick">
+          <input type="checkbox" id="discAcceptTick" onchange="document.getElementById('discConfirmSaveBtn').disabled=!this.checked" />
+          <span>Yes, I understood disclaimer / हाँ, मैंने अस्वीकरण समझ लिया है</span>
+        </label>
+        <div id="discErrBox" style="display:none;"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-green" id="discConfirmSaveBtn" disabled style="flex:1;min-height:50px;" onclick="acceptDisclaimerAndCreateTicket()">✓ Save &amp; Generate Ticket →</button>
+          <button type="button" class="btn btn-white" style="min-height:50px;" onclick="closeModal('disclaimerModal')">Cancel / वापस जाएँ</button>
+        </div>
+      `;
+      document.getElementById("disclaimerModal").classList.add("open");
+    }
+
+    function acceptDisclaimerAndCreateTicket() {
+      const tick = document.getElementById("discAcceptTick");
+      const err = document.getElementById("discErrBox");
+      if (!tick || !tick.checked) {
+        err.style.display = "block";
+        err.innerHTML = `<div class="sol-status-err">⚠ Please tick "Yes, I understood disclaimer" first.</div>`;
+        return;
+      }
+      if (!solState.pendingPayload) return;
+      const res = SOL_D.createPublicSolutionTicket({ ...solState.pendingPayload, disclaimerAccepted: true });
+      if (!res.ok) {
+        err.style.display = "block";
+        err.innerHTML = `<div class="sol-status-err">⚠ ${solEsc(res.error)}</div>`;
+        return;
+      }
+
+      solState.lastTicket = res;
+      closeModal("disclaimerModal");
+      renderSolutionTicketCreated(res);
+      showToast(`Ticket ${res.ticketNumber} created & saved as Fresher!`);
+    }
+
+    function renderSolutionTicketCreated(res) {
+      const c = res.calc;
+      const e = res.entry;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(res.upiId)}&pn=${encodeURIComponent("Astrolabe Triangle of Life")}&am=${c.totalAmount}&cu=INR&tn=${encodeURIComponent("Ticket " + res.ticketNumber)}`;
+      const waClientMsg = [
+        `Namaste ${e.personName},`,
+        `Your Astrolab△E Ticket Number is: ${res.ticketNumber}`,
+        `• Package: ${c.pkg.title} (${c.isFamily ? "Family 50% OFF" : "Individual"})`,
+        `• Breakdown: ${c.kundliCount} Kundli + ${c.vastuCount} Vastu (${c.totalPackages} total)`,
+        `• Total Payable Amount: Rs ${c.totalAmount}`,
+        `• GPay Number: ${res.gpayNumber}`,
+        `• UPI ID: ${res.upiId}`,
+        `After payment, tap 'Confirm Payment' on our website using Ticket ${res.ticketNumber}.`
+      ].join("\n");
+      const waOwnerUrl = `https://wa.me/91${res.gpayNumber}?text=${encodeURIComponent(waClientMsg)}`;
+      const waSelfUrl = `https://wa.me/91${e.phoneNumber}?text=${encodeURIComponent(waClientMsg)}`;
+
+      document.getElementById("solutionFormBody").style.display = "none";
+      const box = document.getElementById("solutionTicketResult");
+      box.style.display = "flex";
+      box.innerHTML = `
+        <div class="sol-status-ok" style="text-align:center;font-size:0.94rem;">
+          🎉 Ticket Generated &amp; Saved to Master DB as <strong>FRESHER</strong>!
+        </div>
+        <div style="background:var(--espresso-deep);color:#fff8ee;border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:0.74rem;color:var(--gold-bright);font-weight:800;letter-spacing:0.08em;">YOUR WHATSAPP TICKET NUMBER</div>
+          <div style="font-size:1.6rem;font-weight:900;letter-spacing:0.04em;" id="createdTicketCode">${solEsc(res.ticketNumber)}</div>
+          <div style="font-size:0.86rem;color:#ffe7c2;">${solEsc(e.personName)} · WhatsApp: <strong>${solEsc(e.phoneNumber)}</strong></div>
+          <div style="font-size:0.82rem;color:#d6c3b0;">Source: ${solEsc(e.discoverySourceLabel)} · ${c.kundliCount} Kundli + ${c.vastuCount} Vastu (${c.isFamily ? "Family" : "Individual"})</div>
+        </div>
+        <div style="background:#fff6d6;border:2px solid var(--gold);border-radius:14px;padding:14px;color:#5c3522;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong>Package Total Amount:</strong>
+            <span style="font-size:1.35rem;font-weight:900;color:#0b5d32;">₹${c.totalAmount.toLocaleString("en-IN")}</span>
+          </div>
+          <div>GPay Number: <strong>${solEsc(res.gpayNumber)}</strong></div>
+          <div>UPI ID: <strong>${solEsc(res.upiId)}</strong></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="btn btn-white" style="min-height:40px;padding:6px 12px;font-size:0.78rem;" onclick="copyText('${solEsc(res.ticketNumber)}','Ticket # copied!')">📋 Copy Ticket #</button>
+            <button type="button" class="btn btn-white" style="min-height:40px;padding:6px 12px;font-size:0.78rem;" onclick="copyText('${solEsc(res.gpayNumber)}','GPay number copied!')">📋 Copy GPay</button>
+            <button type="button" class="btn btn-white" style="min-height:40px;padding:6px 12px;font-size:0.78rem;" onclick="copyText('${solEsc(res.upiId)}','UPI ID copied!')">📋 Copy UPI</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-green" target="_blank" rel="noopener" href="${solEsc(waOwnerUrl)}">💬 Send Ticket on WhatsApp (Office)</a>
+          <a class="btn btn-white" target="_blank" rel="noopener" href="${solEsc(waSelfUrl)}">📲 Save Ticket to My WhatsApp</a>
+          <a class="btn btn-espresso" href="${solEsc(upiUrl)}">💳 Pay ₹${c.totalAmount} via UPI App</a>
+        </div>
+        <div class="btn-row" style="border-top:1.5px dashed var(--border-strong);padding-top:10px;">
+          <button type="button" class="btn btn-gold" style="flex:1;min-height:48px;" onclick="closeModal('solutionModal');openConfirmPayModal('${solEsc(res.ticketNumber)}')">✅ Paid? Confirm Payment Now →</button>
+          <button type="button" class="btn btn-white" style="min-height:48px;" onclick="closeModal('solutionModal')">Done</button>
+        </div>
+      `;
+    }
+
+    /* ---- Confirm Payment Flow ---- */
+    function openConfirmPayModal(prefillTicket) {
+      solState.cpTicket = null;
+      solState.cpScreenshotDataUrl = "";
+      solState.cpScreenshotName = "";
+      document.getElementById("cpTicketInput").value = prefillTicket || "";
+      document.getElementById("cpLookupStatus").innerHTML = "";
+      document.getElementById("cpTicketDetailsBox").style.display = "none";
+      document.getElementById("cpProofSection").style.display = "none";
+      document.getElementById("cpDoneBox").style.display = "none";
+      document.getElementById("cpSubmitError").style.display = "none";
+      document.getElementById("cpUpiRef").value = "";
+      document.getElementById("cpAmount").value = "";
+      clearCpScreenshot();
+      document.getElementById("confirmPayModal").classList.add("open");
+      if (prefillTicket) lookupConfirmPayTicket();
+    }
+
+    function lookupConfirmPayTicket() {
+      const tNum = (document.getElementById("cpTicketInput").value || "").trim().toUpperCase();
+      const stBox = document.getElementById("cpLookupStatus");
+      const detailBox = document.getElementById("cpTicketDetailsBox");
+      const proofSec = document.getElementById("cpProofSection");
+      document.getElementById("cpDoneBox").style.display = "none";
+
+      if (!tNum) {
+        stBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your Ticket Number.</div>`;
+        detailBox.style.display = "none"; proofSec.style.display = "none"; return;
+      }
+      const found = SOL_D.findPublicTicket(tNum);
+      if (!found) {
+        solState.cpTicket = null;
+        stBox.innerHTML = `<div class="sol-status-err">⚠ Ticket <strong>${solEsc(tNum)}</strong> not found. Please check the ticket number sent on WhatsApp.</div>`;
+        detailBox.style.display = "none"; proofSec.style.display = "none"; return;
+      }
+
+      solState.cpTicket = found;
+      const isAlreadyWaitingPaid = found.leadStage === "WAITING_PAID" || found.status === "WAITING_PAID";
+      stBox.innerHTML = isAlreadyWaitingPaid
+        ? `<div class="sol-status-ok">✓ Ticket found — Already in <strong>Waiting List Paid Client</strong>! You may update your UTR/screenshot below if needed.</div>`
+        : `<div class="sol-status-ok">✓ Ticket found! Verify your info below and click to submit payment proof.</div>`;
+
+      detailBox.style.display = "block";
+      detailBox.innerHTML = `
+        <div style="background:#f6f2ec;border:1.8px solid var(--gold);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:5px;font-size:0.86rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:1rem;">🎫 ${solEsc(found.ticketNumber)}</strong>
+            <span style="padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:900;background:${isAlreadyWaitingPaid ? "#1b8a4e" : "#d97706"};color:#fff;">${solEsc(isAlreadyWaitingPaid ? "WAITING LIST PAID CLIENT" : found.leadStage)}</span>
+          </div>
+          <div>Client Name: <strong>${solEsc(found.personName)}</strong> (${solEsc(found.clientType)})</div>
+          <div>Mobile / WhatsApp: <strong>${solEsc(found.phone)}</strong></div>
+          <div>Package: <strong>${solEsc(found.packageTitle)}</strong> · ${solEsc(found.packageMode)} (${found.kundliCount} Kundli, ${found.vastuCount} Vastu)</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--border-strong);padding-top:6px;margin-top:4px;">
+            <strong>Payable Total Amount:</strong>
+            <strong style="font-size:1.25rem;color:#0b5d32;">₹${Number(found.expectedAmountInr || 0).toLocaleString("en-IN")}</strong>
+          </div>
+          ${found.paymentUpiRef ? `<div style="font-size:0.78rem;color:#0b5d32;">Previous UTR: <strong>${solEsc(found.paymentUpiRef)}</strong></div>` : ""}
+          <button type="button" class="btn btn-gold" style="margin-top:8px;min-height:46px;" onclick="revealCpProofForm()">Continue → Enter UPI Ref / Upload Screenshot</button>
+        </div>
+      `;
+      document.getElementById("cpAmount").value = String(found.expectedAmountInr || "");
+      proofSec.style.display = "none";
+    }
+
+    function revealCpProofForm() {
+      if (!solState.cpTicket) return;
+      const proofSec = document.getElementById("cpProofSection");
+      proofSec.style.display = "flex";
+      proofSec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function handleCpScreenshot(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        showToast("Please select a valid image file (JPG/PNG).");
+        return;
+      }
+      solState.cpScreenshotName = file.name || "payment-screenshot.jpg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawUrl = String(reader.result || "");
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 640;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            solState.cpScreenshotDataUrl = canvas.toDataURL("image/jpeg", 0.65);
+          } catch (_) {
+            solState.cpScreenshotDataUrl = rawUrl.length < 300000 ? rawUrl : "";
+          }
+          document.getElementById("cpScreenshotPreview").src = solState.cpScreenshotDataUrl || rawUrl;
+          document.getElementById("cpScreenshotPreviewWrap").style.display = "flex";
+        };
+        img.onerror = () => {
+          solState.cpScreenshotDataUrl = rawUrl.length < 300000 ? rawUrl : "";
+          document.getElementById("cpScreenshotPreview").src = rawUrl;
+          document.getElementById("cpScreenshotPreviewWrap").style.display = "flex";
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCpScreenshot() {
+      solState.cpScreenshotDataUrl = "";
+      solState.cpScreenshotName = "";
+      const inp = document.getElementById("cpScreenshotFile");
+      if (inp) inp.value = "";
+      const wrap = document.getElementById("cpScreenshotPreviewWrap");
+      if (wrap) wrap.style.display = "none";
+    }
+
+    function submitConfirmPayment() {
+      const errBox = document.getElementById("cpSubmitError");
+      errBox.style.display = "none";
+      if (!solState.cpTicket) {
+        errBox.style.display = "block";
+        errBox.innerHTML = `<div class="sol-status-err">⚠ Please find your ticket first.</div>`;
+        return;
+      }
+      const upiRef = (document.getElementById("cpUpiRef").value || "").trim().toUpperCase();
+      const amountPaid = Number(document.getElementById("cpAmount").value) || 0;
+      if (!upiRef && !solState.cpScreenshotDataUrl) {
+        errBox.style.display = "block";
+        errBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your UPI Reference Number OR upload a Payment Screenshot image.</div>`;
+        return;
+      }
+      const res = SOL_D.confirmPublicPaymentTicket({
+        ticketNumber: solState.cpTicket.ticketNumber,
+        upiRef,
+        amountPaid,
+        screenshotDataUrl: solState.cpScreenshotDataUrl,
+        screenshotName: solState.cpScreenshotName
+      });
+      if (!res.ok) {
+        errBox.style.display = "block";
+        errBox.innerHTML = `<div class="sol-status-err">⚠ ${solEsc(res.error)}</div>`;
+        return;
+      }
+
+      document.getElementById("cpProofSection").style.display = "none";
+      document.getElementById("cpTicketDetailsBox").style.display = "none";
+      document.getElementById("cpLookupStatus").innerHTML = "";
+      const done = document.getElementById("cpDoneBox");
+      const waMsg = [
+        `Namaste Astrolab△E,`,
+        `Payment Confirmed for Ticket: ${res.ticketNumber}`,
+        `• Client: ${solState.cpTicket.personName}`,
+        `• Mobile: ${solState.cpTicket.phone}`,
+        `• Amount Paid: Rs ${res.paidAmountInr}`,
+        res.upiRef ? `• UPI Ref (UTR): ${res.upiRef}` : "",
+        res.hasScreenshot ? `• Payment Screenshot Uploaded on Website` : "",
+        `Status shifted to: Waiting List Paid Client.`
+      ].filter(Boolean).join("\n");
+
+      done.style.display = "flex";
+      done.style.flexDirection = "column";
+      done.style.gap = "10px";
+      done.innerHTML = `
+        <div class="sol-status-ok" style="text-align:center;font-size:0.94rem;">
+          ✅ Ticket <strong>${solEsc(res.ticketNumber)}</strong> shifted to <strong>Waiting List Paid Client</strong>!
+        </div>
+        <div style="background:#f6f2ec;border:1.6px solid var(--green);border-radius:13px;padding:12px;font-size:0.84rem;display:flex;flex-direction:column;gap:4px;">
+          <div>Client: <strong>${solEsc(solState.cpTicket.personName)}</strong> · ${solEsc(solState.cpTicket.phone)}</div>
+          <div>Same Ticket No.: <strong>${solEsc(res.ticketNumber)}</strong></div>
+          <div>Amount Recorded: <strong>₹${Number(res.paidAmountInr).toLocaleString("en-IN")}</strong></div>
+          ${res.upiRef ? `<div>UPI Ref No. (UTR): <strong>${solEsc(res.upiRef)}</strong></div>` : ""}
+          ${res.hasScreenshot ? `<div>Screenshot: <strong>Attached &amp; saved for verification</strong></div>` : ""}
+          <div style="color:#0b5d32;font-weight:800;margin-top:4px;">Our team will verify and start your active solution clock soon.</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/91${SOL_D.GPAY_NUMBER}?text=${encodeURIComponent(waMsg)}">💬 Notify Office on WhatsApp</a>
+          <button type="button" class="btn btn-white" onclick="closeModal('confirmPayModal')">Done</button>
+        </div>
+      `;
+      showToast(`Ticket ${res.ticketNumber} moved to Waiting List Paid Client!`);
+    }
   </script>
 </body>
 </html>

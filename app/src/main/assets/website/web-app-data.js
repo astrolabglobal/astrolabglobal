@@ -1299,9 +1299,432 @@
     };
   }
 
+  /* =====================================================================
+     PUBLIC WEBSITE SOLUTION TICKETS, DISCLAIMER & PAYMENT CONFIRMATION
+     Synced directly with admin.html Master DB via astrolabe_web_state_v2
+     ===================================================================== */
+  const PUBLIC_LEAD_SOURCES = [
+    { id: "ADV_ONLINE", labelEn: "Adv - Online", labelHi: "विज्ञापन - ऑनलाइन" },
+    { id: "PODCAST", labelEn: "Podcast", labelHi: "पॉडकास्ट" },
+    { id: "PERSON", labelEn: "Person (Reference)", labelHi: "व्यक्ति (संदर्भ नाम)" }
+  ];
+
+  // Exact bilingual copy matching Android PackageDisclaimerDialog.kt
+  const ANDROID_DISCLAIMER_OPENING = {
+    en: "We are not superstitious or making you like that. We will honestly improve your 9 planets and 12 rashis/bhavas pattern — but remember, I am not God. Yes, with the grace of God, this plan was designed and arrived at to help make decisions. Planets play a very important role in our life: just like sunlight coming from very far away affects our lives deeply, and the Sun in different zodiac signs gives different heat and day lengths, all other planets also impact us like sun rays. It is scientific.",
+    hi: "हम अंधविश्वासी नहीं हैं और न ही आपको ऐसा बनाते हैं। हम पूरी ईमानदारी से आपके 9 ग्रहों और 12 राशियों/भावों के पैटर्न को बेहतर करेंगे — लेकिन याद रखें, मैं ईश्वर नहीं हूँ। हाँ, ईश्वर की कृपा से यह योजना बनी है और निर्णय लेने में सहायक है। ग्रह हमारे जीवन में बहुत महत्वपूर्ण भूमिका निभाते हैं: जैसे बहुत दूर से आने वाली सूर्य की किरणें हमारे जीवन को गहराई से प्रभावित करती हैं और अलग-अलग राशियों में सूर्य अलग गर्मी व दिन की लंबाई देता है, वैसे ही सभी अन्य ग्रह भी सूर्य की किरणों की तरह प्रभाव डालते हैं। यह वैज्ञानिक है।"
+  };
+
+  const ANDROID_DISCLAIMER_FACTORS = [
+    {
+      titleEn: "Environment (Current Market Status)",
+      titleHi: "वातावरण (वर्तमान बाजार की स्थिति)",
+      bodyEn: "If you are working with outdated products and services, then no better results will you get. For example, you opened a readymade store on that road where customer footfall is very low and already opened readymade stores are not profitable.",
+      bodyHi: "यदि आप पुराने (आउटडेटेड) उत्पादों और सेवाओं के साथ काम कर रहे हैं, तो आपको बेहतर परिणाम नहीं मिलेंगे। उदाहरण के लिए, आपने ऐसी सड़क पर रेडीमेड कपड़ों की दुकान खोली है जहाँ ग्राहकों की आवाजाही बहुत कम है और पहले से खुली रेडीमेड दुकानें लाभ में नहीं चल रही हैं।",
+      isWarning: true
+    },
+    {
+      titleEn: "Scale (Your Current Earning Level)",
+      titleHi: "पैमाना / स्तर (आपकी वर्तमान आय व स्थिति)",
+      bodyEn: "Suppose you are doing a private job of ₹10,000 per month — these Kundli and Vastu remedies will not make you a crorepati suddenly; you can say that is impossible. Yes, but you can get a better job environment, better relations with your boss and colleagues, some small increment, job satisfaction, or better job options that you can experience with a long-time treatment package.",
+      bodyHi: "मान लीजिए आप ₹10,000 प्रति माह की प्राइवेट नौकरी कर रहे हैं — तो ये कुंडली और वास्तु उपाय आपको अचानक करोड़पति नहीं बना देंगे; आप इसे असंभव कह सकते हैं। हाँ, लेकिन लंबे समय के ट्रीटमेंट पैकेज के साथ आप बेहतर कार्य वातावरण, बॉस और सहकर्मियों से अच्छे संबंध, कुछ वेतन वृद्धि (इंक्रीमेंट), नौकरी में संतुष्टि या बेहतर नौकरी के अवसर अवश्य अनुभव कर सकते हैं।",
+      isWarning: true
+    }
+  ];
+
+  const ANDROID_DISCLAIMER_NOTE = {
+    titleEn: "NOTE (Environment & Scale)",
+    titleHi: "महत्वपूर्ण नोट (वातावरण और पैमाना)",
+    bodyEn: "If you are facing Environment and Scale problems, you will get small results with a long treatment package. You can say: if you are falling step by step, you will stop falling — and step by step, you will start rising.",
+    bodyHi: "यदि आप वातावरण (Environment) और पैमाने/स्तर (Scale) की समस्या का सामना कर रहे हैं, तो लंबे समय के ट्रीटमेंट पैकेज से आपको छोटे-छोटे परंतु ठोस परिणाम मिलेंगे। सरल शब्दों में: यदि आप कदम-दर-कदम नीचे गिर रहे थे, तो पहले आपका गिरना रुकेगा — और फिर कदम-दर-कदम आप ऊपर उठना (प्रगति करना) शुरू करेंगे।"
+  };
+
+  const ANDROID_DISCLAIMER_NO_REFUND = {
+    titleEn: "No Guarantee & Non-Refundable / कोई गारंटी नहीं व गैर-वापसी योग्य",
+    bodyEn: "We do not guarantee any result arising during the treatment process, and the paid amount is non-refundable under any circumstances. That is why we recommend opting for the Starter Package first — and if after 14 days you are not sure, you can go for the Starter Package again or choose not to continue with our approach.",
+    bodyHi: "उपचार प्रक्रिया के दौरान मिलने वाले किसी भी परिणाम की हम कोई गारंटी नहीं देते, और भुगतान की गई राशि किसी भी परिस्थिति में वापस (रिफंड) नहीं की जाएगी। इसीलिए हम पहले स्टार्टर पैक चुनने की सलाह देते हैं — और यदि 14 दिनों के बाद भी आप आश्वस्त न हों, तो आप चाहें तो फिर से स्टार्टर पैक चुन सकते हैं या हमारी पद्धति को छोड़ सकते हैं।"
+  };
+
+  function ensureWebState() {
+    const existing = loadAppState();
+    const now = Date.now();
+    const st = existing && typeof existing === "object" ? existing : {
+      seededAtMillis: 0,
+      entries: [],
+      tickets: [],
+      giftTickets: [],
+      upiRecords: [],
+      sharedCharts: [],
+      lockedRefs: [],
+      catalogue: JSON.parse(JSON.stringify(DEFAULT_VASTU_CATALOGUE)),
+      discountConfig: {
+        isActive: false,
+        fromDateMillis: now,
+        toDateMillis: now + 30 * DAY_MS,
+        discountPercent: 50,
+        activatedAtMillis: 0
+      },
+      discountClockState: {
+        firstSaveAtMillis: 0,
+        savedCount: 0,
+        unlocked: false,
+        firstDiscountedPaymentAtMillis: 0,
+        discountedPaymentsCount: 0
+      },
+      savedReports: [],
+      jaapCommitment: {},
+      jaapRecords: [],
+      phoneAccounts: {}
+    };
+    if (!Array.isArray(st.entries)) st.entries = [];
+    if (!Array.isArray(st.tickets)) st.tickets = [];
+    if (!Array.isArray(st.giftTickets)) st.giftTickets = [];
+    if (!Array.isArray(st.upiRecords)) st.upiRecords = [];
+    if (!Array.isArray(st.sharedCharts)) st.sharedCharts = [];
+    if (!Array.isArray(st.lockedRefs)) st.lockedRefs = [];
+    if (!Array.isArray(st.savedReports)) st.savedReports = [];
+    if (!st.jaapCommitment || typeof st.jaapCommitment !== "object") st.jaapCommitment = {};
+    if (!Array.isArray(st.jaapRecords)) st.jaapRecords = [];
+    if (!st.phoneAccounts || typeof st.phoneAccounts !== "object") st.phoneAccounts = {};
+    return st;
+  }
+
+  function normalizePhone10(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+  }
+
+  // Deterministic salted non-plaintext hash for client-side phone verification
+  function hashPhonePassword(phone10, password) {
+    const s = `astrolabe::${phone10}::${String(password || "")}`;
+    let h1 = 0xdeadbeef ^ s.length;
+    let h2 = 0x41c6ce57 ^ s.length;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return `h1:${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
+  }
+
+  function verifyOrRegisterPhoneAccount(phoneRaw, password, mode, clientName) {
+    const phone = normalizePhone10(phoneRaw);
+    const pass = String(password || "");
+    if (phone.length !== 10) return { ok: false, error: "Please enter a valid 10-digit WhatsApp mobile number." };
+    if (pass.length < 4) return { ok: false, error: "Please enter a password (minimum 4 characters)." };
+
+    const st = ensureWebState();
+    const existing = st.phoneAccounts[phone];
+    const hash = hashPhonePassword(phone, pass);
+    const priorEntries = st.entries.filter((e) => normalizePhone10(e.phoneNumber || e.whatsappNumber) === phone);
+    const priorTickets = st.tickets.filter((t) => normalizePhone10(t.phone) === phone);
+
+    if (mode === "REPEAT") {
+      if (existing) {
+        if (existing.passwordHash !== hash) {
+          return { ok: false, error: "Incorrect password for this WhatsApp number." };
+        }
+        return { ok: true, verified: true, phone, name: existing.name || priorEntries[0]?.personName || "", priorEntries, priorTickets, message: "Phone verified! Previous record loaded." };
+      }
+      if (priorEntries.length > 0 || priorTickets.length > 0) {
+        st.phoneAccounts[phone] = {
+          phone,
+          name: String(clientName || priorEntries[0]?.personName || "").trim(),
+          passwordHash: hash,
+          verifiedAtMillis: Date.now()
+        };
+        saveAppState(st);
+        return { ok: true, verified: true, phone, name: st.phoneAccounts[phone].name, priorEntries, priorTickets, message: "Existing record found & password linked for verification!" };
+      }
+      return { ok: false, error: "No previous record found for this WhatsApp number. Please select 'New' to register." };
+    }
+
+    // NEW mode
+    if (existing) {
+      if (existing.passwordHash !== hash) {
+        return { ok: false, error: "This WhatsApp number is already registered with a different password. Switch to 'Repeat' or enter the matching password." };
+      }
+      return { ok: true, verified: true, phone, name: existing.name || String(clientName || "").trim(), priorEntries, priorTickets, message: "Phone verified with your existing password!" };
+    }
+    st.phoneAccounts[phone] = {
+      phone,
+      name: String(clientName || "").trim(),
+      passwordHash: hash,
+      verifiedAtMillis: Date.now()
+    };
+    saveAppState(st);
+    return { ok: true, verified: true, phone, name: st.phoneAccounts[phone].name, priorEntries, priorTickets, message: "WhatsApp phone verified & secured with your password!" };
+  }
+
+  function calculatePublicPackageTotal(pkgId, packageMode, kundliCount, vastuCount) {
+    const pkg = SOLUTION_PACKAGES.find((p) => p.id === pkgId) || SOLUTION_PACKAGES[0];
+    const k = Math.max(0, Math.min(50, Math.floor(Number(kundliCount) || 0)));
+    const v = Math.max(0, Math.min(50, Math.floor(Number(vastuCount) || 0)));
+    const totalPackages = k + v;
+    const isFamily = String(packageMode || "").toUpperCase() === "FAMILY";
+    const unitPrice = isFamily ? Math.round(pkg.price * 0.5) : pkg.price;
+    const totalAmount = unitPrice * totalPackages;
+    return {
+      pkg,
+      isFamily,
+      packageMode: isFamily ? "FAMILY" : "INDIVIDUAL",
+      kundliCount: k,
+      vastuCount: v,
+      totalPackages,
+      unitPrice,
+      originalUnitPrice: pkg.price,
+      totalAmount,
+      priceLabel: `Rs ${totalAmount}`
+    };
+  }
+
+  function createPublicSolutionTicket(payload) {
+    const p = payload || {};
+    const clientType = String(p.clientType || "NEW").toUpperCase() === "REPEAT" ? "REPEAT" : "NEW";
+    const sourceObj = PUBLIC_LEAD_SOURCES.find((s) => s.id === p.sourceType) || PUBLIC_LEAD_SOURCES[0];
+    const sourceType = sourceObj.id;
+    const sourcePersonName = String(p.sourcePersonName || "").trim();
+    const name = String(p.name || "").trim();
+    const phone = normalizePhone10(p.phone);
+
+    if (!name) return { ok: false, error: "Please enter your full name." };
+    if (phone.length !== 10) return { ok: false, error: "Please enter a valid 10-digit WhatsApp mobile number." };
+    if (!p.phoneVerified) return { ok: false, error: "Please verify your WhatsApp phone with a password before saving." };
+    if (clientType === "NEW" && sourceType === "PERSON" && !sourcePersonName) {
+      return { ok: false, error: "Please enter the Person's Name who referred you." };
+    }
+    if (!p.disclaimerAccepted) {
+      return { ok: false, error: "Please tick 'Yes, I understood disclaimer' to continue." };
+    }
+
+    const calc = calculatePublicPackageTotal(p.pkgId, p.packageMode, p.kundliCount, p.vastuCount);
+    if (calc.totalPackages < 1) {
+      return { ok: false, error: "Please select at least 1 package (Kundli or Vastu)." };
+    }
+
+    const st = ensureWebState();
+    const now = Date.now();
+    const seq = 101 + st.tickets.length + st.entries.filter((e) => e.source === "PUBLIC_WEBSITE").length;
+    let ticketNumber = `SOL-${seq}-${Math.floor(1000 + Math.random() * 8999)}`;
+    while (st.tickets.some((t) => String(t.ticketNumber || "").toUpperCase() === ticketNumber.toUpperCase())) {
+      ticketNumber = `SOL-${seq}-${Math.floor(1000 + Math.random() * 8999)}`;
+    }
+
+    const entryId = `PUB-${now}-${Math.floor(100 + Math.random() * 899)}`;
+    const ticketId = `TKT-PUB-${now}-${Math.floor(100 + Math.random() * 899)}`;
+    const sourceLabel = sourceType === "PERSON" ? `Person: ${sourcePersonName}` : sourceObj.labelEn;
+    const pkgSummary = `${calc.pkg.title} · ${calc.isFamily ? "Family Package (50% OFF)" : "Individual"} · ${calc.kundliCount} Kundli + ${calc.vastuCount} Vastu`;
+    const pseudoEmail = `${phone}@whatsapp.astrolabe`;
+    const groupId = groupIdFromEmail(pseudoEmail);
+
+    const entry = {
+      id: entryId,
+      ticketNumber,
+      seeded: false,
+      source: "PUBLIC_WEBSITE",
+      clientType,
+      leadStage: "FRESHER",
+      status: "FRESHER",
+      userId: `pub-${phone}`,
+      ownerEmail: pseudoEmail,
+      groupEmail: pseudoEmail,
+      groupId,
+      promoterRef: sourceType === "PERSON" && sourcePersonName ? sourcePersonName : "SELF",
+      referrerName: sourceType === "PERSON" ? sourcePersonName : "",
+      discoverySource: sourceType,
+      discoverySourceLabel: sourceLabel,
+      discoveryPersonName: sourceType === "PERSON" ? sourcePersonName : "",
+      personName: name,
+      phoneNumber: phone,
+      whatsappNumber: phone,
+      phoneVerified: true,
+      emailAddress: String(p.email || "").trim(),
+      packageId: calc.pkg.id,
+      packageTitle: pkgSummary,
+      packageBaseTitle: calc.pkg.title,
+      packageMode: calc.packageMode,
+      kundliCount: calc.kundliCount,
+      vastuCount: calc.vastuCount,
+      totalPackages: calc.totalPackages,
+      unitPrice: calc.unitPrice,
+      priceValue: calc.totalAmount,
+      priceLabel: calc.priceLabel,
+      durationDays: calc.pkg.durationDays,
+      birthDetails: `${clientType} · ${sourceLabel} · K:${calc.kundliCount} V:${calc.vastuCount}`,
+      concernsSummary: String(p.concerns || `${calc.kundliCount} Kundli, ${calc.vastuCount} Vastu (${calc.packageMode})`).trim(),
+      notes: `Public Website Ticket ${ticketNumber} · Source: ${sourceLabel} · GPay: ${GPAY_NUMBER} / ${UPI_ID}`,
+      paymentReference: "",
+      gpayNumber: GPAY_NUMBER,
+      upiId: UPI_ID,
+      paymentConfirmed: false,
+      paymentConfirmedAtMillis: 0,
+      confirmed: false,
+      confirmedAtMillis: 0,
+      paidAmountInr: 0,
+      paymentScreenshotDataUrl: "",
+      paymentScreenshotName: "",
+      disclaimerAccepted: true,
+      disclaimerAcceptedAtMillis: now,
+      registeredAtMillis: now
+    };
+
+    const ticket = {
+      id: ticketId,
+      ticketNumber,
+      linkedEntryId: entryId,
+      isPublicSolutionTicket: true,
+      clientType,
+      leadStage: "FRESHER",
+      status: "FRESHER",
+      personName: name,
+      clientEmail: String(p.email || pseudoEmail).trim(),
+      groupId,
+      category: calc.kundliCount > 0 && calc.vastuCount > 0 ? "Both Kundli + Vastu" : (calc.vastuCount > 0 ? "Vastu" : "Kundli"),
+      phone,
+      phoneVerified: true,
+      discoverySource: sourceType,
+      discoverySourceLabel: sourceLabel,
+      discoveryPersonName: sourceType === "PERSON" ? sourcePersonName : "",
+      packageId: calc.pkg.id,
+      packageTitle: calc.pkg.title,
+      packageMode: calc.packageMode,
+      kundliCount: calc.kundliCount,
+      vastuCount: calc.vastuCount,
+      totalPackages: calc.totalPackages,
+      unitPrice: calc.unitPrice,
+      enteredUpiRef: "",
+      expectedAmountInr: calc.totalAmount,
+      receivedAmountInr: 0,
+      paymentScreenshotDataUrl: "",
+      paymentScreenshotName: "",
+      isJointPayment: false,
+      note: `${clientType} · ${sourceLabel} · ${calc.isFamily ? "Family" : "Individual"} (${calc.kundliCount} Kundli, ${calc.vastuCount} Vastu)`,
+      disclaimerAccepted: true,
+      disclaimerAcceptedAtMillis: now,
+      createdAtMillis: now
+    };
+
+    if (!st.phoneAccounts[phone]) {
+      st.phoneAccounts[phone] = { phone, name, passwordHash: "", verifiedAtMillis: now };
+    } else if (!st.phoneAccounts[phone].name) {
+      st.phoneAccounts[phone].name = name;
+    }
+
+    st.entries.unshift(entry);
+    st.tickets.unshift(ticket);
+    saveAppState(st);
+    return { ok: true, ticketNumber, entry, ticket, calc, gpayNumber: GPAY_NUMBER, upiId: UPI_ID };
+  }
+
+  function findPublicTicket(ticketNumberRaw) {
+    const clean = String(ticketNumberRaw || "").trim().toUpperCase();
+    if (!clean) return null;
+    const st = ensureWebState();
+    const ticket = st.tickets.find((t) => String(t.ticketNumber || "").trim().toUpperCase() === clean) || null;
+    const entry = st.entries.find((e) => String(e.ticketNumber || "").trim().toUpperCase() === clean || (ticket && ticket.linkedEntryId && e.id === ticket.linkedEntryId)) || null;
+    if (!ticket && !entry) return null;
+    return {
+      ticketNumber: (ticket && ticket.ticketNumber) || (entry && entry.ticketNumber) || clean,
+      personName: (entry && entry.personName) || (ticket && ticket.personName) || "",
+      phone: (entry && (entry.phoneNumber || entry.whatsappNumber)) || (ticket && ticket.phone) || "",
+      packageTitle: (entry && (entry.packageBaseTitle || entry.packageTitle)) || (ticket && ticket.packageTitle) || "",
+      packageMode: (entry && entry.packageMode) || (ticket && ticket.packageMode) || "INDIVIDUAL",
+      kundliCount: (entry && entry.kundliCount != null) ? entry.kundliCount : (ticket && ticket.kundliCount != null ? ticket.kundliCount : 0),
+      vastuCount: (entry && entry.vastuCount != null) ? entry.vastuCount : (ticket && ticket.vastuCount != null ? ticket.vastuCount : 0),
+      expectedAmountInr: Number((ticket && ticket.expectedAmountInr) || (entry && entry.priceValue) || 0),
+      receivedAmountInr: Number((ticket && ticket.receivedAmountInr) || (entry && entry.paidAmountInr) || 0),
+      leadStage: (entry && entry.leadStage) || (ticket && ticket.leadStage) || "FRESHER",
+      status: (entry && entry.status) || (ticket && ticket.status) || "FRESHER",
+      discoverySourceLabel: (entry && entry.discoverySourceLabel) || (ticket && ticket.discoverySourceLabel) || "",
+      clientType: (entry && entry.clientType) || (ticket && ticket.clientType) || "NEW",
+      paymentUpiRef: (entry && entry.paymentReference) || (ticket && ticket.enteredUpiRef) || "",
+      paymentScreenshotDataUrl: (entry && entry.paymentScreenshotDataUrl) || (ticket && ticket.paymentScreenshotDataUrl) || "",
+      paymentScreenshotName: (entry && entry.paymentScreenshotName) || (ticket && ticket.paymentScreenshotName) || "",
+      entry,
+      ticket
+    };
+  }
+
+  function confirmPublicPaymentTicket(payload) {
+    const p = payload || {};
+    const clean = String(p.ticketNumber || "").trim().toUpperCase();
+    const upiRef = String(p.upiRef || "").trim().toUpperCase();
+    const screenshotDataUrl = String(p.screenshotDataUrl || "").trim();
+    const screenshotName = String(p.screenshotName || "").trim();
+    const amtRaw = Number(p.amountPaid);
+
+    if (!clean) return { ok: false, error: "Please enter your Ticket Number." };
+    if (!upiRef && !screenshotDataUrl) {
+      return { ok: false, error: "Please enter your UPI Reference Number OR upload a Payment Screenshot image." };
+    }
+
+    const st = ensureWebState();
+    const ticket = st.tickets.find((t) => String(t.ticketNumber || "").trim().toUpperCase() === clean);
+    const entry = st.entries.find((e) => String(e.ticketNumber || "").trim().toUpperCase() === clean || (ticket && ticket.linkedEntryId && e.id === ticket.linkedEntryId));
+    if (!ticket && !entry) {
+      return { ok: false, error: `Ticket ${clean} not found. Please check the ticket number sent on WhatsApp.` };
+    }
+
+    const expectedAmt = Number((ticket && ticket.expectedAmountInr) || (entry && entry.priceValue) || 0);
+    const paidAmt = amtRaw > 0 ? amtRaw : expectedAmt;
+    if (upiRef && paidAmt <= 0) {
+      return { ok: false, error: "Please enter the paid amount (Rs)." };
+    }
+
+    const now = Date.now();
+    if (entry) {
+      entry.leadStage = "WAITING_PAID";
+      entry.status = "WAITING_PAID";
+      entry.paymentConfirmed = true;
+      entry.paymentConfirmedAtMillis = now;
+      entry.paymentSubmittedAtMillis = now;
+      entry.confirmed = false;
+      if (upiRef) entry.paymentReference = upiRef;
+      entry.paidAmountInr = paidAmt;
+      if (screenshotDataUrl) {
+        entry.paymentScreenshotDataUrl = screenshotDataUrl;
+        entry.paymentScreenshotName = screenshotName || "payment-screenshot.jpg";
+      }
+      entry.notes = `${entry.notes || ""} | Shifted to Waiting List Paid Client (${now ? new Date(now).toLocaleDateString("en-IN") : ""})${upiRef ? ` · UTR: ${upiRef}` : ""}${paidAmt ? ` · Paid Rs ${paidAmt}` : ""}${screenshotDataUrl ? " · Screenshot Attached" : ""}`;
+    }
+
+    if (ticket) {
+      ticket.leadStage = "WAITING_PAID";
+      ticket.status = "WAITING_PAID";
+      if (upiRef) ticket.enteredUpiRef = upiRef;
+      ticket.receivedAmountInr = paidAmt;
+      ticket.paymentSubmittedAtMillis = now;
+      if (screenshotDataUrl) {
+        ticket.paymentScreenshotDataUrl = screenshotDataUrl;
+        ticket.paymentScreenshotName = screenshotName || "payment-screenshot.jpg";
+      }
+      ticket.note = `${ticket.note || ""} · Shifted to Waiting List Paid Client${upiRef ? ` | UTR: ${upiRef}` : ""}${screenshotDataUrl ? " | Screenshot uploaded" : ""}`;
+    }
+
+    if (upiRef && !st.lockedRefs.includes(upiRef)) {
+      st.lockedRefs.push(upiRef);
+    }
+
+    saveAppState(st);
+    return {
+      ok: true,
+      ticketNumber: clean,
+      entry,
+      ticket,
+      paidAmountInr: paidAmt,
+      expectedAmountInr: expectedAmt,
+      upiRef,
+      hasScreenshot: Boolean(screenshotDataUrl),
+      leadStage: "WAITING_PAID"
+    };
+  }
+
   global.AstrolabeData = {
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
+    PUBLIC_LEAD_SOURCES, ANDROID_DISCLAIMER_OPENING, ANDROID_DISCLAIMER_FACTORS, ANDROID_DISCLAIMER_NOTE, ANDROID_DISCLAIMER_NO_REFUND,
     SOLUTION_PACKAGES, VASTU_16_ZONES, VASTU_32_GATES, VASTU_ITEM_TYPES, VASTU_FLOOR_PRESETS,
     DEFAULT_VASTU_CATALOGUE, PALM_DOT_NAMES, PALM_DOT_COORDS,
     JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS,
@@ -1313,6 +1736,8 @@
     normalizeDeg, zoneForDegree, entryGateForDegree,
     getPanchangFor, getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     buildAndroidKundliReport, buildAndroidVastuReport,
-    seed100FreshEntries, loadAppState, saveAppState, clearSeededEntriesOnly, formatCountdown
+    seed100FreshEntries, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
+    normalizePhone10, hashPhonePassword, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
+    createPublicSolutionTicket, findPublicTicket, confirmPublicPaymentTicket
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -579,6 +579,8 @@
           <input id="mdbSearch" class="input" type="search" placeholder="Search name, phone, email, UTR, group ID, promoter ref, package..." />
           <div class="filter-row" id="mdbFilters">
             <button class="chip active" data-f="all" type="button">All</button>
+            <button class="chip" data-f="fresher" type="button">Freshers</button>
+            <button class="chip" data-f="waiting_paid" type="button">Waiting List (Paid Clients)</button>
             <button class="chip" data-f="pending" type="button">Pending</button>
             <button class="chip" data-f="paid" type="button">Payment Confirmed</button>
             <button class="chip" data-f="confirmed" type="button">Confirmed (Active Clock)</button>
@@ -1394,46 +1396,74 @@
     });
     function entryStatus(e, now) {
       if (e.confirmed && e.confirmedAtMillis) return (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) <= now ? "expired" : "confirmed";
+      if (e.leadStage === "WAITING_PAID" || e.status === "WAITING_PAID") return "waiting_paid";
+      if (e.leadStage === "FRESHER" || e.status === "FRESHER") return "fresher";
       return e.paymentConfirmed ? "paid" : "pending";
     }
+    window.viewPaymentScreenshot = (idEnc) => {
+      const id = decodeURIComponent(idEnc);
+      const e = allEntries().find((x) => x.id === id);
+      const t = (appState?.tickets || []).find((x) => x.id === id || (e && x.ticketNumber && x.ticketNumber === e.ticketNumber));
+      const dataUrl = (e && e.paymentScreenshotDataUrl) || (t && t.paymentScreenshotDataUrl) || "";
+      const fileName = (e && e.paymentScreenshotName) || (t && t.paymentScreenshotName) || "payment-screenshot.jpg";
+      const tNum = (e && e.ticketNumber) || (t && t.ticketNumber) || "Ticket";
+      const name = (e && e.personName) || (t && t.personName) || "Client";
+      if (!dataUrl || !dataUrl.startsWith("data:image/")) { toast("No payment screenshot attached."); return; }
+      $("modalTitle").textContent = `Payment Screenshot — ${tNum} (${name})`;
+      $("modalBody").innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+        <img src="${esc(dataUrl)}" alt="Payment screenshot for ${esc(tNum)}" style="max-width:100%;max-height:70vh;border-radius:12px;border:2px solid var(--gold);background:#111;" />
+        <div style="font-size:0.8rem;color:var(--muted);">File: <strong>${esc(fileName)}</strong>${e?.paymentReference || t?.enteredUpiRef ? ` · UTR: <strong>${esc(e?.paymentReference || t?.enteredUpiRef)}</strong>` : ""}${e?.paidAmountInr || t?.receivedAmountInr ? ` · Paid: <strong>₹${esc(e?.paidAmountInr || t?.receivedAmountInr)}</strong>` : ""}</div>
+      </div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
     function renderMasterDb() {
       const now = Date.now(), list = allEntries(), q = ($("mdbSearch").value || "").trim().toLowerCase();
-      const counts = { all: list.length, pending: 0, paid: 0, confirmed: 0, expired: 0 };
-      list.forEach((e) => counts[entryStatus(e, now)]++);
+      const counts = { all: list.length, fresher: 0, waiting_paid: 0, pending: 0, paid: 0, confirmed: 0, expired: 0 };
+      list.forEach((e) => { const s = entryStatus(e, now); counts[s] = (counts[s] || 0) + 1; });
       $("clockBannerSummary").textContent = `${counts.confirmed} Active Solution Clocks · ${counts.expired} Completed Duration`;
       $("mdbKpis").innerHTML = `
         <div class="kpi"><small>Total Entries</small><strong>${counts.all}</strong></div>
-        <div class="kpi"><small>Pending Pay</small><strong style="color:var(--red);">${counts.pending}</strong></div>
-        <div class="kpi"><small>Paid / Waiting</small><strong style="color:var(--orange);">${counts.paid}</strong></div>
+        <div class="kpi"><small>Freshers</small><strong style="color:#d97706;">${counts.fresher}</strong></div>
+        <div class="kpi"><small>Waiting Paid</small><strong style="color:var(--orange);">${counts.waiting_paid + counts.paid}</strong></div>
         <div class="kpi"><small>Active Clocks</small><strong style="color:var(--green);">${counts.confirmed}</strong></div>`;
       const filtered = list.filter((e) => {
         const st = entryStatus(e, now);
         if (mdbFilter === "referred" && (!e.promoterRef || e.promoterRef === "SELF")) return false;
-        else if (mdbFilter !== "all" && mdbFilter !== "referred" && st !== mdbFilter) return false;
+        else if (mdbFilter === "paid" && st !== "paid" && st !== "waiting_paid") return false;
+        else if (mdbFilter !== "all" && mdbFilter !== "referred" && mdbFilter !== "paid" && st !== mdbFilter) return false;
         if (!q) return true;
-        return [e.personName, e.phoneNumber, e.emailAddress, e.paymentReference, e.groupId, e.promoterRef, e.packageTitle, e.id].some((v) => String(v || "").toLowerCase().includes(q));
+        return [e.personName, e.phoneNumber, e.emailAddress, e.paymentReference, e.groupId, e.promoterRef, e.packageTitle, e.id, e.ticketNumber, e.discoverySourceLabel, e.discoveryPersonName, e.leadStage].some((v) => String(v || "").toLowerCase().includes(q));
       });
       $("mdbList").innerHTML = filtered.slice(0, 120).map((e) => {
         const st = entryStatus(e, now), endMs = e.confirmedAtMillis ? (e.confirmedAtMillis + (Number(e.durationDays) || 14) * D.DAY_MS) : 0;
         const enc = encodeURIComponent(e.id);
-        return `<div class="entry-card ${st}">
+        const cardCls = st === "waiting_paid" ? "paid" : (st === "fresher" ? "pending" : st);
+        const badgeCls = st === "confirmed" ? "b-green" : st === "expired" ? "b-orange" : (st === "paid" || st === "waiting_paid") ? "b-yellow" : "b-red";
+        const badgeLbl = st === "waiting_paid" ? "WAITING LIST PAID" : (st === "fresher" ? "FRESHER" : st.toUpperCase());
+        return `<div class="entry-card ${cardCls}">
           <div class="entry-top">
             <div>
               <strong>${esc(e.personName)}</strong>
-              <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : "CLOUD"}</span>
+              <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : (e.source === "PUBLIC_WEBSITE" ? "PUBLIC WEB" : "CLOUD")}</span>
+              ${e.ticketNumber ? `<span class="badge b-blue">🎫 ${esc(e.ticketNumber)}</span>` : ""}
+              ${e.clientType ? `<span class="badge b-brown">${esc(e.clientType)}</span>` : ""}
+              ${e.phoneVerified ? `<span class="badge b-green">✓ Ph Verified</span>` : ""}
               ${e.groupId ? `<span class="badge b-blue">${esc(e.groupId)}</span>` : ""}
               ${e.promoterRef && e.promoterRef !== "SELF" ? `<span class="badge b-yellow">Ref: ${esc(e.promoterRef)}</span>` : ""}
               ${e.reportsStopped ? `<span class="badge b-red">STOPPED</span>` : ""}
               <div style="font-size:0.78rem;color:var(--muted);">${esc(e.packageTitle)} · <strong>${esc(e.priceLabel)}</strong> (${esc(e.durationDays)}d)</div>
+              ${e.discoverySourceLabel ? `<div style="font-size:0.74rem;color:var(--brown);">Source: <strong>${esc(e.discoverySourceLabel)}</strong>${e.packageMode ? ` · ${esc(e.packageMode)} (K:${esc(e.kundliCount ?? 0)}, V:${esc(e.vastuCount ?? 0)})` : ""}</div>` : ""}
               <div style="font-size:0.74rem;color:var(--dim);">📞 ${esc(e.phoneNumber)} · ✉ ${esc(e.emailAddress || "—")} · ${esc(e.birthDetails || "")}</div>
-              ${e.paymentReference ? `<div style="font-size:0.73rem;color:var(--brown);">UTR: <strong>${esc(e.paymentReference)}</strong></div>` : ""}
+              ${e.paymentReference || e.paidAmountInr ? `<div style="font-size:0.73rem;color:var(--brown);">${e.paymentReference ? `UTR: <strong>${esc(e.paymentReference)}</strong>` : ""}${e.paidAmountInr ? ` · Paid: <strong>₹${esc(e.paidAmountInr)}</strong>` : ""}</div>` : ""}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              <span class="badge ${st==="confirmed"?"b-green":st==="expired"?"b-orange":st==="paid"?"b-yellow":"b-red"}">${st.toUpperCase()}</span>
+              <span class="badge ${badgeCls}">${badgeLbl}</span>
               ${(st==="confirmed"||st==="expired")?`<span class="clock-chip ${st==="expired"?"exp":""}" data-clock-end="${endMs}">${D.formatCountdown(endMs,now).text}</span>`:""}
             </div>
           </div>
           <div class="entry-btns">
+            ${e.paymentScreenshotDataUrl ? `<button class="btn btn-xs btn-blue" type="button" onclick="viewPaymentScreenshot('${enc}')">🖼 Payment Screenshot</button>` : ""}
             ${isAdmin ? (e.paymentConfirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="togglePaid('${enc}',false)">↩ Unpay</button>` : `<button class="btn btn-xs btn-gold" type="button" onclick="togglePaid('${enc}',true)">💰 Mark Paid</button>`) : ""}
             ${isAdmin ? (e.confirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="toggleConfirm('${enc}',false)">⏸ Unconfirm</button>` : `<button class="btn btn-xs btn-green" type="button" onclick="toggleConfirm('${enc}',true)">⏰ Confirm (Start Clock)</button>`) : ""}
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','kundli')">🪔 Kundli</button>
@@ -1444,7 +1474,7 @@
               const linked = (appState?.savedReports || []).filter((sr) => (e.emailAddress && sr.ownerEmail && sr.ownerEmail.toLowerCase() === e.emailAddress.toLowerCase()) || (e.personName && sr.fullName && sr.fullName.toLowerCase() === e.personName.toLowerCase()));
               return linked.length ? linked.slice(0, 3).map((sr) => `<button class="btn btn-xs btn-gold" type="button" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🔗 Kundli PDF":"🔗 Vastu PDF"}</button>`).join("") : "";
             })()}
-            ${e.phoneNumber ? `<a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, Astrolab△E update for ${e.packageTitle}.`)}">WA</a>` : ""}
+            ${e.phoneNumber ? `<a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, Astrolab△E update for ${e.ticketNumber ? "Ticket " + e.ticketNumber + " - " : ""}${e.packageTitle}.`)}">WA</a>` : ""}
             ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-outline" type="button" onclick="editEntry('${enc}')">Edit</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteEntry('${enc}')">Del</button>` : ""}
@@ -1599,16 +1629,18 @@
         const filt = kind === "joint" ? (appState.tickets || []).filter((t) => t.isJointPayment)
           : (appState.tickets || []).filter((t) => ticketFilter === "all" ? true : (ticketFilter === "confirmed" ? t.status === "CONFIRMED" : t.status !== "CONFIRMED"));
         html = `<div class="filter-row">
-          <button class="chip ${ticketFilter==="pending"?"active":""}" onclick="setTicketFilter('pending','${kind}')">Pending / Partial</button>
+          <button class="chip ${ticketFilter==="pending"?"active":""}" onclick="setTicketFilter('pending','${kind}')">Pending / Fresher / Waiting Paid</button>
           <button class="chip ${ticketFilter==="confirmed"?"active":""}" onclick="setTicketFilter('confirmed','${kind}')">Confirmed</button>
           <button class="chip ${ticketFilter==="all"?"active":""}" onclick="setTicketFilter('all','${kind}')">All</button>
           <button class="btn btn-xs btn-brown" onclick="addTicket()">➕ New Ticket</button>
         </div>` + filt.map((t) => {
           const pct = Math.min(100, Math.round(((t.receivedAmountInr || 0) / Math.max(1, t.expectedAmountInr || 500)) * 100));
-          return `<div class="entry-card ${t.status==="CONFIRMED"?"confirmed":(t.isJointPayment?"paid":"pending")}">
-            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${t.isJointPayment?`<span class="badge b-yellow">5×₹100 Joint</span>`:""}<br/><small>UTR: ${esc(t.enteredUpiRef)} · ₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note)}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":"b-red"}">${esc(t.status)}</span></div>
+          const stLbl = t.status === "WAITING_PAID" ? "WAITING LIST PAID" : t.status;
+          return `<div class="entry-card ${t.status==="CONFIRMED"?"confirmed":((t.isJointPayment || t.status==="WAITING_PAID")?"paid":"pending")}">
+            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${t.isJointPayment?`<span class="badge b-yellow">5×₹100 Joint</span>`:""}${t.isPublicSolutionTicket?`<span class="badge b-blue">PUBLIC WEB</span>`:""}${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note)}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(stLbl)}</span></div>
             <div style="height:8px;background:#efe8e0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${pct>=100?"var(--green)":"var(--gold)"};"></div></div>
             <div class="entry-btns">
+              ${t.paymentScreenshotDataUrl?`<button class="btn btn-xs btn-blue" onclick="viewPaymentScreenshot('${encodeURIComponent(t.id)}')">🖼 Screenshot</button>`:""}
               ${t.isJointPayment && t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-gold" onclick="addJoint100('${esc(t.id)}')">+₹100 Received</button>`:""}
               ${t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-green" onclick="confirmTicket('${esc(t.id)}')">✓ Verify &amp; Confirm</button>`:""}
               <button class="btn btn-xs btn-red" onclick="deleteTicket('${esc(t.id)}')">Delete</button>
