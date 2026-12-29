@@ -85,8 +85,10 @@
 
   function buildReferenceLink(promoterId, senderName) {
     const cid = String(promoterId || "").trim().toUpperCase();
-    const base = "https://gen-lang-client-0521164729.web.app/";
-    return senderName ? `${base}?ref=${cid}&name=${encodeURIComponent(senderName.trim())}` : `${base}?ref=${cid}`;
+    const liveBase = (global.location && /^https?:$/i.test(global.location.protocol))
+      ? `${global.location.origin}/`
+      : "https://gen-lang-client-0521164729.web.app/";
+    return senderName ? `${liveBase}?ref=${cid}&name=${encodeURIComponent(senderName.trim())}` : `${liveBase}?ref=${cid}`;
   }
 
   function computeDiscountConfigActive(cfg, nowMillis) {

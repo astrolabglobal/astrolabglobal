@@ -235,8 +235,7 @@
 
   <main class="shell">
     <div id="fileProtoNotice" class="notice hidden" style="margin-bottom:12px;">
-      ℹ️ Local file mode: Google Sign-In works on the live HTTPS site:
-      <a href="https://gen-lang-client-0521164729.web.app/admin" target="_blank" rel="noopener">Open Web Software Online →</a>
+      ℹ️ Local file mode: Google Sign-In requires serving this folder over HTTPS on your custom domain (or localhost). Open <code>admin.html</code> from your live domain once deployed.
     </div>
 
     <section id="authGate" class="card auth-gate">
@@ -919,7 +918,11 @@
         if (err && (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user")) {
           try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }
         }
-        $("authError").textContent = "Sign-in failed: " + (err.message || err.code);
+        if (err && err.code === "auth/unauthorized-domain") {
+          $("authError").textContent = `Domain not yet authorized for Google Sign-In: add "${location.hostname}" inside Firebase Console → Authentication → Settings → Authorized domains.`;
+        } else {
+          $("authError").textContent = "Sign-in failed: " + (err.message || err.code);
+        }
         $("authError").classList.remove("hidden");
       }
     };
@@ -2928,7 +2931,9 @@
       btn.className = `btn btn-sm ${c.committed ? "btn-green" : "btn-outline"}`;
 
       const cleanPhone = String((phEl && phEl.value) || c.phone || D.GPAY_NUMBER).replace(/\D/g, "").slice(-10) || D.GPAY_NUMBER;
-      const appUrl = "https://gen-lang-client-0521164729.web.app/admin";
+      const appUrl = /^https?:$/i.test(location.protocol)
+        ? `${location.origin}${location.pathname}`
+        : "https://gen-lang-client-0521164729.web.app/admin";
       const morningMsg = `🙏 Namaste! Daily 9:00 AM Morning Naam Jaap Reminder from Astrolab△E.\nMantra: ${mSel.value}\nComplete 108 chants (18 points × 2 hands × 3 cycles) & click Morning ✓ here: ${appUrl}`;
       const eveningMsg = `🌙 Namaste! Daily 7:00 PM Evening Naam Jaap Reminder from Astrolab△E.\nMantra: ${mSel.value}\nComplete 108 chants calmly & click Evening ✓ here: ${appUrl}`;
       $("jaapWaMorningLink").href = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(morningMsg)}`;

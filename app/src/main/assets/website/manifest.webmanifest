@@ -2,7 +2,7 @@
   "name": "Astrolab△E — Triangle of Life",
   "short_name": "Astrolab△E",
   "description": "Kundli, MahaVastu, Palmistry, Numerology, 108 Naam Jaap & Owner Admin Portal",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#26160E",
