@@ -337,9 +337,10 @@
       if (!e) {
         cells.push(`<div class="sticker-cell" style="opacity:0.4;align-items:center;justify-content:center;"><span>Empty Label #${i + 1}</span></div>`);
       } else {
+        const srBadge = e.srNo || e.assignedSrNo || (e.baseSrNo ? `${e.baseSrNo}` : "") || e.id || "LBL";
         cells.push(`<div class="sticker-cell">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span class="sticker-tag">${esc(e.id || "LBL")}</span>
+            <span class="sticker-tag" style="font-size:0.74rem;padding:2px 7px;">Sr: ${esc(srBadge)}</span>
             <span style="font-size:0.65rem;font-weight:800;">${esc(e.durationDays || 14)}d · ${esc(e.priceLabel || "")}</span>
           </div>
           <div>

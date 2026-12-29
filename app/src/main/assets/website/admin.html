@@ -10,6 +10,8 @@
   <script src="web-app-data.js"></script>
   <script src="presentation-video.js"></script>
   <script src="report-generators.js"></script>
+  <script src="advanced-kundli-report.js"></script>
+  <script src="master-pipeline-ui.js"></script>
   <style>
     :root {
       --canvas:#fff; --paper:#f6f2ec; --espresso:#2b1810; --deep:#26160e; --brown:#5c3522;
@@ -579,16 +581,17 @@
           <input id="mdbSearch" class="input" type="search" placeholder="Search name, phone, email, UTR, group ID, promoter ref, package..." />
           <div class="filter-row" id="mdbFilters">
             <button class="chip active" data-f="all" type="button">All</button>
-            <button class="chip" data-f="fresher" type="button">Freshers</button>
-            <button class="chip" data-f="waiting_paid" type="button">Waiting List (Paid Clients)</button>
-            <button class="chip" data-f="repeat_same" type="button">Repeat (Same Records DB)</button>
-            <button class="chip" data-f="repeat_payment_pending" type="button">Repeat — Payment to Confirm</button>
-            <button class="chip" data-f="repeat_confirmed_payment" type="button">Repeated Confirmed Payment</button>
+            <button class="chip" data-f="fresher" type="button">Fresher</button>
+            <button class="chip" data-f="waiting_paid" type="button">New Paid</button>
+            <button class="chip" data-f="new_registry" type="button">New Registry (24h)</button>
+            <button class="chip" data-f="repeat_registry" type="button">Repeat Registry</button>
+            <button class="chip" data-f="repeat_paid" type="button">Repeat Paid</button>
+            <button class="chip" data-f="repeat_remedy_waiting" type="button">Repeat Remedy Waiting</button>
             <button class="chip" data-f="completed_not_repeated" type="button">Completed — Not Repeated</button>
-            <button class="chip" data-f="pending" type="button">Pending</button>
-            <button class="chip" data-f="paid" type="button">Payment Confirmed</button>
-            <button class="chip" data-f="confirmed" type="button">Confirmed (Active Clock)</button>
-            <button class="chip" data-f="expired" type="button">Completed Duration</button>
+            <button class="chip" data-f="edit_requested" type="button">Edit Requested</button>
+            <button class="chip" data-f="suvichar_jaap" type="button">Suvichar &amp; Jaap DB</button>
+            <button class="chip" data-f="master_records" type="button">Master Records (MAS-1001+)</button>
+            <button class="chip" data-f="confirmed" type="button">Active Clock</button>
             <button class="chip" data-f="referred" type="button">Promoter Referred</button>
           </div>
         </div>
@@ -1060,8 +1063,30 @@
 
       const fac = getActiveClientPackageFacilities();
       const showComm = Boolean(isEffectiveAdmin() || fac.showCommission || s.isQualified);
+      const pendingRegCode = new URLSearchParams(location.search).get("reg") || "";
+      let regBannerHtml = "";
+      if (pendingRegCode) {
+        const regRec = D.lookupRegistrationCode(pendingRegCode);
+        if (regRec) {
+          if (em && em !== D.OWNER_EMAIL && !regRec.linkedGmail) {
+            D.bindGmailToRegistrationCode(pendingRegCode, em);
+          }
+          const updatedReg = D.lookupRegistrationCode(pendingRegCode);
+          const pendSlots = (updatedReg.reservedSlots || []).filter((sl) => !(updatedReg.filledSlots || []).some((f) => f.srNo === sl));
+          regBannerHtml = `<div class="notice ok" style="border:2px solid #1565c0;background:#eef5ff;color:#0f3a6e;">
+            <strong>📝 Registered Code: ${esc(updatedReg.registryCode)}</strong> · 24h Clock: <span class="clock-chip" data-reg24-start="${Number(updatedReg.clock24hStartMillis) || 0}">Running</span><br/>
+            Reserved Slots: <strong>${esc((updatedReg.reservedSlots || []).join(", "))}</strong> · Pending: <strong style="color:#c62828;">${esc(pendSlots.join(", ") || "All Filled → Remedy Waiting!")}</strong>
+          </div>`;
+        }
+      }
+      const isClientExpiredLock = !isEffectiveAdmin() && dur.durationFinished;
+      const expiredLockHtml = isClientExpiredLock ? `<div class="notice err" style="border:2px solid #c62828;padding:12px;">
+        <strong>🔒 Your package has expired.</strong> In the next 1–3 days your remedy will be stopped. May God bless your future! 🙏
+        <div style="margin-top:6px;"><a class="btn btn-xs btn-gold" href="index.html">Repeat / Renew Package →</a></div>
+      </div>` : "";
+      const suvJaapHtml = window.AstrolabePipeline ? window.AstrolabePipeline.renderClientSuvicharJaapCard(em, dur.endMillis || 0) : "";
 
-      box.innerHTML = `<div class="client-status-box">
+      box.innerHTML = `${expiredLockHtml}${regBannerHtml}<div class="client-status-box">
         <div class="entry-top">
           <div>
             <div style="font-size:0.72rem;font-weight:900;color:var(--brown);letter-spacing:0.04em;">MY CLIENT ACCOUNT &amp; STATUS BOX</div>
@@ -1138,6 +1163,7 @@
               : `<div style="font-size:0.76rem;color:var(--dim);">No saved Kundli or Vastu reports yet — use the Triangle of Life tabs above to check &amp; save PDF links to your record.</div>`}
           </div>`;
         })()}
+        ${suvJaapHtml}
       </div>`;
     }
 
@@ -1500,8 +1526,8 @@
       else persist();
       renderMasterDb();
       if (checked) {
-        const msg = `Namaste ${e.personName},\nYour Astrolab△E package (${e.packageBaseTitle || e.packageTitle}) duration has completed and your remedy process has now been stopped.\n\nThank you for walking with Astrolab△E — Triangle of Life. May God Bless You! 🙏\n\n(If you wish to continue your protection, reply anytime to start a Repeat Package.)`;
-        openWaNoticeModal(`Remedy Stopped — ${e.personName}`, e.phoneNumber || e.whatsappNumber, msg, `✓ Marked as Remedy Stopped. Send this positive "May God Bless You" WhatsApp message to ${e.personName}:`);
+        const msg = window.AstrolabePipeline ? window.AstrolabePipeline.buildExpiredWaMsg(e) : `Namaste ${e.personName},\nYour Astrolab△E package (${e.packageBaseTitle || e.packageTitle}) has expired and in the next 1–3 days your remedy will be stopped. May God bless your future! 🙏`;
+        openWaNoticeModal(`Remedy Stopped — ${e.personName}`, e.phoneNumber || e.whatsappNumber, msg, `✓ Marked as Remedy Stopped. Send this positive "May God Bless Your Future" WhatsApp message to ${e.personName}:`);
       } else {
         toast(`Remedy resumed for ${e.personName}.`);
       }
@@ -1546,6 +1572,14 @@
         <div class="kpi"><small>Freshers / Repeat</small><strong style="color:#d97706;">${counts.fresher} / ${counts.repeat_payment_pending + counts.repeat_confirmed_payment}</strong></div>
         <div class="kpi"><small>Waiting Paid</small><strong style="color:var(--orange);">${counts.waiting_paid + counts.paid + counts.repeat_confirmed_payment}</strong></div>
         <div class="kpi"><small>Done (No Repeat)</small><strong style="color:var(--red);">${counts.completed_not_repeated}</strong></div>`;
+
+      // Route new dedicated pipeline tabs to master-pipeline-ui.js
+      window.refreshMdbView = () => { appState = D.ensureWebState(); renderMasterDb(); };
+      window.refreshClientExtras = () => { appState = D.ensureWebState(); renderClientStatusBox(); };
+      if (window.AstrolabePipeline && ["new_registry", "repeat_registry", "repeat_paid", "repeat_remedy_waiting", "edit_requested", "suvichar_jaap", "master_records"].includes(mdbFilter)) {
+        $("mdbList").innerHTML = window.AstrolabePipeline.renderPipelineDbView(mdbFilter, q) || "";
+        return;
+      }
 
       // Dedicated separate DB view: Repeat (Same Records DB)
       if (mdbFilter === "repeat_same") {
@@ -1592,6 +1626,8 @@
           <div class="entry-top">
             <div>
               <strong>${esc(e.personName)}</strong>
+              ${e.srNo ? `<span class="badge b-brown">Sr: ${esc(e.srNo)}</span>` : ""}
+              ${e.registryCode ? `<span class="badge b-blue">Code: ${esc(e.registryCode)}</span>` : ""}
               <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : (e.source === "PUBLIC_WEBSITE" ? "PUBLIC WEB" : "CLOUD")}</span>
               ${e.ticketNumber ? `<span class="badge b-blue">🎫 ${esc(e.ticketNumber)}</span>` : ""}
               ${e.clientType ? `<span class="badge b-brown">${esc(e.clientType)}</span>` : ""}
@@ -1600,8 +1636,9 @@
               ${e.groupId ? `<span class="badge b-blue">${esc(e.groupId)}</span>` : ""}
               ${e.promoterRef && e.promoterRef !== "SELF" ? `<span class="badge b-yellow">Ref: ${esc(e.promoterRef)}</span>` : ""}
               ${e.reportsStopped ? `<span class="badge b-red">REMEDY STOPPED</span>` : ""}
-              <div style="font-size:0.78rem;color:var(--muted);">${esc(e.packageTitle)} · <strong>${esc(e.priceLabel)}</strong> (${esc(e.durationDays)}d)</div>
-              ${e.discoverySourceLabel ? `<div style="font-size:0.74rem;color:var(--brown);">Source: <strong>${esc(e.discoverySourceLabel)}</strong>${e.packageMode ? ` · ${esc(e.packageMode)} (K:${esc(e.kundliCount ?? 0)}, V:${esc(e.vastuCount ?? 0)})` : ""}</div>` : ""}
+              <div style="font-size:0.78rem;color:var(--muted);">${esc(e.packageTitle)} · Type: <strong>${esc(e.kundliCount > 0 && e.vastuCount > 0 ? "Kundli + Vastu" : (e.vastuCount > 0 ? "Vastu" : "Kundli"))}</strong> · Duration: <strong>${esc(e.durationDays)}d</strong> · <strong>${esc(e.priceLabel)}</strong></div>
+              ${Array.isArray(e.reservedSlots) && e.reservedSlots.length ? `<div style="font-size:0.72rem;color:#0f3a6e;font-weight:800;">Reserved Slots: ${esc(e.reservedSlots.join(", "))}</div>` : ""}
+              ${e.discoverySourceLabel ? `<div style="font-size:0.74rem;color:var(--brown);">Source: <strong>${esc(e.discoverySourceLabel)}</strong> · Ref: <strong>${esc(e.refName || "SELF")} (${esc(e.refPhone || "SELF")})</strong></div>` : ""}
               ${e.testimony ? `<div style="font-size:0.74rem;color:var(--green);">💬 "${esc(e.testimony)}"${(e.testimonyBenefits || []).length ? ` · Ticked: ${esc(e.testimonyBenefits.join(", "))}` : ""}</div>` : ""}
               <div style="font-size:0.74rem;color:var(--dim);">📞 ${esc(e.phoneNumber)} · ✉ ${esc(e.emailAddress || "—")} · ${esc(e.birthDetails || "")}</div>
               ${e.paymentReference || e.paidAmountInr ? `<div style="font-size:0.73rem;color:var(--brown);">${e.paymentReference ? `UTR: <strong>${esc(e.paymentReference)}</strong>` : ""}${e.paidAmountInr ? ` · Paid: <strong>₹${esc(e.paidAmountInr)}</strong>` : ""}</div>` : ""}
@@ -1617,6 +1654,7 @@
             ${isAdmin ? (e.paymentConfirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="togglePaid('${enc}',false)">↩ Unpay</button>` : `<button class="btn btn-xs btn-gold" type="button" onclick="togglePaid('${enc}',true)">💰 Mark Paid</button>`) : ""}
             ${isAdmin ? (e.confirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="toggleConfirm('${enc}',false)">⏸ Unconfirm</button>` : `<button class="btn btn-xs btn-green" type="button" onclick="toggleConfirm('${enc}',true)">⏰ Confirm (Start Clock)</button>`) : ""}
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','kundli')">🪔 Kundli</button>
+            ${isAdmin ? `<button class="btn btn-xs btn-gold" type="button" onclick="openAdvancedKundliForEntry('${enc}')">📘 Advanced Kun</button>` : ""}
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','vastu')">🏛 Vastu</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','palmistry')">✋ Palm</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','numerology')">🔢 Lo Shu</button>
@@ -1659,8 +1697,12 @@
         persist(); renderAll();
       }
       if (val) {
-        const waMsg = `Namaste ${e.personName},\nYour payment for Astrolab△E${e.ticketNumber ? ` (Ticket ${e.ticketNumber})` : ""} — ${e.packageBaseTitle || e.packageTitle} (${e.priceLabel}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
-        openWaNoticeModal(`Payment Confirmed — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `💰 Payment Confirmed! Send this WhatsApp update to ${e.personName}:`);
+        const regRec = !e.cloud ? D.issueRegistrationCode(e.id) : null;
+        if (!e.cloud) { appState = D.ensureWebState(); renderAll(); }
+        const waMsg = window.AstrolabePipeline
+          ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, regRec, false)
+          : `Namaste ${e.personName},\nYour payment for Astrolab△E — ${e.packageTitle} is CONFIRMED! Please wait 1–3 days for remedy start.`;
+        openWaNoticeModal(`Payment Confirmed — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `💰 Payment Confirmed! Code ${regRec ? regRec.registryCode : ""} generated. Send WhatsApp with Register, Daily Suvichar (9 AM) & Jaap (9 AM / 7 PM) links:`);
       } else {
         toast("Marked Unpaid.");
       }
@@ -1671,8 +1713,10 @@
       if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val || e.paymentConfirmed, confirmed: val, confirmedAtMillis: ts, paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || ts, updatedAt: serverTimestamp() });
       else { if (val) { e.paymentConfirmed = true; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts; } e.confirmed = val; e.confirmedAtMillis = ts; persist(); renderAll(); }
       if (val) {
-        const waMsg = `Namaste ${e.personName},\nYour payment & order for Astrolab△E${e.ticketNumber ? ` (Ticket ${e.ticketNumber})` : ""} — ${e.packageBaseTitle || e.packageTitle} (${e.priceLabel}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. Your ${e.durationDays}-day Solution Clock is now active. 🙏`;
-        openWaNoticeModal(`Order Confirmed — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `⏰ Confirmed! ${e.durationDays}-day clock started. Send WhatsApp confirmation to ${e.personName}:`);
+        const waMsg = window.AstrolabePipeline
+          ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, null, true)
+          : `Namaste ${e.personName},\nYour order is CONFIRMED! Your ${e.durationDays}-day Solution Clock is active.`;
+        openWaNoticeModal(`Remedy & Clock Started — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `⏰ Confirmed! ${e.durationDays}-day clock started. Send WhatsApp with Daily Suvichar & Jaap links:`);
       } else {
         toast("Order unconfirmed.");
       }
@@ -2199,11 +2243,42 @@
       if (existingIdx >= 0) appState.savedReports[existingIdx] = record;
       else appState.savedReports.unshift(record);
       persist();
+      // Auto-assign next reserved serial slot (e.g. 101a -> 101b; retains 101c..101e; shifts to Repeat Remedy Waiting when complete!)
+      const activeRegCode = new URLSearchParams(location.search).get("reg") || "";
+      if (activeRegCode) {
+        const regRec = D.lookupRegistrationCode(activeRegCode);
+        if (regRec && regRec.entryId) {
+          const slotRes = D.assignNextReservedSlot(regRec.entryId, reportObj.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI", reportObj.fullName || "", record.id);
+          if (slotRes.ok) {
+            appState = D.ensureWebState();
+            const srRef = appState.savedReports.find((x) => x.id === record.id);
+            if (srRef) { srRef.srNo = slotRes.assignedSrNo; persist(); }
+            if (slotRes.shiftedToWaiting) {
+              toast(`✓ Final slot ${slotRes.assignedSrNo} saved! Shifted to Repeat Remedy Waiting (wait 1–3 days for remedy start).`);
+            } else {
+              toast(`✓ Assigned Sr. No. ${slotRes.assignedSrNo}! Pending slots retained: ${slotRes.pendingSlots.join(", ")}`);
+            }
+          }
+        }
+      }
       renderSavedReportsLists();
       renderClientStatusBox();
       renderMasterDb();
       return record;
     }
+
+    window.openAdvancedKundliForEntry = (enc) => {
+      const e = findEntry(enc); if (!e) return;
+      if (window.AstrolabePipeline) {
+        window.AstrolabePipeline.openAdvKunModal({
+          srNo: e.srNo || e.id,
+          fullName: e.personName,
+          dob: (String(e.birthDetails || "").match(/\d{4}-\d{2}-\d{2}/) || ["1990-05-14"])[0],
+          time: "08:30 AM",
+          place: e.birthPlace || "Chandigarh, India"
+        });
+      }
+    };
 
     function renderSavedReportsLists() {
       const kEl = $("triSavedKundliList"), vEl = $("triSavedVastuList");
@@ -2226,15 +2301,25 @@
             </div>
             <div class="entry-btns">
               <button class="btn btn-xs btn-brown" type="button" onclick="openSavedReportById('${esc(sr.id)}')">📄 Open Android PDF</button>
+              ${isEffectiveAdmin() && type === "KUNDLI_ANDROID" ? `<button class="btn btn-xs btn-gold" type="button" onclick="openAdvancedKundliFromSaved('${esc(sr.id)}')">📘 Advanced Kun</button>` : ""}
               <button class="btn btn-xs btn-gold" type="button" onclick="remedyFromSavedReport('${esc(sr.id)}')">${type === "KUNDLI_ANDROID" ? "I Want Solution →" : "Yes, I Want Remedy →"}</button>
-              <button class="btn btn-xs btn-red" type="button" onclick="deleteSavedReport('${esc(sr.id)}')">Del</button>
+              ${isEffectiveAdmin()
+                ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteSavedReport('${esc(sr.id)}')">Del</button>`
+                : `<button class="btn btn-xs btn-outline" type="button" onclick="window.AstrolabePipeline.openEditRequestModal('${esc(sr.id)}','${esc(sr.srNo || sr.id)}','${esc(activeClientEmail())}','${esc(sr.fullName)}','')">🎫 Request Edit</button>`}
             </div>
           </div>
         </div>`).join("")}</div>`;
       };
-      kEl.innerHTML = renderList("KUNDLI_ANDROID", "No saved Kundli problem reports yet. Click \"Click here to check\" above to open the Your Kundli form and save your PDF link.");
-      vEl.innerHTML = renderList("VASTU_ANDROID", "No saved Vastu audit reports yet. Click \"Click here to check\" above to fill the manual Vastu Treatment Form and save your PDF link.");
+      const lockWarn = isEffectiveAdmin() ? "" : `<div class="notice" style="font-size:0.75rem;margin-bottom:6px;">⚠ <strong>Important:</strong> Once saved, client records cannot be edited or deleted directly. Please fill carefully! Need a change before remedy ends? Click <strong>🎫 Request Edit</strong>.</div>`;
+      kEl.innerHTML = lockWarn + renderList("KUNDLI_ANDROID", "No saved Kundli problem reports yet. Click \"Click here to check\" above to open the Your Kundli form and save your PDF link.");
+      vEl.innerHTML = lockWarn + renderList("VASTU_ANDROID", "No saved Vastu audit reports yet. Click \"Click here to check\" above to fill the manual Vastu Treatment Form and save your PDF link.");
     }
+
+    window.openAdvancedKundliFromSaved = (id) => {
+      const sr = (appState?.savedReports || []).find((x) => x.id === id);
+      if (!sr) return toast("Saved Kundli report not found.");
+      if (window.AstrolabePipeline) window.AstrolabePipeline.openAdvKunModal({ ...sr, srNo: sr.srNo || sr.id });
+    };
 
     window.deleteSavedReport = (id) => {
       ensureTriState();
@@ -2854,8 +2939,11 @@
       jMalas++;
       localStorage.setItem("astrolabe_jaap_malas", String(jMalas));
       persist();
+      D.recordJaapDailyCount(em, slot, 108, activeClientDuration().endMillis || 0);
+      appState = D.ensureWebState();
       renderJaap();
       renderJaapCommitmentAndRecords();
+      renderClientStatusBox();
       toast(`🙏 ${slot === "MORNING_9AM" ? "9:00 AM Morning" : "7:00 PM Evening"} 108 Jaap recorded!`);
     };
 

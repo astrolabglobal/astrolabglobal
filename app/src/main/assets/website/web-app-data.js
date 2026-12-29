@@ -1419,7 +1419,15 @@
       phoneAccounts: {},
       repeatSameRecordsDb: [],
       repeatConfirmedDb: [],
-      promoterRegistry: {}
+      promoterRegistry: {},
+      newRegistryDb: [],
+      repeatChangesDb: { added: [], deleted: [], repeated: [] },
+      repeatPaidDb: [],
+      repeatRemedyWaitingDb: [],
+      editRequestedDb: [],
+      suvicharJaapDb: [],
+      masterRecordsDb: [],
+      serialCounters: { nextBaseSrNo: 101, nextMasterSrNo: 1001 }
     };
     if (!Array.isArray(st.entries)) st.entries = [];
     if (!Array.isArray(st.tickets)) st.tickets = [];
@@ -1434,6 +1442,19 @@
     if (!Array.isArray(st.repeatSameRecordsDb)) st.repeatSameRecordsDb = [];
     if (!Array.isArray(st.repeatConfirmedDb)) st.repeatConfirmedDb = [];
     if (!st.promoterRegistry || typeof st.promoterRegistry !== "object") st.promoterRegistry = {};
+    if (!Array.isArray(st.newRegistryDb)) st.newRegistryDb = [];
+    if (!st.repeatChangesDb || typeof st.repeatChangesDb !== "object") st.repeatChangesDb = { added: [], deleted: [], repeated: [] };
+    if (!Array.isArray(st.repeatChangesDb.added)) st.repeatChangesDb.added = [];
+    if (!Array.isArray(st.repeatChangesDb.deleted)) st.repeatChangesDb.deleted = [];
+    if (!Array.isArray(st.repeatChangesDb.repeated)) st.repeatChangesDb.repeated = [];
+    if (!Array.isArray(st.repeatPaidDb)) st.repeatPaidDb = [];
+    if (!Array.isArray(st.repeatRemedyWaitingDb)) st.repeatRemedyWaitingDb = [];
+    if (!Array.isArray(st.editRequestedDb)) st.editRequestedDb = [];
+    if (!Array.isArray(st.suvicharJaapDb)) st.suvicharJaapDb = [];
+    if (!Array.isArray(st.masterRecordsDb)) st.masterRecordsDb = [];
+    if (!st.serialCounters || typeof st.serialCounters !== "object") st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001 };
+    if (!Number.isFinite(st.serialCounters.nextBaseSrNo) || st.serialCounters.nextBaseSrNo < 101) st.serialCounters.nextBaseSrNo = 101;
+    if (!Number.isFinite(st.serialCounters.nextMasterSrNo) || st.serialCounters.nextMasterSrNo < 1001) st.serialCounters.nextMasterSrNo = 1001;
     return st;
   }
 
@@ -1760,6 +1781,55 @@
       st.phoneAccounts[phone].name = name;
     }
 
+    // Reserve serial numbers immediately: e.g. 5-person family pack -> 101a..101e; single -> 102
+    let baseSrNo = 0;
+    let reservedSlots = [];
+    let repeatSlotMeta = null;
+    if (clientType === "REPEAT" && p.repeatChanged) {
+      const prevEntry = st.entries.find((e) => String(e.groupId || "").toUpperCase() === String(groupId).toUpperCase() && e.baseSrNo);
+      baseSrNo = prevEntry ? Number(prevEntry.baseSrNo) : st.serialCounters.nextBaseSrNo++;
+      const prevSlots = (prevEntry && Array.isArray(prevEntry.reservedSlots) && prevEntry.reservedSlots.length)
+        ? prevEntry.reservedSlots
+        : Array.from({ length: Math.max(1, (Array.isArray(p.deletedSlots) ? p.deletedSlots.length : 0) + (Array.isArray(p.repeatedSlots) ? p.repeatedSlots.length : 0)) }, (_, i) => `${baseSrNo}${letterForSlotIndex(i)}`);
+      const delSet = new Set((Array.isArray(p.deletedSlots) ? p.deletedSlots : []).map((x) => String(x || "").trim()));
+      const addCnt = Math.max(0, Number(p.addedNewCount) || 0);
+      repeatSlotMeta = computeRepeatSlotAllocation(baseSrNo, prevSlots, [...delSet], addCnt);
+      reservedSlots = [...repeatSlotMeta.repeated, ...repeatSlotMeta.added];
+      entry.baseSrNo = baseSrNo;
+      entry.srNo = reservedSlots.join(", ");
+      entry.reservedSlots = reservedSlots;
+      entry.filledSlots = [];
+      entry.deletedSlots = repeatSlotMeta.deleted;
+      entry.addedSlots = repeatSlotMeta.added;
+      entry.repeatedSlots = repeatSlotMeta.repeated;
+      const nowStamp = now;
+      repeatSlotMeta.added.forEach((sl, idx) => st.repeatChangesDb.added.unshift({ id: `RADD-${nowStamp}-${idx}`, srNo: sl, baseSrNo, groupId, ticketNumber, personName: name, phone, packageTitle: pkgSummary, durationDays: calc.pkg.durationDays, kind: (Array.isArray(p.addedNames) && p.addedNames[idx]) ? p.addedNames[idx] : "New Member", status: "REPEAT_PAYMENT_TO_CONFIRM", createdAtMillis: nowStamp }));
+      repeatSlotMeta.deleted.forEach((sl, idx) => st.repeatChangesDb.deleted.unshift({ id: `RDEL-${nowStamp}-${idx}`, srNo: sl, baseSrNo, groupId, ticketNumber, personName: name, phone, packageTitle: pkgSummary, durationDays: calc.pkg.durationDays, status: "DELETED", createdAtMillis: nowStamp }));
+      repeatSlotMeta.repeated.forEach((sl, idx) => st.repeatChangesDb.repeated.unshift({ id: `RREP-${nowStamp}-${idx}`, srNo: sl, baseSrNo, groupId, ticketNumber, personName: name, phone, packageTitle: pkgSummary, durationDays: calc.pkg.durationDays, status: "REPEAT_PAYMENT_TO_CONFIRM", createdAtMillis: nowStamp }));
+    } else {
+      const prevSame = clientType === "REPEAT"
+        ? st.entries.find((e) => String(e.groupId || "").toUpperCase() === String(groupId).toUpperCase() && e.baseSrNo)
+        : null;
+      baseSrNo = prevSame ? Number(prevSame.baseSrNo) : st.serialCounters.nextBaseSrNo++;
+      reservedSlots = (prevSame && Array.isArray(prevSame.reservedSlots) && prevSame.reservedSlots.length === calc.totalPackages)
+        ? [...prevSame.reservedSlots]
+        : allotSerialSlots(baseSrNo, calc.totalPackages);
+      entry.baseSrNo = baseSrNo;
+      entry.srNo = reservedSlots[0] || String(baseSrNo);
+      entry.reservedSlots = reservedSlots;
+      entry.filledSlots = [];
+      entry.deletedSlots = [];
+      entry.addedSlots = [];
+      entry.repeatedSlots = clientType === "REPEAT" ? [...reservedSlots] : [];
+    }
+    entry.refName = String(p.refName || ((clientType === "NEW" && sourceType === "PERSON") ? sourcePersonName : "SELF")).trim() || "SELF";
+    entry.refPhone = String(p.refPhone || ((clientType === "NEW" && sourceType === "PERSON") ? String(p.sourcePersonPhone || "") : "SELF")).trim() || "SELF";
+    ticket.baseSrNo = baseSrNo;
+    ticket.srNo = entry.srNo;
+    ticket.reservedSlots = reservedSlots;
+    ticket.refName = entry.refName;
+    ticket.refPhone = entry.refPhone;
+
     st.entries.unshift(entry);
     st.tickets.unshift(ticket);
 
@@ -1770,9 +1840,13 @@
         ticketNumber,
         linkedEntryId: entryId,
         groupId,
+        baseSrNo,
+        srNo: entry.srNo,
+        reservedSlots,
         personName: name,
         phone,
         packageTitle: pkgSummary,
+        durationDays: calc.pkg.durationDays,
         amountInr: calc.totalAmount,
         kundliCount: calc.kundliCount,
         vastuCount: calc.vastuCount,
@@ -1789,6 +1863,10 @@
       ok: true,
       ticketNumber,
       groupId,
+      baseSrNo,
+      srNo: entry.srNo,
+      reservedSlots,
+      repeatSlotMeta,
       entry,
       ticket,
       calc,
@@ -1987,6 +2065,409 @@
     return !hasNewerRepeat;
   }
 
+  // ================= SERIAL NUMBER SLOT ENGINE (101a..101e, repeat 101f/101g, MAS-1001+) =================
+  function letterForSlotIndex(idx) {
+    let n = Math.max(0, Math.floor(Number(idx) || 0));
+    let out = "";
+    do {
+      out = String.fromCharCode(97 + (n % 26)) + out;
+      n = Math.floor(n / 26) - 1;
+    } while (n >= 0);
+    return out;
+  }
+
+  function slotIndexFromCode(code, baseSrNo) {
+    const prefix = String(baseSrNo || "");
+    const clean = String(code || "").trim().toLowerCase();
+    if (!clean.startsWith(prefix)) return -1;
+    const suffix = clean.slice(prefix.length).replace(/[^a-z]/g, "");
+    if (!suffix) return 0;
+    let val = 0;
+    for (let i = 0; i < suffix.length; i++) {
+      val = val * 26 + (suffix.charCodeAt(i) - 96);
+    }
+    return val - 1;
+  }
+
+  function allotSerialSlots(baseSrNo, count) {
+    const n = Math.max(1, Number(count) || 1);
+    if (n === 1) return [String(baseSrNo)];
+    return Array.from({ length: n }, (_, i) => `${baseSrNo}${letterForSlotIndex(i)}`);
+  }
+
+  function computeRepeatSlotAllocation(baseSrNo, prevSlots, deletedSlots, addNewCount) {
+    const base = Number(baseSrNo) || 101;
+    const existing = (Array.isArray(prevSlots) && prevSlots.length) ? prevSlots.map((x) => String(x).trim()) : [`${base}a`];
+    const delSet = new Set((Array.isArray(deletedSlots) ? deletedSlots : []).map((x) => String(x).trim().toLowerCase()));
+    const repeated = [];
+    const deleted = [];
+    let maxIdx = -1;
+    existing.forEach((sl) => {
+      const idx = slotIndexFromCode(sl, base);
+      if (idx > maxIdx) maxIdx = idx;
+      if (delSet.has(sl.toLowerCase())) deleted.push(sl);
+      else repeated.push(sl);
+    });
+    const added = [];
+    const addN = Math.max(0, Number(addNewCount) || 0);
+    for (let i = 0; i < addN; i++) {
+      added.push(`${base}${letterForSlotIndex(maxIdx + 1 + i)}`);
+    }
+    return { baseSrNo: base, repeated, deleted, added, activeSlots: [...repeated, ...added] };
+  }
+
+  function nextMasterSrNo() {
+    const st = ensureWebState();
+    const num = st.serialCounters.nextMasterSrNo++;
+    saveAppState(st);
+    return `MAS-${num}`;
+  }
+
+  function nextClientBaseSrNo() {
+    const st = ensureWebState();
+    const num = st.serialCounters.nextBaseSrNo++;
+    saveAppState(st);
+    return num;
+  }
+
+  // Assign next available reserved slot (e.g. 101a, then 101b; retains 101c..101e!).
+  // Automatically shifts entry to Repeat Remedy Waiting once all slots are filled.
+  function assignNextReservedSlot(entryId, recordKind, recordName, reportId) {
+    const st = ensureWebState();
+    const entry = st.entries.find((e) => e.id === entryId);
+    if (!entry) return { ok: false, error: "Entry not found." };
+    if (!entry.baseSrNo) {
+      entry.baseSrNo = st.serialCounters.nextBaseSrNo++;
+    }
+    if (!Array.isArray(entry.reservedSlots) || !entry.reservedSlots.length) {
+      entry.reservedSlots = allotSerialSlots(entry.baseSrNo, entry.totalPackages || 1);
+    }
+    if (!Array.isArray(entry.filledSlots)) entry.filledSlots = [];
+    const used = new Set(entry.filledSlots.map((f) => String(f.srNo || "")));
+    const nextSlot = entry.reservedSlots.find((sl) => !used.has(sl));
+    if (!nextSlot) {
+      return { ok: false, error: "All reserved slots for this package are already filled.", allFilled: true };
+    }
+    const now = Date.now();
+    const slotRec = { srNo: nextSlot, kind: recordKind || "KUNDLI", name: recordName || entry.personName, reportId: reportId || "", savedAtMillis: now };
+    entry.filledSlots.push(slotRec);
+    entry.pendingSlots = entry.reservedSlots.filter((sl) => !entry.filledSlots.some((f) => f.srNo === sl));
+    entry.srNo = entry.filledSlots.map((f) => f.srNo).join(", ");
+    let shiftedToWaiting = false;
+
+    if (entry.pendingSlots.length === 0) {
+      shiftedToWaiting = true;
+      entry.allPackagesFilled = true;
+      entry.leadStage = "REPEAT_REMEDY_WAITING";
+      entry.status = "REPEAT_REMEDY_WAITING";
+      const regRec = st.newRegistryDb.find((r) => r.entryId === entry.id);
+      if (regRec) { regRec.allFilled = true; regRec.status = "REPEAT_REMEDY_WAITING"; regRec.pendingSlots = []; regRec.filledSlots = [...entry.filledSlots]; }
+      if (!st.repeatRemedyWaitingDb.some((w) => w.entryId === entry.id)) {
+        st.repeatRemedyWaitingDb.unshift({
+          id: `RRW-${now}-${Math.floor(100 + Math.random() * 899)}`,
+          entryId: entry.id,
+          ticketNumber: entry.ticketNumber || "",
+          groupId: entry.groupId || "",
+          baseSrNo: entry.baseSrNo,
+          srNo: entry.srNo,
+          personName: entry.personName,
+          phone: entry.phoneNumber || entry.whatsappNumber || "",
+          email: entry.emailAddress || entry.ownerEmail || "",
+          packageTitle: entry.packageTitle,
+          packageTypeLabel: (entry.kundliCount > 0 && entry.vastuCount > 0) ? "Kundli + Vastu" : (entry.vastuCount > 0 ? "Vastu" : "Kundli"),
+          durationDays: entry.durationDays || 14,
+          filledSlots: [...entry.filledSlots],
+          remedyStarted: false,
+          remedyStartedAtMillis: 0,
+          createdAtMillis: now
+        });
+      }
+    } else {
+      const regRec = st.newRegistryDb.find((r) => r.entryId === entry.id);
+      if (regRec) { regRec.pendingSlots = [...entry.pendingSlots]; regRec.filledSlots = [...entry.filledSlots]; }
+    }
+    saveAppState(st);
+    return { ok: true, assignedSrNo: nextSlot, filledSlots: entry.filledSlots, pendingSlots: entry.pendingSlots || [], allFilled: shiftedToWaiting, shiftedToWaiting };
+  }
+
+  // ================= REGISTRATION CODE (REG-XXXXXX) & 24-HOUR CLOCK ENGINE =================
+  function issueRegistrationCode(entryId) {
+    const st = ensureWebState();
+    const e = st.entries.find((x) => x.id === entryId);
+    if (!e) return null;
+    if (!e.registryCode) {
+      e.registryCode = `REG-${Math.floor(100000 + Math.random() * 899999)}`;
+    }
+    if (!e.baseSrNo) e.baseSrNo = st.serialCounters.nextBaseSrNo++;
+    if (!Array.isArray(e.reservedSlots) || !e.reservedSlots.length) {
+      e.reservedSlots = allotSerialSlots(e.baseSrNo, e.totalPackages || 1);
+    }
+    const now = Date.now();
+    if (!e.registryIssuedAtMillis) e.registryIssuedAtMillis = now;
+    const isRepeat = e.clientType === "REPEAT" || e.leadStage === "REPEAT_PAYMENT_TO_CONFIRM" || e.leadStage === "REPEAT_CONFIRMED_PAYMENT";
+    if (!isRepeat) {
+      e.leadStage = "NEW_REGISTRY";
+      e.status = "NEW_REGISTRY";
+    } else {
+      e.leadStage = "REPEAT_PAID";
+      e.status = "REPEAT_PAID";
+      if (!st.repeatPaidDb.some((r) => r.entryId === e.id)) {
+        st.repeatPaidDb.unshift({
+          id: `RPD-${now}-${Math.floor(100 + Math.random() * 899)}`,
+          entryId: e.id,
+          registryCode: e.registryCode,
+          ticketNumber: e.ticketNumber || "",
+          groupId: e.groupId || "",
+          baseSrNo: e.baseSrNo,
+          srNo: e.srNo || e.reservedSlots.join(", "),
+          reservedSlots: [...e.reservedSlots],
+          personName: e.personName,
+          phone: e.phoneNumber || e.whatsappNumber || "",
+          packageTitle: e.packageTitle,
+          packageTypeLabel: (e.kundliCount > 0 && e.vastuCount > 0) ? "Kundli + Vastu" : (e.vastuCount > 0 ? "Vastu" : "Kundli"),
+          durationDays: e.durationDays || 14,
+          amountInr: e.paidAmountInr || e.priceValue || 0,
+          createdAtMillis: now
+        });
+      }
+    }
+    let regRec = st.newRegistryDb.find((r) => r.entryId === e.id);
+    if (!regRec) {
+      regRec = {
+        id: `NREG-${now}-${Math.floor(100 + Math.random() * 899)}`,
+        registryCode: e.registryCode,
+        entryId: e.id,
+        ticketNumber: e.ticketNumber || "",
+        groupId: e.groupId || "",
+        baseSrNo: e.baseSrNo,
+        reservedSlots: [...e.reservedSlots],
+        filledSlots: Array.isArray(e.filledSlots) ? [...e.filledSlots] : [],
+        pendingSlots: [...e.reservedSlots],
+        personName: e.personName,
+        phone: e.phoneNumber || e.whatsappNumber || "",
+        linkedGmail: "",
+        clock24hStartMillis: 0,
+        packageTitle: e.packageTitle,
+        packageTypeLabel: (e.kundliCount > 0 && e.vastuCount > 0) ? "Kundli + Vastu" : (e.vastuCount > 0 ? "Vastu" : "Kundli"),
+        durationDays: e.durationDays || 14,
+        allFilled: false,
+        status: isRepeat ? "REPEAT_PAID" : "NEW_REGISTRY",
+        createdAtMillis: now
+      };
+      st.newRegistryDb.unshift(regRec);
+    }
+    saveAppState(st);
+    return regRec;
+  }
+
+  function lookupRegistrationCode(codeRaw) {
+    const clean = String(codeRaw || "").trim().toUpperCase();
+    if (!clean) return null;
+    const st = ensureWebState();
+    const reg = st.newRegistryDb.find((r) => String(r.registryCode || "").toUpperCase() === clean);
+    if (reg) return reg;
+    const e = st.entries.find((x) => String(x.registryCode || "").toUpperCase() === clean);
+    return e ? { registryCode: e.registryCode, entryId: e.id, personName: e.personName, phone: e.phoneNumber, packageTitle: e.packageTitle, reservedSlots: e.reservedSlots || [], filledSlots: e.filledSlots || [], durationDays: e.durationDays || 14, clock24hStartMillis: e.clock24hStartMillis || 0 } : null;
+  }
+
+  function bindGmailToRegistrationCode(codeRaw, gmailRaw) {
+    const clean = String(codeRaw || "").trim().toUpperCase();
+    const gm = String(gmailRaw || "").trim().toLowerCase();
+    if (!clean || !gm) return { ok: false, error: "Code and Gmail are required." };
+    const st = ensureWebState();
+    const reg = st.newRegistryDb.find((r) => String(r.registryCode || "").toUpperCase() === clean);
+    if (!reg) return { ok: false, error: `Registration code ${clean} not found.` };
+    const now = Date.now();
+    reg.linkedGmail = gm;
+    if (!reg.clock24hStartMillis) reg.clock24hStartMillis = now;
+    const entry = st.entries.find((x) => x.id === reg.entryId);
+    if (entry) {
+      entry.ownerEmail = gm;
+      entry.groupEmail = gm;
+      entry.emailAddress = gm;
+      if (!entry.clock24hStartMillis) entry.clock24hStartMillis = now;
+    }
+    saveAppState(st);
+    return { ok: true, reg };
+  }
+
+  function markRemedyStarted(waitingId) {
+    const st = ensureWebState();
+    const w = st.repeatRemedyWaitingDb.find((x) => x.id === waitingId || x.entryId === waitingId);
+    if (!w) return { ok: false, error: "Waiting record not found." };
+    const now = Date.now();
+    w.remedyStarted = true;
+    w.remedyStartedAtMillis = now;
+    const e = st.entries.find((x) => x.id === w.entryId);
+    if (e) {
+      e.confirmed = true;
+      e.confirmedAtMillis = now;
+      e.remedyStarted = true;
+      e.remedyStartedAtMillis = now;
+      e.leadStage = "CONFIRMED";
+      e.status = "CONFIRMED";
+    }
+    saveAppState(st);
+    return { ok: true, waiting: w, entry: e };
+  }
+
+  // ================= EDIT REQUEST TICKETS (CLIENT RECORDS LOCKED) =================
+  function createEditRequestTicket(payload) {
+    const p = payload || {};
+    const reason = String(p.reason || "").trim();
+    if (!reason) return { ok: false, error: "Please specify what you want to edit." };
+    const st = ensureWebState();
+    const now = Date.now();
+    const rec = {
+      id: `EDREQ-${now}-${Math.floor(100 + Math.random() * 899)}`,
+      ticketNumber: `EDT-${101 + st.editRequestedDb.length}-${Math.floor(1000 + Math.random() * 8999)}`,
+      entryId: p.entryId || "",
+      srNo: p.srNo || "",
+      requesterEmail: String(p.requesterEmail || "").trim().toLowerCase(),
+      requesterName: String(p.requesterName || "Client").trim(),
+      phone: normalizePhone10(p.phone || ""),
+      reason,
+      status: "OPEN",
+      ownerNote: "",
+      createdAtMillis: now
+    };
+    st.editRequestedDb.unshift(rec);
+    saveAppState(st);
+    return { ok: true, ticket: rec };
+  }
+
+  function resolveEditRequestTicket(ticketId, status, ownerNote) {
+    const st = ensureWebState();
+    const rec = st.editRequestedDb.find((x) => x.id === ticketId);
+    if (!rec) return null;
+    rec.status = status || "APPROVED";
+    rec.ownerNote = String(ownerNote || "").trim();
+    rec.resolvedAtMillis = Date.now();
+    saveAppState(st);
+    return rec;
+  }
+
+  // ================= DAILY SUVICHAR (9 AM) & DAILY JAAP (9 AM / 7 PM) =================
+  const DHARMA_OPTIONS = [
+    { id: "ALL", label: "All Dharmas (Universal)", icon: "🌍" },
+    { id: "HINDU", label: "Hindu / Sanatan", icon: "🕉" },
+    { id: "SIKH", label: "Sikh / Waheguru", icon: "☬" },
+    { id: "JAIN", label: "Jain / Navkar", icon: "☸" },
+    { id: "BUDDHIST", label: "Buddhist / Vipassana", icon: "🪷" },
+    { id: "ISLAM", label: "Islam / Dua & Dhikr", icon: "☪" },
+    { id: "CHRISTIAN", label: "Christian / Prayer", icon: "✝" },
+    { id: "SECULAR", label: "Positive Affirmation", icon: "✨" }
+  ];
+
+  const SUVICHAR_BY_DHARMA = {
+    ALL: "Har din ek nayi shuruaat hai — shanti, karm aur vishwas se har badha paar hoti hai. Every dawn brings fresh grace and quiet strength.",
+    HINDU: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — Shuddh karm aur bhakti se jeevan ke sabhi grah shubh fal dete hain.",
+    SIKH: "Sarbat Da Bhala — Waheguru ke naam simran aur seva se chinta mit ti hai aur barkat aati hai.",
+    JAIN: "Ahimsa Paramo Dharma — Kshama aur sanyam se aatma shuddh aur mann shaant rehta hai.",
+    BUDDHIST: "Shanti tumhare bhitar hi hai — Sachet mann aur karuna se har dukh kam hota hai.",
+    ISLAM: "Beshak mushkil ke saath aasani hai — Sabr, shukr aur sacchi dua se raaste khulte hain.",
+    CHRISTIAN: "Faith moves mountains — Begin each morning with gratitude, love, and forgiving grace.",
+    SECULAR: "Focused thoughts and consistent positive action transform energy, health, and abundance daily."
+  };
+
+  function toggleSuvicharSubscription(payload) {
+    const p = payload || {};
+    const key = String(p.ownerKey || p.phone || p.email || "guest").trim().toLowerCase();
+    const st = ensureWebState();
+    let rec = st.suvicharJaapDb.find((x) => x.ownerKey === key);
+    if (!rec) {
+      rec = {
+        ownerKey: key, name: String(p.name || "Client").trim(), phone: normalizePhone10(p.phone || ""),
+        email: String(p.email || "").trim().toLowerCase(),
+        suvicharActive: false, suvicharDharma: "ALL", suvicharTime: "09:00 AM",
+        jaapActive: false, jaapReligion: "HINDU", jaapTimes: "09:00 AM & 07:00 PM",
+        jaapTotalCounts: 0, jaapLogs: [], pkgEndMillis: Number(p.pkgEndMillis) || 0,
+        updatedAtMillis: Date.now()
+      };
+      st.suvicharJaapDb.unshift(rec);
+    }
+    if (typeof p.active === "boolean") rec.suvicharActive = p.active;
+    if (p.dharma) rec.suvicharDharma = p.dharma;
+    if (p.name) rec.name = p.name;
+    if (p.phone) rec.phone = normalizePhone10(p.phone);
+    if (p.email) rec.email = String(p.email).toLowerCase();
+    if (p.pkgEndMillis) rec.pkgEndMillis = Number(p.pkgEndMillis);
+    rec.updatedAtMillis = Date.now();
+    saveAppState(st);
+    return rec;
+  }
+
+  function toggleJaapSubscription(payload) {
+    const p = payload || {};
+    const key = String(p.ownerKey || p.phone || p.email || "guest").trim().toLowerCase();
+    const st = ensureWebState();
+    let rec = st.suvicharJaapDb.find((x) => x.ownerKey === key);
+    if (!rec) {
+      rec = {
+        ownerKey: key, name: String(p.name || "Client").trim(), phone: normalizePhone10(p.phone || ""),
+        email: String(p.email || "").trim().toLowerCase(),
+        suvicharActive: false, suvicharDharma: "ALL", suvicharTime: "09:00 AM",
+        jaapActive: false, jaapReligion: "HINDU", jaapTimes: "09:00 AM & 07:00 PM",
+        jaapTotalCounts: 0, jaapLogs: [], pkgEndMillis: Number(p.pkgEndMillis) || 0,
+        updatedAtMillis: Date.now()
+      };
+      st.suvicharJaapDb.unshift(rec);
+    }
+    if (typeof p.active === "boolean") rec.jaapActive = p.active;
+    if (p.religion) rec.jaapReligion = p.religion;
+    if (p.name) rec.name = p.name;
+    if (p.phone) rec.phone = normalizePhone10(p.phone);
+    if (p.email) rec.email = String(p.email).toLowerCase();
+    if (p.pkgEndMillis) rec.pkgEndMillis = Number(p.pkgEndMillis);
+    rec.updatedAtMillis = Date.now();
+    saveAppState(st);
+    return rec;
+  }
+
+  function recordJaapDailyCount(ownerKey, slot, count, pkgEndMillis) {
+    const key = String(ownerKey || "guest").trim().toLowerCase();
+    const now = Date.now();
+    const st = ensureWebState();
+    let rec = st.suvicharJaapDb.find((x) => x.ownerKey === key);
+    if (!rec) {
+      rec = { ownerKey: key, name: key, phone: "", email: "", suvicharActive: false, suvicharDharma: "ALL", suvicharTime: "09:00 AM", jaapActive: true, jaapReligion: "HINDU", jaapTimes: "09:00 AM & 07:00 PM", jaapTotalCounts: 0, jaapLogs: [], pkgEndMillis: Number(pkgEndMillis) || 0, updatedAtMillis: now };
+      st.suvicharJaapDb.unshift(rec);
+    }
+    const endLimit = Number(pkgEndMillis || rec.pkgEndMillis || 0);
+    if (endLimit > 0 && now > endLimit) {
+      return { ok: false, error: "Package duration completed — Jaap logging is locked." };
+    }
+    const c = Math.max(1, Number(count) || 108);
+    rec.jaapTotalCounts = (Number(rec.jaapTotalCounts) || 0) + c;
+    rec.jaapLogs.unshift({ slot: slot || "MORNING_9AM", count: c, atMillis: now });
+    rec.updatedAtMillis = now;
+    saveAppState(st);
+    return { ok: true, rec };
+  }
+
+  // ================= OWNER MASTER DB UNLIMITED RECORDS (MAS-1001, MAS-1002...) =================
+  function saveMasterDirectRecord(recObj) {
+    const st = ensureWebState();
+    const existingIdx = recObj.id ? st.masterRecordsDb.findIndex((x) => x.id === recObj.id) : -1;
+    const now = Date.now();
+    if (existingIdx >= 0) {
+      st.masterRecordsDb[existingIdx] = { ...st.masterRecordsDb[existingIdx], ...recObj, updatedAtMillis: now };
+      saveAppState(st);
+      return st.masterRecordsDb[existingIdx];
+    }
+    const srNo = `MAS-${st.serialCounters.nextMasterSrNo++}`;
+    const full = {
+      ...recObj,
+      id: `MREC-${now}-${Math.floor(100 + Math.random() * 899)}`,
+      srNo,
+      createdAtMillis: now,
+      updatedAtMillis: now
+    };
+    st.masterRecordsDb.unshift(full);
+    saveAppState(st);
+    return full;
+  }
+
   global.AstrolabeData = {
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
@@ -1995,6 +2476,7 @@
     DEFAULT_VASTU_CATALOGUE, PALM_DOT_NAMES, PALM_DOT_COORDS,
     JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS,
     TAROT_DECK, DAILY_SUVICHAR, PANCHANG_CITIES,
+    DHARMA_OPTIONS, SUVICHAR_BY_DHARMA,
     groupIdFromEmail, promoterIdForGroup, isSchemeEligiblePkg,
     commissionPercentForSequence, rankForCounts, generateGiftCouponCode, buildReferenceLink,
     computeDiscountConfigActive, discountPrice, evaluateDiscountClock,
@@ -2005,6 +2487,10 @@
     buildAndroidKundliReport, buildAndroidVastuReport,
     seed100FreshEntries, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
     normalizePhone10, hashPhonePassword, findGroupByIdOrPhone, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
-    createPublicSolutionTicket, findPublicTicketsByPhone, findPublicTicket, confirmPublicPaymentTicket, isEntryCompletedNotRepeated
+    createPublicSolutionTicket, findPublicTicketsByPhone, findPublicTicket, confirmPublicPaymentTicket, isEntryCompletedNotRepeated,
+    letterForSlotIndex, allotSerialSlots, computeRepeatSlotAllocation, nextMasterSrNo, nextClientBaseSrNo,
+    assignNextReservedSlot, issueRegistrationCode, lookupRegistrationCode, bindGmailToRegistrationCode, markRemedyStarted,
+    createEditRequestTicket, resolveEditRequestTicket,
+    toggleSuvicharSubscription, toggleJaapSubscription, recordJaapDailyCount, saveMasterDirectRecord
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1149,6 +1149,9 @@
         <button type="button" class="hdr-pay-btn" onclick="openConfirmPayModal('')" id="hdrConfirmPayBtn">
           ✅ Confirm Payment
         </button>
+        <button type="button" class="hdr-wa-btn" style="background:#1565c0;border-color:#93c5fd;" onclick="openRegisterYourselfModal()" id="hdrRegisterYourselfBtn">
+          📝 <span>Register Yourself</span>
+        </button>
         <a class="hdr-wa-btn" href="admin.html" style="background:#5c3522;border-color:#ffd54f;" title="Owner Admin Portal &amp; Master DB">
           🔐 <span>Owner</span>
         </a>
@@ -1211,6 +1214,7 @@
           <div class="btn-row" style="margin-top:6px;">
             <button type="button" class="btn btn-gold" onclick="openSolutionModal()">✨ I Want Solution</button>
             <button type="button" class="btn btn-green" onclick="openConfirmPayModal('')">✅ Confirm Payment</button>
+            <button type="button" class="btn btn-outline-white" style="border-color:#93c5fd;background:rgba(21,101,192,0.55);" onclick="openRegisterYourselfModal()">📝 Register Yourself</button>
             <button type="button" class="btn btn-outline-white" onclick="openPdfModal('kundli')">Your Kundli = Your Driver</button>
             <button type="button" class="btn btn-outline-white" onclick="openPdfModal('vastu')">Vehicle = Vastu</button>
             <button type="button" class="btn btn-outline-white" onclick="switchTab('video-jaap');startTutAuto();">How We Work</button>
@@ -2261,10 +2265,17 @@
             <button type="button" class="sol-src-btn" data-src="PODCAST" onclick="setSolSource('PODCAST')">🎙 Podcast</button>
             <button type="button" class="sol-src-btn" data-src="PERSON" onclick="setSolSource('PERSON')">👤 Person (Name)</button>
           </div>
-          <div id="solPersonNameWrap" class="field" style="display:none;">
-            <label for="solPersonName">Person Name / रेफ़र करने वाले व्यक्ति का नाम *</label>
-            <input id="solPersonName" type="text" placeholder="Enter person's full name" />
+          <div id="solPersonNameWrap" class="field-grid" style="display:none;">
+            <div class="field">
+              <label for="solPersonName">Ref Person Name / रेफ़र करने वाले व्यक्ति का नाम *</label>
+              <input id="solPersonName" type="text" placeholder="Enter person's full name (or SELF)" />
+            </div>
+            <div class="field">
+              <label for="solPersonPhone">Ref Person Mobile Number *</label>
+              <input id="solPersonPhone" type="tel" maxlength="13" placeholder="10-digit ref mobile (or SELF)" />
+            </div>
           </div>
+          <div id="solSelfRefNote" style="font-size:0.74rem;color:var(--green);font-weight:800;">ℹ Direct / Adv / Podcast selected — Ref Name &amp; Number automatically recorded as <strong>SELF</strong>.</div>
         </div>
 
         <!-- 2. Name & WhatsApp Phone + Verify with Password -->
@@ -3626,7 +3637,9 @@
     function setSolSource(srcId) {
       solState.sourceType = srcId;
       document.querySelectorAll(".sol-src-btn").forEach((b) => b.classList.toggle("active", b.dataset.src === srcId));
-      document.getElementById("solPersonNameWrap").style.display = srcId === "PERSON" ? "flex" : "none";
+      document.getElementById("solPersonNameWrap").style.display = srcId === "PERSON" ? "grid" : "none";
+      const selfNote = document.getElementById("solSelfRefNote");
+      if (selfNote) selfNote.style.display = srcId === "PERSON" ? "none" : "block";
     }
 
     function setSolPkgMode(mode) {
@@ -3723,8 +3736,14 @@
       const k = Number(document.getElementById("solKundliCount").value) || 0;
       const v = Number(document.getElementById("solVastuCount").value) || 0;
 
+      const sourcePersonPhone = (document.getElementById("solPersonPhone")?.value || "").trim();
+      const refName = (solState.clientType === "NEW" && solState.sourceType === "PERSON") ? (sourcePersonName || "SELF") : "SELF";
+      const refPhone = (solState.clientType === "NEW" && solState.sourceType === "PERSON") ? (sourcePersonPhone || "SELF") : "SELF";
       if (solState.clientType === "NEW" && solState.sourceType === "PERSON" && !sourcePersonName) {
-        return showErr("Please enter the Person Name who referred you.");
+        return showErr("Please enter the Referral Person Name who referred you.");
+      }
+      if (solState.clientType === "NEW" && solState.sourceType === "PERSON" && !sourcePersonPhone) {
+        return showErr("Please enter the Referral Person's Mobile Number.");
       }
       if (solState.clientType === "REPEAT" && !solState.repeatGroup) {
         return showErr("Please enter your Group Package ID No. and click 'Load Group' first.");
@@ -3739,12 +3758,21 @@
 
       const delSet = solState.repeatDeletedIds || new Set();
       let memberRecords = [];
+      let deletedSlots = [];
+      let addedNames = [];
+      let addedNewCount = 0;
       if (solState.clientType === "REPEAT" && solState.repeatGroup) {
+        const allMems = solState.repeatGroup.members || [];
         memberRecords = solState.repeatChanged
-          ? solState.repeatGroup.members.filter((m) => !delSet.has(m.id))
-          : [...solState.repeatGroup.members];
-        const addRaw = (document.getElementById("solRepeatAddNames")?.value || "").split(",").map((x) => x.trim()).filter(Boolean);
-        addRaw.forEach((nm, i) => memberRecords.push({ id: `ADD-${Date.now()}-${i}`, name: nm, kind: i < calc.vastuCount ? "Vastu" : "Kundli" }));
+          ? allMems.filter((m) => !delSet.has(m.id))
+          : [...allMems];
+        if (solState.repeatChanged) {
+          deletedSlots = allMems.filter((m) => delSet.has(m.id)).map((m) => m.srNoCode || `${solState.repeatGroup.baseSrNo || 101}${String.fromCharCode(96 + (Number(m.srNo) || 1))}`);
+        }
+        addedNames = (document.getElementById("solRepeatAddNames")?.value || "").split(",").map((x) => x.trim()).filter(Boolean);
+        addedNames.forEach((nm, i) => memberRecords.push({ id: `ADD-${Date.now()}-${i}`, name: nm, kind: i < calc.vastuCount ? "Vastu" : "Kundli" }));
+        const keptCount = solState.repeatChanged ? allMems.filter((m) => !delSet.has(m.id)).length : allMems.length;
+        addedNewCount = Math.max(addedNames.length, Math.max(0, calc.totalPackages - keptCount));
       }
 
       solState.pendingPayload = {
@@ -3752,9 +3780,15 @@
         groupId: solState.clientType === "REPEAT" && solState.repeatGroup ? solState.repeatGroup.groupId : "",
         repeatChanged: Boolean(solState.repeatChanged),
         repeatRemovedMemberIds: [...delSet],
+        deletedSlots,
+        addedNames,
+        addedNewCount,
         memberRecords,
         sourceType: solState.sourceType,
         sourcePersonName,
+        sourcePersonPhone,
+        refName,
+        refPhone,
         name,
         phone,
         phoneVerified: true,
@@ -3921,9 +3955,10 @@
         <div style="background:var(--espresso-deep);color:#fff8ee;border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:6px;">
           <div style="font-size:0.74rem;color:var(--gold-bright);font-weight:800;letter-spacing:0.08em;">YOUR WHATSAPP TICKET NUMBER</div>
           <div style="font-size:1.6rem;font-weight:900;letter-spacing:0.04em;" id="createdTicketCode">${solEsc(res.ticketNumber)}</div>
-          <div style="font-size:0.8rem;color:#69f0ae;">Group Package ID: <strong>${solEsc(res.groupId)}</strong></div>
+          <div style="font-size:0.8rem;color:#69f0ae;">Group Package ID: <strong>${solEsc(res.groupId)}</strong> · Reserved Sr. No.: <strong>${solEsc((res.reservedSlots || [res.srNo || ""]).join(", "))}</strong></div>
           <div style="font-size:0.86rem;color:#ffe7c2;">${solEsc(e.personName)} · WhatsApp: <strong>${solEsc(e.phoneNumber)}</strong></div>
-          <div style="font-size:0.82rem;color:#d6c3b0;">Source: ${solEsc(e.discoverySourceLabel)} · ${c.kundliCount} Kundli + ${c.vastuCount} Vastu (${c.isFamily ? "Family" : "Individual"})</div>
+          <div style="font-size:0.82rem;color:#d6c3b0;">Source: ${solEsc(e.discoverySourceLabel)} · Ref: ${solEsc(e.refName || "SELF")} (${solEsc(e.refPhone || "SELF")}) · ${c.kundliCount}K + ${c.vastuCount}V</div>
+          ${res.repeatSlotMeta && (res.repeatSlotMeta.deleted.length || res.repeatSlotMeta.added.length) ? `<div style="font-size:0.74rem;color:#ffd54f;">Repeat Slots — Kept: ${solEsc(res.repeatSlotMeta.repeated.join(", ") || "—")} · Deleted: ${solEsc(res.repeatSlotMeta.deleted.join(", ") || "—")} · Added: ${solEsc(res.repeatSlotMeta.added.join(", ") || "—")}</div>` : ""}
         </div>
         ${res.issuedPromoterId ? `<div style="background:#e3f7ec;border:2px solid #1b8a4e;border-radius:12px;padding:10px;font-size:0.82rem;color:#0b5d32;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span>🎉 <strong>Promoter ID Issued:</strong> ${solEsc(res.issuedPromoterId)} (Commission &amp; Referral Link Unlocked!)</span>
@@ -4165,6 +4200,123 @@
       `;
       showToast(`Ticket ${res.ticketNumber} moved to ${doneLabel}!`);
     }
+
+    /* ---- Register Yourself Modal (Code -> Link to Owner/Client Page) ---- */
+    function openRegisterYourselfModal(prefillCode) {
+      let m = document.getElementById("registerModal");
+      if (!m) {
+        m = document.createElement("div");
+        m.className = "modal-backdrop";
+        m.id = "registerModal";
+        m.onclick = (ev) => { if (ev.target === m) closeModal("registerModal"); };
+        m.innerHTML = `<div class="modal-sheet" style="max-width:480px;">
+          <div class="modal-head">
+            <h3>📝 Register Yourself / स्वयं रजिस्टर करें</h3>
+            <button type="button" class="close-x" onclick="closeModal('registerModal')" aria-label="Close register">×</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="background:#eef5ff;border:1.5px solid #1565c0;border-radius:11px;padding:10px;font-size:0.83rem;color:#0f3a6e;">
+              Enter the <strong>Registration Code (REG-XXXXXX)</strong> sent to you on WhatsApp after payment confirmation. Clicking <strong>Register</strong> links you directly to your Client/Owner Portal with your <strong>24-hour clock</strong> and reserved serial slots.
+            </div>
+            <div class="field">
+              <label for="regCodeInput">WhatsApp Registration Code *</label>
+              <input id="regCodeInput" type="text" placeholder="e.g. REG-482910" style="text-transform:uppercase;font-weight:900;letter-spacing:0.06em;" />
+            </div>
+            <div id="regCodeStatus"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-green" style="flex:1;min-height:48px;" onclick="submitRegisterYourself()">✅ Register &amp; Open Portal →</button>
+              <button type="button" class="btn btn-white" style="min-height:48px;" onclick="closeModal('registerModal')">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+        document.body.appendChild(m);
+      }
+      if (prefillCode) document.getElementById("regCodeInput").value = prefillCode;
+      document.getElementById("regCodeStatus").innerHTML = "";
+      m.classList.add("open");
+    }
+
+    function submitRegisterYourself() {
+      const code = (document.getElementById("regCodeInput").value || "").trim().toUpperCase();
+      const box = document.getElementById("regCodeStatus");
+      if (!code) { box.innerHTML = `<div class="sol-status-err">⚠ Please enter your Registration Code from WhatsApp.</div>`; return; }
+      const reg = SOL_D && SOL_D.lookupRegistrationCode(code);
+      if (!reg) { box.innerHTML = `<div class="sol-status-err">⚠ Code <strong>${solEsc(code)}</strong> not found. Please verify your code from WhatsApp.</div>`; return; }
+      box.innerHTML = `<div class="sol-status-ok">✓ Verified: <strong>${solEsc(reg.personName)}</strong> · Slots: <strong>${solEsc((reg.reservedSlots || []).join(", "))}</strong>. Redirecting to your portal...</div>`;
+      setTimeout(() => { window.location.href = `admin.html?reg=${encodeURIComponent(code)}`; }, 600);
+    }
+
+    /* ---- Public Daily Suvichar (9 AM) & Daily Jaap (9 AM / 7 PM) Activation Modal ---- */
+    function openPublicSuvicharJaapModal(initialTab) {
+      let m = document.getElementById("publicSuvicharJaapModal");
+      if (!m) {
+        m = document.createElement("div");
+        m.className = "modal-backdrop";
+        m.id = "publicSuvicharJaapModal";
+        m.onclick = (ev) => { if (ev.target === m) closeModal("publicSuvicharJaapModal"); };
+        const dOpts = (SOL_D?.DHARMA_OPTIONS || []).map((d) => `<option value="${solEsc(d.id)}">${d.icon} ${solEsc(d.label)}</option>`).join("");
+        m.innerHTML = `<div class="modal-sheet" style="max-width:520px;">
+          <div class="modal-head">
+            <h3>🙏 Daily Suvichar (9 AM) &amp; Daily Jaap (9 AM &amp; 7 PM)</h3>
+            <button type="button" class="close-x" onclick="closeModal('publicSuvicharJaapModal')" aria-label="Close">×</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field-grid">
+              <div class="field"><label for="psjName">Your Name</label><input id="psjName" type="text" placeholder="Enter your name" /></div>
+              <div class="field"><label for="psjPhone">WhatsApp Number</label><input id="psjPhone" type="tel" maxlength="13" placeholder="10-digit WhatsApp" /></div>
+            </div>
+            <div style="background:#fff8e1;border:1.5px solid #d97706;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:7px;">
+              <strong>🌅 Daily Suvichar (Every Morning 9:00 AM)</strong>
+              <select id="psjDharma" style="min-height:42px;border-radius:9px;padding:6px 9px;border:1.4px solid var(--border-strong);">${dOpts}</select>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-green" style="min-height:42px;" onclick="savePublicSuvichar(true)">✅ Activate 9 AM Suvichar</button>
+                <button type="button" class="btn btn-white" style="min-height:42px;" onclick="savePublicSuvichar(false)">⏸ Deactivate</button>
+              </div>
+              <div id="psjSuvPreview" style="font-size:0.78rem;color:#4e342e;font-style:italic;"></div>
+            </div>
+            <div style="background:#eef5ff;border:1.5px solid #1565c0;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:7px;">
+              <strong>📿 Daily Jaap Video Guide (9:00 AM &amp; 7:00 PM)</strong>
+              <select id="psjReligion" style="min-height:42px;border-radius:9px;padding:6px 9px;border:1.4px solid var(--border-strong);">${dOpts}</select>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-green" style="min-height:42px;" onclick="savePublicJaap(true)">✅ Activate 9 AM &amp; 7 PM Jaap</button>
+                <button type="button" class="btn btn-white" style="min-height:42px;" onclick="savePublicJaap(false)">⏸ Deactivate</button>
+                <a class="btn btn-gold" style="min-height:42px;" href="admin.html#home">Open Live Jaap Counter →</a>
+              </div>
+            </div>
+            <div id="psjStatus"></div>
+          </div>
+        </div>`;
+        document.body.appendChild(m);
+      }
+      m.classList.add("open");
+      if (initialTab === "suvichar") document.getElementById("psjSuvPreview").textContent = (SOL_D?.SUVICHAR_BY_DHARMA?.ALL) || "";
+    }
+
+    function savePublicSuvichar(active) {
+      const name = (document.getElementById("psjName").value || "Client").trim();
+      const phone = SOL_D.normalizePhone10(document.getElementById("psjPhone").value || "");
+      const dharma = document.getElementById("psjDharma").value || "ALL";
+      const rec = SOL_D.toggleSuvicharSubscription({ ownerKey: phone || name.toLowerCase(), name, phone, dharma, active });
+      document.getElementById("psjSuvPreview").textContent = `Today's 9 AM (${dharma}): "${SOL_D.SUVICHAR_BY_DHARMA[dharma] || SOL_D.SUVICHAR_BY_DHARMA.ALL}"`;
+      document.getElementById("psjStatus").innerHTML = `<div class="sol-status-ok">✓ Daily 9:00 AM Suvichar ${rec.suvicharActive ? "ACTIVATED" : "DEACTIVATED"} for <strong>${solEsc(dharma)}</strong>!</div>`;
+    }
+
+    function savePublicJaap(active) {
+      const name = (document.getElementById("psjName").value || "Client").trim();
+      const phone = SOL_D.normalizePhone10(document.getElementById("psjPhone").value || "");
+      const religion = document.getElementById("psjReligion").value || "HINDU";
+      const rec = SOL_D.toggleJaapSubscription({ ownerKey: phone || name.toLowerCase(), name, phone, religion, active });
+      document.getElementById("psjStatus").innerHTML = `<div class="sol-status-ok">✓ Daily 9:00 AM &amp; 7:00 PM Jaap ${rec.jaapActive ? "ACTIVATED" : "DEACTIVATED"} (${solEsc(religion)} step-by-step video guide)!</div>`;
+    }
+
+    // Auto-open modals from WhatsApp links (?action=suvichar | ?action=jaap | ?reg=REG-XXXXXX)
+    (function checkPubQueryActions() {
+      const qp = new URLSearchParams(location.search);
+      const act = (qp.get("action") || "").toLowerCase();
+      const regCode = qp.get("reg");
+      if (regCode) setTimeout(() => openRegisterYourselfModal(regCode), 350);
+      else if (act === "suvichar" || act === "jaap") setTimeout(() => openPublicSuvicharJaapModal(act), 350);
+    })();
   </script>
 </body>
 </html>
