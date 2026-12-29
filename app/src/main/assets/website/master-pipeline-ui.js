@@ -242,12 +242,42 @@
           <div style="display:flex;flex-wrap:wrap;gap:4px;">
             <button class="btn btn-xs btn-green" type="button" onclick="window.AstrolabePipeline.openMasterRecPdf('${esc(r.id)}')">📄 PDF</button>
             ${r.recordType === "KUNDLI" ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunById('${esc(r.id)}')">📘 Advanced Kun</button>` : ""}
+            <button class="btn btn-xs btn-blue" type="button" onclick="window.AstrolabePipeline.openStrategyForMasterRec('${esc(r.id)}')">🧠 My Strategy</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="window.AstrolabePipeline.openMasterRecModal('${esc(r.id)}')">✏ Edit</button>
             <button class="btn btn-xs btn-red" type="button" onclick="window.AstrolabePipeline.deleteMasterRec('${esc(r.id)}')">Del</button>
           </div>
         </td>
       </tr>`).join("");
       return hdr + renderTableWrap(["Sr. No.", "Client / Place", "Type", "Birth / Ref", "Actions"], rows);
+    }
+
+    // 8. MY STRATEGY DEPLOYED DB (STR-1001, STR-1002... — OLD RECORDS ALWAYS REMAIN UNTOUCHED!)
+    if (filter === "my_strategy") {
+      const list = (st.myStrategiesDb || []).filter((r) => match([r.srNo, r.fullName, r.recordType, r.sourceSrNo, r.chartBasis, r.referenceBook, r.predictionCommand, r.remediesCommand]));
+      const hdr = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f5f0ff;border:1.5px solid #5e35b1;">
+        <div><strong style="color:#4527a0;">🧠 My Strategy DB (Deployed Reports · Sr. No. STR-1001+)</strong><br/><small style="color:#4a3f66;">Every deployed strategy saves as a <strong>NEW</strong> record with custom Chart Calculation Basis, Reference Book/Records, Prediction Command &amp; Remedies Command. <strong>Original records remain untouched.</strong></small></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openMyStrategyModal('KUNDLI',{fullName:'New Strategy Subject'})">🧠 + Kundli Strategy</button>
+          <button class="btn btn-xs btn-brown" type="button" onclick="window.AstrolabePipeline.openMyStrategyModal('VASTU',{fullName:'New Vastu Subject'})">🧠 + Vastu Strategy</button>
+          <button class="btn btn-xs btn-blue" type="button" onclick="window.AstrolabePipeline.openMyStrategyModal('PALMISTRY',{fullName:'New Palm Subject'})">🧠 + Palmistry</button>
+          <button class="btn btn-xs btn-outline" type="button" onclick="window.AstrolabePipeline.openMyStrategyModal('NUMEROLOGY',{fullName:'New Numerology Subject'})">🧠 + Numerology</button>
+        </div>
+      </div>`;
+      if (!list.length) return hdr + `<div class="card" style="text-align:center;">No Strategy reports deployed yet. Click <strong>🧠 My Strategy</strong> on any Kundli, Vastu, Palmistry, or Numerology record to deploy!</div>`;
+      const rows = list.map((r) => `<tr>
+        <td><strong style="color:#4527a0;font-size:0.86rem;">${esc(r.srNo)}</strong><br/><small>From: ${esc(r.sourceSrNo || "Direct")}</small></td>
+        <td><strong>${esc(r.fullName)}</strong><br/><span class="badge b-blue">${esc(r.recordType)}</span></td>
+        <td><small><strong>Basis:</strong> ${esc(r.chartBasis)}<br/><strong>Ref:</strong> ${esc(r.referenceBook)}</small></td>
+        <td><small><strong>Prediction Cmd:</strong> ${esc(String(r.predictionCommand || "").slice(0, 90))}${String(r.predictionCommand || "").length > 90 ? "…" : ""}<br/><strong>Remedies Cmd:</strong> ${esc(String(r.remediesCommand || "").slice(0, 90))}${String(r.remediesCommand || "").length > 90 ? "…" : ""}</small></td>
+        <td>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            <button class="btn btn-xs btn-green" type="button" onclick="window.AstrolabePipeline.openStrategyPdfById('${esc(r.id)}')">📄 Open PDF</button>
+            <button class="btn btn-xs btn-blue" type="button" onclick="window.AstrolabePipeline.cloneStrategyById('${esc(r.id)}')">🚀 Deploy New</button>
+            <button class="btn btn-xs btn-red" type="button" onclick="window.AstrolabePipeline.deleteStrategy('${esc(r.id)}')">Del</button>
+          </div>
+        </td>
+      </tr>`).join("");
+      return hdr + renderTableWrap(["Strategy Sr. No.", "Client / Type", "Basis & Reference Book", "Prediction & Remedies Commands", "Actions"], rows);
     }
 
     return null;
@@ -338,8 +368,180 @@
         refName: document.getElementById("mrRefName").value.trim() || "SELF",
         refPhone: document.getElementById("mrRefPhone").value.trim() || "SELF"
       });
-      if (typeof global.renderMasterDb === "function") global.renderMasterDb();
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+      else if (typeof global.renderMasterDb === "function") global.renderMasterDb();
       openMasterRecPdf(saved.id);
+    };
+  }
+
+  function renderStrategyReportHtml(rec) {
+    const D = getD(); const R = getR();
+    const type = String(rec.recordType || "KUNDLI").toUpperCase();
+    const seed = String(rec.fullName || "A").split("").reduce((a, c) => a + c.charCodeAt(0), 37) + Number(String(rec.srNo || "1").replace(/\D/g, "")) % 97;
+    let baseReportHtml = "";
+    if (type === "KUNDLI") {
+      baseReportHtml = R.renderAndroidKundliPdfHtml(D.buildAndroidKundliReport({
+        fullName: rec.fullName, dob: rec.dob || "1990-05-14", time: rec.time || "09:30 AM",
+        place: rec.place || "Chandigarh, India", gender: rec.gender || "Male", promoterId: "STRATEGY"
+      }), []);
+    } else if (type === "VASTU") {
+      baseReportHtml = R.renderAndroidVastuPdfHtml(D.buildAndroidVastuReport({
+        name: rec.fullName, city: rec.place || "Chandigarh, India", contactNumber: rec.phone || ""
+      }, [{ typeId: "MAIN_ENTRY", degree: String(rec.entryDegree || 90), instanceNumber: 1 }]), []);
+    } else if (type === "PALMISTRY") {
+      baseReportHtml = R.renderPalmistryHtml(D.buildPalmistryReport(rec.fullName, rec.gender === "Female" ? "Left (Active)" : "Right (Active)", seed), "");
+    } else {
+      baseReportHtml = R.renderNumerologyHtml(D.buildLoShuReport(rec.fullName, rec.dob || "1990-05-14", rec.phone || "9855892912", rec.gender || "Male"));
+    }
+
+    const predPoints = String(rec.predictionCommand || "").split(/[.\n;]+/).map((s) => s.trim()).filter(Boolean);
+    const remPoints = String(rec.remediesCommand || "").split(/[.\n;]+/).map((s) => s.trim()).filter(Boolean);
+    const banner = `<div style="border:2px solid #4527a0;border-radius:14px;background:linear-gradient(135deg,#f7f3ff,#fffdf7);padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;border-bottom:1.5px solid #d1c4e9;padding-bottom:8px;margin-bottom:10px;">
+        <div>
+          <div style="font-size:0.72rem;font-weight:900;color:#4527a0;letter-spacing:0.6px;text-transform:uppercase;">Astrolab△E · Custom My Strategy Deployed Report</div>
+          <h3 style="margin:2px 0;color:#2e1a66;font-size:1.15rem;">🧠 ${esc(rec.srNo)} — ${esc(rec.fullName)} (${esc(type)})</h3>
+          <small style="color:#5d4e80;">Source Record: <strong>${esc(rec.sourceLabel || rec.sourceSrNo || "Original")}</strong> · <em>Original record preserved untouched in Master DB</em></small>
+        </div>
+        <div style="text-align:right;font-size:0.74rem;color:#4a3f66;">
+          <div><strong>Deployed:</strong> ${new Date(rec.createdAtMillis || Date.now()).toLocaleString("en-IN")}</div>
+          <div>${esc(rec.dob || "")} ${esc(rec.time || "")} · ${esc(rec.place || "")}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:0.82rem;">
+        <div style="background:#fff;border:1px solid #d1c4e9;border-radius:10px;padding:9px;">
+          <div style="font-size:0.7rem;font-weight:900;color:#4527a0;text-transform:uppercase;">Chart Calculation Basis</div>
+          <div style="font-weight:800;color:#2d1b10;margin-top:3px;">${esc(rec.chartBasis)}</div>
+        </div>
+        <div style="background:#fff;border:1px solid #d1c4e9;border-radius:10px;padding:9px;">
+          <div style="font-size:0.7rem;font-weight:900;color:#4527a0;text-transform:uppercase;">Reference Book / Set of Records</div>
+          <div style="font-weight:800;color:#2d1b10;margin-top:3px;">${esc(rec.referenceBook)}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px;font-size:0.81rem;">
+        <div style="background:#eef5ff;border:1px solid #90caf9;border-radius:10px;padding:10px;">
+          <div style="font-size:0.7rem;font-weight:900;color:#0d47a1;text-transform:uppercase;margin-bottom:4px;">Prediction Command Applied</div>
+          <div style="color:#1b2c44;margin-bottom:6px;">${esc(rec.predictionCommand)}</div>
+          <ul style="margin:0;padding-left:16px;color:#0f3a6e;">
+            ${(predPoints.length ? predPoints : ["Applied custom analytical rule set"]).map((p) => `<li><strong>Executed Rule:</strong> ${esc(p)}</li>`).join("")}
+          </ul>
+        </div>
+        <div style="background:#eefaf2;border:1px solid #81c784;border-radius:10px;padding:10px;">
+          <div style="font-size:0.7rem;font-weight:900;color:#1b5e20;text-transform:uppercase;margin-bottom:4px;">Remedies Command Applied</div>
+          <div style="color:#1e3a28;margin-bottom:6px;">${esc(rec.remediesCommand)}</div>
+          <ul style="margin:0;padding-left:16px;color:#1b5e20;">
+            ${(remPoints.length ? remPoints : ["Applied custom karmic remedy sequence"]).map((p) => `<li><strong>Prescribed Action:</strong> ${esc(p)}</li>`).join("")}
+          </ul>
+        </div>
+      </div>
+    </div>`;
+    return banner + baseReportHtml;
+  }
+
+  function openStrategyPdfById(strategyId) {
+    const D = getD();
+    const rec = (D.ensureWebState().myStrategiesDb || []).find((x) => x.id === strategyId);
+    if (!rec) return alert("Strategy record not found.");
+    const titleEl = document.getElementById("modalTitle");
+    const bodyEl = document.getElementById("modalBody");
+    const printBtn = document.getElementById("modalPrintBtn");
+    const modal = document.getElementById("universalModal");
+    if (!titleEl || !bodyEl || !modal) return;
+    titleEl.textContent = `🧠 ${rec.srNo} — ${rec.fullName} (${rec.recordType} Strategy PDF)`;
+    const advBtn = rec.recordType === "KUNDLI"
+      ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunFromStrategy('${esc(rec.id)}')">📘 Advanced Kun View</button>`
+      : "";
+    bodyEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+      <span class="badge b-green">✓ Saved as NEW Record: ${esc(rec.srNo)} (Original untouched!)</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${advBtn}<button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download / Print Strategy PDF</button></div>
+    </div>` + renderStrategyReportHtml(rec);
+    if (printBtn) printBtn.classList.remove("hidden");
+    modal.classList.remove("hidden");
+  }
+
+  function openMyStrategyModal(recordTypeRaw, sourceObj) {
+    const D = getD();
+    const recordType = String(recordTypeRaw || (sourceObj && sourceObj.recordType) || "KUNDLI").trim().toUpperCase();
+    const presets = (D.STRATEGY_PRESETS && D.STRATEGY_PRESETS[recordType]) || D.STRATEGY_PRESETS.KUNDLI;
+    const src = sourceObj ? JSON.parse(JSON.stringify(sourceObj)) : {};
+    const srcName = src.fullName || src.personName || src.name || "Client";
+    const srcSr = src.sourceSrNo || src.srNo || src.id || "Original";
+    const srcDob = src.dob || src.birthDate || (String(src.birthDetails || "").match(/\d{4}-\d{2}-\d{2}/) || ["1990-05-14"])[0];
+    const srcTime = src.time || src.birthTime || "09:30 AM";
+    const srcPlace = src.place || src.birthPlace || src.city || "Chandigarh, India";
+    const srcPhone = src.phone || src.phoneNumber || src.whatsappNumber || "";
+    const srcGender = src.gender || "Male";
+    const srcDeg = Number.isFinite(Number(src.entryDegree)) ? Number(src.entryDegree) : 90;
+
+    const basisOpts = presets.chartBases.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join("") + `<option value="__CUSTOM__">Custom Basis (Type Below)</option>`;
+    const refOpts = presets.referenceBooks.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join("") + `<option value="__CUSTOM__">Custom Reference Book / Record Set (Type Below)</option>`;
+
+    document.getElementById("modalTitle").textContent = `🧠 My Strategy — ${recordType} (${srcName})`;
+    document.getElementById("modalBody").innerHTML = `<div class="notice" style="background:#f5f0ff;border-color:#7e57c2;color:#311b92;">
+      <strong>Non-Destructive Strategy Deploy:</strong> Configure your custom analysis rules below and press <strong>🚀 Deploy</strong>. The report generates, pops up immediately as a PDF, and saves as a <strong>NEW</strong> record inside <strong>My Strategy DB (STR-1001+)</strong>. The original record (<strong>${esc(srcSr)}</strong>) stays completely untouched!
+    </div>
+    <form id="myStrategyForm" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="form-grid">
+        <div class="field"><label>Science / Type</label><input class="input" value="${esc(recordType)}" readonly /></div>
+        <div class="field"><label>Client / Subject Name *</label><input id="msName" class="input" required value="${esc(srcName)}" /></div>
+        <div class="field"><label>DOB</label><input id="msDob" type="date" class="input" value="${esc(srcDob)}" /></div>
+        <div class="field"><label>Birth Time</label><input id="msTime" class="input" value="${esc(srcTime)}" /></div>
+        <div class="field"><label>City / Place</label><input id="msPlace" class="input" value="${esc(srcPlace)}" /></div>
+        <div class="field"><label>Mobile / Main Entry Deg</label><input id="msPhone" class="input" value="${esc(srcPhone)}" placeholder="Phone (optional)" /></div>
+      </div>
+      <div class="field">
+        <label>1. Chart Calculation Basis *</label>
+        <select id="msBasisSel" class="input">${basisOpts}</select>
+        <input id="msBasisCustom" class="input" style="margin-top:5px;" value="${esc(src.chartBasis || presets.chartBases[0])}" placeholder="Edit or enter custom chart calculation basis..." />
+      </div>
+      <div class="field">
+        <label>2. Reference Book or Set of Records *</label>
+        <select id="msRefSel" class="input">${refOpts}</select>
+        <input id="msRefCustom" class="input" style="margin-top:5px;" value="${esc(src.referenceBook || presets.referenceBooks[0])}" placeholder="Enter classical book(s) or custom record set notes..." />
+      </div>
+      <div class="field">
+        <label>3. Prediction Command *</label>
+        <textarea id="msPredCmd" class="input" rows="3" required placeholder="Exact instructions for generating predictions...">${esc(src.predictionCommand || presets.defaultPrediction)}</textarea>
+      </div>
+      <div class="field">
+        <label>4. Remedies Command *</label>
+        <textarea id="msRemCmd" class="input" rows="3" required placeholder="Exact instructions for generating remedies...">${esc(src.remediesCommand || presets.defaultRemedies)}</textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-green">🚀 Deploy (Generate, Pop Up &amp; Save as New)</button>
+      </div>
+    </form>`;
+    document.getElementById("modalPrintBtn").classList.add("hidden");
+    document.getElementById("universalModal").classList.remove("hidden");
+
+    document.getElementById("msBasisSel").onchange = (e) => {
+      if (e.target.value !== "__CUSTOM__") document.getElementById("msBasisCustom").value = e.target.value;
+    };
+    document.getElementById("msRefSel").onchange = (e) => {
+      if (e.target.value !== "__CUSTOM__") document.getElementById("msRefCustom").value = e.target.value;
+    };
+    document.getElementById("myStrategyForm").onsubmit = (ev) => {
+      ev.preventDefault();
+      const saved = D.deployMyStrategy({
+        recordType,
+        sourceId: src.sourceId || src.id || "",
+        sourceSrNo: srcSr,
+        sourceLabel: `${srcName} (${srcSr})`,
+        fullName: document.getElementById("msName").value.trim(),
+        phone: document.getElementById("msPhone").value.trim(),
+        dob: document.getElementById("msDob").value,
+        time: document.getElementById("msTime").value.trim(),
+        place: document.getElementById("msPlace").value.trim(),
+        gender: srcGender,
+        entryDegree: srcDeg,
+        chartBasis: document.getElementById("msBasisCustom").value.trim(),
+        referenceBook: document.getElementById("msRefCustom").value.trim(),
+        predictionCommand: document.getElementById("msPredCmd").value.trim(),
+        remediesCommand: document.getElementById("msRemCmd").value.trim()
+      });
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+      openStrategyPdfById(saved.id);
     };
   }
 
@@ -461,6 +663,28 @@
     },
     openMasterRecModal,
     openMasterRecPdf,
+    openMyStrategyModal,
+    openStrategyPdfById,
+    renderStrategyReportHtml,
+    openStrategyForMasterRec: (id) => {
+      const rec = (getD().ensureWebState().masterRecordsDb || []).find((x) => x.id === id);
+      if (rec) openMyStrategyModal(rec.recordType, rec);
+    },
+    cloneStrategyById: (id) => {
+      const rec = (getD().ensureWebState().myStrategiesDb || []).find((x) => x.id === id);
+      if (rec) openMyStrategyModal(rec.recordType, rec);
+    },
+    openAdvKunFromStrategy: (id) => {
+      const rec = (getD().ensureWebState().myStrategiesDb || []).find((x) => x.id === id);
+      if (rec) openAdvKunModal(rec);
+    },
+    deleteStrategy: (id) => {
+      if (!confirm("Delete this deployed Strategy record?")) return;
+      const st = getD().ensureWebState();
+      st.myStrategiesDb = (st.myStrategiesDb || []).filter((x) => x.id !== id);
+      getD().saveAppState(st);
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+    },
     deleteMasterRec: (id) => {
       if (!confirm("Delete this Master Record?")) return;
       const st = getD().ensureWebState();

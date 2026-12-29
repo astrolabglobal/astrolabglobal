@@ -556,6 +556,7 @@
           <div class="mdb-actions" id="adminOnlyBar">
             <button class="btn btn-sm btn-brown" type="button" onclick="openEntryModal()">➕ Add Entry</button>
             <button class="btn btn-sm btn-green" id="seed100Btn" type="button" onclick="handleSeed100()">🌱 Seed 100 Fresh</button>
+            <button class="btn btn-sm btn-orange" id="clearReseedBtn" type="button" onclick="handleClearAllAndReseed100()">🔄 Clear All &amp; Re-Seed 100</button>
             <button class="btn btn-sm btn-red hidden" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Unseed 100</button>
             <button class="btn btn-sm btn-blue" type="button" onclick="openMasterModal('groups')">🏆 Group ID &amp; Rank Achievers</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('tickets')">🎫 Tickets Pending</button>
@@ -591,6 +592,7 @@
             <button class="chip" data-f="edit_requested" type="button">Edit Requested</button>
             <button class="chip" data-f="suvichar_jaap" type="button">Suvichar &amp; Jaap DB</button>
             <button class="chip" data-f="master_records" type="button">Master Records (MAS-1001+)</button>
+            <button class="chip" data-f="my_strategy" type="button">🧠 My Strategy DB (STR-1001+)</button>
             <button class="chip" data-f="confirmed" type="button">Active Clock</button>
             <button class="chip" data-f="referred" type="button">Promoter Referred</button>
           </div>
@@ -620,6 +622,7 @@
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button class="btn btn-brown" type="button" onclick="generateStudioReport()">⚡ Generate &amp; Save PDF Report</button>
+            <button class="btn btn-blue" type="button" onclick="openMyStrategyFromStudio()">🧠 My Strategy (Deploy New)</button>
             <button class="btn btn-green" type="button" onclick="openModalWithPrint(window.lastStudioHtml, 'Astrolab△E Report')">🖨 Print / Save as A4 PDF</button>
           </div>
         </div>
@@ -1422,13 +1425,20 @@
       if (!isAdmin) return toast("Owner access required.");
       appState = D.seed100FreshEntries();
       renderAll();
-      toast("✓ Fresh 100 entries seeded with Rank Achievers, Tickets, Gift Coupons & 4 PDFs each!");
+      toast("✓ Fresh 100 entries seeded with Rank Achievers, Tickets, Gift Coupons, Master Records & My Strategy DB!");
+    };
+    window.handleClearAllAndReseed100 = () => {
+      if (!isAdmin) return toast("Owner access required.");
+      if (!confirm("Clear ALL stored web records and freshly seed 100 entries testing every feature & top commission rank?")) return;
+      appState = D.clearAllAndReseed100();
+      renderAll();
+      toast("✓ All old records cleared & 100 fresh entries seeded across every Master DB tab!");
     };
     window.handleUnseed100 = () => {
       if (!isAdmin) return;
       appState = D.clearSeededEntriesOnly();
       renderAll();
-      toast("🧹 Cleared seeded entries. Cloud data preserved.");
+      toast("🧹 Cleared all seeded & pipeline records. Cloud data preserved.");
     };
 
     // ---- Master DB List ----
@@ -1576,7 +1586,7 @@
       // Route new dedicated pipeline tabs to master-pipeline-ui.js
       window.refreshMdbView = () => { appState = D.ensureWebState(); renderMasterDb(); };
       window.refreshClientExtras = () => { appState = D.ensureWebState(); renderClientStatusBox(); };
-      if (window.AstrolabePipeline && ["new_registry", "repeat_registry", "repeat_paid", "repeat_remedy_waiting", "edit_requested", "suvichar_jaap", "master_records"].includes(mdbFilter)) {
+      if (window.AstrolabePipeline && ["new_registry", "repeat_registry", "repeat_paid", "repeat_remedy_waiting", "edit_requested", "suvichar_jaap", "master_records", "my_strategy"].includes(mdbFilter)) {
         $("mdbList").innerHTML = window.AstrolabePipeline.renderPipelineDbView(mdbFilter, q) || "";
         return;
       }
@@ -1658,6 +1668,10 @@
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','vastu')">🏛 Vastu</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','palmistry')">✋ Palm</button>
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','numerology')">🔢 Lo Shu</button>
+            ${isAdmin ? `<button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyForEntry('${enc}','KUNDLI')">🧠 Strategy:K</button>` : ""}
+            ${isAdmin ? `<button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyForEntry('${enc}','VASTU')">🧠 Strategy:V</button>` : ""}
+            ${isAdmin ? `<button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyForEntry('${enc}','PALMISTRY')">🧠 Strategy:P</button>` : ""}
+            ${isAdmin ? `<button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyForEntry('${enc}','NUMEROLOGY')">🧠 Strategy:N</button>` : ""}
             ${(() => {
               const linked = (appState?.savedReports || []).filter((sr) => (e.emailAddress && sr.ownerEmail && sr.ownerEmail.toLowerCase() === e.emailAddress.toLowerCase()) || (e.personName && sr.fullName && sr.fullName.toLowerCase() === e.personName.toLowerCase()));
               return linked.length ? linked.slice(0, 3).map((sr) => `<button class="btn btn-xs btn-gold" type="button" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🔗 Kundli PDF":"🔗 Vastu PDF"}</button>`).join("") : "";
@@ -1814,7 +1828,8 @@
       const seed = (e.personName || "A").split("").reduce((a, c) => a + c.charCodeAt(0), 17);
       const reps = e.reports || { kundli: D.buildKundliReport(e.personName, e.birthDate || "1992-05-14", "08:30 AM", e.birthPlace || "India", seed), vastu: D.buildVastuReport(e.personName, e.birthPlace || "India", "East (E3)", seed), palmistry: D.buildPalmistryReport(e.personName, "Right (Active)", seed), numerology: D.buildLoShuReport(e.personName, e.birthDate || "1992-05-14", e.phoneNumber || D.GPAY_NUMBER, e.gender || "Male") };
       const html = type === "kundli" ? R.renderKundliHtml(reps.kundli) : type === "vastu" ? R.renderVastuHtml(reps.vastu) : type === "palmistry" ? R.renderPalmistryHtml(reps.palmistry, null) : R.renderNumerologyHtml(reps.numerology);
-      openModalWithPrint(html, `${e.personName} — ${type.toUpperCase()} PDF`);
+      const stratBtn = isAdmin ? `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyForEntry('${enc}','${type.toUpperCase()}')">🧠 My Strategy (${type.toUpperCase()}) — Deploy New</button></div>` : "";
+      openModalWithPrint(stratBtn + html, `${e.personName} — ${type.toUpperCase()} PDF`);
     };
 
     window.openModalWithPrint = (html, title) => { $("modalTitle").textContent = title; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.remove("hidden"); $("universalModal").classList.remove("hidden"); };
@@ -1869,7 +1884,7 @@
         </div>`).join("");
       } else if (kind === "allReports") {
         title = "Kundli, Vastu, Palmistry & Lo Shu Reports";
-        html = allEntries().slice(0, 40).map((e) => { const enc = encodeURIComponent(e.id); return `<div class="entry-card"><div class="entry-top"><strong>${esc(e.personName)}</strong><div class="entry-btns"><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','kundli')">Kundli</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','vastu')">Vastu</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','palmistry')">Palm</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','numerology')">Lo Shu</button></div></div></div>`; }).join("");
+        html = allEntries().slice(0, 40).map((e) => { const enc = encodeURIComponent(e.id); return `<div class="entry-card"><div class="entry-top"><strong>${esc(e.personName)}</strong><div class="entry-btns"><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','kundli')">Kundli</button><button class="btn btn-xs btn-blue" onclick="openMyStrategyForEntry('${enc}','KUNDLI')">🧠K</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','vastu')">Vastu</button><button class="btn btn-xs btn-blue" onclick="openMyStrategyForEntry('${enc}','VASTU')">🧠V</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','palmistry')">Palm</button><button class="btn btn-xs btn-blue" onclick="openMyStrategyForEntry('${enc}','PALMISTRY')">🧠P</button><button class="btn btn-xs btn-outline" onclick="openClientReport('${enc}','numerology')">Lo Shu</button><button class="btn btn-xs btn-blue" onclick="openMyStrategyForEntry('${enc}','NUMEROLOGY')">🧠N</button></div></div></div>`; }).join("");
       } else if (kind === "labels24") {
         title = "A4 24-Label Tan Sticker Sheet"; html = R.renderLabelSheet24(allEntries().slice(0, 24)); printable = true;
       } else if (kind === "completed") {
@@ -2048,6 +2063,14 @@
       window.lastStudioHtml = html;
       $("studioReportPreview").innerHTML = html;
       if (!silent) toast("✓ PDF report generated!");
+    };
+    window.openMyStrategyFromStudio = () => {
+      if (!isAdmin) return toast("Owner access required for My Strategy.");
+      const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19", time = $("rgTime").value || "09:30 AM", place = $("rgPlace").value || "Chandigarh", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male";
+      const rt = String(reportType || "kundli").toUpperCase();
+      if (window.AstrolabePipeline) {
+        window.AstrolabePipeline.openMyStrategyModal(rt, { sourceSrNo: "STUDIO", fullName: name, dob, time, place, phone: mobile, gender, entryDegree: 90 });
+      }
     };
 
     // ---- Utilities (EXACT Android FrontPageScreen.kt Parity) ----
@@ -2280,6 +2303,24 @@
       }
     };
 
+    window.openMyStrategyForEntry = (enc, recordType) => {
+      if (!isAdmin) return toast("Owner access required for My Strategy.");
+      const e = findEntry(enc); if (!e) return;
+      if (window.AstrolabePipeline) {
+        window.AstrolabePipeline.openMyStrategyModal(recordType || "KUNDLI", {
+          sourceId: e.id,
+          sourceSrNo: e.srNo || e.id,
+          fullName: e.personName,
+          phone: e.phoneNumber || e.whatsappNumber || "",
+          dob: e.birthDate || (String(e.birthDetails || "").match(/\d{4}-\d{2}-\d{2}/) || ["1990-05-14"])[0],
+          time: e.birthTime || "09:30 AM",
+          place: e.birthPlace || "Chandigarh, India",
+          gender: e.gender || "Male",
+          entryDegree: 90
+        });
+      }
+    };
+
     function renderSavedReportsLists() {
       const kEl = $("triSavedKundliList"), vEl = $("triSavedVastuList");
       if (!kEl || !vEl) return;
@@ -2302,6 +2343,7 @@
             <div class="entry-btns">
               <button class="btn btn-xs btn-brown" type="button" onclick="openSavedReportById('${esc(sr.id)}')">📄 Open Android PDF</button>
               ${isEffectiveAdmin() && type === "KUNDLI_ANDROID" ? `<button class="btn btn-xs btn-gold" type="button" onclick="openAdvancedKundliFromSaved('${esc(sr.id)}')">📘 Advanced Kun</button>` : ""}
+              ${isEffectiveAdmin() ? `<button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyFromSaved('${esc(sr.id)}')">🧠 My Strategy</button>` : ""}
               <button class="btn btn-xs btn-gold" type="button" onclick="remedyFromSavedReport('${esc(sr.id)}')">${type === "KUNDLI_ANDROID" ? "I Want Solution →" : "Yes, I Want Remedy →"}</button>
               ${isEffectiveAdmin()
                 ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteSavedReport('${esc(sr.id)}')">Del</button>`
@@ -2319,6 +2361,23 @@
       const sr = (appState?.savedReports || []).find((x) => x.id === id);
       if (!sr) return toast("Saved Kundli report not found.");
       if (window.AstrolabePipeline) window.AstrolabePipeline.openAdvKunModal({ ...sr, srNo: sr.srNo || sr.id });
+    };
+    window.openMyStrategyFromSaved = (id) => {
+      if (!isAdmin) return toast("Owner access required for My Strategy.");
+      const sr = (appState?.savedReports || []).find((x) => x.id === id);
+      if (!sr) return toast("Saved report not found.");
+      const type = sr.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI";
+      if (window.AstrolabePipeline) {
+        window.AstrolabePipeline.openMyStrategyModal(type, {
+          sourceId: sr.id,
+          sourceSrNo: sr.srNo || sr.id,
+          fullName: sr.fullName,
+          dob: sr.dob || "1990-05-14",
+          time: sr.time || "09:30 AM",
+          place: sr.place || sr.city || "Chandigarh, India",
+          entryDegree: sr.entryDegree || 90
+        });
+      }
     };
 
     window.deleteSavedReport = (id) => {

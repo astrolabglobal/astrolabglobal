@@ -13,7 +13,7 @@
   const OWNER_EMAIL = "888healthcaresystems@gmail.com";
   const GPAY_NUMBER = "9855892912";
   const UPI_ID = "888healthcaresystems@okicici";
-  const SEED_STORAGE_KEY = "astrolabe_web_state_v2";
+  const SEED_STORAGE_KEY = "astrolabe_web_state_v3";
   const DAY_MS = 86400000;
   const HOUR_MS = 3600000;
   const MIN_PACKAGES_FOR_PROMOTER = 5;
@@ -647,6 +647,27 @@
       const utr = opts.utr || `UPI41200${String(1000 + idx)}`;
       const e = {
         id, seeded: true,
+        srNo: opts.srNo || "",
+        baseSrNo: opts.baseSrNo || 0,
+        reservedSlots: Array.isArray(opts.reservedSlots) ? opts.reservedSlots : [],
+        filledSlots: Array.isArray(opts.filledSlots) ? opts.filledSlots : [],
+        pendingSlots: Array.isArray(opts.pendingSlots) ? opts.pendingSlots : [],
+        registryCode: opts.registryCode || "",
+        clock24hStartMillis: opts.clock24hStartMillis || 0,
+        ticketNumber: opts.ticketNumber || "",
+        clientType: opts.clientType || "NEW",
+        packageMode: opts.packageMode || "INDIVIDUAL",
+        kundliCount: Number.isFinite(opts.kundliCount) ? opts.kundliCount : 1,
+        vastuCount: Number.isFinite(opts.vastuCount) ? opts.vastuCount : 0,
+        totalPackages: Number.isFinite(opts.totalPackages) ? opts.totalPackages : 1,
+        leadStage: opts.leadStage || (opts.confirmed === false ? (opts.paymentConfirmed === false ? "FRESHER" : "WAITING_PAID") : "CONFIRMED"),
+        status: opts.status || (opts.confirmed === false ? (opts.paymentConfirmed === false ? "FRESHER" : "WAITING_PAID") : "CONFIRMED"),
+        discoverySourceLabel: opts.discoverySourceLabel || "Direct / Self",
+        refName: opts.refName || opts.referrerName || "SELF",
+        refPhone: opts.refPhone || "SELF",
+        phoneVerified: opts.phoneVerified !== false,
+        testimonyBenefits: Array.isArray(opts.testimonyBenefits) ? opts.testimonyBenefits : [],
+        paidAmountInr: Number.isFinite(opts.paidAmountInr) ? opts.paidAmountInr : (opts.paymentConfirmed === false ? 0 : pkg.price),
         userId: opts.userId || `seed-uid-${idx}`,
         ownerEmail: opts.email,
         groupEmail: opts.groupEmail || opts.email,
@@ -719,22 +740,300 @@
       pushEntry({ name: `${REF_NAMES[(k + 22) % REF_NAMES.length]} (A)`, email: `ref.a${k + 1}@example.com`, groupId: groupIdFromEmail(`ref.a${k + 1}@example.com`), promoterRef: aPrm, referrerName: "Anita Kapoor", pkgId: "three_months", regAt: now - (15 + k) * DAY_MS, confAt: now - (14 + k) * DAY_MS });
     }
 
-    // 4. Fill remaining entries to EXACTLY 100 (pending, paymentConfirmed, expired/completed clocks!)
+    // 4. Fill remaining 32 entries to EXACTLY 100 across EVERY pipeline DB tab!
     // Current count: 7+32+1 (40) + 5+12 (17) + 5+6 (11) = 68 entries -> add 32 more!
-    for (let k = 0; k < 10; k++) {
-      // Pending payment entries
-      pushEntry({ name: `Pending ${REF_NAMES[k % REF_NAMES.length]}`, email: `pending${k + 1}@example.com`, pkgId: SOLUTION_PACKAGES[k % 5].id, paymentConfirmed: false, confirmed: false, pendingRef: k % 2 === 0 ? `UPIWAIT${100 + k}` : "", regAt: now - (k + 1) * HOUR_MS * 5 });
+    const newRegistryDb = [];
+    const repeatSameRecordsDb = [];
+    const repeatConfirmedDb = [];
+    const repeatChangesDb = { added: [], deleted: [], repeated: [] };
+    const repeatPaidDb = [];
+    const repeatRemedyWaitingDb = [];
+    const editRequestedDb = [];
+    const suvicharJaapDb = [];
+    const masterRecordsDb = [];
+    const myStrategiesDb = [];
+
+    // 4a. Freshers (6 entries -> SOL-... tickets, awaiting payment)
+    for (let k = 0; k < 6; k++) {
+      const tNo = `SOL-201${k + 1}`;
+      const nm = `Fresher ${REF_NAMES[k % REF_NAMES.length]}`;
+      const em = `fresher${k + 1}@example.com`;
+      const ph = `98220010${String(10 + k)}`;
+      const pkg = SOLUTION_PACKAGES[k % 5];
+      pushEntry({
+        name: nm, email: em, phone: ph, pkgId: pkg.id,
+        ticketNumber: tNo, clientType: "NEW", leadStage: "FRESHER", status: "FRESHER",
+        discoverySourceLabel: k % 3 === 0 ? "Online Advertisement" : (k % 3 === 1 ? "Podcast / YouTube" : "Direct / Self"),
+        refName: k % 3 === 2 ? "SELF" : "Bhuvnesh Gupta", refPhone: k % 3 === 2 ? "SELF" : "9876543210",
+        paymentConfirmed: false, confirmed: false, pendingRef: "", regAt: now - (k + 1) * HOUR_MS * 3
+      });
+      tickets.push({
+        id: `TKT-FR-${k + 1}`, ticketNumber: tNo, personName: nm, clientEmail: em,
+        groupId: groupIdFromEmail(em), category: k % 2 === 0 ? "Astrology" : "Vastu",
+        phone: ph, enteredUpiRef: "", expectedAmountInr: pkg.price, receivedAmountInr: 0,
+        isJointPayment: false, isPublicSolutionTicket: true,
+        discoverySourceLabel: k % 3 === 0 ? "Online Advertisement" : (k % 3 === 1 ? "Podcast / YouTube" : "Direct / Self"),
+        status: "FRESHER", note: "Fresh website enquiry awaiting GPay payment",
+        createdAtMillis: now - (k + 1) * HOUR_MS * 3
+      });
     }
-    for (let k = 0; k < 10; k++) {
-      // Payment Confirmed awaiting Order Confirm (yellow cards!)
-      pushEntry({ name: `Paid ${REF_NAMES[(k + 12) % REF_NAMES.length]}`, email: `paid${k + 1}@example.com`, pkgId: SOLUTION_PACKAGES[(k + 1) % 5].id, paymentConfirmed: true, confirmed: false, regAt: now - (k + 1) * DAY_MS });
+
+    // 4b. New Paid / Waiting List Paid (6 entries -> UTR submitted, awaiting confirmation)
+    for (let k = 0; k < 6; k++) {
+      const tNo = `SOL-202${k + 1}`;
+      const nm = `WaitingPaid ${REF_NAMES[(k + 6) % REF_NAMES.length]}`;
+      const em = `newpaid${k + 1}@example.com`;
+      const ph = `98220020${String(10 + k)}`;
+      const pkg = SOLUTION_PACKAGES[(k + 1) % 5];
+      pushEntry({
+        name: nm, email: em, phone: ph, pkgId: pkg.id,
+        ticketNumber: tNo, clientType: "NEW", leadStage: "WAITING_PAID", status: "WAITING_PAID",
+        paymentConfirmed: true, confirmed: false, utr: `UPINEWPAID${200 + k}`,
+        regAt: now - (k + 2) * HOUR_MS * 4
+      });
+      tickets.push({
+        id: `TKT-WP-${k + 1}`, ticketNumber: tNo, personName: nm, clientEmail: em,
+        groupId: groupIdFromEmail(em), category: k % 2 === 0 ? "Astrology" : "Vastu",
+        phone: ph, enteredUpiRef: `UPINEWPAID${200 + k}`, expectedAmountInr: pkg.price, receivedAmountInr: pkg.price,
+        isJointPayment: false, isPublicSolutionTicket: true, status: "WAITING_PAID",
+        note: "UTR submitted — ready for payment confirmation & REG code issue",
+        createdAtMillis: now - (k + 2) * HOUR_MS * 4
+      });
     }
-    for (let k = 0; k < 12; k++) {
-      // Completed Duration (EXPIRED Solution Clocks for Completed Duration Clients dialog!)
+
+    // 4c. New Registry DB (5 entries -> REG-XXXXXX + 24h clock + Sr. No. slots 101a..101e -> 102..105!)
+    const regSpecs = [
+      { name: "Suresh Family Group", base: 101, total: 5, k: 3, v: 2, pkg: "three_months", filled: 2, mode: "FAMILY", code: "REG-410101" },
+      { name: "Pooja & Arjun Home", base: 102, total: 3, k: 2, v: 1, pkg: "six_months", filled: 1, mode: "FAMILY", code: "REG-410102" },
+      { name: "Vikramaditya Rao", base: 103, total: 1, k: 1, v: 0, pkg: "one_month", filled: 0, mode: "INDIVIDUAL", code: "REG-410103" },
+      { name: "Neha Kulkarni", base: 104, total: 2, k: 1, v: 1, pkg: "three_months", filled: 1, mode: "FAMILY", code: "REG-410104" },
+      { name: "Harjeet Singh Gill", base: 105, total: 1, k: 0, v: 1, pkg: "one_year", filled: 0, mode: "INDIVIDUAL", code: "REG-410105" }
+    ];
+    regSpecs.forEach((rs, k) => {
+      const slots = rs.total > 1 ? Array.from({ length: rs.total }, (_, i) => `${rs.base}${String.fromCharCode(97 + i)}`) : [String(rs.base)];
+      const filled = slots.slice(0, rs.filled).map((sr, i) => ({ srNo: sr, kind: i < rs.k ? "KUNDLI" : "VASTU", name: `${rs.name} #${i + 1}`, atMillis: now - (i + 1) * HOUR_MS }));
+      const pending = slots.slice(rs.filled);
+      const pkg = SOLUTION_PACKAGES.find((p) => p.id === rs.pkg) || SOLUTION_PACKAGES[2];
+      const em = `registry${k + 1}@example.com`;
+      const ph = `98220030${String(10 + k)}`;
+      const clockStart = now - (k * 2 + 1) * HOUR_MS;
+      const e = pushEntry({
+        name: rs.name, email: em, phone: ph, pkgId: rs.pkg, packageMode: rs.mode,
+        srNo: slots.join(", "), baseSrNo: rs.base, reservedSlots: slots, filledSlots: filled, pendingSlots: pending,
+        registryCode: rs.code, clock24hStartMillis: clockStart, ticketNumber: `SOL-203${k + 1}`,
+        kundliCount: rs.k, vastuCount: rs.v, totalPackages: rs.total,
+        leadStage: "NEW_REGISTRY", status: "NEW_REGISTRY",
+        paymentConfirmed: true, confirmed: false, utr: `UPIREG${300 + k}`, paidAmountInr: pkg.price * rs.total,
+        regAt: now - (k + 1) * 4 * HOUR_MS
+      });
+      newRegistryDb.push({
+        id: `NREG-${k + 1}`, registryCode: rs.code, entryId: e.id, ticketNumber: e.ticketNumber,
+        groupId: e.groupId, baseSrNo: rs.base, reservedSlots: slots, filledSlots: filled, pendingSlots: pending,
+        personName: rs.name, phone: ph, linkedGmail: em, clock24hStartMillis: clockStart,
+        packageTitle: pkg.title, packageTypeLabel: rs.k > 0 && rs.v > 0 ? "Kundli + Vastu" : (rs.v > 0 ? "Vastu" : "Kundli"),
+        durationDays: pkg.durationDays, allFilled: pending.length === 0, status: "NEW_REGISTRY", createdAtMillis: e.registeredAtMillis
+      });
+    });
+
+    // 4d. Repeat Registry — With No Changes (3 entries with Testimony & ticked benefits!)
+    const repBenefits = [
+      ["Increase positivity", "Improved family relations", "Mental peace & better sleep"],
+      ["Job increment / promotion", "Business growth & cashflow"],
+      ["Debt reduction", "Health recovery & vitality"]
+    ];
+    for (let k = 0; k < 3; k++) {
+      const nm = ["Rajinder Sharma", "Deepika Bansal", "Anil Kumar Verma"][k];
+      const em = `repeatsame${k + 1}@example.com`;
+      const ph = `98220040${String(10 + k)}`;
+      const pkg = SOLUTION_PACKAGES[k + 2];
+      const sr = String(106 + k);
+      const tNo = `REP-301${k + 1}`;
+      const testi = ["Huge relief in business and family atmosphere!", "Got promotion within 2 months of remedies.", "Sleep and health noticeably improved."][k];
+      const e = pushEntry({
+        name: nm, email: em, phone: ph, pkgId: pkg.id, srNo: sr, reservedSlots: [sr],
+        ticketNumber: tNo, clientType: "REPEAT",
+        leadStage: k === 0 ? "REPEAT_CONFIRMED_PAYMENT" : "REPEAT_PAYMENT_TO_CONFIRM",
+        status: k === 0 ? "REPEAT_CONFIRMED_PAYMENT" : "REPEAT_PAYMENT_TO_CONFIRM",
+        testimony: testi, testimonyBenefits: repBenefits[k],
+        paymentConfirmed: k === 0, confirmed: false, regAt: now - (k + 2) * DAY_MS
+      });
+      const rec = {
+        id: `RSM-${k + 1}`, entryId: e.id, ticketNumber: tNo, groupId: e.groupId, srNo: sr,
+        reservedSlots: [sr], personName: nm, phone: ph, packageTitle: pkg.title,
+        kundliCount: 1, vastuCount: k % 2, durationDays: pkg.durationDays,
+        amountInr: pkg.price * (1 + (k % 2)), testimony: testi, testimonyBenefits: repBenefits[k],
+        status: e.status, memberRecords: [{ name: nm, kind: "KUNDLI" }], createdAtMillis: e.registeredAtMillis
+      };
+      repeatSameRecordsDb.push(rec);
+      if (k === 0) repeatConfirmedDb.push({ ...rec });
+    }
+
+    // 4e. Repeat Registry — With Changes (2 entries -> populates Added 101f/101g, Deleted 101c/101e, Repeated 101a/101b/101d!)
+    const chgE1 = pushEntry({
+      name: "Suresh Family (Repeat Changes)", email: "registry1@example.com", phone: "9822003010",
+      pkgId: "three_months", packageMode: "FAMILY", srNo: "101a, 101b, 101d, 101f, 101g",
+      baseSrNo: 101, reservedSlots: ["101a", "101b", "101d", "101f", "101g"],
+      kundliCount: 4, vastuCount: 1, totalPackages: 5,
+      ticketNumber: "REP-3021", clientType: "REPEAT",
+      leadStage: "REPEAT_PAYMENT_TO_CONFIRM", status: "REPEAT_PAYMENT_TO_CONFIRM",
+      testimony: "Family harmony improved — renewing 3 members and adding 2 new family charts.",
+      testimonyBenefits: ["Improved family relations", "Increase positivity"],
+      paymentConfirmed: false, confirmed: false, regAt: now - 1 * DAY_MS
+    });
+    const chgE2 = pushEntry({
+      name: "Mehta Sons (Repeat Changes)", email: "repchange2@example.com", phone: "9822005012",
+      pkgId: "six_months", packageMode: "FAMILY", srNo: "109a, 109c",
+      baseSrNo: 109, reservedSlots: ["109a", "109c"],
+      kundliCount: 1, vastuCount: 1, totalPackages: 2,
+      ticketNumber: "REP-3022", clientType: "REPEAT",
+      leadStage: "REPEAT_CONFIRMED_PAYMENT", status: "REPEAT_CONFIRMED_PAYMENT",
+      testimony: "Shop Vastu brought steady walk-ins!", testimonyBenefits: ["Business growth & cashflow"],
+      paymentConfirmed: true, confirmed: false, utr: "UPIREPCHG22", regAt: now - 2 * DAY_MS
+    });
+    repeatChangesDb.repeated.push(
+      { srNo: "101a", personName: "Suresh Kumar", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "KUNDLI", packageTitle: "3 Months", durationDays: 84, status: "REPEATED" },
+      { srNo: "101b", personName: "Kavita Devi", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "KUNDLI", packageTitle: "3 Months", durationDays: 84, status: "REPEATED" },
+      { srNo: "101d", personName: "Suresh Home Vastu", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "VASTU", packageTitle: "3 Months", durationDays: 84, status: "REPEATED" },
+      { srNo: "109a", personName: "Rakesh Mehta", phone: "9822005012", groupId: chgE2.groupId, ticketNumber: "REP-3022", kind: "KUNDLI", packageTitle: "6 Months", durationDays: 168, status: "REPEATED" }
+    );
+    repeatChangesDb.deleted.push(
+      { srNo: "101c", personName: "Old Tenant Record", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "KUNDLI", packageTitle: "3 Months", durationDays: 84, status: "DELETED" },
+      { srNo: "101e", personName: "Old Office Plot", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "VASTU", packageTitle: "3 Months", durationDays: 84, status: "DELETED" }
+    );
+    repeatChangesDb.added.push(
+      { srNo: "101f", personName: "Aarav Kumar (New)", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "KUNDLI", packageTitle: "3 Months", durationDays: 84, status: "NEW_ADDED" },
+      { srNo: "101g", personName: "Diya Kumar (New)", phone: "9822003010", groupId: chgE1.groupId, ticketNumber: "REP-3021", kind: "KUNDLI", packageTitle: "3 Months", durationDays: 84, status: "NEW_ADDED" },
+      { srNo: "109c", personName: "Mehta Showroom Vastu (New)", phone: "9822005012", groupId: chgE2.groupId, ticketNumber: "REP-3022", kind: "VASTU", packageTitle: "6 Months", durationDays: 168, status: "NEW_ADDED" }
+    );
+
+    // 4f. Repeat Paid DB (2 entries -> payment confirmed, awaiting remaining slot fills)
+    for (let k = 0; k < 2; k++) {
+      const nm = ["Gaurav & Family (Repeat Paid)", "Sunita Arora (Repeat Paid)"][k];
+      const em = `reppaid${k + 1}@example.com`;
+      const ph = `98220060${String(10 + k)}`;
+      const base = 110 + k;
+      const slots = k === 0 ? [`${base}a`, `${base}b`] : [String(base)];
+      const e = pushEntry({
+        name: nm, email: em, phone: ph, pkgId: k === 0 ? "three_months" : "six_months",
+        srNo: slots.join(", "), baseSrNo: base, reservedSlots: slots, pendingSlots: slots,
+        registryCode: `REG-42020${k + 1}`, ticketNumber: `REP-303${k + 1}`, clientType: "REPEAT",
+        leadStage: "REPEAT_PAID", status: "REPEAT_PAID",
+        paymentConfirmed: true, confirmed: false, utr: `UPIREPPAID${k + 1}`,
+        paidAmountInr: k === 0 ? 2000 : 1800, regAt: now - (k + 1) * 18 * HOUR_MS
+      });
+      repeatPaidDb.push({
+        id: `RPD-SEED-${k + 1}`, entryId: e.id, registryCode: e.registryCode, ticketNumber: e.ticketNumber,
+        groupId: e.groupId, baseSrNo: base, srNo: e.srNo, reservedSlots: slots, personName: nm, phone: ph,
+        packageTitle: e.packageTitle, packageTypeLabel: k === 0 ? "Kundli + Vastu" : "Kundli",
+        durationDays: e.durationDays, amountInr: e.paidAmountInr, createdAtMillis: e.registeredAtMillis
+      });
+    }
+
+    // 4g. Repeat Remedy Waiting DB (2 entries -> all slots filled, ready to tick Start Remedy!)
+    for (let k = 0; k < 2; k++) {
+      const nm = ["Karanveer Gill (Waiting Remedy)", "Shalini Kapoor (Waiting Remedy)"][k];
+      const em = `repwait${k + 1}@example.com`;
+      const ph = `98220070${String(10 + k)}`;
+      const base = 112 + k;
+      const slots = k === 0 ? [`${base}a`, `${base}b`] : [String(base)];
+      const filled = slots.map((sr, i) => ({ srNo: sr, kind: i === 0 ? "KUNDLI" : "VASTU", name: `${nm} #${i + 1}`, atMillis: now - HOUR_MS }));
+      const e = pushEntry({
+        name: nm, email: em, phone: ph, pkgId: k === 0 ? "one_year" : "three_months",
+        srNo: slots.join(", "), baseSrNo: base, reservedSlots: slots, filledSlots: filled, pendingSlots: [],
+        registryCode: `REG-43030${k + 1}`, ticketNumber: `REP-304${k + 1}`, clientType: "REPEAT",
+        leadStage: "REPEAT_REMEDY_WAITING", status: "REPEAT_REMEDY_WAITING",
+        paymentConfirmed: true, confirmed: false, utr: `UPIWAITREM${k + 1}`, regAt: now - (k + 1) * 10 * HOUR_MS
+      });
+      repeatRemedyWaitingDb.push({
+        id: `RRW-SEED-${k + 1}`, entryId: e.id, ticketNumber: e.ticketNumber, groupId: e.groupId,
+        srNo: e.srNo, personName: nm, phone: ph, packageTitle: e.packageTitle,
+        packageTypeLabel: k === 0 ? "Kundli + Vastu" : "Kundli",
+        durationDays: e.durationDays, filledSlots: filled,
+        remedyStarted: false, remedyStartedAtMillis: 0, createdAtMillis: e.registeredAtMillis
+      });
+    }
+
+    // 4h. Completed Duration — Not Repeated (6 entries -> expired & unrepeated!)
+    for (let k = 0; k < 6; k++) {
       const pkg = k % 2 === 0 ? SOLUTION_PACKAGES[0] : SOLUTION_PACKAGES[1];
-      const backDays = pkg.durationDays + 3 + k;
-      pushEntry({ name: `Completed ${REF_NAMES[(k + 25) % REF_NAMES.length]}`, email: `done${k + 1}@example.com`, pkgId: pkg.id, regAt: now - backDays * DAY_MS, confAt: now - backDays * DAY_MS, reportsStopped: k > 8 });
+      const backDays = pkg.durationDays + 4 + k;
+      pushEntry({
+        name: `Completed ${REF_NAMES[(k + 25) % REF_NAMES.length]}`,
+        email: `done${k + 1}@example.com`,
+        srNo: String(114 + k),
+        pkgId: pkg.id,
+        regAt: now - backDays * DAY_MS,
+        confAt: now - backDays * DAY_MS,
+        reportsStopped: k >= 4
+      });
     }
+
+    // Edit Request Tickets DB (3 tickets: 2 OPEN, 1 APPROVED)
+    editRequestedDb.push(
+      { id: "EDREQ-1", ticketNumber: "EDT-101-4410", entryId: "SEED-081", srNo: "101a", requesterEmail: "registry1@example.com", requesterName: "Suresh Kumar", phone: "9822003010", reason: "Correct birth time from 09:30 AM to 09:12 AM for Sr. No. 101a.", status: "OPEN", ownerNote: "", createdAtMillis: now - 5 * HOUR_MS },
+      { id: "EDREQ-2", ticketNumber: "EDT-102-4498", entryId: "SEED-083", srNo: "103", requesterEmail: "registry3@example.com", requesterName: "Vikramaditya Rao", phone: "9822003012", reason: "Spelling update in birth place: Hyderabad instead of Secunderabad.", status: "OPEN", ownerNote: "", createdAtMillis: now - 2 * HOUR_MS },
+      { id: "EDREQ-3", ticketNumber: "EDT-103-4512", entryId: "SEED-002", srNo: "100", requesterEmail: bEmail, requesterName: "Bhuvnesh Gupta", phone: "9876543210", reason: "Updated main gate degree reading from 88° to 92° after compass calibration.", status: "APPROVED", ownerNote: "Verified & updated by Owner.", createdAtMillis: now - 2 * DAY_MS, resolvedAtMillis: now - DAY_MS }
+    );
+
+    // Daily Suvichar (9 AM) & Daily Jaap (9 AM / 7 PM) DB
+    suvicharJaapDb.push(
+      { ownerKey: bEmail, name: "Bhuvnesh Gupta", phone: "9876543210", email: bEmail, suvicharActive: true, suvicharDharma: "HINDU", suvicharTime: "09:00 AM", jaapActive: true, jaapReligion: "HINDU", jaapTimes: "09:00 AM & 07:00 PM", jaapTotalCounts: 2160, jaapLogs: [{ slot: "MORNING_9AM", count: 108, atMillis: now - 4 * HOUR_MS }, { slot: "EVENING_7PM", count: 108, atMillis: now - 16 * HOUR_MS }], pkgEndMillis: now + 345 * DAY_MS, updatedAtMillis: now - 4 * HOUR_MS },
+      { ownerKey: rEmail, name: "Rajesh Malhotra", phone: "9815503344", email: rEmail, suvicharActive: true, suvicharDharma: "SIKH", suvicharTime: "09:00 AM", jaapActive: true, jaapReligion: "SIKH", jaapTimes: "09:00 AM & 07:00 PM", jaapTotalCounts: 1296, jaapLogs: [{ slot: "MORNING_9AM", count: 108, atMillis: now - 3 * HOUR_MS }], pkgEndMillis: now + 300 * DAY_MS, updatedAtMillis: now - 3 * HOUR_MS },
+      { ownerKey: aEmail, name: "Anita Kapoor", phone: "9815501122", email: aEmail, suvicharActive: true, suvicharDharma: "ALL", suvicharTime: "09:00 AM", jaapActive: true, jaapReligion: "JAIN", jaapTimes: "09:00 AM & 07:00 PM", jaapTotalCounts: 864, jaapLogs: [{ slot: "EVENING_7PM", count: 108, atMillis: now - 18 * HOUR_MS }], pkgEndMillis: now + 120 * DAY_MS, updatedAtMillis: now - 18 * HOUR_MS },
+      { ownerKey: "registry1@example.com", name: "Suresh Family Group", phone: "9822003010", email: "registry1@example.com", suvicharActive: true, suvicharDharma: "SECULAR", suvicharTime: "09:00 AM", jaapActive: false, jaapReligion: "HINDU", jaapTimes: "09:00 AM & 07:00 PM", jaapTotalCounts: 0, jaapLogs: [], pkgEndMillis: now + 80 * DAY_MS, updatedAtMillis: now - DAY_MS }
+    );
+
+    // Owner Unlimited Master Records DB (MAS-1001..1004 — all 4 sciences!)
+    masterRecordsDb.push(
+      { id: "MREC-1001", srNo: "MAS-1001", recordType: "KUNDLI", fullName: "Bhuvnesh Gupta", phone: "9876543210", dob: "1984-08-19", time: "09:30 AM", place: "Chandigarh, India", entryDegree: 90, gender: "Male", refName: "SELF", refPhone: "SELF", createdAtMillis: now - 6 * DAY_MS, updatedAtMillis: now - 6 * DAY_MS },
+      { id: "MREC-1002", srNo: "MAS-1002", recordType: "VASTU", fullName: "Gupta Residence & Office", phone: "9876543210", dob: "1984-08-19", time: "09:30 AM", place: "Sector 17, Chandigarh", entryDegree: 92, gender: "Male", refName: "SELF", refPhone: "SELF", createdAtMillis: now - 5 * DAY_MS, updatedAtMillis: now - 5 * DAY_MS },
+      { id: "MREC-1003", srNo: "MAS-1003", recordType: "PALMISTRY", fullName: "Rajesh Malhotra", phone: "9815503344", dob: "1979-11-04", time: "07:15 AM", place: "Ludhiana, Punjab", entryDegree: 18, gender: "Male", refName: "Bhuvnesh Gupta", refPhone: "9876543210", createdAtMillis: now - 4 * DAY_MS, updatedAtMillis: now - 4 * DAY_MS },
+      { id: "MREC-1004", srNo: "MAS-1004", recordType: "NUMEROLOGY", fullName: "Anita Kapoor", phone: "9815501122", dob: "1988-03-27", time: "10:45 AM", place: "Jalandhar, Punjab", entryDegree: 270, gender: "Female", refName: "Bhuvnesh Gupta", refPhone: "9876543210", createdAtMillis: now - 3 * DAY_MS, updatedAtMillis: now - 3 * DAY_MS }
+    );
+
+    // Pre-seeded My Strategy Deployed DB (STR-1001..1004 — 1 deployed example for EACH of Kundli, Vastu, Palmistry, Numerology!)
+    myStrategiesDb.push(
+      {
+        id: "STR-SEED-1001", srNo: "STR-1001", recordType: "KUNDLI",
+        sourceId: "MREC-1001", sourceSrNo: "MAS-1001", sourceLabel: "Bhuvnesh Gupta (MAS-1001)",
+        fullName: "Bhuvnesh Gupta", phone: "9876543210", dob: "1984-08-19", time: "09:30 AM", place: "Chandigarh, India", gender: "Male", entryDegree: 90,
+        chartBasis: "KP New Ayanamsha (Krishnamurti Paddhati — Placidus Cusps)",
+        referenceBook: "KP Reader Vol. I–VI + BPHS (Brihat Parashara Hora Shastra) + Lal Kitab 1952",
+        predictionCommand: "Cross-check 2/6/10/11 cuspal sub-lords for business expansion windows and 7/11 for partnership stability over the next 24 months.",
+        remediesCommand: "Prioritize non-gemstone Karma Alignment: 108 Naam Jaap at 9 AM/7 PM, Jupiter-Saturn Lal Kitab charity on Thursdays/Saturdays, and debt-release fasting.",
+        createdAtMillis: now - 2 * DAY_MS
+      },
+      {
+        id: "STR-SEED-1002", srNo: "STR-1002", recordType: "VASTU",
+        sourceId: "MREC-1002", sourceSrNo: "MAS-1002", sourceLabel: "Gupta Residence & Office (MAS-1002)",
+        fullName: "Gupta Residence & Office", phone: "9876543210", dob: "1984-08-19", time: "09:30 AM", place: "Sector 17, Chandigarh", gender: "Male", entryDegree: 92,
+        chartBasis: "MahaVastu 16-Zone + 32 Entrance Pada Grid (True North)",
+        referenceBook: "Mayamata + Samarangana Sutradhara + Vishwakarma Prakash",
+        predictionCommand: "Evaluate E3/E4 main gate impact on social connectivity & government gains; flag toilet/burner clashes in NE, SE & SW zones.",
+        remediesCommand: "Use zero-demolition brass/copper strips, color-tape elemental balancing, and shift cashbox to North (Kuber) zone.",
+        createdAtMillis: now - 36 * HOUR_MS
+      },
+      {
+        id: "STR-SEED-1003", srNo: "STR-1003", recordType: "PALMISTRY",
+        sourceId: "MREC-1003", sourceSrNo: "MAS-1003", sourceLabel: "Rajesh Malhotra (MAS-1003)",
+        fullName: "Rajesh Malhotra", phone: "9815503344", dob: "1979-11-04", time: "07:15 AM", place: "Ludhiana, Punjab", gender: "Male", entryDegree: 18,
+        chartBasis: "Lal Kitab Hasta Rekha + Active/Passive Hand Planetary Mapping",
+        referenceBook: "Hasta Samudrika Shastra + Cheiro's Language of the Hand",
+        predictionCommand: "Inspect Fate Line breaks near Head Line intersection (age 38–46) alongside Sun Mount vertical rays for authority & income surges.",
+        remediesCommand: "Assign 18-point finger-joint Jaap pressure therapy targeting Saturn/Sun phalanges daily plus silver ring consultation.",
+        createdAtMillis: now - 24 * HOUR_MS
+      },
+      {
+        id: "STR-SEED-1004", srNo: "STR-1004", recordType: "NUMEROLOGY",
+        sourceId: "MREC-1004", sourceSrNo: "MAS-1004", sourceLabel: "Anita Kapoor (MAS-1004)",
+        fullName: "Anita Kapoor", phone: "9815501122", dob: "1988-03-27", time: "10:45 AM", place: "Jalandhar, Punjab", gender: "Female", entryDegree: 270,
+        chartBasis: "Lo Shu Grid (Chinese Magic Square) + Chaldean Compound Value",
+        referenceBook: "Cheiro's Book of Numbers + Vedic Ank Jyotish Record Set",
+        predictionCommand: "Audit missing 5/6/8 planes (Mental/Emotional/Practical) and check mobile total harmony against Mulank & Bhagyank.",
+        remediesCommand: "Recommend element-coded mobile wallpaper, signature slope correction, and missing-number metal/crystal activation.",
+        createdAtMillis: now - 12 * HOUR_MS
+      }
+    );
 
     // Coherent UPI Mismatch / Joint Payment Tickets Pending (exact TicketsPendingDialog format)
     // Link first 3 tickets directly to Bhuvnesh, Rajesh & Anita so Client Status Boxes show live tickets!
@@ -835,7 +1134,24 @@
       },
       savedReports: [],
       jaapCommitment: {},
-      jaapRecords: []
+      jaapRecords: [],
+      phoneAccounts: {},
+      repeatSameRecordsDb,
+      repeatConfirmedDb,
+      promoterRegistry: {
+        [bGid]: { promoterId: bPrm, email: bEmail, name: "Bhuvnesh Gupta", rank: "LIFE_CHANGER" },
+        [rGid]: { promoterId: rPrm, email: rEmail, name: "Rajesh Malhotra", rank: "SOCIETY_HELPER" },
+        [aGid]: { promoterId: aPrm, email: aEmail, name: "Anita Kapoor", rank: "PROMOTER" }
+      },
+      newRegistryDb,
+      repeatChangesDb,
+      repeatPaidDb,
+      repeatRemedyWaitingDb,
+      editRequestedDb,
+      suvicharJaapDb,
+      masterRecordsDb,
+      myStrategiesDb,
+      serialCounters: { nextBaseSrNo: 120, nextMasterSrNo: 1005, nextStrategySrNo: 1005 }
     };
     saveAppState(state);
     return state;
@@ -853,15 +1169,31 @@
     try { global.localStorage.setItem(SEED_STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
   }
   function clearSeededEntriesOnly() {
-    const st = loadAppState();
-    if (!st) return null;
+    const st = ensureWebState();
     st.entries = [];
     st.tickets = [];
     st.giftTickets = [];
     st.upiRecords = [];
     st.sharedCharts = [];
+    st.newRegistryDb = [];
+    st.repeatSameRecordsDb = [];
+    st.repeatConfirmedDb = [];
+    st.repeatChangesDb = { added: [], deleted: [], repeated: [] };
+    st.repeatPaidDb = [];
+    st.repeatRemedyWaitingDb = [];
+    st.editRequestedDb = [];
+    st.suvicharJaapDb = [];
+    st.masterRecordsDb = [];
+    st.myStrategiesDb = [];
+    st.lockedRefs = [];
+    st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 };
     saveAppState(st);
     return st;
+  }
+
+  function clearAllAndReseed100() {
+    try { global.localStorage.removeItem(SEED_STORAGE_KEY); } catch (_) {}
+    return seed100FreshEntries();
   }
 
   function formatCountdown(targetMillis, nowMillis) {
@@ -1427,7 +1759,8 @@
       editRequestedDb: [],
       suvicharJaapDb: [],
       masterRecordsDb: [],
-      serialCounters: { nextBaseSrNo: 101, nextMasterSrNo: 1001 }
+      myStrategiesDb: [],
+      serialCounters: { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 }
     };
     if (!Array.isArray(st.entries)) st.entries = [];
     if (!Array.isArray(st.tickets)) st.tickets = [];
@@ -1452,9 +1785,11 @@
     if (!Array.isArray(st.editRequestedDb)) st.editRequestedDb = [];
     if (!Array.isArray(st.suvicharJaapDb)) st.suvicharJaapDb = [];
     if (!Array.isArray(st.masterRecordsDb)) st.masterRecordsDb = [];
-    if (!st.serialCounters || typeof st.serialCounters !== "object") st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001 };
+    if (!Array.isArray(st.myStrategiesDb)) st.myStrategiesDb = [];
+    if (!st.serialCounters || typeof st.serialCounters !== "object") st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 };
     if (!Number.isFinite(st.serialCounters.nextBaseSrNo) || st.serialCounters.nextBaseSrNo < 101) st.serialCounters.nextBaseSrNo = 101;
     if (!Number.isFinite(st.serialCounters.nextMasterSrNo) || st.serialCounters.nextMasterSrNo < 1001) st.serialCounters.nextMasterSrNo = 1001;
+    if (!Number.isFinite(st.serialCounters.nextStrategySrNo) || st.serialCounters.nextStrategySrNo < 1001) st.serialCounters.nextStrategySrNo = 1001;
     return st;
   }
 
@@ -2468,6 +2803,108 @@
     return full;
   }
 
+  // ================= MY STRATEGY ENGINE (SAVES AS NEW STR-1001+ RECORD; OLD RECORD UNTOUCHED) =================
+  const STRATEGY_PRESETS = {
+    KUNDLI: {
+      chartBases: [
+        "KP New Ayanamsha (Krishnamurti Paddhati — Placidus Cusps)",
+        "Lahiri (Chitrapaksha) Sidereal — Whole Sign / Sripati",
+        "Lal Kitab Varshphal & Fixed Aries Ascendant (Pakka Ghar)",
+        "Raman Ayanamsha — Parashari Vimshottari",
+        "Tropical Western Placidus + D9/D10 Harmonic Hybrid"
+      ],
+      referenceBooks: [
+        "KP Reader Vol. I–VI + BPHS (Brihat Parashara Hora Shastra)",
+        "Lal Kitab 1952 (Original Urdu/Hindi Grammar)",
+        "Saravali + Phaladeepika + Uttara Kalamrita",
+        "Jataka Parijata + Bhavartha Ratnakara",
+        "Custom Internal Case Record Set (100 Verified Charts)"
+      ],
+      defaultPrediction: "Analyze house cusps, Mahadasha→Antardasha→Pratyantar triggers, and KP 2/6/10/11 (career), 2/7/11 (marriage), 4/11/12 (property), 5/11 (child), 6/8/12 (health) windows.",
+      defaultRemedies: "Provide non-destructive Karma Alignment, 108 Naam Jaap timings, Lal Kitab planetary donations, and color/direction guidance."
+    },
+    VASTU: {
+      chartBases: [
+        "MahaVastu 16-Zone + 32 Entrance Pada Grid (True North)",
+        "Vedic 8-Direction + 9×9 Paramashayika Mandala",
+        "32-Gate Degree Precision Audit (Ground Floor Compass)",
+        "5-Element (Panch-Tatva) Bar Chart Balancing"
+      ],
+      referenceBooks: [
+        "Mayamata + Samarangana Sutradhara",
+        "Vishwakarma Prakash + Manasara",
+        "MahaVastu Field Record Set (Residential & Commercial)",
+        "Custom Internal Case Record Set (Verified Degree Audits)"
+      ],
+      defaultPrediction: "Score main gate pada (N1–W8), check toilet/kitchen/mandir elemental clashes, and predict impact on cashflow, health & relationships.",
+      defaultRemedies: "Recommend zero-demolition brass/copper/aluminum strips, color-tape cures, elemental crystals, and shiftable placement swaps."
+    },
+    PALMISTRY: {
+      chartBases: [
+        "Lal Kitab Hasta Rekha + Active/Passive Hand Planetary Mapping",
+        "Traditional Vedic Samudrika Lakshan + Mount Strength",
+        "Western Cheiro Hand Shape + Major/Minor Line Timing",
+        "18-Point Finger Phalanx Pressure Map (Jaap Linked)"
+      ],
+      referenceBooks: [
+        "Hasta Samudrika Shastra + Bhavishya Purana Excerpts",
+        "Cheiro's Language of the Hand + Benham's Scientific Palmistry",
+        "Lal Kitab Palm-to-Horoscope Correlation Records",
+        "Custom Internal Case Record Set (Active Hand Scans)"
+      ],
+      defaultPrediction: "Cross-read Life, Head, Heart, Fate, and Sun lines with planetary mounts for career pivots, health resilience, and wealth age markers.",
+      defaultRemedies: "Prescribe daily 18-point finger-joint Jaap activation, planetary color discipline, and karmic gratitude practices."
+    },
+    NUMEROLOGY: {
+      chartBases: [
+        "Lo Shu Grid (Chinese Magic Square) + Chaldean Compound Value",
+        "Pythagorean Life Path + Expression / Soul Urge Grid",
+        "Vedic Ank Jyotish (Mulank / Bhagyank / Kua Matrix)",
+        "Mobile & Vehicle Vibration Compatibility Matrix"
+      ],
+      referenceBooks: [
+        "Cheiro's Book of Numbers + Sepharial Kabala",
+        "Vedic Ank Jyotish Classical Tables",
+        "Chaldean Name-Number Correction Case Records",
+        "Custom Internal Case Record Set (Business & Brand Names)"
+      ],
+      defaultPrediction: "Evaluate missing & repeating Lo Shu digits, 8 planes (Mental/Emotional/Practical/Will/Action), and mobile total harmony.",
+      defaultRemedies: "Provide spelling alignment, signature energy flow, element-based wallpaper/color cues, and lucky day/date activation."
+    }
+  };
+
+  function deployMyStrategy(payload) {
+    const p = payload || {};
+    const recordType = String(p.recordType || "KUNDLI").trim().toUpperCase();
+    const st = ensureWebState();
+    const now = Date.now();
+    const srNo = `STR-${st.serialCounters.nextStrategySrNo++}`;
+    // Clone source snapshot so original record is NEVER mutated
+    const rec = {
+      id: `STR-${now}-${Math.floor(100 + Math.random() * 899)}`,
+      srNo,
+      recordType,
+      sourceId: String(p.sourceId || ""),
+      sourceSrNo: String(p.sourceSrNo || ""),
+      sourceLabel: String(p.sourceLabel || `${p.fullName || "Client"} (${p.sourceSrNo || "Original"})`),
+      fullName: String(p.fullName || "Client").trim(),
+      phone: String(p.phone || "").trim(),
+      dob: String(p.dob || "1990-05-14").trim(),
+      time: String(p.time || "09:30 AM").trim(),
+      place: String(p.place || "Chandigarh, India").trim(),
+      gender: String(p.gender || "Male").trim(),
+      entryDegree: Number.isFinite(Number(p.entryDegree)) ? Number(p.entryDegree) : 90,
+      chartBasis: String(p.chartBasis || "").trim() || (STRATEGY_PRESETS[recordType]?.chartBases[0] || "Standard Basis"),
+      referenceBook: String(p.referenceBook || "").trim() || (STRATEGY_PRESETS[recordType]?.referenceBooks[0] || "Classical Texts"),
+      predictionCommand: String(p.predictionCommand || "").trim() || (STRATEGY_PRESETS[recordType]?.defaultPrediction || ""),
+      remediesCommand: String(p.remediesCommand || "").trim() || (STRATEGY_PRESETS[recordType]?.defaultRemedies || ""),
+      createdAtMillis: now
+    };
+    st.myStrategiesDb.unshift(rec);
+    saveAppState(st);
+    return rec;
+  }
+
   global.AstrolabeData = {
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
@@ -2477,6 +2914,7 @@
     JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS,
     TAROT_DECK, DAILY_SUVICHAR, PANCHANG_CITIES,
     DHARMA_OPTIONS, SUVICHAR_BY_DHARMA,
+    STRATEGY_PRESETS,
     groupIdFromEmail, promoterIdForGroup, isSchemeEligiblePkg,
     commissionPercentForSequence, rankForCounts, generateGiftCouponCode, buildReferenceLink,
     computeDiscountConfigActive, discountPrice, evaluateDiscountClock,
@@ -2485,12 +2923,13 @@
     normalizeDeg, zoneForDegree, entryGateForDegree,
     getPanchangFor, getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     buildAndroidKundliReport, buildAndroidVastuReport,
-    seed100FreshEntries, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
+    seed100FreshEntries, clearAllAndReseed100, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
     normalizePhone10, hashPhonePassword, findGroupByIdOrPhone, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
     createPublicSolutionTicket, findPublicTicketsByPhone, findPublicTicket, confirmPublicPaymentTicket, isEntryCompletedNotRepeated,
     letterForSlotIndex, allotSerialSlots, computeRepeatSlotAllocation, nextMasterSrNo, nextClientBaseSrNo,
     assignNextReservedSlot, issueRegistrationCode, lookupRegistrationCode, bindGmailToRegistrationCode, markRemedyStarted,
     createEditRequestTicket, resolveEditRequestTicket,
-    toggleSuvicharSubscription, toggleJaapSubscription, recordJaapDailyCount, saveMasterDirectRecord
+    toggleSuvicharSubscription, toggleJaapSubscription, recordJaapDailyCount, saveMasterDirectRecord,
+    deployMyStrategy
   };
 })(typeof window !== "undefined" ? window : globalThis);
