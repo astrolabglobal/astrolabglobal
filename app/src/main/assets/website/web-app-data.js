@@ -762,7 +762,7 @@
       const em = `fresher${k + 1}@example.com`;
       const ph = `98220010${String(10 + k)}`;
       const pkg = SOLUTION_PACKAGES[k % 5];
-      pushEntry({
+      const frEntry = pushEntry({
         name: nm, email: em, phone: ph, pkgId: pkg.id,
         ticketNumber: tNo, clientType: "NEW", leadStage: "FRESHER", status: "FRESHER",
         discoverySourceLabel: k % 3 === 0 ? "Online Advertisement" : (k % 3 === 1 ? "Podcast / YouTube" : "Direct / Self"),
@@ -770,12 +770,12 @@
         paymentConfirmed: false, confirmed: false, pendingRef: "", regAt: now - (k + 1) * HOUR_MS * 3
       });
       tickets.push({
-        id: `TKT-FR-${k + 1}`, ticketNumber: tNo, personName: nm, clientEmail: em,
+        id: `TKT-FR-${k + 1}`, ticketNumber: tNo, linkedEntryId: frEntry.id, clientType: "NEW", personName: nm, clientEmail: em,
         groupId: groupIdFromEmail(em), category: k % 2 === 0 ? "Astrology" : "Vastu",
         phone: ph, enteredUpiRef: "", expectedAmountInr: pkg.price, receivedAmountInr: 0,
         isJointPayment: false, isPublicSolutionTicket: true,
         discoverySourceLabel: k % 3 === 0 ? "Online Advertisement" : (k % 3 === 1 ? "Podcast / YouTube" : "Direct / Self"),
-        status: "FRESHER", note: "Fresh website enquiry awaiting GPay payment",
+        status: "FRESHER", note: "Fresh website enquiry awaiting payment confirmation",
         createdAtMillis: now - (k + 1) * HOUR_MS * 3
       });
     }
@@ -787,18 +787,18 @@
       const em = `newpaid${k + 1}@example.com`;
       const ph = `98220020${String(10 + k)}`;
       const pkg = SOLUTION_PACKAGES[(k + 1) % 5];
-      pushEntry({
+      const wpEntry = pushEntry({
         name: nm, email: em, phone: ph, pkgId: pkg.id,
         ticketNumber: tNo, clientType: "NEW", leadStage: "WAITING_PAID", status: "WAITING_PAID",
         paymentConfirmed: true, confirmed: false, utr: `UPINEWPAID${200 + k}`,
         regAt: now - (k + 2) * HOUR_MS * 4
       });
       tickets.push({
-        id: `TKT-WP-${k + 1}`, ticketNumber: tNo, personName: nm, clientEmail: em,
+        id: `TKT-WP-${k + 1}`, ticketNumber: tNo, linkedEntryId: wpEntry.id, clientType: "NEW", personName: nm, clientEmail: em,
         groupId: groupIdFromEmail(em), category: k % 2 === 0 ? "Astrology" : "Vastu",
         phone: ph, enteredUpiRef: `UPINEWPAID${200 + k}`, expectedAmountInr: pkg.price, receivedAmountInr: pkg.price,
         isJointPayment: false, isPublicSolutionTicket: true, status: "WAITING_PAID",
-        note: "UTR submitted — ready for payment confirmation & REG code issue",
+        note: "UTR submitted — confirm payment to issue REG code & enable Register Yourself",
         createdAtMillis: now - (k + 2) * HOUR_MS * 4
       });
     }
@@ -868,6 +868,16 @@
       };
       repeatSameRecordsDb.push(rec);
       if (k === 0) repeatConfirmedDb.push({ ...rec });
+      if (k > 0) {
+        tickets.push({
+          id: `TKT-REP-S${k}`, ticketNumber: tNo, linkedEntryId: e.id, clientType: "REPEAT",
+          personName: nm, clientEmail: em, groupId: e.groupId, category: "Repeat · No Changes",
+          phone: ph, enteredUpiRef: "", expectedAmountInr: rec.amountInr, receivedAmountInr: 0,
+          isJointPayment: false, isPublicSolutionTicket: true, status: "REPEAT_PAYMENT_TO_CONFIRM",
+          note: "Repeat client (same records) awaiting payment confirmation",
+          createdAtMillis: e.registeredAtMillis
+        });
+      }
     }
 
     // 4e. Repeat Registry — With Changes (2 entries -> populates Added 101f/101g, Deleted 101c/101e, Repeated 101a/101b/101d!)
@@ -881,6 +891,14 @@
       testimony: "Family harmony improved — renewing 3 members and adding 2 new family charts.",
       testimonyBenefits: ["Improved family relations", "Increase positivity"],
       paymentConfirmed: false, confirmed: false, regAt: now - 1 * DAY_MS
+    });
+    tickets.push({
+      id: "TKT-REP-C1", ticketNumber: "REP-3021", linkedEntryId: chgE1.id, clientType: "REPEAT",
+      personName: chgE1.personName, clientEmail: chgE1.emailAddress, groupId: chgE1.groupId,
+      category: "Repeat · With Changes", phone: chgE1.phoneNumber, enteredUpiRef: "",
+      expectedAmountInr: 5000, receivedAmountInr: 0, isJointPayment: false, isPublicSolutionTicket: true,
+      status: "REPEAT_PAYMENT_TO_CONFIRM", note: "Repeat family renewal with added 101f/101g & removed 101c/101e",
+      createdAtMillis: chgE1.registeredAtMillis
     });
     const chgE2 = pushEntry({
       name: "Mehta Sons (Repeat Changes)", email: "repchange2@example.com", phone: "9822005012",
@@ -2531,7 +2549,7 @@
   function issueRegistrationCode(entryId) {
     const st = ensureWebState();
     const e = st.entries.find((x) => x.id === entryId);
-    if (!e) return null;
+    if (!e || !e.paymentConfirmed) return null;
     if (!e.registryCode) {
       e.registryCode = `REG-${Math.floor(100000 + Math.random() * 899999)}`;
     }
@@ -2602,9 +2620,18 @@
     if (!clean) return null;
     const st = ensureWebState();
     const reg = st.newRegistryDb.find((r) => String(r.registryCode || "").toUpperCase() === clean);
-    if (reg) return reg;
+    if (reg) {
+      const linked = st.entries.find((x) => x.id === reg.entryId);
+      const eligibleToRegister = linked ? Boolean(linked.paymentConfirmed) : true;
+      return { ...reg, eligibleToRegister };
+    }
     const e = st.entries.find((x) => String(x.registryCode || "").toUpperCase() === clean);
-    return e ? { registryCode: e.registryCode, entryId: e.id, personName: e.personName, phone: e.phoneNumber, packageTitle: e.packageTitle, reservedSlots: e.reservedSlots || [], filledSlots: e.filledSlots || [], durationDays: e.durationDays || 14, clock24hStartMillis: e.clock24hStartMillis || 0 } : null;
+    return e ? {
+      registryCode: e.registryCode, entryId: e.id, personName: e.personName, phone: e.phoneNumber,
+      packageTitle: e.packageTitle, reservedSlots: e.reservedSlots || [], filledSlots: e.filledSlots || [],
+      durationDays: e.durationDays || 14, clock24hStartMillis: e.clock24hStartMillis || 0,
+      eligibleToRegister: Boolean(e.paymentConfirmed)
+    } : null;
   }
 
   function bindGmailToRegistrationCode(codeRaw, gmailRaw) {
@@ -2614,28 +2641,85 @@
     const st = ensureWebState();
     const reg = st.newRegistryDb.find((r) => String(r.registryCode || "").toUpperCase() === clean);
     if (!reg) return { ok: false, error: `Registration code ${clean} not found.` };
+    const entry = st.entries.find((x) => x.id === reg.entryId);
+    if (entry && !entry.paymentConfirmed) {
+      return { ok: false, error: "Payment must be confirmed in Master DB before registering." };
+    }
     const now = Date.now();
     reg.linkedGmail = gm;
     if (!reg.clock24hStartMillis) reg.clock24hStartMillis = now;
-    const entry = st.entries.find((x) => x.id === reg.entryId);
     if (entry) {
       entry.ownerEmail = gm;
       entry.groupEmail = gm;
       entry.emailAddress = gm;
+      entry.linkedGmail = gm;
+      entry.registeredViaCode = true;
       if (!entry.clock24hStartMillis) entry.clock24hStartMillis = now;
     }
     saveAppState(st);
     return { ok: true, reg };
   }
 
+  // Single source of truth gating the "Confirm (Start Clock)" package activation button:
+  // Step 1: Payment Confirmed -> unlocks Register Yourself (REG-XXXXXX)
+  // Step 2: Client Registered -> unlocks saving Kundli/Vastu inside 24h window
+  // Step 3: Kundli Saved -> unlocks Confirm (Package Activation & Solution Clock)
+  function evaluateActivationEligibility(entry, stateOpt) {
+    const st = stateOpt || ensureWebState();
+    if (!entry) {
+      return { paymentDone: false, registrationDone: false, kundliSaved: false, canConfirmActivation: false, registryCode: "", blockingReason: "Record not found." };
+    }
+    const regRec = (st.newRegistryDb || []).find((r) => r.entryId === entry.id || (entry.registryCode && r.registryCode === entry.registryCode));
+    const paymentDone = Boolean(entry.paymentConfirmed);
+    const registrationDone = Boolean(
+      entry.confirmed ||
+      entry.registeredViaCode ||
+      entry.linkedGmail ||
+      entry.clock24hStartMillis ||
+      (regRec && regRec.linkedGmail)
+    );
+    const hasKundliSlot = (arr) => Array.isArray(arr) && arr.some((f) => String(f && f.kind || "").toUpperCase() === "KUNDLI");
+    const emLow = String(entry.emailAddress || entry.ownerEmail || (regRec && regRec.linkedGmail) || "").trim().toLowerCase();
+    const nmLow = String(entry.personName || "").trim().toLowerCase();
+    const slotsSet = new Set((entry.reservedSlots || []).map((s) => String(s || "").toLowerCase()));
+    const hasSavedKundliReport = Array.isArray(st.savedReports) && st.savedReports.some((sr) => {
+      if (!sr || sr.reportType !== "KUNDLI_ANDROID") return false;
+      if (sr.entryId && sr.entryId === entry.id) return true;
+      if (sr.srNo && slotsSet.has(String(sr.srNo).toLowerCase())) return true;
+      const srEm = String(sr.ownerEmail || "").trim().toLowerCase();
+      if (emLow && srEm && srEm === emLow) return true;
+      const srNm = String(sr.fullName || "").trim().toLowerCase();
+      if (nmLow && srNm && srNm === nmLow) return true;
+      return false;
+    });
+    const kundliSaved = Boolean(entry.confirmed || hasKundliSlot(entry.filledSlots) || (regRec && hasKundliSlot(regRec.filledSlots)) || hasSavedKundliReport);
+    const registryCode = (regRec && regRec.registryCode) || entry.registryCode || "";
+    const canConfirmActivation = Boolean(paymentDone && registrationDone && kundliSaved);
+    let blockingReason = "Eligible to activate package & start Solution Clock.";
+    if (!paymentDone) {
+      blockingReason = "Step 1 pending: Confirm payment first so client becomes eligible to register himself (REG-XXXXXX).";
+    } else if (!registrationDone) {
+      blockingReason = `Step 2 pending: Client must register first using code ${registryCode || "REG-XXXXXX"} on the website.`;
+    } else if (!kundliSaved) {
+      blockingReason = "Step 3 pending: Client must save at least 1 Kundli after registration before activating package.";
+    }
+    return { paymentDone, registrationDone, kundliSaved, canConfirmActivation, registryCode, blockingReason };
+  }
+
   function markRemedyStarted(waitingId) {
     const st = ensureWebState();
     const w = st.repeatRemedyWaitingDb.find((x) => x.id === waitingId || x.entryId === waitingId);
     if (!w) return { ok: false, error: "Waiting record not found." };
+    const e = st.entries.find((x) => x.id === w.entryId);
+    if (e) {
+      const elig = evaluateActivationEligibility(e, st);
+      if (!elig.canConfirmActivation) {
+        return { ok: false, error: elig.blockingReason };
+      }
+    }
     const now = Date.now();
     w.remedyStarted = true;
     w.remedyStartedAtMillis = now;
-    const e = st.entries.find((x) => x.id === w.entryId);
     if (e) {
       e.confirmed = true;
       e.confirmedAtMillis = now;
@@ -2929,7 +3013,7 @@
     normalizePhone10, hashPhonePassword, findGroupByIdOrPhone, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
     createPublicSolutionTicket, findPublicTicketsByPhone, findPublicTicket, confirmPublicPaymentTicket, isEntryCompletedNotRepeated,
     letterForSlotIndex, allotSerialSlots, computeRepeatSlotAllocation, nextMasterSrNo, nextClientBaseSrNo,
-    assignNextReservedSlot, issueRegistrationCode, lookupRegistrationCode, bindGmailToRegistrationCode, markRemedyStarted,
+    assignNextReservedSlot, issueRegistrationCode, lookupRegistrationCode, bindGmailToRegistrationCode, evaluateActivationEligibility, markRemedyStarted,
     createEditRequestTicket, resolveEditRequestTicket,
     toggleSuvicharSubscription, toggleJaapSubscription, recordJaapDailyCount, saveMasterDirectRecord,
     deployMyStrategy

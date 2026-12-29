@@ -1662,10 +1662,28 @@
               ${isDoneNoRepeat ? `<label style="display:flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:900;color:#c62828;cursor:pointer;margin-top:4px;"><input type="checkbox" ${e.reportsStopped ? "checked" : ""} onchange="toggleCompletedRemedyStopped('${enc}',this.checked)" /> Remedy Stopped</label>` : ""}
             </div>
           </div>
+          ${(() => {
+            if (e.confirmed) return "";
+            const elg = D.evaluateActivationEligibility(e, appState);
+            const pill = (ok, lbl) => `<span class="badge ${ok ? "b-green" : "b-yellow"}" style="font-size:0.68rem;">${ok ? "✓" : "○"} ${lbl}</span>`;
+            return `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:0.72rem;background:#fffaf0;border:1px solid #ecd9c4;border-radius:8px;padding:5px 8px;">
+              <strong style="color:var(--brown);">Activation Steps:</strong>
+              ${pill(elg.paymentDone, "1. Payment Confirmed")}
+              ${pill(elg.registrationDone, elg.registryCode ? `2. Registered (${elg.registryCode})` : "2. Registered")}
+              ${pill(elg.kundliSaved, "3. Kundli Saved")}
+            </div>`;
+          })()}
           <div class="entry-btns">
             ${e.paymentScreenshotDataUrl ? `<button class="btn btn-xs btn-blue" type="button" onclick="viewPaymentScreenshot('${enc}')">🖼 Payment Screenshot</button>` : ""}
-            ${isAdmin ? (e.paymentConfirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="togglePaid('${enc}',false)">↩ Unpay</button>` : `<button class="btn btn-xs btn-gold" type="button" onclick="togglePaid('${enc}',true)">💰 Mark Paid</button>`) : ""}
-            ${isAdmin ? (e.confirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="toggleConfirm('${enc}',false)">⏸ Unconfirm</button>` : `<button class="btn btn-xs btn-green" type="button" onclick="toggleConfirm('${enc}',true)">⏰ Confirm (Start Clock)</button>`) : ""}
+            ${isAdmin ? (e.paymentConfirmed ? `<button class="btn btn-xs btn-outline" type="button" onclick="togglePaid('${enc}',false)">↩ Unpay</button>` : `<button class="btn btn-xs btn-gold" type="button" onclick="togglePaid('${enc}',true)">💰 Confirm Payment (Enable Register)</button>`) : ""}
+            ${isAdmin ? (e.confirmed
+              ? `<button class="btn btn-xs btn-outline" type="button" onclick="toggleConfirm('${enc}',false)">⏸ Unconfirm</button>`
+              : (() => {
+                const elg = D.evaluateActivationEligibility(e, appState);
+                return elg.canConfirmActivation
+                  ? `<button class="btn btn-xs btn-green" type="button" onclick="toggleConfirm('${enc}',true)">⏰ Confirm (Activate Package)</button>`
+                  : `<button class="btn btn-xs btn-outline" style="opacity:0.65;border-style:dashed;" title="${esc(elg.blockingReason)}" type="button" onclick="toggleConfirm('${enc}',true)">🔒 Confirm (${!elg.paymentDone ? "Pay First" : (!elg.registrationDone ? "Await Register" : "Await Saved Kundli")})</button>`;
+              })()) : ""}
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','kundli')">🪔 Kundli</button>
             ${isAdmin ? `<button class="btn btn-xs btn-gold" type="button" onclick="openAdvancedKundliForEntry('${enc}')">📘 Advanced Kun</button>` : ""}
             <button class="btn btn-xs btn-outline" type="button" onclick="openClientReport('${enc}','vastu')">🏛 Vastu</button>
@@ -1726,14 +1744,22 @@
     };
     window.toggleConfirm = async (enc, val) => {
       const e = findEntry(enc); if (!e) return;
+      if (val) {
+        const elg = D.evaluateActivationEligibility(e, appState);
+        if (!elg.canConfirmActivation) {
+          toast(`🔒 Cannot activate yet: ${elg.blockingReason}`);
+          alert(`Package Activation Blocked\n\n${elg.blockingReason}`);
+          return;
+        }
+      }
       const ts = val ? Date.now() : 0;
       if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val || e.paymentConfirmed, confirmed: val, confirmedAtMillis: ts, paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || ts, updatedAt: serverTimestamp() });
-      else { if (val) { e.paymentConfirmed = true; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts; } e.confirmed = val; e.confirmedAtMillis = ts; persist(); renderAll(); }
+      else { if (val) { e.paymentConfirmed = true; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts; e.leadStage = "CONFIRMED"; e.status = "CONFIRMED"; } e.confirmed = val; e.confirmedAtMillis = ts; persist(); renderAll(); }
       if (val) {
         const waMsg = window.AstrolabePipeline
           ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, null, true)
           : `Namaste ${e.personName},\nYour order is CONFIRMED! Your ${e.durationDays}-day Solution Clock is active.`;
-        openWaNoticeModal(`Remedy & Clock Started — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `⏰ Confirmed! ${e.durationDays}-day clock started. Send WhatsApp with Daily Suvichar & Jaap links:`);
+        openWaNoticeModal(`Remedy & Clock Started — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `⏰ Package Activated! ${e.durationDays}-day clock started. Send WhatsApp with Daily Suvichar & Jaap links:`);
       } else {
         toast("Order unconfirmed.");
       }
@@ -1853,31 +1879,102 @@
           <div class="entry-btns">${s.promoterId?`<button class="btn btn-xs btn-blue" onclick="viewPromoterLedger('${esc(s.groupId)}')">Coupons</button>`:""}${s.family5.isQualified?`<button class="btn btn-xs btn-gold" onclick="viewFamilyPackReports('${esc(s.groupId)}')">Family 5× PDF</button>`:""}</div></div>
         </div>`).join("");
       } else if (kind === "tickets" || kind === "joint") {
-        title = kind === "joint" ? "Joint Payment (5×₹100 Bundles)" : "Tickets Pending (UPI Mismatch & Joint)";
-        const filt = kind === "joint" ? (appState.tickets || []).filter((t) => t.isJointPayment)
-          : (appState.tickets || []).filter((t) => ticketFilter === "all" ? true : (ticketFilter === "confirmed" ? t.status === "CONFIRMED" : t.status !== "CONFIRMED"));
-        html = `<div class="filter-row">
-          <button class="chip ${ticketFilter==="pending"?"active":""}" onclick="setTicketFilter('pending','${kind}')">Pending / Fresher / Waiting Paid</button>
-          <button class="chip ${ticketFilter==="confirmed"?"active":""}" onclick="setTicketFilter('confirmed','${kind}')">Confirmed</button>
-          <button class="chip ${ticketFilter==="all"?"active":""}" onclick="setTicketFilter('all','${kind}')">All</button>
+        const activeTab = kind === "joint" ? "joint" : ticketFilter;
+        const classifyTicket = (t) => {
+          if (t.status === "CONFIRMED") return "confirmed";
+          if (t.isJointPayment || t.status === "PARTIAL_BUNDLE") return "joint";
+          if (t.clientType === "REPEAT" || String(t.ticketNumber || "").startsWith("REP-") || String(t.status || "").startsWith("REPEAT_")) return "repeat";
+          if (t.status === "FRESHER") return "fresher";
+          if (t.status === "WAITING_PAID") return "waiting_paid";
+          return "mismatch";
+        };
+        const allT = appState.tickets || [];
+        const allG = appState.giftTickets || [];
+        const allE = appState.editRequestedDb || [];
+        const cnt = {
+          pending: allT.filter((t) => t.status !== "CONFIRMED").length + allG.filter((g) => g.status !== "RESOLVED").length + allE.filter((r) => r.status === "OPEN").length,
+          fresher: allT.filter((t) => classifyTicket(t) === "fresher").length,
+          waiting_paid: allT.filter((t) => classifyTicket(t) === "waiting_paid").length,
+          repeat: allT.filter((t) => classifyTicket(t) === "repeat").length,
+          joint: allT.filter((t) => t.isJointPayment && t.status !== "CONFIRMED").length,
+          mismatch: allT.filter((t) => classifyTicket(t) === "mismatch").length,
+          gift: allG.filter((g) => g.status !== "RESOLVED").length,
+          edit: allE.filter((r) => r.status === "OPEN").length,
+          confirmed: allT.filter((t) => t.status === "CONFIRMED").length + allG.filter((g) => g.status === "RESOLVED").length + allE.filter((r) => r.status !== "OPEN").length
+        };
+        const tabLabels = {
+          pending: "All Open", fresher: "🆕 Fresher", waiting_paid: "💰 Waiting Paid",
+          repeat: "🔁 Repeat", joint: "💳 Joint 5×₹100", mismatch: "⚠ UPI Mismatch",
+          gift: "🎁 Gift Bonus", edit: "✏ Edit Requests", confirmed: "✅ Confirmed / Done"
+        };
+        title = `Tickets Center — ${tabLabels[activeTab] || "All Types"}`;
+        const tabsBar = `<div class="filter-row" style="margin-bottom:10px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+          ${Object.keys(tabLabels).map((tk) => `<button class="chip ${activeTab===tk?"active":""}" onclick="setTicketFilter('${tk}','tickets')">${tabLabels[tk]} (${cnt[tk]})</button>`).join("")}
           <button class="btn btn-xs btn-brown" onclick="addTicket()">➕ New Ticket</button>
-        </div>` + filt.map((t) => {
+        </div>`;
+
+        const renderUpiTicketCard = (t) => {
           const pct = Math.min(100, Math.round(((t.receivedAmountInr || 0) / Math.max(1, t.expectedAmountInr || 500)) * 100));
-          const stLbl = t.status === "WAITING_PAID" ? "WAITING LIST PAID" : t.status;
+          const typeKey = classifyTicket(t);
+          const typeBadge = typeKey === "fresher" ? `<span class="badge b-blue">FRESHER</span>`
+            : typeKey === "waiting_paid" ? `<span class="badge b-yellow">WAITING PAID</span>`
+            : typeKey === "repeat" ? `<span class="badge b-brown">REPEAT</span>`
+            : typeKey === "joint" ? `<span class="badge b-yellow">5×₹100 JOINT</span>`
+            : typeKey === "mismatch" ? `<span class="badge b-red">UPI MISMATCH</span>`
+            : `<span class="badge b-green">CONFIRMED</span>`;
+          const confirmBtnLabel = (typeKey === "fresher" || typeKey === "waiting_paid")
+            ? "✓ Confirm Payment → Issue REG Code"
+            : "✓ Verify &amp; Confirm Payment";
           return `<div class="entry-card ${t.status==="CONFIRMED"?"confirmed":((t.isJointPayment || t.status==="WAITING_PAID")?"paid":"pending")}">
-            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${t.isJointPayment?`<span class="badge b-yellow">5×₹100 Joint</span>`:""}${t.isPublicSolutionTicket?`<span class="badge b-blue">PUBLIC WEB</span>`:""}${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note)}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(stLbl)}</span></div>
+            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${typeBadge} ${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note || "")}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(t.status)}</span></div>
             <div style="height:8px;background:#efe8e0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${pct>=100?"var(--green)":"var(--gold)"};"></div></div>
             <div class="entry-btns">
               ${t.paymentScreenshotDataUrl?`<button class="btn btn-xs btn-blue" onclick="viewPaymentScreenshot('${encodeURIComponent(t.id)}')">🖼 Screenshot</button>`:""}
               ${t.isJointPayment && t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-gold" onclick="addJoint100('${esc(t.id)}')">+₹100 Received</button>`:""}
-              ${t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-green" onclick="confirmTicket('${esc(t.id)}')">✓ Verify &amp; Confirm</button>`:""}
+              ${t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-green" onclick="confirmTicket('${esc(t.id)}')">${confirmBtnLabel}</button>`:""}
               <button class="btn btn-xs btn-red" onclick="deleteTicket('${esc(t.id)}')">Delete</button>
             </div>
           </div>`;
-        }).join("");
+        };
+        const renderGiftCard = (g) => `<div class="entry-card ${g.status==="RESOLVED"?"confirmed":"paid"}">
+          <div class="entry-top"><div><strong>${esc(g.ticketNumber)} — ${esc(g.clientName)}</strong> <span class="badge b-gold">GIFT BONUS</span> (${esc(g.promoterId)})<br/><small>UPI: ${esc(g.clientUpiId)} · Amount: <strong>₹${g.requestedAmountInr}</strong> · Coupons: ${esc(g.couponCodesSummary)}</small>${g.paymentUpiRefNo?`<div style="font-size:0.75rem;color:var(--green);">Locked Paid Ref: <strong>${esc(g.paymentUpiRefNo)}</strong></div>`:""}</div><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${esc(g.status)}</span></div>
+          <div class="entry-btns">
+            ${g.status!=="RESOLVED"?`<button class="btn btn-xs btn-green" onclick="resolveGiftTicket('${esc(g.id)}')">💳 Enter UPI Ref &amp; Mark Paid</button>`:""}
+            <a class="btn btn-xs btn-blue" target="_blank" rel="noopener" href="https://wa.me/91${esc(g.whatsappNumber)}?text=${encodeURIComponent(`Namaste ${g.clientName}, Astrolab△E Gift Bonus ${g.ticketNumber} (Rs ${g.requestedAmountInr}) Status: ${g.status} ${g.paymentUpiRefNo ? "Ref: "+g.paymentUpiRefNo : ""}`)}">WA Notice</a>
+            <button class="btn btn-xs btn-red" onclick="deleteGiftTicket('${esc(g.id)}')">Del</button>
+          </div>
+        </div>`;
+        const renderEditCard = (r) => `<div class="entry-card ${r.status==="APPROVED"?"confirmed":(r.status==="REJECTED"?"expired":"paid")}">
+          <div class="entry-top"><div><strong>${esc(r.ticketNumber)} — ${esc(r.requesterName)}</strong> <span class="badge b-blue">EDIT REQUEST</span> <span class="badge b-brown">Sr: ${esc(r.srNo || "—")}</span><br/><small>📞 ${esc(r.phone)} · ${esc(r.reason)}</small></div><span class="badge ${r.status==="APPROVED"?"b-green":(r.status==="REJECTED"?"b-red":"b-yellow")}">${esc(r.status)}</span></div>
+          <div class="entry-btns">
+            ${r.status==="OPEN"?`<button class="btn btn-xs btn-green" onclick="resolveEditFromTickets('${esc(r.id)}','APPROVED')">✓ Approve</button><button class="btn btn-xs btn-red" onclick="resolveEditFromTickets('${esc(r.id)}','REJECTED')">Reject</button>`:`<small>${esc(r.ownerNote || "Done")}</small>`}
+          </div>
+        </div>`;
+
+        let bodyList = "";
+        if (activeTab === "gift") {
+          bodyList = `<div style="margin-bottom:8px;"><button class="btn btn-xs btn-brown" onclick="addGiftTicket()">➕ Create Bonus Ticket</button></div>` + (allG.map(renderGiftCard).join("") || `<div class="notice">No Gift Bonus tickets.</div>`);
+        } else if (activeTab === "edit") {
+          bodyList = allE.map(renderEditCard).join("") || `<div class="notice">No Edit Request tickets.</div>`;
+        } else if (activeTab === "confirmed") {
+          bodyList = allT.filter((t) => t.status === "CONFIRMED").map(renderUpiTicketCard).join("")
+            + allG.filter((g) => g.status === "RESOLVED").map(renderGiftCard).join("")
+            + allE.filter((r) => r.status !== "OPEN").map(renderEditCard).join("")
+            || `<div class="notice">No confirmed or resolved tickets yet.</div>`;
+        } else if (activeTab === "pending") {
+          bodyList = allT.filter((t) => t.status !== "CONFIRMED").map(renderUpiTicketCard).join("")
+            + allG.filter((g) => g.status !== "RESOLVED").map(renderGiftCard).join("")
+            + allE.filter((r) => r.status === "OPEN").map(renderEditCard).join("")
+            || `<div class="notice">No open tickets!</div>`;
+        } else if (activeTab === "joint") {
+          bodyList = allT.filter((t) => t.isJointPayment).map(renderUpiTicketCard).join("") || `<div class="notice">No Joint Payment (5×₹100) tickets.</div>`;
+        } else {
+          bodyList = allT.filter((t) => classifyTicket(t) === activeTab).map(renderUpiTicketCard).join("") || `<div class="notice">No tickets in <strong>${esc(tabLabels[activeTab])}</strong> tab.</div>`;
+        }
+        html = tabsBar + bodyList;
       } else if (kind === "gifts") {
         title = "Gift Bonus Tickets (GB-###-####)";
-        html = `<button class="btn btn-xs btn-brown" onclick="addGiftTicket()">➕ Create Bonus Ticket</button>` + (appState.giftTickets || []).map((g) => `<div class="entry-card ${g.status==="RESOLVED"?"confirmed":"paid"}">
+        html = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><button class="btn btn-xs btn-brown" onclick="addGiftTicket()">➕ Create Bonus Ticket</button><button class="btn btn-xs btn-outline" onclick="setTicketFilter('gift','tickets')">🗂 Open Full Tickets Center</button></div>` + (appState.giftTickets || []).map((g) => `<div class="entry-card ${g.status==="RESOLVED"?"confirmed":"paid"}">
           <div class="entry-top"><div><strong>${esc(g.ticketNumber)} — ${esc(g.clientName)}</strong> (${esc(g.promoterId)})<br/><small>UPI: ${esc(g.clientUpiId)} · Amount: <strong>₹${g.requestedAmountInr}</strong> · Coupons: ${esc(g.couponCodesSummary)}</small>${g.paymentUpiRefNo?`<div style="font-size:0.75rem;color:var(--green);">Locked Paid Ref: <strong>${esc(g.paymentUpiRefNo)}</strong></div>`:""}</div><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${esc(g.status)}</span></div>
           <div class="entry-btns">
             ${g.status!=="RESOLVED"?`<button class="btn btn-xs btn-green" onclick="resolveGiftTicket('${esc(g.id)}')">💳 Enter UPI Ref &amp; Mark Paid</button>`:""}
@@ -1946,20 +2043,36 @@
       if (!t) return;
       t.status = "CONFIRMED";
       t.receivedAmountInr = t.expectedAmountInr;
-      if (t.linkedEntryId) {
-        const linked = (appState.entries || []).find((x) => x.id === t.linkedEntryId);
-        if (linked) {
-          linked.paymentConfirmed = true;
-          linked.paymentConfirmedAtMillis = Date.now();
-          if (linked.clientType === "REPEAT" || linked.leadStage === "REPEAT_PAYMENT_TO_CONFIRM") {
-            linked.leadStage = "REPEAT_CONFIRMED_PAYMENT";
-            linked.status = "REPEAT_CONFIRMED_PAYMENT";
-          }
+      const linked = (appState.entries || []).find((x) => (t.linkedEntryId && x.id === t.linkedEntryId) || (t.ticketNumber && x.ticketNumber === t.ticketNumber));
+      let regRec = null;
+      if (linked) {
+        linked.paymentConfirmed = true;
+        linked.paymentConfirmedAtMillis = Date.now();
+        if (linked.clientType === "REPEAT" || linked.leadStage === "REPEAT_PAYMENT_TO_CONFIRM") {
+          linked.leadStage = "REPEAT_CONFIRMED_PAYMENT";
+          linked.status = "REPEAT_CONFIRMED_PAYMENT";
         }
+        persist();
+        regRec = D.issueRegistrationCode(linked.id);
+        appState = D.ensureWebState();
+      } else {
+        persist();
       }
-      persist(); renderClientStatusBox(); renderMasterDb();
-      const waMsg = `Namaste ${t.personName},\nYour payment for Astrolab△E Ticket ${t.ticketNumber} (Rs ${t.expectedAmountInr}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
-      openWaNoticeModal(`Ticket Payment Confirmed — ${t.ticketNumber}`, t.phone, waMsg, `✓ Ticket ${t.ticketNumber} confirmed! Send this WhatsApp confirmation to ${t.personName}:`);
+      renderClientStatusBox(); renderMasterDb();
+      const waMsg = (linked && window.AstrolabePipeline)
+        ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(linked, regRec, false)
+        : `Namaste ${t.personName},\nYour payment for Astrolab△E Ticket ${t.ticketNumber} (Rs ${t.expectedAmountInr}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
+      const bannerTxt = regRec
+        ? `✓ Payment Confirmed! Code ${regRec.registryCode} issued — client is now eligible to Register Himself. Send WhatsApp (package activation stays locked until Registration + Saved Kundli):`
+        : `✓ Ticket ${t.ticketNumber} payment confirmed! Send this WhatsApp confirmation to ${t.personName}:`;
+      openWaNoticeModal(`Ticket Payment Confirmed — ${t.ticketNumber}`, t.phone, waMsg, bannerTxt);
+    };
+    window.resolveEditFromTickets = (id, status) => {
+      D.resolveEditRequestTicket(id, status, `Marked ${status} from Tickets Center`);
+      appState = D.ensureWebState();
+      renderClientStatusBox(); renderMasterDb();
+      ticketFilter = "edit";
+      openMasterModal("tickets");
     };
     window.deleteTicket = (id) => { appState.tickets = appState.tickets.filter((x) => x.id !== id); persist(); renderClientStatusBox(); openMasterModal("tickets"); };
 
@@ -2269,22 +2382,26 @@
       if (existingIdx >= 0) appState.savedReports[existingIdx] = record;
       else appState.savedReports.unshift(record);
       persist();
-      // Auto-assign next reserved serial slot (e.g. 101a -> 101b; retains 101c..101e; shifts to Repeat Remedy Waiting when complete!)
+      // Auto-assign next reserved serial slot (using ?reg= param OR active Gmail's linked NEW_REGISTRY record!)
       const activeRegCode = new URLSearchParams(location.search).get("reg") || "";
-      if (activeRegCode) {
-        const regRec = D.lookupRegistrationCode(activeRegCode);
-        if (regRec && regRec.entryId) {
-          const slotRes = D.assignNextReservedSlot(regRec.entryId, reportObj.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI", reportObj.fullName || "", record.id);
-          if (slotRes.ok) {
-            appState = D.ensureWebState();
-            const srRef = appState.savedReports.find((x) => x.id === record.id);
-            if (srRef) { srRef.srNo = slotRes.assignedSrNo; persist(); }
-            if (slotRes.shiftedToWaiting) {
-              toast(`✓ Final slot ${slotRes.assignedSrNo} saved! Shifted to Repeat Remedy Waiting (wait 1–3 days for remedy start).`);
-            } else {
-              toast(`✓ Assigned Sr. No. ${slotRes.assignedSrNo}! Pending slots retained: ${slotRes.pendingSlots.join(", ")}`);
-            }
+      let regRec = activeRegCode ? D.lookupRegistrationCode(activeRegCode) : null;
+      if (!regRec && em) {
+        regRec = (appState.newRegistryDb || []).find((r) => String(r.linkedGmail || "").toLowerCase() === em.toLowerCase()) || null;
+      }
+      if (regRec && regRec.entryId) {
+        record.entryId = regRec.entryId;
+        const slotRes = D.assignNextReservedSlot(regRec.entryId, reportObj.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI", reportObj.fullName || "", record.id);
+        if (slotRes.ok) {
+          appState = D.ensureWebState();
+          const srRef = appState.savedReports.find((x) => x.id === record.id);
+          if (srRef) { srRef.srNo = slotRes.assignedSrNo; srRef.entryId = regRec.entryId; persist(); }
+          if (slotRes.shiftedToWaiting) {
+            toast(`✓ Final slot ${slotRes.assignedSrNo} saved! Shifted to Repeat Remedy Waiting (Owner can now activate package).`);
+          } else {
+            toast(`✓ Assigned Sr. No. ${slotRes.assignedSrNo}! Pending slots retained: ${slotRes.pendingSlots.join(", ")}`);
           }
+        } else {
+          persist();
         }
       }
       renderSavedReportsLists();

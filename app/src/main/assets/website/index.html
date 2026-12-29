@@ -4242,7 +4242,8 @@
       if (!code) { box.innerHTML = `<div class="sol-status-err">⚠ Please enter your Registration Code from WhatsApp.</div>`; return; }
       const reg = SOL_D && SOL_D.lookupRegistrationCode(code);
       if (!reg) { box.innerHTML = `<div class="sol-status-err">⚠ Code <strong>${solEsc(code)}</strong> not found. Please verify your code from WhatsApp.</div>`; return; }
-      box.innerHTML = `<div class="sol-status-ok">✓ Verified: <strong>${solEsc(reg.personName)}</strong> · Slots: <strong>${solEsc((reg.reservedSlots || []).join(", "))}</strong>. Redirecting to your portal...</div>`;
+      if (reg.eligibleToRegister === false) { box.innerHTML = `<div class="sol-status-err">⏳ Payment for <strong>${solEsc(code)}</strong> is not confirmed yet in Master DB. Once your payment is confirmed, you will be eligible to register yourself here.</div>`; return; }
+      box.innerHTML = `<div class="sol-status-ok">✓ Payment Verified &amp; Eligible: <strong>${solEsc(reg.personName)}</strong> · Slots: <strong>${solEsc((reg.reservedSlots || []).join(", "))}</strong>. Redirecting to your portal...</div>`;
       setTimeout(() => { window.location.href = `admin.html?reg=${encodeURIComponent(code)}`; }, 600);
     }
 
