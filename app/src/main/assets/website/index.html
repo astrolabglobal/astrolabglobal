@@ -6,6 +6,9 @@
   <title>Astrolab△E — Triangle of Life | Kundli, MahaVastu &amp; Karma Jaap</title>
   <meta name="description" content="Astrolab△E (Triangle of Life) by Dr. Bhuvnesh Gupta — Gold Medalist in Astro &amp; Vastu Sciences (15+ Years). Explore Kundli 108-step remedies, 16-Zone/32-Entry MahaVastu, Natural-Hand 108 Naam Jaap, live Numerology/Lo Shu Grid, Tarot, Panchang, Suvichar, and Sample Reports." />
   <meta name="theme-color" content="#26160E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
   <script src="web-app-data.js"></script>
   <script src="presentation-video.js"></script>
@@ -1164,6 +1167,119 @@
       .offer-pillar-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) { .tri-hero-box { grid-template-columns: 1fr; } }
+
+    /* ---- Universal Mobile / Android / iOS Safari Responsiveness ---- */
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      overflow-x: clip;
+      touch-action: manipulation;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .top-panchang-bar {
+      padding-top: max(6px, env(safe-area-inset-top, 0px));
+      padding-left: max(10px, env(safe-area-inset-left, 0px));
+      padding-right: max(10px, env(safe-area-inset-right, 0px));
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .site-header {
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .tab-bar, .table-scroll, .modal-sheet, .modal-body {
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      max-width: 100%;
+    }
+    .sol-qr-row {
+      background: #f5f9ff;
+      border: 1.6px solid #1e6cb3;
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 136px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .jewel-card, .card, .modal-sheet, .pkg-card, .util-card {
+      overflow-wrap: break-word;
+      word-break: break-word;
+      min-width: 0;
+    }
+    .modal-sheet {
+      max-height: 92dvh;
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    }
+    .pkg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+    .util-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
+    .jaap-layout { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+    .tarot-spread { grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); }
+    .field-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .three-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+    .sol-ben-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); }
+    .footer-inner { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+
+    @media (max-width: 768px) {
+      /* Prevent iOS Safari auto-zoom when tapping form fields */
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      .page-shell {
+        padding: 12px 10px calc(88px + env(safe-area-inset-bottom, 0px));
+      }
+      .header-top {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .brand-word { font-size: 0.96rem; }
+      .brand-slogan { font-size: 0.62rem; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .lang-btn { min-height: 36px; padding: 6px 9px; font-size: 0.72rem; }
+      .hdr-wa-btn { min-height: 40px; padding: 7px 12px; font-size: 0.75rem; }
+      .tab-bar { padding: 6px 8px; gap: 5px; }
+      .nav-tab { padding: 8px 11px; min-height: 44px; font-size: 0.8rem; }
+      .jewel-card { padding: 13px 12px; border-radius: 16px; }
+      .pair-row .media-16x9, .pair-row .rashi-frame { min-height: 190px; }
+      .offer-sat-card img { min-height: 200px; }
+      .modal-overlay, .modal-backdrop {
+        padding: 8px !important;
+        align-items: flex-end;
+      }
+      .modal-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 18px 18px 12px 12px !important;
+        padding: 14px 12px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .footer-inner {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+    @media (max-width: 520px) {
+      .palm-grid { grid-template-columns: repeat(3, 1fr); }
+      .sol-qr-row { grid-template-columns: 1fr; text-align: center; }
+      .sol-qr-row img { margin: 0 auto; max-width: 170px; }
+      .sol-toggle-row { grid-template-columns: 1fr; }
+      .tri-hero-box { padding: 12px; }
+      .tri-point-btn { min-width: 78px; font-size: 0.62rem; padding: 5px 6px; }
+      .callout-pill { font-size: 0.56rem; max-width: 44%; }
+      .karma-callout { width: 58%; }
+      .bnav-btn { font-size: 0.62rem; min-height: 50px; padding: 2px; }
+    }
+    @media (max-width: 380px) {
+      .brand-word { font-size: 0.88rem; }
+      .p108-grid { gap: 2px; }
+      .header-actions { gap: 5px; }
+      .lang-btn { padding: 5px 7px; font-size: 0.68rem; }
+    }
   </style>
 </head>
 <body class="lang-both">
@@ -2018,7 +2134,7 @@
         </div>
         <div class="bi-en">Upload clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> close-up for Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
         <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए बाएँ, दाएँ हाथ व कलाई की साफ़ फोटो अपलोड करें।</div>
-        <div style="background:#f5f9ff;border:1.6px solid #1e6cb3;border-radius:12px;padding:12px;display:grid;grid-template-columns:136px 1fr;gap:12px;align-items:center;">
+        <div class="sol-qr-row">
           <img id="pubPalmQrImg" src="" alt="QR code to open on phone camera" style="width:128px;height:128px;border-radius:8px;border:2px solid #0f3a6e;background:#fff;padding:3px;" />
           <div style="font-size:0.8rem;color:#1b2c44;display:flex;flex-direction:column;gap:3px;">
             <strong style="color:#0f3a6e;">📱 Take Photo via Phone &amp; Connect to Laptop (4-Step Guide)</strong>

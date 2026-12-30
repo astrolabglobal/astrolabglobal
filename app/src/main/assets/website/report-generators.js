@@ -107,11 +107,11 @@
       .rg-hdr h2 { font-size:1.3rem; color:#2B1810; margin:2px 0; }
       .rg-sub { font-size:0.8rem; color:#7D5A44; font-weight:700; }
       .rg-meta { text-align:right; font-size:0.78rem; color:#5D3E2E; }
-      .rg-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; align-items:start; }
-      .rg-grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
-      .rg-box { background:#FAF7F2; border:1.2px solid #E5E1DC; border-radius:12px; padding:11px; }
+      .rg-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; align-items:start; }
+      .rg-grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)); gap:8px; }
+      .rg-box { background:#FAF7F2; border:1.2px solid #E5E1DC; border-radius:12px; padding:11px; min-width:0; overflow-wrap:break-word; }
       .rg-box h4 { font-size:0.86rem; color:#5C3522; margin-bottom:7px; border-bottom:1px solid #E5E1DC; padding-bottom:4px; }
-      .rg-kpi { background:#FFF; border:1.4px solid #D97706; border-radius:11px; padding:9px; text-align:center; }
+      .rg-kpi { background:#FFF; border:1.4px solid #D97706; border-radius:11px; padding:9px; text-align:center; min-width:0; }
       .rg-kpi small { font-size:0.68rem; font-weight:800; color:#7D5A44; text-transform:uppercase; }
       .rg-kpi strong { display:block; font-size:1.25rem; color:#2B1810; }
       .rg-bar-row { margin-bottom:7px; }
@@ -121,16 +121,17 @@
       .rg-pill-red { background:#FFEBEE; border:1px solid #EF9A9A; color:#B71C1C; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
       .rg-pill-warn { background:#FFF8E1; border:1px solid #F59E0B; color:#92400E; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
       .rg-pill-green { background:#E3F7EC; border:1px solid #81C784; color:#1B5E20; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
+      .rg-tbl-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
       .rg-tbl { width:100%; border-collapse:collapse; font-size:0.74rem; }
       .rg-tbl th { background:#5C3522; color:#FFD54F; padding:6px; text-align:left; }
       .rg-tbl td { border:1px solid #E5E1DC; padding:5px 6px; vertical-align:top; }
       .rg-yr-details { border:1.2px solid #D8C7B5; border-radius:10px; margin-bottom:8px; overflow:hidden; background:#fff; }
       .rg-yr-details summary { cursor:pointer; padding:8px 10px; background:#F8F1E7; font-weight:800; font-size:0.82rem; color:#2B1810; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; list-style:none; }
-      .rg-yr-body { padding:8px 10px; overflow-x:auto; }
-      .rg-svg { display:block; margin:0 auto; max-width:100%; }
-      .rg-loshu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:290px; margin:6px auto; }
+      .rg-yr-body { padding:8px 10px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+      .rg-svg { display:block; margin:0 auto; max-width:100%; height:auto; }
+      .rg-loshu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:290px; width:100%; margin:6px auto; }
       .rg-cell { aspect-ratio:1/1; border:2px solid #5C3522; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#FFFDF9; font-weight:900; padding:4px; }
-      @media print { .rg-yr-details { break-inside:avoid; } }
+      @media print { .rg-yr-details { break-inside:avoid; } .sticker-sheet { grid-template-columns:repeat(3,1fr) !important; } }
       .rg-cell.miss { background:#FFEBEE; border-color:#C62828; color:#C62828; }
       .rg-cell.hit { background:#E3F7EC; border-color:#1B8A4E; color:#1B5E20; }
       .rg-cell span { font-size:1.3rem; }
@@ -139,9 +140,18 @@
       .rg-foot { border-top:1px dashed #C4BDB6; padding-top:8px; font-size:0.72rem; color:#7D5A44; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
       /* A4 24-Label Tan Sticker Sheet (3x8) */
       .sticker-sheet { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#fff; padding:10px; }
-      .sticker-cell { background:#F5E6D3; border:1.5px solid #8D6E63; border-radius:8px; padding:9px; font-size:0.72rem; color:#2B1810; min-height:92px; display:flex; flex-direction:column; justify-content:space-between; }
+      .sticker-cell { background:#F5E6D3; border:1.5px solid #8D6E63; border-radius:8px; padding:9px; font-size:0.72rem; color:#2B1810; min-height:92px; display:flex; flex-direction:column; justify-content:space-between; overflow-wrap:break-word; }
       .sticker-cell strong { font-size:0.82rem; color:#3E2723; }
       .sticker-tag { display:inline-block; background:#5C3522; color:#FFD54F; font-size:0.62rem; font-weight:900; padding:1px 6px; border-radius:4px; }
+      @media (max-width:640px) {
+        .rg-meta { text-align:left; }
+        .rg-hdr h2 { font-size:1.08rem; }
+        .rg-prod-item { flex-direction:column; align-items:stretch; }
+        .sticker-sheet { grid-template-columns:1fr; padding:6px; }
+      }
+      @media (min-width:641px) and (max-width:860px) {
+        .sticker-sheet { grid-template-columns:repeat(2,1fr); }
+      }
     `;
     document.head.appendChild(st);
   }

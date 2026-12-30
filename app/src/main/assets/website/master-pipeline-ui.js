@@ -474,7 +474,7 @@
         </div>
         <div class="field" style="grid-column:span 2;">
           <label>Birth Place — India &amp; World Cities (540+ Cities) · Optional Lat / Lon / Timezone</label>
-          <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+          <div class="latlon-row">
             <select id="mrScope" class="input" aria-label="City Region Filter">
               <option value="all">🌍 All (540+)</option>
               <option value="india">🇮🇳 India (418)</option>
@@ -579,7 +579,7 @@
           <div>${esc(rec.dob || "")} ${esc(rec.time || "")} · ${esc(rec.place || "")}</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:0.82rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;font-size:0.82rem;">
         <div style="background:#fff;border:1px solid #d1c4e9;border-radius:10px;padding:9px;">
           <div style="font-size:0.7rem;font-weight:900;color:#4527a0;text-transform:uppercase;">Chart Calculation Basis</div>
           <div style="font-weight:800;color:#2d1b10;margin-top:3px;">${esc(rec.chartBasis)}</div>
@@ -589,7 +589,7 @@
           <div style="font-weight:800;color:#2d1b10;margin-top:3px;">${esc(rec.referenceBook)}</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px;font-size:0.81rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px;font-size:0.81rem;">
         <div style="background:#eef5ff;border:1px solid #90caf9;border-radius:10px;padding:10px;">
           <div style="font-size:0.7rem;font-weight:900;color:#0d47a1;text-transform:uppercase;margin-bottom:4px;">Prediction Command Applied</div>
           <div style="color:#1b2c44;margin-bottom:6px;">${esc(rec.predictionCommand)}</div>

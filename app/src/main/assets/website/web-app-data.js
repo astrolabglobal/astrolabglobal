@@ -13,7 +13,16 @@
   const OWNER_EMAIL = "888healthcaresystems@gmail.com";
   const GPAY_NUMBER = "9855892912";
   const UPI_ID = "888healthcaresystems@okicici";
-  const SEED_STORAGE_KEY = "astrolabe_web_state_v3";
+  const SEED_STORAGE_KEY = "astrolabe_web_state_v4";
+  const LEGACY_STORAGE_KEYS = [
+    "astrolabe_web_state_v1",
+    "astrolabe_web_state_v2",
+    "astrolabe_web_state_v3",
+    "astrolabe_locked_ref",
+    "astrolabe_locked_ref_name",
+    "astrolabe_jaap_count",
+    "astrolabe_jaap_malas"
+  ];
   const DAY_MS = 86400000;
   const HOUR_MS = 3600000;
   const MIN_PACKAGES_FOR_PROMOTER = 5;
@@ -2180,6 +2189,62 @@
     return state;
   }
 
+  function purgeLegacyStorageKeys() {
+    try {
+      LEGACY_STORAGE_KEYS.forEach((k) => global.localStorage.removeItem(k));
+    } catch (_) {}
+  }
+
+  function createCleanEmptyState() {
+    const now = Date.now();
+    return {
+      seededAtMillis: 0,
+      entries: [],
+      tickets: [],
+      giftTickets: [],
+      upiRecords: [],
+      uploadedPdfs: [],
+      sharedCharts: [],
+      lockedRefs: [],
+      catalogue: JSON.parse(JSON.stringify(DEFAULT_VASTU_CATALOGUE)),
+      vastuProductsCatalogue: buildDefaultAndroidVastuCatalogue(),
+      discountConfig: {
+        isActive: false,
+        fromDateMillis: now,
+        toDateMillis: now + 30 * DAY_MS,
+        discountPercent: 50,
+        activatedAtMillis: 0
+      },
+      discountClockState: {
+        firstSaveAtMillis: 0,
+        savedCount: 0,
+        unlocked: false,
+        firstDiscountedPaymentAtMillis: 0,
+        discountedPaymentsCount: 0
+      },
+      savedReports: [],
+      jaapCommitment: {},
+      jaapRecords: [],
+      phoneAccounts: {},
+      repeatSameRecordsDb: [],
+      repeatConfirmedDb: [],
+      promoterRegistry: {},
+      newRegistryDb: [],
+      repeatChangesDb: { added: [], deleted: [], repeated: [] },
+      repeatPaidDb: [],
+      repeatRemedyWaitingDb: [],
+      editRequestedDb: [],
+      suvicharJaapDb: [],
+      masterRecordsDb: [],
+      myStrategiesDb: [],
+      whatsappSettings: { enabled: true, autoLaunch: true },
+      whatsappLogsDb: [],
+      newQueryDb: [],
+      newClientProblemDb: [],
+      serialCounters: { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 }
+    };
+  }
+
   function loadAppState() {
     try {
       const raw = global.localStorage.getItem(SEED_STORAGE_KEY);
@@ -2191,33 +2256,22 @@
   function saveAppState(st) {
     try { global.localStorage.setItem(SEED_STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
   }
+  function clearAllLocalRecordsAndIds() {
+    purgeLegacyStorageKeys();
+    try { global.localStorage.removeItem(SEED_STORAGE_KEY); } catch (_) {}
+    if (global.AstrolabePdfMatcher && typeof global.AstrolabePdfMatcher.clearAllPdfBlobs === "function") {
+      try { global.AstrolabePdfMatcher.clearAllPdfBlobs(); } catch (_) {}
+    }
+    const clean = createCleanEmptyState();
+    saveAppState(clean);
+    return clean;
+  }
   function clearSeededEntriesOnly() {
-    const st = ensureWebState();
-    st.entries = [];
-    st.tickets = [];
-    st.giftTickets = [];
-    st.upiRecords = [];
-    st.sharedCharts = [];
-    st.newRegistryDb = [];
-    st.repeatSameRecordsDb = [];
-    st.repeatConfirmedDb = [];
-    st.repeatChangesDb = { added: [], deleted: [], repeated: [] };
-    st.repeatPaidDb = [];
-    st.repeatRemedyWaitingDb = [];
-    st.editRequestedDb = [];
-    st.suvicharJaapDb = [];
-    st.masterRecordsDb = [];
-    st.myStrategiesDb = [];
-    st.whatsappLogsDb = [];
-    st.newQueryDb = [];
-    st.newClientProblemDb = [];
-    st.lockedRefs = [];
-    st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 };
-    saveAppState(st);
-    return st;
+    return clearAllLocalRecordsAndIds();
   }
 
   function clearAllAndReseed100() {
+    purgeLegacyStorageKeys();
     try { global.localStorage.removeItem(SEED_STORAGE_KEY); } catch (_) {}
     return seed100FreshEntries();
   }
@@ -4692,7 +4746,8 @@
     buildDefaultAndroidVastuCatalogue, mergeVastuCatalogueWithDefaults, vastuCatalogueStats, lookupVastuCatalogueItem,
     getPanchangFor, getTodayPanchang, renderGocharChartSvg, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     buildAndroidKundliReport, buildAndroidVastuReport,
-    seed100FreshEntries, clearAllAndReseed100, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
+    seed100FreshEntries, clearAllAndReseed100, loadAppState, saveAppState, ensureWebState,
+    createCleanEmptyState, purgeLegacyStorageKeys, clearAllLocalRecordsAndIds, clearSeededEntriesOnly, formatCountdown,
     normalizePhone10, hashPhonePassword, findGroupByIdOrPhone, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
     createPublicSolutionTicket, findPublicTicketsByPhone, findPublicTicket, confirmPublicPaymentTicket, isEntryCompletedNotRepeated,
     letterForSlotIndex, allotSerialSlots, computeRepeatSlotAllocation, nextMasterSrNo, nextClientBaseSrNo,

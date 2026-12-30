@@ -723,4 +723,13 @@ object UpiTicketStore {
     val prefs = context.getSharedPreferences(TICKET_PREFS_NAME, Context.MODE_PRIVATE)
     prefs.edit().putString(TICKET_JSON_KEY, arr.toString()).apply()
   }
+
+  fun clearAll(context: Context) {
+    val prefs = context.getSharedPreferences(TICKET_PREFS_NAME, Context.MODE_PRIVATE)
+    prefs.edit()
+      .remove(TICKET_JSON_KEY)
+      .remove(TICKET_SERIAL_KEY)
+      .remove(TICKET_LOG_KEY)
+      .apply()
+  }
 }

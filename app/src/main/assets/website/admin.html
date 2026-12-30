@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Astrolab△E — Full Web Software &amp; Master DB</title>
   <meta name="theme-color" content="#26160E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="robots" content="noindex, nofollow" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -295,6 +298,166 @@
       .modal-hdr { display:none !important; }
       .rg-doc { border:none !important; padding:0 !important; }
       .sticker-cell { page-break-inside:avoid; }
+    }
+
+    /* ---- Universal Mobile / Android / iOS Safari Responsiveness ---- */
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      overflow-x: clip;
+      touch-action: manipulation;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .top-panchang-bar {
+      padding-top: max(6px, env(safe-area-inset-top, 0px));
+      padding-left: max(10px, env(safe-area-inset-left, 0px));
+      padding-right: max(10px, env(safe-area-inset-right, 0px));
+    }
+    .hdr {
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+    }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+    .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+    .jaap-wrap { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+    .tarot-cards-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
+    .sr-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+    .hero-banner { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+    .latlon-row { display: grid; grid-template-columns: 130px 1fr; gap: 6px; }
+    .compass-split { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; }
+    .pdf-kpi-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .vc-sku-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr)); gap: 8px; }
+    .card, .entry-card, .modal-card, .kpi, .notice, .field {
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .entry-top > div { min-width: 0; }
+    .tabs, .filter-row, .modal-card, .city-dropdown {
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-card {
+      max-height: 92dvh;
+    }
+    .toast {
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      white-space: normal;
+      border-radius: 14px;
+    }
+    @media (max-width: 768px) {
+      /* Prevent iOS Safari auto-zoom on form field tap */
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea,
+      .input {
+        font-size: 16px !important;
+      }
+      .shell {
+        padding: 12px 10px calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+      .hdr-inner { gap: 8px; }
+      .brand-title { font-size: 1.02rem; }
+      .brand-sub { font-size: 0.65rem; }
+      .hdr-right { gap: 6px; width: 100%; justify-content: flex-start; }
+      /* Smooth horizontal pill scrolling on phones instead of stacking 4 rows */
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab-btn {
+        white-space: nowrap;
+        min-height: 44px;
+        padding: 7px 12px;
+        font-size: 0.8rem;
+      }
+      #mdbFilters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      #mdbFilters::-webkit-scrollbar { display: none; }
+      #mdbFilters .chip {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 40px;
+      }
+      .card { padding: 12px; border-radius: 14px; }
+      .btn { min-height: 44px; }
+      .btn-sm { min-height: 40px; padding: 6px 10px; }
+      .btn-xs { min-height: 36px; padding: 5px 9px; font-size: 0.74rem; }
+      .chip { min-height: 38px; padding: 5px 11px; }
+      .mdb-actions { gap: 6px; }
+      .mdb-actions .btn { flex: 1 1 calc(50% - 6px); font-size: 0.74rem; text-align: center; }
+      .modal-bg {
+        padding: 6px;
+        align-items: flex-end;
+      }
+      .modal-card {
+        max-height: 92dvh;
+        border-radius: 18px 18px 12px 12px;
+        padding: 12px 11px max(16px, env(safe-area-inset-bottom, 0px));
+      }
+      .modal-hdr h3, .modal-hdr h2 { font-size: 0.96rem; }
+      .auth-gate { margin: 16px auto; padding: 16px 14px; }
+      .hero-text { padding: 14px; }
+      .hero-text h1 { font-size: 1.24rem; }
+      .hero-img-wrap { min-height: 150px; }
+    }
+    @media (max-width: 640px) {
+      .form-grid .field[style*="span 2"] {
+        grid-column: 1 / -1 !important;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .entry-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .entry-top > div:last-child {
+        align-items: flex-start !important;
+      }
+      .entry-btns { width: 100%; }
+      .vastu-item-row {
+        grid-template-columns: 28px 1fr;
+        gap: 6px;
+      }
+      .vastu-item-row input,
+      .vastu-item-row select,
+      .vastu-item-row .btn {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+      .clock-banner, .disc-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .clock-live { font-size: 0.98rem; }
+      .util-banner-num { padding: 14px; }
+      .util-site-card { padding: 12px; }
+    }
+    @media (max-width: 520px) {
+      .latlon-row { grid-template-columns: 1fr; }
+      .compass-split { grid-template-columns: 1fr; text-align: center; }
+      .compass-split svg, .compass-split img { margin: 0 auto; }
+      .pdf-kpi-3 { grid-template-columns: 1fr; }
+      .mdb-actions .btn { flex: 1 1 100%; }
+      .time-picker-row { gap: 4px; }
+      .kpi strong { font-size: 1.15rem; }
+      .compass-ring { width: 185px; height: 185px; }
+      .compass-needle { height: 124px; }
     }
   </style>
 </head>
@@ -724,6 +887,18 @@
 
       <!-- TAB: RECORDS (Renamed from Master DB — hides owner filter chips on client site!) -->
       <section class="tab-panel" id="panel-masterdb">
+        <div class="card hidden" id="masterDbQuickBar" style="border:2px solid #c49b45;background:#fffbf0;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:0.86rem;color:#5c3522;letter-spacing:0.03em;">🛠 MASTER DB · BACKUP, RESTORE &amp; CLEAR</strong>
+            <span id="seedStatusNoteTop" style="font-size:0.74rem;font-weight:800;color:var(--dim);"></span>
+          </div>
+          <div class="mdb-actions">
+            <button class="btn btn-sm btn-gold" id="backupDbTopBtn" type="button" onclick="exportBackupJson()">💾 Backup DB</button>
+            <label class="btn btn-sm btn-blue" style="cursor:pointer;">📂 Restore DB<input type="file" id="restoreJsonInput" accept=".json" class="hidden" /></label>
+            <button class="btn btn-sm btn-red" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Clear All Local &amp; IDs</button>
+            <button class="btn btn-sm btn-red" id="clearCloudDbBtn" type="button" onclick="handleClearCloudDb()">☁ Clear Cloud DB</button>
+          </div>
+        </div>
         <div class="clock-banner">
           <div>
             <div style="font-size:0.71rem;font-weight:900;color:#FFD54F;">LIVE SOLUTION CLOCK ENGINE</div>
@@ -741,9 +916,8 @@
           </div>
           <div class="mdb-actions" id="adminOnlyBar">
             <button class="btn btn-sm btn-brown" type="button" onclick="openEntryModal()">➕ Add Entry</button>
-            <button class="btn btn-sm btn-green" id="seed100Btn" type="button" onclick="handleSeed100()">🌱 Seed 100 Fresh</button>
-            <button class="btn btn-sm btn-orange" id="clearReseedBtn" type="button" onclick="handleClearAllAndReseed100()">🔄 Clear All &amp; Re-Seed 100</button>
-            <button class="btn btn-sm btn-red hidden" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Unseed 100</button>
+            <button class="btn btn-sm btn-green" id="seed100Btn" type="button" onclick="handleSeed100()">🌱 Seed 100 (Test)</button>
+            <button class="btn btn-sm btn-orange" id="clearReseedBtn" type="button" onclick="handleClearAllAndReseed100()">🔄 Reset &amp; Seed 100</button>
             <button class="btn btn-sm btn-blue" type="button" onclick="openMasterModal('groups')">🏆 Group ID &amp; Rank Achievers</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('tickets')">🎫 Tickets Pending</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('joint')">💳 Joint Payment (5×₹100)</button>
@@ -757,8 +931,6 @@
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('upi')">📥 Manual UPI Records</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('charts')">📊 Shared Charts</button>
             <button class="btn btn-sm btn-green" id="waMasterToggleBtn" type="button" onclick="toggleWaMaster()">💬 WhatsApp: ACTIVE</button>
-            <button class="btn btn-sm btn-outline" type="button" onclick="exportBackupJson()">💾 Backup JSON</button>
-            <label class="btn btn-sm btn-outline" style="cursor:pointer;">📂 Restore JSON<input type="file" id="restoreJsonInput" accept=".json" class="hidden" /></label>
             <button class="btn btn-sm btn-outline" type="button" onclick="exportCsv()">📑 Export CSV</button>
           </div>
           <div class="notice hidden" id="clientModeBanner">
@@ -804,7 +976,7 @@
             <button class="chip" data-rt="numerology" type="button">🔢 Numerology / Lo Shu PDF</button>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Full Name</label><input id="rgName" class="input" value="Bhuvnesh Gupta" /></div>
+            <div class="field"><label>Full Name</label><input id="rgName" class="input" value="" placeholder="Enter full name" /></div>
             <div class="field"><label>Date of Birth</label><input id="rgDob" class="input" type="date" value="1984-08-19" /></div>
             <div class="field">
               <label>Birth Time (Hour : Min · AM/PM)</label>
@@ -816,7 +988,7 @@
             </div>
             <div class="field" style="grid-column:span 2;">
               <label>Birth Place — India &amp; World Cities (540+ Cities) · Optional Lat / Lon / Timezone</label>
-              <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+              <div class="latlon-row">
                 <select id="rgScope" class="input" aria-label="City Region Filter">
                   <option value="all">🌍 All (540+)</option>
                   <option value="india">🇮🇳 India (418)</option>
@@ -1226,7 +1398,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const D = window.AstrolabeData, R = window.AstrolabeReports, V = window.AstrolabeVideo;
     const PARENT_ADMIN_EMAIL = D.OWNER_EMAIL;
@@ -1241,7 +1413,17 @@
     if (location.protocol === "file:") $("fileProtoNotice").classList.remove("hidden");
 
     let currentUser = null, isAdmin = false, viewAsAccount = "ADMIN", cloudEntries = [], cloudCharts = [], cloudUpi = [];
-    let appState = D.loadAppState() || D.seed100FreshEntries();
+    // One-time clean reset for live testing: wipe legacy seeded storage & PDF blobs without auto-seeding
+    try {
+      if (!localStorage.getItem("astrolabe_clean_reset_v4")) {
+        if (typeof D.purgeLegacyStorageKeys === "function") D.purgeLegacyStorageKeys();
+        if (window.AstrolabePdfMatcher && typeof window.AstrolabePdfMatcher.clearAllPdfBlobs === "function") {
+          window.AstrolabePdfMatcher.clearAllPdfBlobs();
+        }
+        localStorage.setItem("astrolabe_clean_reset_v4", "1");
+      }
+    } catch (_) {}
+    let appState = D.ensureWebState();
     let unsubList = [], mdbFilter = "all", ticketFilter = "pending", editingEntry = null;
     let reportType = "kundli", palmPhotoDataUrl = "", compassListener = null, compassOffset = 0, compassTimer = null, compassSecs = 60;
     let smoothSin = 0, smoothCos = 1;
@@ -1268,13 +1450,23 @@
     } catch (_) {}
 
     const VIEW_AS_PRESETS = [
-      { id: "ADMIN", label: "👑 Parent Admin (Master DB)", email: PARENT_ADMIN_EMAIL },
-      { id: "bhuvneshgupta19@gmail.com", label: "👤 Client: Bhuvnesh Gupta (Life Changer 30%)", email: "bhuvneshgupta19@gmail.com" },
-      { id: "rajesh.helper20@gmail.com", label: "👤 Client: Rajesh Malhotra (Society Helper 20%)", email: "rajesh.helper20@gmail.com" },
-      { id: "anita.promoter10@gmail.com", label: "👤 Client: Anita Kapoor (Promoter 10%)", email: "anita.promoter10@gmail.com" },
-      { id: "done1@example.com", label: "⏰ Client: Completed Duration (Lock Demo)", email: "done1@example.com" },
-      { id: "newdemo@example.com", label: "🆕 Client: New Member (0% · Demo)", email: "newdemo@example.com" }
+      { id: "ADMIN", label: "👑 Parent Admin (Master DB)", email: PARENT_ADMIN_EMAIL }
     ];
+    function refreshViewAsOptions() {
+      const sel = $("viewAsSelect");
+      if (!sel) return;
+      const seen = new Set([PARENT_ADMIN_EMAIL.toLowerCase()]);
+      const dynamic = [...VIEW_AS_PRESETS];
+      allEntriesFull().forEach((e) => {
+        const em = String(e.ownerEmail || e.groupEmail || e.emailAddress || "").trim().toLowerCase();
+        if (!em || seen.has(em) || !em.includes("@")) return;
+        seen.add(em);
+        dynamic.push({ id: em, label: `👤 Client: ${e.personName || em} (${em})`, email: em });
+      });
+      sel.innerHTML = dynamic.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
+      if (!dynamic.some((p) => p.id === viewAsAccount)) viewAsAccount = "ADMIN";
+      sel.value = viewAsAccount || "ADMIN";
+    }
 
     const isEffectiveAdmin = () => Boolean(isAdmin && viewAsAccount === "ADMIN");
     const activeClientEmail = () => {
@@ -1322,7 +1514,7 @@
     $("signOutBtn").onclick = async () => { unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = []; viewAsAccount = "ADMIN"; await signOut(auth); };
     getRedirectResult(auth).catch(() => {});
 
-    $("viewAsSelect").innerHTML = VIEW_AS_PRESETS.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
+    refreshViewAsOptions();
     $("viewAsSelect").onchange = () => {
       if (!isAdmin) return;
       viewAsAccount = $("viewAsSelect").value || "ADMIN";
@@ -1341,6 +1533,7 @@
       const rp = $("rolePill"); rp.classList.remove("hidden", "admin", "client"); rp.classList.add(effAdmin ? "admin" : "client");
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
+      if ($("masterDbQuickBar")) $("masterDbQuickBar").classList.toggle("hidden", !effAdmin);
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
       // Show ALL Master DB tabs & filter chips deterministically for Owner
       const mdbF = $("mdbFilters"); if (mdbF) mdbF.classList.toggle("hidden", !effAdmin);
@@ -1686,7 +1879,7 @@
           <div style="font-size:0.78rem;color:var(--muted);">${esc(s.promoterId)} · ${esc(s.groupId)}</div>
           <div style="font-size:0.8rem;font-weight:800;">${s.qualifiedRefCount} Qualified 3M+ Refs · Bonus: <span style="color:var(--green);">₹${s.totalEarned.toLocaleString("en-IN")}</span></div>
         </div>`;
-      }).join("") : `<div class="notice">Seed 100 fresh entries to load Bhuvnesh Gupta (30%), Rajesh Malhotra (20%), and Anita Kapoor (10%).</div>`;
+      }).join("") : `<div class="notice">No registered records or Rank Achievers yet. Ready for live testing — add your first entry to begin.</div>`;
 
       $("rankAchieversList").innerHTML = achievers.length ? achievers.map((s) => {
         const cls = s.rank.code === "LIFE_CHANGER" ? "life" : (s.rank.code === "SOCIETY_HELPER" ? "helper" : "promoter");
@@ -1905,14 +2098,19 @@
       openModalWithPrint(html, `Family 5×3M+ Reports — ${s.groupId}`);
     };
 
-    // ---- Seed / Unseed 100 ----
+    // ---- Clean / Reset / Optional Seed ----
     function renderSeedState() {
       const n = (isAdmin && appState?.entries) ? appState.entries.length : 0;
-      $("seedPill").classList.toggle("hidden", !isAdmin || n <= 0);
-      $("seedPill").textContent = n > 0 ? `${n} Seeded` : "";
-      $("unseed100Btn").classList.toggle("hidden", n <= 0);
-      $("seed100Btn").textContent = n > 0 ? "🔄 Re-Seed 100 Fresh" : "🌱 Seed 100 Fresh";
-      $("seedStatusNote").textContent = `${cloudEntries.length} Cloud + ${n} Seeded (Bhuvnesh 30%, Rajesh 20%, Anita 10%)`;
+      const seededCount = (isAdmin && appState?.entries) ? appState.entries.filter((e) => e.seeded).length : 0;
+      $("seedPill").classList.toggle("hidden", !isAdmin || seededCount <= 0);
+      $("seedPill").textContent = seededCount > 0 ? `${seededCount} Seeded` : "";
+      $("unseed100Btn").classList.toggle("hidden", !isAdmin);
+      $("clearCloudDbBtn").classList.toggle("hidden", !isAdmin);
+      $("seed100Btn").textContent = seededCount > 0 ? "🔄 Re-Seed 100 (Test)" : "🌱 Seed 100 (Test)";
+      const noteTxt = `${cloudEntries.length} Cloud + ${n} Local${seededCount ? ` (${seededCount} Seeded)` : " · Clean Live State"}`;
+      $("seedStatusNote").textContent = noteTxt;
+      if ($("seedStatusNoteTop")) $("seedStatusNoteTop").textContent = noteTxt;
+      refreshViewAsOptions();
       renderWaStatusPill();
     }
     function renderWaStatusPill() {
@@ -1939,22 +2137,61 @@
     };
     window.handleSeed100 = () => {
       if (!isAdmin) return toast("Owner access required.");
+      if (!confirm("Load 100 optional test entries into local browser storage?")) return;
       appState = D.seed100FreshEntries();
       renderAll();
-      toast("✓ Fresh 100 entries seeded with Rank Achievers, Tickets, Gift Coupons, Master Records & My Strategy DB!");
+      toast("✓ Optional 100 test entries seeded locally.");
     };
     window.handleClearAllAndReseed100 = () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("Clear ALL stored web records and freshly seed 100 entries testing every feature & top commission rank?")) return;
+      if (!confirm("Clear ALL local records & IDs and seed 100 optional test entries?")) return;
       appState = D.clearAllAndReseed100();
       renderAll();
-      toast("✓ All old records cleared & 100 fresh entries seeded across every Master DB tab!");
+      toast("✓ All old local records cleared & 100 test entries seeded.");
     };
-    window.handleUnseed100 = () => {
-      if (!isAdmin) return;
-      appState = D.clearSeededEntriesOnly();
+    window.handleUnseed100 = async () => {
+      if (!isAdmin) return toast("Owner access required.");
+      if (!confirm("Clear ALL local website records, seeded data, registered client/promoter IDs, locked UPI refs, tickets, Jaap logs, saved reports, and uploaded PDFs?")) return;
+      appState = D.clearAllLocalRecordsAndIds();
+      if (window.AstrolabePdfMatcher && typeof window.AstrolabePdfMatcher.clearAllPdfBlobs === "function") {
+        try { await window.AstrolabePdfMatcher.clearAllPdfBlobs(); } catch (_) {}
+      }
+      jCount = 0;
+      jMalas = 0;
+      urlLockedRef = "";
+      urlLockedName = "";
+      try {
+        localStorage.removeItem("astrolabe_locked_ref");
+        localStorage.removeItem("astrolabe_locked_ref_name");
+        localStorage.removeItem("astrolabe_jaap_count");
+        localStorage.removeItem("astrolabe_jaap_malas");
+      } catch (_) {}
+      viewAsAccount = "ADMIN";
+      refreshViewAsOptions();
       renderAll();
-      toast("🧹 Cleared all seeded & pipeline records. Cloud data preserved.");
+      toast("🧹 All local records, seeded data, PDFs & registered IDs cleared for live testing.");
+    };
+    window.handleClearCloudDb = async () => {
+      if (!isAdmin) return toast("Owner access required.");
+      if (!confirm("PERMANENTLY DELETE ALL Firestore Cloud documents in master_db, shared_charts, and manual_upi_records? This affects both Website and Android cloud sync.")) return;
+      if (!confirm("Final confirmation: wipe ALL cloud records now?")) return;
+      try {
+        let deleted = 0;
+        for (const colName of ["master_db", "shared_charts", "manual_upi_records"]) {
+          const snap = await getDocs(collection(db, colName));
+          for (const d of snap.docs) {
+            await deleteDoc(doc(db, colName, d.id));
+            deleted++;
+          }
+        }
+        cloudEntries = [];
+        cloudCharts = [];
+        cloudUpi = [];
+        renderAll();
+        toast(`☁ Cleared ${deleted} cloud Firestore document(s). Clean for live testing!`);
+      } catch (err) {
+        toast("Cloud wipe failed: " + (err?.message || err?.code || "Unknown error"));
+      }
     };
 
     // ---- Master DB List ----
@@ -2773,11 +3010,11 @@
     window.deleteTicket = (id) => { appState.tickets = appState.tickets.filter((x) => x.id !== id); persist(); renderClientStatusBox(); openMasterModal("tickets"); };
 
     window.addGiftTicket = () => {
-      const name = prompt("Promoter Name:", "Bhuvnesh Gupta"); if (!name) return;
+      const name = prompt("Promoter Name:", ""); if (!name) return;
+      const email = prompt("Promoter Email:", ""); if (!email) return;
       const amt = Number(prompt("Bonus Amount (Rs):", "500")) || 500;
-      const email = name.toLowerCase().includes("bhuvnesh") ? "bhuvneshgupta19@gmail.com" : (name.toLowerCase().includes("rajesh") ? "rajesh.helper20@gmail.com" : (name.toLowerCase().includes("anita") ? "anita.promoter10@gmail.com" : `${name.replace(/\W/g,"").toLowerCase()}@example.com`));
-      const gid = D.groupIdFromEmail(email);
-      appState.giftTickets.unshift({ id: `GFT-${Date.now()}`, ticketNumber: `GB-${String(appState.giftTickets.length+1).padStart(3,"0")}-${Math.floor(1000+Math.random()*8999)}`, clientName: name, clientEmail: email, groupId: gid, promoterId: D.promoterIdForGroup(gid), whatsappNumber: D.GPAY_NUMBER, requestedAmountInr: amt, couponCodesSummary: "GFT-MANUAL", clientUpiId: "promoter@okaxis", status: "PENDING", paymentUpiRefNo: "", createdAtMillis: Date.now() });
+      const gid = D.groupIdFromEmail(email.trim().toLowerCase());
+      appState.giftTickets.unshift({ id: `GFT-${Date.now()}`, ticketNumber: `GB-${String(appState.giftTickets.length+1).padStart(3,"0")}-${Math.floor(1000+Math.random()*8999)}`, clientName: name.trim(), clientEmail: email.trim().toLowerCase(), groupId: gid, promoterId: D.promoterIdForGroup(gid), whatsappNumber: D.GPAY_NUMBER, requestedAmountInr: amt, couponCodesSummary: "GFT-MANUAL", clientUpiId: "", status: "PENDING", paymentUpiRefNo: "", createdAtMillis: Date.now() });
       persist(); renderClientStatusBox(); openMasterModal("gifts");
     };
     window.resolveGiftTicket = (id) => {
@@ -2846,7 +3083,7 @@
             </div>
             <span class="badge b-gold">${list.length} var</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;">
+          <div class="vc-sku-grid">
             ${list.map((it) => {
               const lineVal = Math.max(0, Math.round(Number(it.priceInr) || 0)) * Math.max(0, Math.round(Number(it.quantity) || 0));
               const hasImg = Boolean(it.imagePath && it.imagePath.trim());
@@ -3095,7 +3332,7 @@
           <strong style="color:var(--brown);font-size:0.95rem;">UPI Reference Search Results</strong>
           <span class="badge b-brown">File: ${esc(pdfLastLabel || "Payment PDF")} · ${res.extractedCharCount.toLocaleString("en-IN")} chars read</span>
         </div>
-        <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        <div class="pdf-kpi-3">
           <div class="kpi" style="background:#e3f7ec;border:1px solid #1b8a4e;"><small>Green (Matched)</small><strong style="color:#1b8a4e;">${matchedCount}</strong></div>
           <div class="kpi" style="background:#ffebee;border:1px solid #c62828;"><small>Red (Duplicate)</small><strong style="color:#c62828;">${dupCount}</strong></div>
           <div class="kpi" style="background:#fff6d6;border:1px solid #d97706;"><small>Not Found</small><strong style="color:#92400e;">${notFoundCount}</strong></div>
@@ -4500,7 +4737,7 @@
         <div class="bi-en">Upload clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> close-up for detailed Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
         <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए दिन के उजाले में <strong>बाएँ हाथ</strong>, <strong>दाएँ हाथ</strong> व कलाई की साफ़ फोटो अपलोड करें।</div>
         <div class="card" style="background:#f5f9ff;border:1.8px solid #1e6cb3;margin-top:8px;">
-          <div style="display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;">
+          <div class="compass-split">
             <img src="${esc(qrSrc)}" alt="QR code to connect phone camera to laptop" style="width:144px;height:144px;border-radius:10px;border:2px solid #0f3a6e;background:#fff;padding:4px;" />
             <div style="display:flex;flex-direction:column;gap:4px;font-size:0.79rem;">
               <strong style="color:#0f3a6e;">📱 Connect Phone Camera to Laptop (4-Step QR Scanner Guide)</strong>
@@ -4845,7 +5082,7 @@
             </div>
             <div class="field" style="grid-column:span 2;">
               <label>Birth Place — India &amp; World Cities (540+ Cities) · Optional Lat / Lon / Timezone *</label>
-              <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+              <div class="latlon-row">
                 <select id="wkScope" class="input" aria-label="City Region Filter">
                   <option value="all">🌍 All (540+)</option>
                   <option value="india">🇮🇳 India (418)</option>
@@ -5973,6 +6210,7 @@
 
     if ($("jaapWaPhone")) $("jaapWaPhone").oninput = () => renderJaapCommitmentAndRecords();
     if ($("jaapMantraSel")) $("jaapMantraSel").onchange = () => renderJaapCommitmentAndRecords();
+    try { renderTopPanchangBar(); } catch (_) {}
   </script>
 </body>
 </html>

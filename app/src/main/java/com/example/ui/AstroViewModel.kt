@@ -964,7 +964,13 @@ class AstroViewModel(
       isSeedingTestData.value = true
       try {
         repository.clearAllMasterDbRecords()
-        onDone("All Master DB, Chart, Vastu, PDF, Ticket, and Report records cleared.")
+        synastryAId.value = -1L
+        synastryBId.value = -1L
+        selectedPlanet.value = null
+        selectedAspect.value = null
+        searchQuery.value = ""
+        postSavePromptName.value = null
+        onDone("All Master DB records, registered IDs, referral links, charts, Vastu audits, PDFs, Jaap logs, tickets & reports cleared.")
       } finally {
         isSeedingTestData.value = false
       }

@@ -152,9 +152,14 @@ class AstroRepository(
     uploadedPdfDao.deleteAll()
     dao.deleteAll()
     vastuRecordDao.deleteAll()
+    settingsStore.setActiveChartId(-1L)
     settingsStore.setPaymentPdf("", "")
+    settingsStore.saveDiscountState(DiscountState())
+    settingsStore.clearBoundReferralLink()
     settingsStore.saveGiftBonusTickets(emptyList())
     settingsStore.saveLockedUpiRefs(emptySet())
+    settingsStore.saveStoppedRemedyEntryIds(emptySet())
+    settingsStore.saveJaapRecords(emptyList())
     settingsStore.savePredictiveReports(emptyList())
   }
 

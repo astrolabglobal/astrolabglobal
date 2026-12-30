@@ -185,6 +185,14 @@ class SettingsDataStore(private val context: Context) {
     }
   }
 
+  suspend fun clearBoundReferralLink() {
+    context.astroDataStore.edit { prefs ->
+      prefs.remove(keyBoundRefPromoterId)
+      prefs.remove(keyBoundRefSenderName)
+      prefs.remove(keyBoundRefAtMs)
+    }
+  }
+
   suspend fun saveGiftBonusTickets(tickets: List<GiftBonusTicket>) {
     context.astroDataStore.edit { prefs ->
       prefs[keyGiftBonusTicketsJson] = GiftBonusTicket.encodeList(tickets)

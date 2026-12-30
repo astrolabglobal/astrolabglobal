@@ -408,6 +408,126 @@ fun WaitingListScreen(
         }
       }
 
+      // Quick Database Controls right at the top of Master DB: Backup, Restore, Clear All & Optional Seed
+      item {
+        val hasRecords = uiState.waitingListEntries.isNotEmpty()
+        Surface(
+          shape = RoundedCornerShape(16.dp),
+          color = MidnightSurface,
+          border = BorderStroke(1.2.dp, ChampagneGold.copy(alpha = 0.55f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Default.Backup,
+                contentDescription = null,
+                tint = ChampagneGold,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = "DATABASE BACKUP, RESTORE & CLEAR",
+                style = MaterialTheme.typography.labelSmall,
+                color = ChampagneGold,
+                fontWeight = FontWeight.Bold,
+              )
+            }
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Button(
+                onClick = {
+                  backupLauncher.launch("Astrolabe_MasterDB_Backup_${System.currentTimeMillis()}.json")
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = ChampagneGold, contentColor = Color.White),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("master_db_backup_button"),
+              ) {
+                Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.size(6.dp))
+                Text("Backup DB", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+              }
+              Button(
+                onClick = {
+                  restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = TrineTeal, contentColor = Color.White),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("master_db_restore_button"),
+              ) {
+                Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.size(6.dp))
+                Text("Restore DB", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+              }
+            }
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Button(
+                onClick = { showClearAllConfirmDialog = true },
+                enabled = !isSeedingData,
+                colors = ButtonDefaults.buttonColors(containerColor = SquareCopper, contentColor = Color.White),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("master_db_clear_all_button"),
+              ) {
+                Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.size(6.dp))
+                Text("Clear All Records", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
+              OutlinedButton(
+                onClick = { showSeedConfirmDialog = true },
+                enabled = !isSeedingData,
+                border = BorderStroke(1.2.dp, PaymentGreen.copy(alpha = 0.85f)),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("master_db_load_test_data_button"),
+              ) {
+                if (isSeedingData) {
+                  CircularProgressIndicator(
+                    color = PaymentGreen,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(16.dp),
+                  )
+                } else {
+                  Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = PaymentGreen, modifier = Modifier.size(16.dp))
+                }
+                Spacer(modifier = Modifier.size(6.dp))
+                Text(
+                  text = if (isSeedingData) "Seeding..." else if (hasRecords) "Reseed (50)" else "Seed 50 (Test)",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = PaymentGreen,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+            }
+          }
+        }
+      }
+
       // 1. Upload Payment File & 2. Search UPI Reference actions card
       item {
         Surface(
@@ -1043,97 +1163,6 @@ fun WaitingListScreen(
               )
             }
 
-            // Backup & Restore buttons for Master DB
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              OutlinedButton(
-                onClick = {
-                  backupLauncher.launch("Astrolabe_MasterDB_Backup_${System.currentTimeMillis()}.json")
-                },
-                border = BorderStroke(1.2.dp, ChampagneGold.copy(alpha = 0.8f)),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                modifier = Modifier
-                  .weight(1f)
-                  .heightIn(min = 48.dp)
-                  .testTag("master_db_backup_button"),
-              ) {
-                Icon(Icons.Default.Backup, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.size(6.dp))
-                Text("Backup DB", style = MaterialTheme.typography.labelLarge, color = ChampagneGold, maxLines = 1)
-              }
-              OutlinedButton(
-                onClick = {
-                  restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                },
-                border = BorderStroke(1.2.dp, TrineTeal.copy(alpha = 0.8f)),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                modifier = Modifier
-                  .weight(1f)
-                  .heightIn(min = 48.dp)
-                  .testTag("master_db_restore_button"),
-              ) {
-                Icon(Icons.Default.Restore, contentDescription = null, tint = TrineTeal, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.size(6.dp))
-                Text("Restore DB", style = MaterialTheme.typography.labelLarge, color = TrineTeal, maxLines = 1)
-              }
-            }
-
-            // Admin Testing Controls: Seed/Reseed 50 Records & Clear All
-            val hasRecords = uiState.waitingListEntries.isNotEmpty()
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              OutlinedButton(
-                onClick = { showSeedConfirmDialog = true },
-                enabled = !isSeedingData,
-                border = BorderStroke(1.2.dp, PaymentGreen.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                modifier = Modifier
-                  .weight(1f)
-                  .heightIn(min = 48.dp)
-                  .testTag("master_db_load_test_data_button"),
-              ) {
-                if (isSeedingData) {
-                  CircularProgressIndicator(
-                    color = PaymentGreen,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(16.dp),
-                  )
-                } else {
-                  Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = PaymentGreen, modifier = Modifier.size(16.dp))
-                }
-                Spacer(modifier = Modifier.size(6.dp))
-                Text(
-                  text = if (isSeedingData) "Seeding..." else if (hasRecords) "Reseed (50)" else "Seed 50 Records",
-                  style = MaterialTheme.typography.labelMedium,
-                  color = PaymentGreen,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
-              OutlinedButton(
-                onClick = { showClearAllConfirmDialog = true },
-                enabled = !isSeedingData,
-                border = BorderStroke(1.2.dp, SquareCopper.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                modifier = Modifier
-                  .weight(1f)
-                  .heightIn(min = 48.dp)
-                  .testTag("master_db_clear_all_button"),
-              ) {
-                Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = SquareCopper, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.size(6.dp))
-                Text("Clear All Records", style = MaterialTheme.typography.labelMedium, color = SquareCopper, maxLines = 1, overflow = TextOverflow.Ellipsis)
-              }
-            }
-
             OutlinedButton(
               onClick = { showTestAccountsDialog = true },
               border = BorderStroke(1.2.dp, TrineTeal.copy(alpha = 0.85f)),
@@ -1600,14 +1629,14 @@ fun WaitingListScreen(
       textContentColor = StarlightMuted,
       title = {
         Text(
-          "Clear All Master DB Records?",
+          "Clear All Records & Registered IDs?",
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
         )
       },
       text = {
         Text(
-          "This will permanently delete all waiting list entries, birth charts, Vastu audits, manual UPI records, uploaded PDF statement entries, gift bonus tickets, locked UPI references, and saved Kundli/Vastu reports. Consider tapping Backup DB first if you need to keep anything.",
+          "This will permanently delete all waiting list entries, birth charts, Vastu audits, manual UPI records, uploaded PDF statements, UPI mismatch & joint tickets, gift bonus tickets, bound referral/promoter IDs, discount clock state, Jaap logs, locked UPI references, and saved Kundli/Vastu reports. Consider tapping Backup DB first if you need to keep anything.",
           style = MaterialTheme.typography.bodyMedium,
         )
       },
@@ -1616,6 +1645,8 @@ fun WaitingListScreen(
           onClick = {
             showClearAllConfirmDialog = false
             isSeedingData = true
+            UpiTicketStore.clearAll(context)
+            supportTickets = emptyList()
             onClearAllRecords { msg ->
               isSeedingData = false
               Toast.makeText(context, msg, Toast.LENGTH_LONG).show()

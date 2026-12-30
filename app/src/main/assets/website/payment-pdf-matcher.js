@@ -913,6 +913,22 @@
     });
   }
 
+  async function clearAllPdfBlobs() {
+    _memBlobs.clear();
+    const db = await _openPdfDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) {
+        resolve();
+      }
+    });
+  }
+
   global.AstrolabePdfMatcher = {
     STARTING_GREEN_SERIAL,
     DISCOUNTED_BUNDLE_TOTAL_INR,
@@ -940,6 +956,7 @@
     upsertJointPaymentMatch,
     savePdfBytes,
     loadPdfBytes,
-    deletePdfBytes
+    deletePdfBytes,
+    clearAllPdfBlobs
   };
 })(typeof window !== "undefined" ? window : globalThis);
