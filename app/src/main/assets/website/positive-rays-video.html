@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Astrolab△E — 9 Planets &amp; 12 Rashis Short Slide Video</title>
+  <title>Astrolab△E — Kundli, 16-Zone Vastu, Jaap &amp; Havan Short Video</title>
   <style>
     :root {
       --bg: #160408;
@@ -20,44 +20,45 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 12px 34px;
-      gap: 12px;
+      padding: 12px 10px 26px;
+      gap: 10px;
     }
+    body.embed { padding: 8px; min-height: auto; background: #1c050a; }
     .toolbar {
       width: 100%;
       max-width: 720px;
       background: rgba(255, 246, 224, 0.08);
       border: 1px solid rgba(245, 199, 107, 0.45);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       backdrop-filter: blur(8px);
     }
     .brand {
       font-weight: 800;
       color: var(--gold);
-      font-size: 0.92rem;
-      letter-spacing: 0.03em;
+      font-size: 0.88rem;
+      letter-spacing: 0.02em;
     }
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
       align-items: center;
     }
     button, select, a.btn {
-      min-height: 40px;
-      padding: 0 13px;
+      min-height: 38px;
+      padding: 0 12px;
       border-radius: 10px;
       border: 1px solid var(--gold-dark);
       background: #2c0810;
       color: var(--cream);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -78,10 +79,10 @@
     button:disabled { opacity: 0.55; cursor: wait; }
     .stage-wrap {
       width: 100%;
-      max-width: 540px;
-      border-radius: 18px;
+      max-width: 560px;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.68), 0 0 0 2px rgba(245, 199, 107, 0.52);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(245, 199, 107, 0.52);
       background: #26060d;
       position: relative;
     }
@@ -89,14 +90,14 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 4 / 3;
     }
     .controls {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
     .prog-track {
       width: 100%;
@@ -113,17 +114,20 @@
     }
     .slide-pills {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
     }
     .pill {
       min-height: 36px;
-      padding: 0 6px;
-      font-size: 0.76rem;
-      border-radius: 9px;
+      padding: 0 4px;
+      font-size: 0.72rem;
+      border-radius: 8px;
       background: rgba(255, 246, 224, 0.08);
       border: 1px solid rgba(245, 199, 107, 0.35);
       color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .pill.active {
       background: linear-gradient(135deg, #f5c76b, #d89b2d);
@@ -131,53 +135,60 @@
       border-color: #ffe39e;
     }
     .status {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       text-align: center;
       color: rgba(255, 246, 224, 0.82);
       min-height: 1.2em;
+    }
+    @media (max-width: 480px) {
+      .slide-pills { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <div class="brand">ASTROLAB△E · Short Slide Video (17 sec)</div>
+    <div class="brand">ASTROLAB△E · 5-Slide Vedic Process Video</div>
     <div class="btn-row">
       <select id="langSel" aria-label="Language">
         <option value="both">Bilingual (EN + हिन्दी)</option>
-        <option value="en">English Only</option>
         <option value="hi">हिन्दी केवल</option>
+        <option value="en">English Only</option>
       </select>
-      <button type="button" id="voiceBtn">🔇 Voice: Off</button>
+      <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
       <button type="button" class="primary" id="exportBtn">⬇ Download Video</button>
-      <a class="btn green" href="positive-rays-poster.html">🖼 HD Poster</a>
+      <a class="btn green" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
     </div>
   </div>
 
   <div class="stage-wrap">
-    <canvas id="stage" width="720" height="960"></canvas>
+    <canvas id="stage" width="960" height="720"></canvas>
   </div>
 
   <div class="controls">
     <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
     <div class="btn-row" style="justify-content:center;">
-      <button type="button" class="primary" id="playBtn">⏸ Pause</button>
+      <button type="button" class="primary" id="playBtn">▶ Play Video + Hindi Voice</button>
       <button type="button" id="restartBtn">↻ Replay</button>
     </div>
     <div class="slide-pills">
-      <button type="button" class="pill active" data-slide="0">1. Kundali</button>
-      <button type="button" class="pill" data-slide="1">2. Havan</button>
-      <button type="button" class="pill" data-slide="2">3. Group Jaap</button>
-      <button type="button" class="pill" data-slide="3">4. Positive Rays</button>
+      <button type="button" class="pill active" data-slide="0">1. Kundli</button>
+      <button type="button" class="pill" data-slide="1">2. 16Z Vastu</button>
+      <button type="button" class="pill" data-slide="2">3. Daily Jaap</button>
+      <button type="button" class="pill" data-slide="3">4. Havan</button>
+      <button type="button" class="pill" data-slide="4">5. Blessings</button>
     </div>
-    <div class="status" id="statusTxt">4 animated slides · 17 seconds total · Exact 9 Planets &amp; 12 Rashis</div>
+    <div class="status" id="statusTxt">5 animated slides · Click Play to watch &amp; hear brisk clear Hindi voice synced to each slide</div>
   </div>
 
   <script>
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) document.body.classList.add("embed");
+
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
-    const W = 720, H = 960;
-    const SLIDE_MS = 4300;
-    const TOTAL_SLIDES = 4;
+    const W = 960, H = 720;
+    const SLIDE_MS = 5600;
+    const TOTAL_SLIDES = 5;
     const TOTAL_MS = SLIDE_MS * TOTAL_SLIDES;
 
     const PLANETS = [
@@ -193,6 +204,7 @@
     ];
 
     const RASHI_SYMS = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+    const ZONES_16 = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
     const METALS = [
       { en: "Gold", hi: "सोना", c: "#facc15" },
       { en: "Silver", hi: "चाँदी", c: "#e2e8f0" },
@@ -203,37 +215,49 @@
 
     const SLIDE_META = [
       {
-        enTitle: "1. Adjust 9 Planets in 12 Rashis",
-        hiTitle: "१. कागज़ी कुंडली में 9 ग्रह व 12 राशियों का समायोजन",
-        enSub: "Clean North Indian Paper Kundali alignment (Houses 1–12)",
-        hiSub: "सही स्थान पर 9 ग्रह और 12 राशियों का संतुलन"
+        enTitle: "1. Printed Kundli — 12 Rashis Planetary Adjustment",
+        hiTitle: "१. प्रिंटेड कुंडली की सभी 12 राशियों में ग्रह समायोजन",
+        enSub: "Balancing all 9 Navagraha planets across the 12 Rashis on your printed chart",
+        hiSub: "आपकी प्रिंटेड कुंडली की सभी 12 राशियों में 9 ग्रहों के वैदिक समायोजन से संतुलन",
+        voiceHi: "आपकी प्रिंटेड कुंडली में सभी बारह राशियों पर नौ ग्रहों का विशेष वैदिक समायोजन किया जाता है।"
       },
       {
-        enTitle: "2. Havan with Samgris & Precious Metals",
-        hiTitle: "२. सामग्री व बहुमूल्य धातुओं सहित पवित्र हवन",
-        enSub: "Sacred Herbs · Ghee · Gold · Silver · Copper · Brass · Iron",
-        hiSub: "हवन सामग्री · घी · सोना · चाँदी · ताँबा · पीतल · लोहा"
+        enTitle: "2. Printed 16-Directional Vastu Plan & Remedies",
+        hiTitle: "२. प्रिंटेड 16 दिशात्मक वास्तु प्लान पर उपाय",
+        enSub: "Zone-by-zone corrections on your printed 16-direction Vastu plan",
+        hiSub: "प्रिंटेड सोलह दिशात्मक वास्तु नक्शे के दोषों पर आवश्यक उपाय किए जाते हैं",
+        voiceHi: "और आपके प्रिंटेड सोलह दिशात्मक वास्तु प्लान पर आवश्यक उपायों द्वारा दिशाओं का संतुलन किया जाता है।"
       },
       {
-        enTitle: "3. Group-Wise Client Jaap (108 × 2)",
-        hiTitle: "३. समूह-वार क्लाइंट जाप (108 × 2 प्रतिदिन)",
-        enSub: "Collective meditation multiplying peaceful & positive vibrations",
-        hiSub: "सामूहिक जप से सकारात्मक ऊर्जा में कई गुना वृद्धि"
+        enTitle: "3. Daily Jaap Before Printed Kundlis & Vastu Reports",
+        hiTitle: "३. प्रिंटेड कुंडली व वास्तु रिपोर्ट के सामने दैनिक जाप",
+        enSub: "Done daily for clients as per package, throughout the entire package duration",
+        hiSub: "पैकेज के अनुसार पूरी वैधता अवधि तक क्लाइंट्स की प्रिंटेड रिपोर्ट के सामने प्रतिदिन जाप",
+        voiceHi: "उपायों के बाद पैकेज के अनुसार पूरी अवधि तक क्लाइंट्स की प्रिंटेड कुंडलियों और सोलह दिशात्मक वास्तु रिपोर्ट के सामने प्रतिदिन जाप किया जाता है।"
       },
       {
-        enTitle: "4. Positive Rays From Every Planet & Rashi",
-        hiTitle: "४. सभी 9 ग्रह व 12 राशियाँ सकारात्मक किरणें देती हैं",
-        enSub: "Paper Kundali + Havan + Group Jaap → Harmony, Health & Growth",
-        hiSub: "कुंडली समायोजन + हवन + समूह जाप → सुख, स्वास्थ्य व समृद्धि"
+        enTitle: "4. Weekly Havan — Sacred Samagri & Precious Metals",
+        hiTitle: "४. साप्ताहिक हवन — पवित्र हवन सामग्री व बहुमूल्य धातुएँ",
+        enSub: "Weekly Havan as per package with sacred herbs, ghee & precious metals",
+        hiSub: "पैकेज अनुसार हर सप्ताह सामग्री, घी, सोना, चाँदी, ताँबा, पीतल व लोहे सहित हवन",
+        voiceHi: "पैकेज के अनुसार साप्ताहिक आधार पर पवित्र हवन सामग्री और बहुमूल्य धातुओं के साथ हवन तथा सामूहिक जाप किया जाता है।"
+      },
+      {
+        enTitle: "5. Positive Planetary Blessings & Rays",
+        hiTitle: "५. सभी ग्रहों व राशियों से सकारात्मक किरणें व आशीर्वाद",
+        enSub: "Our aim: better luck, prosperity, health, harmony & success in life",
+        hiSub: "हमारा उद्देश्य: बेहतर भाग्य, समृद्धि, स्वास्थ्य, सद्भाव और जीवन में सफलता",
+        voiceHi: "इन पारंपरिक वैदिक अनुष्ठानों से सकारात्मक ग्रह आशीर्वाद प्राप्त होता है। हमारा उद्देश्य आपके जीवन में बेहतर भाग्य, समृद्धि, स्वास्थ्य, सद्भाव और सफलता लाना है।"
       }
     ];
 
     let elapsed = 0;
-    let playing = true;
+    let playing = !isEmbed;
     let exporting = false;
-    let voiceOn = false;
+    let voiceOn = true;
     let lastSpokenSlide = -1;
     let lastTs = 0;
+    let userInteracted = false;
 
     const langSel = document.getElementById("langSel");
     const progFill = document.getElementById("progFill");
@@ -243,58 +267,33 @@
     const statusTxt = document.getElementById("statusTxt");
     const pills = Array.from(document.querySelectorAll(".pill"));
 
+    playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
+
+    function pickHindiFemaleVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const hi = voices.filter((v) => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      const pref = hi.find((v) => /female|swara|lekha|kalpana|heera|aditi|neerja|woman|google/i.test(v.name));
+      return pref || hi[0] || null;
+    }
+
     function speakSlide(idx) {
       if (!voiceOn || exporting || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
         const m = SLIDE_META[idx];
-        const lang = langSel.value;
-        const txt = lang === "hi" ? `${m.hiTitle}. ${m.hiSub}` : `${m.enTitle}. ${m.enSub}`;
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = lang === "hi" ? "hi-IN" : "en-IN";
-        u.rate = 0.96;
+        const u = new SpeechSynthesisUtterance(m.voiceHi);
+        u.lang = "hi-IN";
+        u.rate = 1.07; // Slightly brisk, clear and easy to follow across slide transitions
+        u.pitch = 1.06;
+        const v = pickHindiFemaleVoice();
+        if (v) u.voice = v;
         window.speechSynthesis.speak(u);
       } catch (_) {}
     }
 
-    function drawBgAndFrame(t) {
-      const g = ctx.createRadialGradient(W / 2, H * 0.38, 40, W / 2, H * 0.45, 580);
-      g.addColorStop(0, "#6e172a");
-      g.addColorStop(0.55, "#360a14");
-      g.addColorStop(1, "#140307");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-
-      // Gentle twinkling stars
-      ctx.save();
-      for (let i = 0; i < 28; i++) {
-        const sx = (i * 97 + 41) % W;
-        const sy = (i * 131 + 29) % (H - 180);
-        const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.7));
-        ctx.fillStyle = `rgba(255,233,176,${tw.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, (i % 3) + 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Ornate gold double border
-      ctx.strokeStyle = "#f5c76b";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(18, 18, W - 36, H - 36);
-      ctx.strokeStyle = "rgba(245,199,107,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(28, 28, W - 56, H - 56);
-
-      // Top brand pill
-      ctx.fillStyle = "#f5c76b";
-      roundRect(ctx, 210, 42, 300, 46, 23);
-      ctx.fill();
-      ctx.fillStyle = "#320811";
-      ctx.font = "900 24px 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("ASTROLAB△E", W / 2, 65);
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => { pickHindiFemaleVoice(); };
     }
 
     function roundRect(c, x, y, w, h, r) {
@@ -305,6 +304,62 @@
       c.arcTo(x, y + h, x, y, r);
       c.arcTo(x, y, x + w, y, r);
       c.closePath();
+    }
+
+    function drawBgAndFrame(t) {
+      const g = ctx.createRadialGradient(W / 2, H * 0.36, 40, W / 2, H * 0.45, 620);
+      g.addColorStop(0, "#6e172a");
+      g.addColorStop(0.58, "#360a14");
+      g.addColorStop(1, "#140307");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      for (let i = 0; i < 32; i++) {
+        const sx = (i * 113 + 37) % W;
+        const sy = (i * 151 + 19) % (H - 165);
+        const tw = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.9));
+        ctx.fillStyle = `rgba(255,233,176,${tw.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = "#f5c76b";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+      ctx.strokeStyle = "rgba(245,199,107,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(22, 22, W - 44, H - 44);
+
+      ctx.fillStyle = "#f5c76b";
+      roundRect(ctx, W / 2 - 140, 32, 280, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = "#320811";
+      ctx.font = "900 22px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ASTROLAB△E", W / 2, 53);
+    }
+
+    function drawRays(cx, cy, t, strength) {
+      ctx.save();
+      for (let i = 0; i < 18; i++) {
+        const a = (i * 20) * Math.PI / 180 + t * 0.24;
+        const spread = 0.085;
+        const len = 520 + 48 * Math.sin(t * 2.8 + i);
+        const col = i % 3 === 0 ? "#ffd166" : (i % 3 === 1 ? "#34d399" : "#fb923c");
+        ctx.fillStyle = col;
+        ctx.globalAlpha = strength * (0.12 + 0.08 * Math.sin(t * 3 + i));
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + len * Math.cos(a - spread), cy + len * Math.sin(a - spread));
+        ctx.lineTo(cx + len * Math.cos(a + spread), cy + len * Math.sin(a + spread));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     function drawRashiWheel(cx, cy, rOuter, rInner, rot) {
@@ -331,7 +386,7 @@
         ctx.translate(lx, ly);
         ctx.rotate(-rot);
         ctx.fillStyle = "#ffe6a8";
-        ctx.font = "700 17px 'Segoe UI', sans-serif";
+        ctx.font = "700 15px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(`${i + 1} ${RASHI_SYMS[i]}`, 0, 0);
@@ -348,15 +403,13 @@
       pg.addColorStop(1, "#f4dfa9");
       ctx.fillStyle = pg;
       ctx.strokeStyle = "#7c2d12";
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3;
       roundRect(ctx, cx - hs, cy - hs, size, size, 8);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      const p = size * 0.92;
-      const hp = p / 2;
+      const p = size * 0.92, hp = p / 2;
       ctx.strokeStyle = "#9a3412";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.9;
       ctx.strokeRect(cx - hp, cy - hp, p, p);
       ctx.beginPath();
       ctx.moveTo(cx - hp, cy - hp); ctx.lineTo(cx + hp, cy + hp);
@@ -365,8 +418,7 @@
       ctx.beginPath();
       ctx.moveTo(cx, cy - hp); ctx.lineTo(cx + hp, cy);
       ctx.lineTo(cx, cy + hp); ctx.lineTo(cx - hp, cy);
-      ctx.closePath();
-      ctx.stroke();
+      ctx.closePath(); ctx.stroke();
 
       const housePos = [
         [1, 0, -0.44], [2, -0.48, -0.74], [3, -0.76, -0.46], [4, -0.46, 0],
@@ -383,45 +435,77 @@
       ctx.restore();
     }
 
-    function drawPlanetOrb(x, y, r, p) {
+    function drawVastu16Plan(cx, cy, rOuter, t, label) {
       ctx.save();
-      ctx.fillStyle = p.ray;
-      ctx.globalAlpha = 0.25;
-      ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-      g.addColorStop(0, p.c1);
-      g.addColorStop(1, p.c2);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ffe9b0";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      if (p.ring) {
-        ctx.translate(x, y);
-        ctx.rotate(-0.32);
-        ctx.strokeStyle = "#dbeafe";
-        ctx.lineWidth = Math.max(2, r * 0.18);
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.55, r * 0.44, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.translate(cx, cy);
+
+      // Printed parchment sheet backing
+      ctx.fillStyle = "#fff8e7";
+      ctx.strokeStyle = "#8b5a2b";
+      ctx.lineWidth = 3;
+      roundRect(ctx, -rOuter - 24, -rOuter - 18, (rOuter + 24) * 2, (rOuter + 18) * 2, 12);
+      ctx.fill(); ctx.stroke();
+
+      // 16 directional sectors
+      for (let i = 0; i < 16; i++) {
+        const deg = -90 - 11.25 + i * 22.5;
+        const a0 = deg * Math.PI / 180;
+        const a1 = (deg + 22.5) * Math.PI / 180;
+        const am = (deg + 11.25) * Math.PI / 180;
+        const pulse = (Math.floor(t * 2.5) % 16) === i;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, rOuter, a0, a1);
+        ctx.closePath();
+        // Harmonious green/gold colors showing remedied 16 zones
+        ctx.fillStyle = pulse ? "#22c55e" : (i % 4 === 0 ? "#bbf7d0" : (i % 2 === 0 ? "#fef3c7" : "#e0f2fe"));
+        ctx.fill();
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const lx = rOuter * 0.78 * Math.cos(am);
+        const ly = rOuter * 0.78 * Math.sin(am);
+        ctx.fillStyle = pulse ? "#ffffff" : "#451a03";
+        ctx.font = `800 ${Math.round(rOuter * 0.088)}px 'Segoe UI', sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ZONES_16[i], lx, ly);
       }
+
+      // Inner Brahmasthan + tiny floor plan
+      ctx.fillStyle = "#fffbeb";
+      ctx.strokeStyle = "#166534";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, rOuter * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const s = rOuter * 0.25;
+      ctx.strokeStyle = "#15803d"; ctx.lineWidth = 2;
+      ctx.strokeRect(-s, -s * 0.85, s * 2, s * 1.7);
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.85); ctx.lineTo(0, s * 0.85); ctx.moveTo(-s, 0); ctx.lineTo(s, 0); ctx.stroke();
+      ctx.fillStyle = "#14532d";
+      ctx.font = `900 ${Math.round(rOuter * 0.082)}px 'Segoe UI', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(label || "16 ZONES", 0, rOuter * 0.28);
+      ctx.fillStyle = "#16a34a";
+      ctx.font = `800 ${Math.round(rOuter * 0.11)}px 'Segoe UI', sans-serif`;
+      ctx.fillText("✓ BALANCED", 0, -rOuter * 0.24);
       ctx.restore();
     }
 
-    function drawRays(cx, cy, t, strength) {
+    function drawPlanetOrb(x, y, r, p) {
       ctx.save();
-      for (let i = 0; i < 18; i++) {
-        const a = (i * 20) * Math.PI / 180 + t * 0.22;
-        const spread = 0.085;
-        const len = 460 + 55 * Math.sin(t * 2.8 + i);
-        const col = i % 3 === 0 ? "#ffd166" : (i % 3 === 1 ? "#34d399" : "#fb923c");
-        ctx.fillStyle = col;
-        ctx.globalAlpha = strength * (0.12 + 0.08 * Math.sin(t * 3 + i));
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + len * Math.cos(a - spread), cy + len * Math.sin(a - spread));
-        ctx.lineTo(cx + len * Math.cos(a + spread), cy + len * Math.sin(a + spread));
-        ctx.closePath();
-        ctx.fill();
+      ctx.fillStyle = p.ray; ctx.globalAlpha = 0.24;
+      ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+      g.addColorStop(0, p.c1); g.addColorStop(1, p.c2);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ffe9b0"; ctx.lineWidth = 1.6; ctx.stroke();
+      if (p.ring) {
+        ctx.translate(x, y); ctx.rotate(-0.32);
+        ctx.strokeStyle = "#dbeafe"; ctx.lineWidth = Math.max(2, r * 0.18);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.55, r * 0.44, 0, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     }
@@ -430,15 +514,12 @@
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
-
-      // Flame glow
       const glow = ctx.createRadialGradient(0, -55, 8, 0, -55, 130);
       glow.addColorStop(0, "rgba(255,215,100,0.65)");
       glow.addColorStop(1, "rgba(255,140,40,0)");
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(0, -55, 130, 0, Math.PI * 2); ctx.fill();
 
-      // Kund steps
       ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2.2;
       ctx.fillStyle = "#9a3412";
       ctx.beginPath(); ctx.moveTo(-125, 36); ctx.lineTo(125, 36); ctx.lineTo(96, 78); ctx.lineTo(-96, 78); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -447,28 +528,19 @@
       ctx.fillStyle = "#7c2d12";
       ctx.fillRect(-72, -16, 144, 18); ctx.strokeRect(-72, -16, 144, 18);
 
-      // Animated Sacred Flame
-      const sway = Math.sin(t * 7.5) * 9;
-      const lift = Math.sin(t * 9.2) * 8;
+      const sway = Math.sin(t * 7.5) * 9, lift = Math.sin(t * 9.2) * 8;
       const fg = ctx.createLinearGradient(0, 0, 0, -125 - lift);
-      fg.addColorStop(0, "#e11d48");
-      fg.addColorStop(0.45, "#ff8f2c");
-      fg.addColorStop(1, "#fff8be");
+      fg.addColorStop(0, "#e11d48"); fg.addColorStop(0.45, "#ff8f2c"); fg.addColorStop(1, "#fff8be");
       ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.moveTo(0, -10);
+      ctx.beginPath(); ctx.moveTo(0, -10);
       ctx.bezierCurveTo(-56, -24, -44, -76, sway, -128 - lift);
-      ctx.bezierCurveTo(44, -76, 56, -24, 0, -10);
-      ctx.fill();
+      ctx.bezierCurveTo(44, -76, 56, -24, 0, -10); ctx.fill();
 
       ctx.fillStyle = "#fff9c4";
-      ctx.beginPath();
-      ctx.moveTo(0, -14);
+      ctx.beginPath(); ctx.moveTo(0, -14);
       ctx.bezierCurveTo(-28, -26, -24, -60, sway * 0.6, -86 - lift * 0.6);
-      ctx.bezierCurveTo(24, -60, 28, -26, 0, -14);
-      ctx.fill();
+      ctx.bezierCurveTo(24, -60, 28, -26, 0, -14); ctx.fill();
 
-      // Samgri bowls
       [[-175, 58, "#15803d"], [175, 58, "#f59e0b"]].forEach(([bx, by, fc]) => {
         ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#ffe29c"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(bx, by, 44, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -476,7 +548,6 @@
         ctx.beginPath(); ctx.ellipse(bx, by - 9, 36, 10, 0, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Rising embers
       for (let i = 0; i < 12; i++) {
         const p = ((t * 0.75 + i * 0.19) % 1);
         const ex = Math.sin(t * 2 + i * 2.1) * 45;
@@ -491,23 +562,16 @@
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
-
-      // Expanding Jaap energy ripples
       for (let k = 0; k < 3; k++) {
         const p = ((t * 0.55 + k / 3) % 1);
         ctx.strokeStyle = `rgba(245,199,107,${(0.65 * (1 - p)).toFixed(2)})`;
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 50 + p * 170, 30 + p * 105, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, 50 + p * 170, 30 + p * 105, 0, 0, Math.PI * 2); ctx.stroke();
       }
-
-      // Circle guide
       ctx.fillStyle = "rgba(245,199,107,0.12)";
       ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, 0, 175, 105, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // 8 meditating clients
       const cols = ["#f59e0b", "#10b981", "#e11d48", "#3b82f6", "#f97316", "#8b5cf6", "#14b8a6", "#eab308"];
       for (let i = 0; i < 8; i++) {
         const ang = (i * 45 - 90) * Math.PI / 180;
@@ -520,17 +584,11 @@
         ctx.fillStyle = "#f1c69d"; ctx.strokeStyle = "#5b2c1d"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(px, py - 20, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
-
-      // Center mantra badge
       ctx.fillStyle = "#2b070e"; ctx.strokeStyle = "#ffe29c"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffe6a8";
-      ctx.font = "900 18px 'Segoe UI', sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("108 × 2", 0, -5);
-      ctx.font = "700 12px 'Segoe UI', sans-serif";
-      ctx.fillStyle = "#6ee7b7";
-      ctx.fillText("JAAP", 0, 15);
+      ctx.fillStyle = "#ffe6a8"; ctx.font = "900 18px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("108 × 2", 0, -5);
+      ctx.font = "700 12px 'Segoe UI', sans-serif"; ctx.fillStyle = "#6ee7b7"; ctx.fillText("JAAP", 0, 15);
       ctx.restore();
     }
 
@@ -538,47 +596,38 @@
       const m = SLIDE_META[slideIdx];
       const lang = langSel.value;
       ctx.save();
-      ctx.fillStyle = "rgba(22,4,8,0.86)";
+      ctx.fillStyle = "rgba(22,4,8,0.88)";
       ctx.strokeStyle = "#f5c76b";
-      ctx.lineWidth = 2.5;
-      roundRect(ctx, 42, 742, W - 84, 174, 20);
+      ctx.lineWidth = 2.4;
+      roundRect(ctx, 36, 548, W - 72, 144, 18);
       ctx.fill(); ctx.stroke();
 
-      // Slide dots
       for (let i = 0; i < TOTAL_SLIDES; i++) {
         ctx.fillStyle = i === slideIdx ? "#f5c76b" : "rgba(245,199,107,0.28)";
-        ctx.beginPath(); ctx.arc(W / 2 - 36 + i * 24, 768, i === slideIdx ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W / 2 - 48 + i * 24, 570, i === slideIdx ? 6 : 4, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       if (lang === "en") {
-        ctx.fillStyle = "#ffe399";
-        ctx.font = "800 26px 'Segoe UI', sans-serif";
-        ctx.fillText(m.enTitle, W / 2, 822);
-        ctx.fillStyle = "#fff4d8";
-        ctx.font = "600 18px 'Segoe UI', sans-serif";
-        ctx.fillText(m.enSub, W / 2, 868);
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 24px 'Segoe UI', sans-serif";
+        ctx.fillText(m.enTitle, W / 2, 616);
+        ctx.fillStyle = "#fff4d8"; ctx.font = "600 17px 'Segoe UI', sans-serif";
+        ctx.fillText(m.enSub, W / 2, 654);
       } else if (lang === "hi") {
-        ctx.fillStyle = "#ffe399";
-        ctx.font = "800 24px 'Segoe UI', sans-serif";
-        ctx.fillText(m.hiTitle, W / 2, 822);
-        ctx.fillStyle = "#fff4d8";
-        ctx.font = "600 18px 'Segoe UI', sans-serif";
-        ctx.fillText(m.hiSub, W / 2, 868);
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 23px 'Segoe UI', sans-serif";
+        ctx.fillText(m.hiTitle, W / 2, 616);
+        ctx.fillStyle = "#fff4d8"; ctx.font = "600 17px 'Segoe UI', sans-serif";
+        ctx.fillText(m.hiSub, W / 2, 654);
       } else {
-        ctx.fillStyle = "#ffe399";
-        ctx.font = "800 23px 'Segoe UI', sans-serif";
-        ctx.fillText(m.enTitle, W / 2, 804);
-        ctx.fillStyle = "#ffd580";
-        ctx.font = "700 20px 'Segoe UI', sans-serif";
-        ctx.fillText(m.hiTitle, W / 2, 838);
-        ctx.fillStyle = "#6ee7b7";
-        ctx.font = "600 15px 'Segoe UI', sans-serif";
-        ctx.fillText(m.enSub, W / 2, 872);
-        ctx.fillStyle = "#fff0d0";
-        ctx.font = "600 15px 'Segoe UI', sans-serif";
-        ctx.fillText(m.hiSub, W / 2, 896);
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 21px 'Segoe UI', sans-serif";
+        ctx.fillText(m.enTitle, W / 2, 600);
+        ctx.fillStyle = "#ffd580"; ctx.font = "700 19px 'Segoe UI', sans-serif";
+        ctx.fillText(m.hiTitle, W / 2, 628);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "600 14px 'Segoe UI', sans-serif";
+        ctx.fillText(m.enSub, W / 2, 654);
+        ctx.fillStyle = "#fff0d0"; ctx.font = "600 14px 'Segoe UI', sans-serif";
+        ctx.fillText(m.hiSub, W / 2, 676);
       }
       ctx.restore();
     }
@@ -591,81 +640,76 @@
 
       drawBgAndFrame(t);
 
-      // Smooth fade in/out between slides
       let alpha = 1;
-      if (localP < 0.1) alpha = localP / 0.1;
-      else if (localP > 0.92) alpha = (1 - localP) / 0.08;
+      if (localP < 0.08) alpha = localP / 0.08;
+      else if (localP > 0.93) alpha = (1 - localP) / 0.07;
 
       ctx.save();
-      ctx.globalAlpha = Math.max(0.05, Math.min(1, alpha));
+      ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
 
       if (slideIdx === 0) {
-        drawRays(W / 2, 395, t, 0.45);
-        drawRashiWheel(W / 2, 395, 250, 194, t * 0.14);
-        drawPaperKundali(W / 2, 395, 258);
-        // 9 exact planets smoothly aligning into a neat arc underneath
-        const ease = 1 - Math.pow(1 - Math.min(1, localP * 1.8), 3);
+        // Slide 1: 12 Rashis & 9 Planets on Printed Paper Kundali
+        drawRays(W / 2, 290, t, 0.45);
+        drawRashiWheel(W / 2, 290, 198, 152, t * 0.14);
+        drawPaperKundali(W / 2, 290, 206);
+        const ease = 1 - Math.pow(1 - Math.min(1, localP * 1.9), 3);
         PLANETS.forEach((p, idx) => {
-          const tx = 86 + idx * ((W - 172) / 8);
-          const ty = 672 + Math.sin((idx / 8) * Math.PI) * 14;
-          const sx = tx + (idx - 4) * 32 * (1 - ease);
-          const sy = ty + (1 - ease) * -60;
-          drawPlanetOrb(sx, sy, 22, p);
-          ctx.fillStyle = "#ffe6a8";
-          ctx.font = "700 12px 'Segoe UI', sans-serif";
+          const tx = 110 + idx * ((W - 220) / 8);
+          const ty = 492 + Math.sin((idx / 8) * Math.PI) * 10;
+          drawPlanetOrb(tx + (idx - 4) * 26 * (1 - ease), ty + (1 - ease) * -45, 20, p);
+          ctx.fillStyle = "#ffe6a8"; ctx.font = "700 12px 'Segoe UI', sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(langSel.value === "hi" ? p.hi : p.en, sx, sy + 36);
+          ctx.fillText(langSel.value === "hi" ? p.hi : p.en, tx + (idx - 4) * 26 * (1 - ease), ty + 32);
         });
       } else if (slideIdx === 1) {
-        drawRays(W / 2, 380, t, 0.35);
-        drawHavan(W / 2, 420, t, 1.08);
-        // 5 Precious metals row below Havan
+        // Slide 2: NEW — Printed 16-Directional Vastu Plan & Remedies!
+        drawRays(W / 2, 310, t, 0.4);
+        drawVastu16Plan(W / 2, 310, 178, t, "16-DIR VASTU");
+      } else if (slideIdx === 2) {
+        // Slide 3: Daily Jaap in front of Printed Kundlis & 16-Directional Vastu Reports
+        drawRays(W / 2, 300, t, 0.55);
+        drawPaperKundali(175, 255, 165);
+        drawVastu16Plan(785, 255, 92, t, "16Z VASTU");
+        drawGroupJaap(W / 2, 385, t, 0.96);
+        ctx.fillStyle = "#ffe6a8"; ctx.font = "800 15px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Printed Kundli", 175, 360);
+        ctx.fillText("Printed 16Z Vastu", 785, 378);
+      } else if (slideIdx === 3) {
+        // Slide 4: Weekly Havan with Sacred Samagri & Precious Metals
+        drawRays(W / 2, 270, t, 0.38);
+        drawHavan(W / 2, 292, t, 1.0);
         const lang = langSel.value;
         METALS.forEach((m, i) => {
-          const mx = 140 + i * 110;
-          const my = 626 + Math.sin(t * 2.5 + i) * 6;
-          ctx.fillStyle = m.c;
-          ctx.strokeStyle = "#fff8dc";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ffe6a8";
-          ctx.font = "800 15px 'Segoe UI', sans-serif";
+          const mx = 240 + i * 120;
+          const my = 472 + Math.sin(t * 2.5 + i) * 5;
+          ctx.fillStyle = m.c; ctx.strokeStyle = "#fff8dc"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(mx, my, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffe6a8"; ctx.font = "800 14px 'Segoe UI', sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(lang === "hi" ? m.hi : m.en, mx, my + 44);
-          if (lang === "both") {
-            ctx.fillStyle = "#f7e2bc";
-            ctx.font = "600 13px 'Segoe UI', sans-serif";
-            ctx.fillText(m.hi, mx, my + 62);
-          }
+          ctx.fillText(lang === "hi" ? m.hi : m.en, mx, my + 39);
         });
-      } else if (slideIdx === 2) {
-        drawRays(W / 2, 420, t, 0.52);
-        drawGroupJaap(W / 2, 420, t, 1.15);
       } else {
-        drawRays(W / 2, 315, t, 1.15);
-        drawRashiWheel(W / 2, 315, 200, 154, t * 0.25);
-        drawPaperKundali(W / 2, 315, 204);
-        // 9 exact planets radiating positive beams downward
+        // Slide 5: All 9 Planets & 12 Rashis + 16Z Vastu + Havan + Jaap Radiating Positive Rays
+        drawRays(W / 2, 265, t, 1.15);
+        drawRashiWheel(315, 250, 138, 104, t * 0.25);
+        drawPaperKundali(315, 250, 138);
+        drawVastu16Plan(645, 250, 102, t, "16Z OK");
+        drawHavan(240, 445, t, 0.56);
+        drawGroupJaap(710, 455, t, 0.56);
         PLANETS.forEach((p, idx) => {
-          const px = 86 + idx * ((W - 172) / 8);
-          const py = 548 + Math.sin(t * 2.8 + idx) * 5;
-          ctx.strokeStyle = p.ray; ctx.globalAlpha = 0.28; ctx.lineWidth = 7;
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, 730); ctx.stroke();
-          ctx.globalAlpha = Math.max(0.05, Math.min(1, alpha));
-          drawPlanetOrb(px, py, 19, p);
+          const px = 160 + idx * ((W - 320) / 8);
+          drawPlanetOrb(px, 495 + Math.sin(t * 2.8 + idx) * 4, 15, p);
         });
-        drawHavan(205, 650, t, 0.58);
-        drawGroupJaap(515, 652, t, 0.62);
       }
       ctx.restore();
 
       drawCaptionCard(slideIdx);
 
-      // Progress bar & active slide pill
       progFill.style.width = `${(clamped / TOTAL_MS) * 100}%`;
       pills.forEach((btn, i) => btn.classList.toggle("active", i === slideIdx));
 
-      if (slideIdx !== lastSpokenSlide && playing && !exporting) {
+      if (slideIdx !== lastSpokenSlide && playing && !exporting && userInteracted) {
         lastSpokenSlide = slideIdx;
         speakSlide(slideIdx);
       }
@@ -681,24 +725,35 @@
     }
 
     playBtn.addEventListener("click", () => {
+      userInteracted = true;
       playing = !playing;
-      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
-      if (!playing && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
+      if (playing) {
+        lastSpokenSlide = -1;
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
     });
 
     document.getElementById("restartBtn").addEventListener("click", () => {
-      elapsed = 0; lastSpokenSlide = -1; playing = true; playBtn.textContent = "⏸ Pause";
+      userInteracted = true;
+      elapsed = 0; lastSpokenSlide = -1; playing = true;
+      playBtn.textContent = "⏸ Pause";
     });
 
     pills.forEach((b) => b.addEventListener("click", () => {
+      userInteracted = true;
       elapsed = Number(b.dataset.slide) * SLIDE_MS + 10;
       lastSpokenSlide = -1;
+      playing = true;
+      playBtn.textContent = "⏸ Pause";
       renderFrame(elapsed);
     }));
 
     voiceBtn.addEventListener("click", () => {
+      userInteracted = true;
       voiceOn = !voiceOn;
-      voiceBtn.textContent = voiceOn ? "🔊 Voice: On" : "🔇 Voice: Off";
+      voiceBtn.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
       lastSpokenSlide = -1;
       if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
     });
@@ -712,7 +767,7 @@
       exporting = true;
       exportBtn.disabled = true;
       exportBtn.textContent = "⏳ Creating video...";
-      statusTxt.textContent = "Recording 17-second short video (please keep this tab open)...";
+      statusTxt.textContent = "Recording 28-second 5-slide video (keep tab open)...";
 
       const stream = canvas.captureStream(30);
       const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
@@ -726,7 +781,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `astrolabe-9-planets-12-rashis-positive-rays-${langSel.value}.webm`;
+        a.download = `astrolabe-kundli-vastu-jaap-havan-${langSel.value}.webm`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -734,7 +789,7 @@
         exporting = false;
         exportBtn.disabled = false;
         exportBtn.textContent = "⬇ Download Video";
-        statusTxt.textContent = "✓ Short video downloaded! Ready to share on WhatsApp / social media.";
+        statusTxt.textContent = "✓ 5-slide video downloaded! Ready to share.";
       };
 
       const startWall = performance.now();

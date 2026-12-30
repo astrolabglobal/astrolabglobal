@@ -459,6 +459,86 @@
       .compass-ring { width: 185px; height: 185px; }
       .compass-needle { height: 124px; }
     }
+    /* Triangle of Life Flowchart (2x2 Aligned Cards + Blinking Play Buttons + 5-Slide Video) */
+    .tol-flow-wrap { display: flex; flex-direction: column; gap: 14px; margin: 12px 0; }
+    .tol-pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+    .tol-flow-card {
+      display: flex; flex-direction: column; background: linear-gradient(160deg, #2c0b14, #19060b);
+      border: 2px solid #f5c76b; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28); color: #fff8e8;
+    }
+    .tol-flow-card.kundli-card { background: linear-gradient(160deg, #1b2852, #0d1633); border-color: #60a5fa; }
+    .tol-flow-card.vastu-card { background: linear-gradient(160deg, #3c1421, #1e0810); border-color: #fb923c; }
+    .tol-card-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; background: rgba(0, 0, 0, 0.34); border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      flex-wrap: wrap;
+    }
+    .tol-card-hdr h3 { font-size: 1rem; color: #ffe28a; margin: 0; line-height: 1.2; }
+    .tol-card-hdr small { display: block; color: #f7ead0; font-size: 0.78rem; font-weight: 700; }
+    .tol-lbl-num {
+      display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+      border-radius: 50%; background: #ffd54f; color: #2b090f; font-weight: 900; font-size: 0.85rem; margin-right: 6px;
+    }
+    .tol-img-stage {
+      position: relative; width: 100%; aspect-ratio: 3 / 2; background: #120408; overflow: hidden; flex: 1 0 auto;
+    }
+    .tol-img-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tol-img-stage.contain img { object-fit: contain; background: #1c0b07; }
+    @keyframes tolBlinkPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(255, 213, 79, 0.85), 0 8px 24px rgba(0,0,0,0.55); opacity: 1; }
+      50% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 0 14px rgba(255, 213, 79, 0), 0 10px 28px rgba(0,0,0,0.65); opacity: 0.82; }
+    }
+    .tol-blink-play {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      min-width: 68px; min-height: 68px; border-radius: 50%;
+      border: 3px solid #fff8dc;
+      background: radial-gradient(circle at 32% 30%, #ff7043, #c62828);
+      color: #fff; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      animation: tolBlinkPulse 1.35s ease-in-out infinite; z-index: 4;
+      padding: 0;
+    }
+    .tol-blink-play.is-playing {
+      background: radial-gradient(circle at 32% 30%, #34d399, #065f46);
+      border-color: #d1fae5;
+    }
+    .tol-play-hint {
+      position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+      background: rgba(15, 6, 10, 0.84); color: #ffe28a; border: 1px solid rgba(255, 213, 79, 0.65);
+      border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+      pointer-events: none; z-index: 3;
+    }
+    .tol-card-foot {
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.28); border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .tol-check-btn {
+      min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 2px solid #ffe28a;
+      background: linear-gradient(135deg, #f5c76b, #d89b2d); color: #2b090f; font-weight: 900;
+      font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+    }
+    .tol-check-btn:hover { filter: brightness(1.08); }
+    .tol-reason-banner {
+      text-align: center; padding: 12px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, #8e1521, #4a0b12); border: 2px solid #f5c76b;
+      color: #ffe28a; box-shadow: 0 8px 20px rgba(74, 11, 18, 0.22);
+    }
+    .tol-reason-banner h2 { font-size: 1.28rem; font-weight: 900; margin: 0; letter-spacing: 0.02em; }
+    .tol-reason-banner p { font-size: 0.88rem; color: #fff4d8; margin: 3px 0 0; font-weight: 700; }
+    .tol-video-card {
+      background: linear-gradient(160deg, #320912, #170408); border: 2px solid #f5c76b;
+      border-radius: 16px; overflow: hidden; padding: 12px; color: #fff8e8;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .tol-video-frame {
+      width: 100%; height: 610px; border: 1.5px solid rgba(245, 199, 107, 0.55);
+      border-radius: 12px; background: #1c050a; display: block;
+    }
+    @media (max-width: 780px) {
+      .tol-pair-grid { grid-template-columns: 1fr; }
+      .tol-video-frame { height: 520px; }
+    }
   </style>
 </head>
 <body>
@@ -555,6 +635,98 @@
             <button class="tri-subbtn" data-tri="vastu" type="button" onclick="selectTriangleTab('vastu')">🏛 2. Create Your Vastu Problems</button>
             <button class="tri-subbtn" data-tri="jaap" type="button" onclick="selectTriangleTab('jaap')">🙏 3. Daily 2× Jaap</button>
           </div>
+        </div>
+
+        <!-- Ordered Triangle of Life Flowchart (Luck & Planets | Life Journey Success → Reason of Your Problem: Weak Kundli | Weak Vastu → 5-Slide Vedic Process Video) -->
+        <div class="tol-flow-wrap" id="adminTolFlowchart">
+          <div class="tol-pair-grid">
+            <article class="tol-flow-card">
+              <div class="tol-card-hdr">
+                <div>
+                  <h3>Luck &amp; Planets Transform Effort</h3>
+                  <small>भाग्य और ग्रह मेहनत को सफलता में बदलते हैं</small>
+                </div>
+              </div>
+              <div class="tol-img-stage">
+                <img src="images/succ-hardwork.jpg" alt="Luck and planets plus hard work equals success" />
+                <button type="button" class="tol-blink-play" data-voice-id="luck" onclick="playTolHindiVoice('luck', this)" aria-label="Play Hindi explanation for Luck and Planets">▶</button>
+                <span class="tol-play-hint">🔊 क्लिक करें — हिन्दी आवाज़ में सुनें</span>
+              </div>
+            </article>
+
+            <article class="tol-flow-card">
+              <div class="tol-card-hdr">
+                <div>
+                  <h3>Your Life Journey Success</h3>
+                  <small>आपकी जीवन यात्रा की सफलता (कुंडली · वास्तु · कर्म)</small>
+                </div>
+              </div>
+              <div class="tol-img-stage contain">
+                <img src="images/car-journey.jpg" alt="Your Life Journey Success: Vehicle is Vastu, Driver is Kundli, Road is This Life and Past Karmas" />
+                <button type="button" class="tol-blink-play" data-voice-id="journey" onclick="playTolHindiVoice('journey', this)" aria-label="Play Hindi explanation for Life Journey Success">▶</button>
+                <span class="tol-play-hint">🔊 क्लिक करें — हिन्दी आवाज़ में सुनें</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="tol-reason-banner">
+            <h2>Reason of Your Problem</h2>
+            <p>आपकी समस्या का कारण</p>
+          </div>
+
+          <div class="tol-pair-grid">
+            <article class="tol-flow-card kundli-card">
+              <div class="tol-card-hdr">
+                <div>
+                  <h3><span class="tol-lbl-num">1</span>Your Weak Kundli</h3>
+                  <small>१. आपकी कमजोर कुंडली</small>
+                </div>
+                <button type="button" class="tol-check-btn" onclick="openWeakKundliForm()">Click here to check →</button>
+              </div>
+              <div class="tol-img-stage">
+                <img src="images/weak-kundli.jpg" alt="Weak Kundli showing planetary challenges" />
+                <button type="button" class="tol-blink-play" data-voice-id="kundli" onclick="playTolHindiVoice('kundli', this)" aria-label="Play Hindi explanation for Weak Kundli">▶</button>
+                <span class="tol-play-hint">🔊 क्लिक करें — हिन्दी में समझें</span>
+              </div>
+              <div class="tol-card-foot">
+                <span style="font-size:0.78rem;color:#e0ecff;font-weight:700;">Open Your Kundli Birth Form</span>
+                <button type="button" class="tol-check-btn" onclick="openWeakKundliForm()">1. Click here to check</button>
+              </div>
+            </article>
+
+            <article class="tol-flow-card vastu-card">
+              <div class="tol-card-hdr">
+                <div>
+                  <h3><span class="tol-lbl-num">2</span>Your Weak Vastu</h3>
+                  <small>२. आपका कमजोर वास्तु</small>
+                </div>
+                <button type="button" class="tol-check-btn" onclick="openVastuTreatmentForm()">Click here to check →</button>
+              </div>
+              <div class="tol-img-stage">
+                <img src="images/weak-vastu.jpg" alt="Weak Vastu showing energy imbalances" />
+                <button type="button" class="tol-blink-play" data-voice-id="vastu" onclick="playTolHindiVoice('vastu', this)" aria-label="Play Hindi explanation for Weak Vastu">▶</button>
+                <span class="tol-play-hint">🔊 क्लिक करें — हिन्दी में समझें</span>
+              </div>
+              <div class="tol-card-foot">
+                <span style="font-size:0.78rem;color:#ffe8d6;font-weight:700;">Open 16-Directional Vastu Form</span>
+                <button type="button" class="tol-check-btn" onclick="openVastuTreatmentForm()">2. Click here to check</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="tol-video-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div>
+                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 How Our Vedic Rituals Bring Positive Planetary Rays</h3>
+                <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन (हिन्दी वॉइस के साथ)</small>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a class="btn btn-sm btn-gold" href="positive-rays-video.html" target="_blank" rel="noopener">↗ Full Screen / Download Video</a>
+                <a class="btn btn-sm btn-green" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
+              </div>
+            </div>
+            <iframe class="tol-video-frame" src="positive-rays-video.html?embed=1" title="Astrolab 5-Slide Kundli, 16-Directional Vastu, Daily Jaap and Weekly Havan Video" loading="lazy"></iframe>
+          </article>
         </div>
 
         <!-- Daily Suvichar in LIST FORM on Start Page (date-based + Next Set) -->
@@ -6495,6 +6667,49 @@
     if ($("jaapWaPhone")) $("jaapWaPhone").oninput = () => renderJaapCommitmentAndRecords();
     if ($("jaapMantraSel")) $("jaapMantraSel").onchange = () => renderJaapCommitmentAndRecords();
     try { renderTopPanchangBar(); } catch (_) {}
+
+    // Triangle of Life — Clear Female Hindi Voice Explanations (Medium Speed)
+    const TOL_HINDI_SCRIPTS = {
+      luck: "जीवन में भाग्य और ग्रह बहुत महत्वपूर्ण भूमिका निभाते हैं, क्योंकि केवल कड़ी मेहनत ही हमेशा सफलता की गारंटी नहीं देती। ग्रह अनुकूल परिस्थितियाँ, सही समय और अवसर बनाते हैं, जबकि भाग्य हमें सही लोगों से मिलाने और सही समय पर सही जगह पहुँचने में मदद करता है। कड़ी मेहनत हमारा प्रयास है, लेकिन भाग्य और ग्रहों का आशीर्वाद वह निर्णायक मोड़ बन सकता है जो हमारी मेहनत को सफलता में बदल देता है।",
+      journey: "आपकी जीवन यात्रा की सफलता मुख्य रूप से आपकी कुंडली, आपके वास्तु और आपके इस जन्म या पूर्व जन्म के कर्मों पर निर्भर करती है।",
+      kundli: "वैदिक ज्योतिष के अनुसार, एक कमजोर कुंडली उन ग्रह संबंधी चुनौतियों का संकेत देती है जो करियर, आर्थिक स्थिति, रिश्तों, स्वास्थ्य और मानसिक शांति में बार-बार बाधाएँ उत्पन्न करती हैं। कड़ी मेहनत के बावजूद, प्रतिकूल ग्रह दशाओं के कारण सफलता में देरी हो सकती है और संघर्ष अधिक महसूस हो सकते हैं।",
+      vastu: "पारंपरिक मान्यताओं के अनुसार, कमजोर वास्तु आपके घर या कार्यस्थल की ऊर्जा में असंतुलन पैदा कर सकता है, जिससे धन, करियर, रिश्तों और मानसिक शांति में रुकावटें आ सकती हैं। एक संतुलित वास्तु वातावरण सद्भाव, सकारात्मकता, प्रगति और समृद्धि को बढ़ावा देता है।"
+    };
+    let _tolSpeakingId = null;
+    function _pickHindiFemaleVoice() {
+      const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+      const hi = voices.filter((v) => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      return hi.find((v) => /female|swara|lekha|kalpana|heera|aditi|neerja|woman|google/i.test(v.name)) || hi[0] || null;
+    }
+    function _resetTolPlayBtns() {
+      document.querySelectorAll(".tol-blink-play").forEach((b) => { b.classList.remove("is-playing"); b.textContent = "▶"; });
+    }
+    window.playTolHindiVoice = (id, btn) => {
+      if (!("speechSynthesis" in window)) return;
+      if (_tolSpeakingId === id) {
+        window.speechSynthesis.cancel();
+        _tolSpeakingId = null;
+        _resetTolPlayBtns();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      _resetTolPlayBtns();
+      const txt = TOL_HINDI_SCRIPTS[id];
+      if (!txt) return;
+      _tolSpeakingId = id;
+      if (btn) { btn.classList.add("is-playing"); btn.textContent = "⏹"; }
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "hi-IN";
+      u.rate = 0.96;
+      u.pitch = 1.06;
+      const v = _pickHindiFemaleVoice();
+      if (v) u.voice = v;
+      u.onend = u.onerror = () => { if (_tolSpeakingId === id) { _tolSpeakingId = null; _resetTolPlayBtns(); } };
+      window.speechSynthesis.speak(u);
+    };
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => { _pickHindiFemaleVoice(); };
+    }
   </script>
 </body>
 </html>
