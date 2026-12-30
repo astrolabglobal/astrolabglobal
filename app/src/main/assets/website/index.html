@@ -1145,10 +1145,15 @@
     .spread-btn small { display: block; font-size: 0.67rem; opacity: 0.85; font-weight: 600; }
     .suv-list-item { background: #fff; color: #2b1810; border: 1.4px solid #c8e6c9; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
     .pair-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-    .pair-row > .jewel-card, .pair-row > .vastu-anim-shell { height: 100%; }
+    .pair-row > .jewel-card, .pair-row > .vastu-anim-shell { height: 100%; justify-content: space-between; }
+    .pair-row .media-16x9, .pair-row .rashi-frame { flex: 1; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 14px; overflow: hidden; min-height: 270px; }
+    .pair-row .media-16x9 img, .pair-row .rashi-frame img { width: 100%; height: 100%; object-fit: cover; max-height: 320px; }
+    .pair-row .rashi-frame img { object-fit: contain; padding: 6px; background: #fff; }
     .pair-col-stack { display: flex; flex-direction: column; gap: 14px; height: 100%; }
-    .offer-row { display: grid; grid-template-columns: minmax(270px, 0.92fr) minmax(0, 1.48fr); gap: 14px; align-items: stretch; }
+    .offer-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
     .offer-row > .jewel-card { height: 100%; }
+    .offer-sat-card { border-radius: 20px; overflow: hidden; border: 2px solid var(--gold); box-shadow: var(--shadow-md); background: #0c1430; display: flex; align-items: stretch; height: 100%; }
+    .offer-sat-card img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; display: block; }
     .offer-pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 4px; }
     .offer-pillar-chip { background: rgba(255,255,255,0.95); color: #26160e; border: 1.8px solid #ffd54f; border-radius: 13px; padding: 10px 9px; text-align: center; font-weight: 900; font-size: 0.8rem; }
     .offer-pillar-chip small { display: block; font-size: 0.72rem; font-weight: 700; color: #5c3522; margin-top: 2px; }
@@ -1301,9 +1306,8 @@
         </div>
       </div>
 
-      <!-- PAIR ROW 1: Point 1 (Weak Kundli) + Solution (Astrolabe Protection) -->
+      <!-- PAIR ROW 1: Point 1 (Weak Kundli) Photo | Solution (Astrolabe Protection) Photo -->
       <div class="pair-row">
-        <!-- 3. Reason 1: Your Weak Kundli -->
         <article class="jewel-card jewel-indigo">
           <div class="red-heading-box">
             <div class="rhb-icon" style="background:var(--indigo);">👤</div>
@@ -1313,14 +1317,11 @@
             </div>
             <button type="button" class="check-btn" onclick="openPdfModal('kundli')">Click here<br/>to check</button>
           </div>
-          <p class="body-en en-only">Your Kundli (9 Stars × 12 Rashis/Bhavas) — Sometimes we are very hard workers and still getting no result — here comes your astro remedy part where we are expert.</p>
-          <p class="body-hi hi-only">आपकी कुंडली (9 ग्रह × 12 राशियां/भाव) — कभी-कभी हम बहुत कड़ी मेहनत करते हैं और फिर भी कोई परिणाम नहीं मिलता — यहीं से आपके ज्योतिषीय उपाय का भाग आता है, जिसमें हम विशेषज्ञ हैं।</p>
           <div class="rashi-frame">
             <img src="images/rashi-chakra.jpg" alt="Rashi Chakra wheel showing 12 zodiac signs, 27 nakshatras, and planetary rulers" />
           </div>
         </article>
 
-        <!-- 4. Solution 1: 50°C Sun vs Umbrella = Astrolabe Protection -->
         <article class="jewel-card jewel-sapphire">
           <div class="red-heading-box">
             <div class="rhb-icon" style="background:var(--sapphire);">☂️</div>
@@ -1335,16 +1336,11 @@
             <span class="overlay-badge" style="right:8px;top:8px;background:rgba(11,93,50,0.95);">Umbrella = Astrolabe Protection</span>
             <span class="overlay-badge" style="right:8px;bottom:8px;background:rgba(11,93,50,0.9);">Same 50°C · Comfortable</span>
           </div>
-          <div class="white-note-box">
-            <p class="en-only">NOTE: Whether you belong to any religion, the Sun and all planets' vibes affect you — you have to admit it and seek a solution. Also, we are very expert in this.</p>
-            <p class="hi-only" style="margin-top:6px;">नोट: आप किसी भी धर्म से हों, सूर्य और सभी ग्रहों की तरंगें (ऊर्जा) आप पर प्रभाव डालती हैं — आपको यह स्वीकार करना होगा और समाधान खोजना होगा। हम इसमें अत्यंत विशेषज्ञ हैं।</p>
-          </div>
         </article>
       </div>
 
-      <!-- PAIR ROW 2: Point 2 (Weak Vastu) + Solution (Live 4-Spot Vastu Correction) -->
+      <!-- PAIR ROW 2: Point 2 (Weak Vastu) Photo | Solution (Live 4-Spot Vastu Correction) Photo -->
       <div class="pair-row">
-        <!-- 5. Reason 2: Your Weak Vastu -->
         <article class="jewel-card jewel-crimson">
           <div class="red-heading-box">
             <div class="rhb-icon" style="background:var(--crimson);">🚗</div>
@@ -1354,18 +1350,11 @@
             </div>
             <button type="button" class="check-btn" onclick="openPdfModal('vastu')">Click here<br/>to check</button>
           </div>
-          <p class="body-en en-only">Now the driver is perfect, but the vehicle which brings the driver from one place to another is your Vastu part. Don't worry, we are expert in Vastu also.</p>
-          <p class="body-hi hi-only">अब ड्राइवर तो बिल्कुल सही है, लेकिन जो वाहन ड्राइवर को एक स्थान से दूसरे स्थान तक ले जाता है, वह आपके घर/कार्यस्थल का वास्तु है। चिंता न करें, हम वास्तु में भी विशेषज्ञ हैं।</p>
           <div class="media-16x9">
             <img src="images/vastu-energy-harmony.jpg" alt="Isometric Vastu Purusha home cutaway showing harmonious five elements and golden energy flow" />
           </div>
-          <div class="white-motto-box">
-            <div class="en-big en-only">"First you build your home and workplace, and then your home and workplace build you — according to Vastu vibes."</div>
-            <div class="hi-big hi-only">"पहले आप अपना घर और कार्यस्थल बनाते हैं, और फिर आपका घर और कार्यस्थल वास्तु ऊर्जा (वाइब्स) के अनुसार आपको बनाते हैं।"</div>
-          </div>
         </article>
 
-        <!-- 6. Solution 2: Animated Vastu Correction Map (4 Red Spots -> Green) -->
         <div class="vastu-anim-shell" id="vastuAnimBox">
           <div class="red-heading-box">
             <div class="rhb-icon" style="background:#0a1f38;">🏠</div>
@@ -1386,19 +1375,16 @@
         </div>
       </div>
 
-      <!-- PAIR ROW 3: Point 3 (Karma Bandhan) + Solution (Real-Person Naam Jaap & Gurbani) -->
+      <!-- PAIR ROW 3: Point 3 (Karma Bandhan) Photo | Solution (Astrolabe Solution + Gurbani Card, Naam guided video removed) -->
       <div class="pair-row">
-        <!-- 7. Reason 3: Your Karma Bandhan -->
         <article class="jewel-card jewel-purple">
           <div class="red-heading-box">
             <div class="rhb-icon" style="background:var(--purple);">🛣️</div>
             <div class="rhb-text">
-              <div class="rhb-en en-only">3. Your Karma Bandhan (Paap Karmas — This Life &amp; Last Lives)</div>
-              <div class="rhb-hi hi-only">3. आपका कर्म बंधन (पाप कर्म — इस जन्म और पूर्व जन्म के)</div>
+              <div class="rhb-en en-only">3. Your Karma Bandhan</div>
+              <div class="rhb-hi hi-only">3. आपका कर्म बंधन</div>
             </div>
           </div>
-          <p class="body-en en-only">Your sanchit paap karmas carry with you always, but they can be burnt also with true awareness, regret and naam jaap. We will suggest you according to your Kundali.</p>
-          <p class="body-hi hi-only">आपके संचित पाप कर्म हमेशा आपके साथ चलते हैं, लेकिन सच्ची जागरूकता, पश्चाताप और नाम जाप से इन्हें जलाया (नष्ट किया) जा सकता है। हम आपकी कुंडली के अनुसार आपको सही जाप का सुझाव देंगे।</p>
           <div class="media-16x9">
             <img src="images/karma-luggage.jpg" alt="Person carrying giant heavy luggage bundle symbolizing Karma Bandhan" />
             <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 640 360">
@@ -1414,84 +1400,61 @@
           </div>
         </article>
 
-        <!-- 8 & 9. Solution 3: Real-Person Guided Naam Jaap + Astrolabe Solution Gurbani -->
-        <div class="pair-col-stack">
-          <div class="faith-anim-shell" id="homeFaithAnim" style="background:#8c2d00;"></div>
-
-          <article class="jewel-card jewel-emerald">
-            <div class="red-heading-box">
-              <div class="rhb-icon" style="background:var(--emerald);">🔔</div>
-              <div class="rhb-text">
-                <div class="rhb-en en-only">Astrolabe Solution</div>
-                <div class="rhb-hi hi-only">एस्ट्रोलेब समाधान</div>
-              </div>
+        <article class="jewel-card jewel-emerald">
+          <div class="red-heading-box">
+            <div class="rhb-icon" style="background:var(--emerald);">🔔</div>
+            <div class="rhb-text">
+              <div class="rhb-en en-only">Astrolabe Solution</div>
+              <div class="rhb-hi hi-only">एस्ट्रोलेब समाधान</div>
             </div>
-            <p class="body-en en-only">Astrolabe will daily send you your religion-related scientific Naam Jaap technique daily up to your package validity.</p>
-            <p class="body-hi hi-only">एस्ट्रोलेब आपके पैकेज की वैधता तक प्रतिदिन आपको आपके धर्म से जुड़ी वैज्ञानिक नाम जाप तकनीक भेजेगा।</p>
-            <div class="gurbani-box">
-              <div class="gur">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
-              <div class="tr">Nanak Dukhiya Sabh Sansaar, So Sukhiya Jis Naam Aadhaar</div>
-              <div class="mn en-only">All the world is in suffering; only the one supported by God's Naam is truly happy.</div>
-              <div class="mn hi-only">सारा संसार दुःखी है; वही सुखी है जिसे ईश्वर के नाम का आधार है।</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-gold" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">🙏 Karma Jaap (108 Tutorial)</button>
-              <button type="button" class="btn btn-white" style="color:var(--emerald);" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">Open Live Jaap Counter</button>
-            </div>
-          </article>
-        </div>
+          </div>
+          <div class="gurbani-box" style="margin:auto 0;">
+            <div class="gur">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
+            <div class="tr">Nanak Dukhiya Sabh Sansaar, So Sukhiya Jis Naam Aadhaar</div>
+            <div class="mn en-only">All the world is in suffering; only the one supported by God's Naam is truly happy.</div>
+            <div class="mn hi-only">सारा संसार दुःखी है; वही सुखी है जिसे ईश्वर के नाम का आधार है।</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-gold" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">🙏 Karma Jaap (108 Tutorial)</button>
+            <button type="button" class="btn btn-white" style="color:var(--emerald);" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">Open Live Jaap Counter</button>
+          </div>
+        </article>
       </div>
 
-      <!-- 10. What We Are Offering BOX + What We Offer IN A ROW -->
+      <!-- 10. Original What We Are Offering Box + Satellite-Tower Photo on RIGHT Side -->
       <div class="offer-row">
-        <article class="jewel-card jewel-indigo" style="justify-content:space-between;">
+        <article class="jewel-card jewel-indigo">
           <div class="red-heading-box">
             <div class="rhb-icon" style="background:var(--indigo);">✨</div>
             <div class="rhb-text">
-              <div class="rhb-en en-only">What We Are Offering</div>
-              <div class="rhb-hi hi-only">हम क्या प्रदान कर रहे हैं</div>
+              <div class="rhb-en en-only">What We Are Offering (Rechargeable Tested Remedy Packages)</div>
+              <div class="rhb-hi hi-only">हम क्या प्रदान कर रहे हैं (रिचार्जेबल, प्रभावी, वैज्ञानिक व परखे हुए उपाय पैकेज)</div>
             </div>
           </div>
-          <div style="align-self:center;background:#26160e;border:1.8px solid #ff4b45;border-radius:14px;padding:12px 22px;width:100%;text-align:center;">
+          <div style="align-self:center;background:#26160e;border:1.6px solid #ff4b45;border-radius:14px;padding:10px 20px;">
             <span class="brand-mark centered">
-              <span class="brand-word" style="font-size:1.35rem;">ASTROLAB<span class="brand-tri" style="width:24px;height:21px;"><svg viewBox="0 0 28 24"><polygon points="14,1 27,23 1,23" fill="#ff4b45"/></svg></span>E</span>
-              <span class="brand-slogan" style="font-size:0.8rem;">Triangle of Life · जीवन का त्रिकोण</span>
+              <span class="brand-word" style="font-size:1.3rem;">ASTROLAB<span class="brand-tri" style="width:24px;height:21px;"><svg viewBox="0 0 28 24"><polygon points="14,1 27,23 1,23" fill="#ff4b45"/></svg></span>E</span>
+              <span class="brand-slogan" style="font-size:0.78rem;">Triangle of Life</span>
             </span>
           </div>
+          <p class="body-en en-only">Like you pay your electricity bill, your home / vehicle / personal loan instalment, recharge your mobile / TV connection, and pay monthly school / college fees — we introduced the time-based remedy Astrolab△E Triangle of Life (1-Astro, 2-Vastu, 3-Unique Naam Jaap technique) package for your growth in money, spiritual life, family relations, debt-free life, and removing stress, anxiety, and negativity in an honest way because:</p>
           <div class="white-motto-box">
             <div class="en-big en-only">HONESTY IS THE BEST POLICY</div>
             <div class="hi-big hi-only">ईमानदारी ही सर्वोत्तम नीति है</div>
           </div>
+          <p class="body-en en-only">Astrolab△E is not God, but created with the blessing of the Ultimate — that's why it sounds good in today's context. We can't befool anyone, but with sincere effort we can attract masses to whom GOD will show and select the path — not everyone.</p>
+          <hr class="card-divider" />
+          <p class="body-hi hi-only">जिस प्रकार आप अपना बिजली का बिल भरते हैं, लोन की किस्त चुकाते हैं, मोबाइल / टीवी रिचार्ज कराते हैं और मासिक स्कूल / कॉलेज फीस देते हैं — उसी प्रकार हमने धन, आध्यात्मिक जीवन, पारिवारिक संबंधों में उन्नति, कर्ज-मुक्त जीवन और तनाव व नकारात्मकता को दूर करने के लिए समय-आधारित समाधान पैकेज Astrolab△E — ट्रायंगल ऑफ लाइफ (1-ज्योतिष, 2-वास्तु, 3-अद्वितीय नाम जाप तकनीक) को ईमानदार तरीके से प्रस्तुत किया है।</p>
           <div class="white-motto-box">
             <div class="en-big en-only">MAY GOD BLESS YOU</div>
             <div class="hi-big hi-only">ईश्वर आपको आशीर्वाद दें</div>
           </div>
         </article>
 
-        <article class="jewel-card jewel-sapphire">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--emerald);">💎</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">Rechargeable, Tested &amp; Scientific Remedy Packages</div>
-              <div class="rhb-hi hi-only">रिचार्जेबल, प्रभावी, वैज्ञानिक व परखे हुए उपाय पैकेज</div>
-            </div>
-            <button type="button" class="check-btn" style="background:var(--emerald);" onclick="switchTab('packages')">View 5<br/>Packages</button>
-          </div>
-          <div class="offer-pillar-grid">
-            <div class="offer-pillar-chip">1. Astro (Kundli)<small>9 Planets × 108 Steps</small></div>
-            <div class="offer-pillar-chip">2. Vastu Audit<small>Home &amp; Office Harmony</small></div>
-            <div class="offer-pillar-chip">3. Naam Jaap<small>All-Faith Daily Technique</small></div>
-          </div>
-          <p class="body-en en-only">Like you pay your electricity bill, your home / vehicle / personal loan instalment, recharge your mobile / TV connection, and pay monthly school / college fees — we introduced the time-based remedy Astrolab△E Triangle of Life package for your growth in money, spiritual life, family relations, debt-free life, and removing stress, anxiety, and negativity in an honest way.</p>
-          <p class="body-en en-only">Astrolab△E is not God, but created with the blessing of the Ultimate — that's why it sounds good in today's context. We can't befool anyone, but with sincere effort we can attract masses to whom GOD will show and select the path — not everyone.</p>
-          <hr class="card-divider" />
-          <p class="body-hi hi-only">जिस प्रकार आप अपना बिजली का बिल भरते हैं, लोन की किस्त चुकाते हैं, मोबाइल / टीवी रिचार्ज कराते हैं और मासिक स्कूल / कॉलेज फीस देते हैं — उसी प्रकार हमने धन, आध्यात्मिक जीवन, पारिवारिक संबंधों में उन्नति, कर्ज-मुक्त जीवन और तनाव व नकारात्मकता को दूर करने के लिए समय-आधारित समाधान पैकेज Astrolab△E — ट्रायंगल ऑफ लाइफ (1-ज्योतिष, 2-वास्तु, 3-अद्वितीय नाम जाप तकनीक) को ईमानदार तरीके से प्रस्तुत किया है।</p>
-        </article>
-      </div>
-
-      <!-- 11. Cosmic Signal Banner -->
-      <div style="border-radius:20px;overflow:hidden;border:2px solid var(--gold);box-shadow:var(--shadow-md);background:#0c1430;">
-        <img src="images/god-signal.jpg" alt="GOD cosmic satellite and Astrolab tower sending protective rays to your family home" style="width:100%;max-height:380px;object-fit:cover;" />
+        <!-- Satellite-Tower Cosmic Signal Photo shifted right beside What We Are Offering -->
+        <div class="offer-sat-card">
+          <img src="images/god-signal.jpg" alt="GOD cosmic satellite and Astrolab tower sending protective rays to your family home" />
+        </div>
       </div>
 
       <!-- 12. 5 Packages Summary + Start Small + 50% Scheme + How It Works -->
@@ -3345,7 +3308,7 @@
           <div style="text-align:center;">
             <strong style="color:var(--red);font-size:1.05rem;">${_escNum(r.fullName)} · DOB ${_escNum(r.dob)}</strong>
             <div style="font-size:0.74rem;background:#fff3e0;border:1px solid #d97706;border-radius:8px;padding:5px 8px;margin-top:5px;color:#5c3522;">
-              <strong>Researched Mapping (Android Parity):</strong> 1 Sun · 2 Moon · 3 Jupiter · <strong style="color:#c62828;">4 Mangal/Mars (NOT Rahu!)</strong> · <strong>5 Shukra/Venus</strong> · <strong>6 Budh/Mercury</strong> · 7 Ketu · 8 Shani · <strong>9 Rahu (NOT Mars!)</strong>
+              <strong>Planetary Mapping:</strong> 1 Sun · 2 Moon · 3 Jupiter · <strong style="color:#c62828;">4 Mangal</strong> · <strong>5 Shukra</strong> · <strong>6 Budh</strong> · 7 Ketu · 8 Shani · <strong>9 Rahu</strong>
             </div>
           </div>
           <div class="stats-grid">

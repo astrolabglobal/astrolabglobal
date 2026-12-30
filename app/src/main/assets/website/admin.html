@@ -677,7 +677,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
               <h2 style="font-size:1.18rem;">➕ Add Data · Assigned Serial Numbers</h2>
-              <small style="color:var(--muted);">🟢 <strong>GREEN</strong> = Saved · 🔴 <strong>RED</strong> = Yet to Save — Tap any Serial No. button to open Kundli, Vastu, Palmistry or Numerology.</small>
+              <small style="color:var(--muted);">🟢 <strong>GREEN</strong> = Kundli or Vastu Saved (the other locks automatically) · 🔴 <strong>RED</strong> = Yet to Save — Tap any Serial No. button to open Kundli, Vastu, Palmistry or Numerology.</small>
             </div>
             <button class="btn btn-sm btn-outline" type="button" onclick="renderAddDataTab()">↻ Refresh Slots</button>
           </div>
@@ -775,28 +775,28 @@
             <div class="field"><label>Palm Photo (optional)</label><input id="rgPalmFile" class="input" type="file" accept="image/*" /></div>
           </div>
           <div id="rgNumChoiceBox" class="hidden" style="background:#fffaf0;border:1.5px solid #d97706;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.84rem;color:#5c3522;">🎯 Numerology Choice Options (Researched: 4=Mangal · 5=Shukra · 6=Budh · 9=Rahu)</strong>
+            <strong style="font-size:0.84rem;color:#5c3522;">🎯 Numerology Choice Options</strong>
             <div class="form-grid">
               <div class="field"><label>Business Name (optional)</label><input id="rgBizName" class="input" placeholder="e.g. Astrolab Solutions" /></div>
               <div class="field"><label>Business Focus</label><select id="rgBizFocus" class="input">
-                <option value="GENERAL">General / Trade (6,5,1,3)</option>
-                <option value="TECHNOLOGY">Tech / Digital / Global (9,6,1,5)</option>
-                <option value="PROPERTY">Real Estate / Land (4-Mangal,8,1,3)</option>
-                <option value="LUXURY_ARTS">Luxury / Fashion / Arts (5-Shukra,3,6,1)</option>
-                <option value="WELLNESS_EDU">Education / Healing (3,7,2,1)</option>
-                <option value="FINANCE">Finance / Law / Accounts (6-Budh,8,3,1)</option>
+                <option value="GENERAL">General / Trade</option>
+                <option value="TECHNOLOGY">Tech / Digital / Global</option>
+                <option value="PROPERTY">Real Estate / Land</option>
+                <option value="LUXURY_ARTS">Luxury / Fashion / Arts</option>
+                <option value="WELLNESS_EDU">Education / Healing</option>
+                <option value="FINANCE">Finance / Law / Accounts</option>
               </select></div>
               <div class="field"><label>Preferred Target Number (Choice)</label><select id="rgNumTarget" class="input">
                 <option value="0">Auto (Best for Driver + Conductor)</option>
                 <option value="1">1 · Sun (सूर्य — Leadership)</option>
                 <option value="2">2 · Moon (चंद्र — Intuition)</option>
                 <option value="3">3 · Jupiter (गुरु — Wisdom)</option>
-                <option value="4">4 · Mars / Mangal (मंगल — Drive, NOT Rahu)</option>
-                <option value="5">5 · Venus / Shukra (शुक्र — Luxury, NOT Mercury)</option>
-                <option value="6">6 · Mercury / Budh (बुध — Trade, NOT Venus)</option>
+                <option value="4">4 · Mangal (मंगल — Drive)</option>
+                <option value="5">5 · Shukra (शुक्र — Luxury)</option>
+                <option value="6">6 · Budh (बुध — Trade)</option>
                 <option value="7">7 · Ketu (केतु — Research)</option>
-                <option value="8">8 · Saturn / Shani (शनि — Discipline)</option>
-                <option value="9">9 · Rahu (राहु — Breakthrough, NOT Mars)</option>
+                <option value="8">8 · Shani (शनि — Discipline)</option>
+                <option value="9">9 · Rahu (राहु — Breakthrough)</option>
               </select></div>
               <div class="field"><label>Preferred Mobile Start Digits</label><input id="rgMobPrefix" class="input" placeholder="e.g. 9815 or 9876" maxlength="6" /></div>
               <div class="field" style="grid-column:span 2;"><label>Compare Multiple Names of Your Choice (comma-separated)</label><input id="rgCustomNames" class="input" placeholder="e.g. Aarav, Aaravv, Aaravh, Aaraav" /></div>
@@ -1042,27 +1042,38 @@
           <h2 style="font-size:1.25rem;color:#c62828;text-align:center;margin-bottom:10px;">△ Astrolab△E Solution — 3 Pillars for Society</h2>
           <div class="sol-row-3">
             <div class="sol-media-card">
-              <img src="images/vimshottari-dasha.jpg" alt="Kundli Solution" />
+              <div style="position:relative;">
+                <img src="images/sunlight-umbrella.jpg" alt="Astrolabe hot umbrella protection shielding from planetary heat" />
+                <span style="position:absolute;right:8px;bottom:8px;background:rgba(11,93,50,0.92);color:#fff;font-size:0.68rem;font-weight:900;padding:3px 7px;border-radius:7px;">☂ Umbrella = Protection</span>
+              </div>
               <div class="smc-body">
-                <strong>1. Weak Kundli / Dasha Balance</strong>
-                <div class="bi-en">Accurate KP &amp; Lal Kitab diagnosis balancing 9 planets across 108 steps.</div>
-                <div class="bi-hi">108 चरणों में 9 ग्रहों का सटीक केपी व लाल किताब संतुलन।</div>
+                <strong>1. Astrolabe Hot Umbrella (Kundli)</strong>
+                <div class="bi-en">Protective planetary shield balancing 9 planets across 108 steps.</div>
+                <div class="bi-hi">108 चरणों में 9 ग्रहों की तेज़ ऊर्जा से सुरक्षा कवच (छाता)।</div>
               </div>
             </div>
             <div class="sol-media-card">
-              <img src="images/vastu-energy-harmony.jpg" alt="Vastu Solution" />
+              <div style="position:relative;">
+                <img src="images/astrolabe-vastu-gun.jpg" alt="Astrolabe energy projector beam turning red Vastu defect spots green" />
+                <span style="position:absolute;right:8px;bottom:8px;background:rgba(11,93,50,0.92);color:#fff;font-size:0.68rem;font-weight:900;padding:3px 7px;border-radius:7px;">🔴 Red → 🟢 Green</span>
+              </div>
               <div class="smc-body">
-                <strong>2. Vastu 16-Zone Space Energy</strong>
-                <div class="bi-en">Zero-demolition main door &amp; 16-zone home harmony remedies.</div>
-                <div class="bi-hi">बिना तोड़फोड़ मुख्य द्वार व 16-ज़ोन घर ऊर्जा संतुलन।</div>
+                <strong>2. Astrolabe Vastu Correction (Red → Green)</strong>
+                <div class="bi-en">Zero-demolition energy beam turning red Vastu defects green.</div>
+                <div class="bi-hi">बिना तोड़फोड़ लाल वास्तु दोषों को हरे (संतुलित) करने की ऊर्जा।</div>
               </div>
             </div>
             <div class="sol-media-card">
-              <img src="images/jaap-person-hindu.jpg" alt="Daily Naam Jaap Solution" />
+              <div style="position:relative;background:#1d0f08;">
+                <img id="incJaapPreviewImg" src="images/jaap-person-hindu.jpg" alt="Guided Real-Person Naam Jaap Video" />
+                <span id="incJaapPreviewLbl" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,0.72);color:#ffd54f;font-size:0.68rem;font-weight:900;padding:3px 8px;border-radius:999px;">▶ Naam Jaap Video</span>
+                <button id="incJaapPlayBtn" type="button" onclick="toggleIncomeJaapVideo()" style="position:absolute;right:8px;bottom:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid #ffd54f;background:#1b8a4e;color:#fff;font-size:0.73rem;font-weight:900;cursor:pointer;">▶ Play Video</button>
+              </div>
               <div class="smc-body">
-                <strong>3. Daily 2× Scientific Naam Jaap</strong>
-                <div class="bi-en">Real-person guided chanting for every faith with active voice.</div>
-                <div class="bi-hi">सभी धर्मों के लिए वास्तविक व्यक्ति व सक्रिय आवाज़ में दैनिक जाप।</div>
+                <strong>3. Daily 2× Naam Jaap Video</strong>
+                <div class="bi-en">Real-person guided chanting video for every faith with active voice.</div>
+                <div class="bi-hi">सभी धर्मों के लिए वास्तविक व्यक्ति व सक्रिय आवाज़ में नाम जाप वीडियो।</div>
+                <button type="button" class="btn btn-xs btn-gold" style="margin-top:4px;" onclick="openTab('home', () => selectTriangleTab('jaap'))">🙏 Open Full 108 Jaap Guide →</button>
               </div>
             </div>
           </div>
@@ -1341,6 +1352,10 @@
         if (typeof jTimer !== "undefined" && jTimer && nextTabId !== "video") {
           clearInterval(jTimer); jTimer = null;
           const b = $("webJaapAutoBtn"); if (b) b.textContent = "▶ Auto Guide";
+        }
+        if (window._incomeJaapTimer) {
+          clearInterval(window._incomeJaapTimer); window._incomeJaapTimer = null;
+          const ib = $("incJaapPlayBtn"); if (ib) ib.textContent = "▶ Play Video";
         }
       } catch (_) {}
     };
@@ -2763,7 +2778,7 @@
         : R.renderNumerologyHtml(D.buildLoShuReport(name, dob, mobile, gender, numOpts));
       window.lastStudioHtml = html;
       $("studioReportPreview").innerHTML = html;
-      if (!silent) toast("✓ Researched Numerology / PDF report generated!");
+      if (!silent) toast("✓ Numerology / PDF report generated!");
     };
     window.openMyStrategyFromStudio = () => {
       if (!isAdmin) return toast("Owner access required for My Strategy.");
@@ -3039,6 +3054,16 @@
       };
     };
 
+    function normalizeSlotKinds(s) {
+      if (!s) return [];
+      const arr = Array.isArray(s.savedKinds) ? s.savedKinds.slice() : [];
+      if (s.kind && !arr.includes(String(s.kind).toUpperCase())) arr.push(String(s.kind).toUpperCase());
+      s.savedKinds = arr;
+      // Red until Kundli OR Vastu is saved!
+      s.saved = arr.includes("KUNDLI") || arr.includes("VASTU");
+      return arr;
+    }
+
     function getClientSerialSlots() {
       const em = activeClientEmail() || "demo";
       if (!appState.clientSerialSlots) appState.clientSerialSlots = {};
@@ -3048,12 +3073,15 @@
         if (reg && (reg.reservedSlots || []).length) {
           appState.clientSerialSlots[em] = reg.reservedSlots.map((sr) => {
             const done = (reg.filledSlots || []).find((f) => f.srNo === sr);
-            return { srNo: sr, saved: Boolean(done), kind: done ? done.kind : "", name: done ? (done.name || "") : "" };
+            const k = done ? String(done.kind || "").toUpperCase() : "";
+            const kinds = k ? [k] : [];
+            return { srNo: sr, saved: kinds.includes("KUNDLI") || kinds.includes("VASTU"), kind: k, savedKinds: kinds, name: done ? (done.name || "") : "" };
           });
         } else {
-          appState.clientSerialSlots[em] = ["101a", "101b", "101c", "101d", "101e"].map((sr) => ({ srNo: sr, saved: false, kind: "", name: "" }));
+          appState.clientSerialSlots[em] = ["101a", "101b", "101c", "101d", "101e"].map((sr) => ({ srNo: sr, saved: false, kind: "", savedKinds: [], name: "" }));
         }
       }
+      appState.clientSerialSlots[em].forEach(normalizeSlotKinds);
       return appState.clientSerialSlots[em];
     }
 
@@ -3062,7 +3090,16 @@
       const em = activeClientEmail() || "demo";
       const slots = getClientSerialSlots();
       const s = slots.find((x) => x.srNo === srNo);
-      if (s) { s.saved = true; s.kind = kind; s.name = name || ""; }
+      const upKind = String(kind || "").toUpperCase();
+      if (s) {
+        const kinds = normalizeSlotKinds(s);
+        if (upKind && !kinds.includes(upKind)) kinds.push(upKind);
+        s.savedKinds = kinds;
+        if (upKind === "KUNDLI" || upKind === "VASTU" || !s.kind) s.kind = upKind;
+        s.name = name || s.name || "";
+        // Button turns GREEN strictly after Kundli OR Vastu data is saved
+        s.saved = kinds.includes("KUNDLI") || kinds.includes("VASTU");
+      }
       if (!appState.clientFirstSaveMs[em]) {
         appState.clientFirstSaveMs[em] = Date.now();
         toast("⏱ 24-hour submission clock started! Save all remaining slots early.");
@@ -3094,18 +3131,31 @@
         }
       }
       const savedCnt = slots.filter((s) => s.saved).length;
-      grid.innerHTML = slots.map((s) => `
-        <button type="button" class="sr-btn ${s.saved ? "saved" : "pending"}" onclick="openSerialSlotModal('${esc(s.srNo)}')">
-          <span class="sr-id">${s.saved ? "🟢" : "🔴"} ${esc(s.srNo)}</span>
-          <small>${s.saved ? `SAVED · ${esc(s.kind || "DONE")}` : "YET TO SAVE · TAP"}</small>
-        </button>`).join("");
+      grid.innerHTML = slots.map((s) => {
+        const kinds = normalizeSlotKinds(s);
+        const hasK = kinds.includes("KUNDLI");
+        const hasV = kinds.includes("VASTU");
+        const isDone = hasK || hasV;
+        const extras = kinds.filter((k) => k !== "KUNDLI" && k !== "VASTU");
+        const statusTxt = hasK
+          ? `SAVED · KUNDLI${extras.length ? ` + ${extras.join("+")}` : ""} (Vastu 🔒)`
+          : hasV
+            ? `SAVED · VASTU${extras.length ? ` + ${extras.join("+")}` : ""} (Kundli 🔒)`
+            : extras.length
+              ? `RED · ${extras.join("+")} saved (Save Kundli/Vastu)`
+              : "YET TO SAVE · TAP";
+        return `<button type="button" class="sr-btn ${isDone ? "saved" : "pending"}" onclick="openSerialSlotModal('${esc(s.srNo)}')">
+          <span class="sr-id">${isDone ? "🟢" : "🔴"} ${esc(s.srNo)}</span>
+          <small>${esc(statusTxt)}</small>
+        </button>`;
+      }).join("");
       const msgEl = $("addDataClockMsg");
       if (msgEl) {
         const em = activeClientEmail() || "demo";
         const stMs = appState.clientFirstSaveMs?.[em] || 0;
         msgEl.textContent = stMs
-          ? `${savedCnt} / ${slots.length} Slots Saved — Group remedy starts once ALL ${slots.length} records are saved.`
-          : `Clock starts automatically when you save your 1st record (${savedCnt} / ${slots.length} saved).`;
+          ? `${savedCnt} / ${slots.length} Slots Completed (Green) — Group remedy starts once ALL ${slots.length} Kundli/Vastu records are saved.`
+          : `Clock starts automatically when you save your 1st record (${savedCnt} / ${slots.length} green).`;
       }
       tickAddDataClock();
     }
@@ -3127,21 +3177,123 @@
 
     window.openSerialSlotModal = (srNo) => {
       activeJaapSlotSr = srNo;
+      const slot = getClientSerialSlots().find((x) => x.srNo === srNo);
+      const kinds = normalizeSlotKinds(slot);
+      const hasKundli = kinds.includes("KUNDLI");
+      const hasVastu = kinds.includes("VASTU");
+      const lockVastu = hasKundli && !hasVastu;
+      const lockKundli = hasVastu && !hasKundli;
       const fac = getActiveClientPackageFacilities();
       const canFull = isEffectiveAdmin() || fac.allowFullKundliPdf;
       const canPalmNum = isEffectiveAdmin() || fac.allowFullPalmistryNumerology;
       $("modalTitle").textContent = `Serial No. ${srNo} — Choose Data Type`;
       $("modalBody").innerHTML = `
-        <div class="bi-en">Choose which record you want to save for <strong>${esc(srNo)}</strong>. Saving your 1st record starts the 24-hour clock.</div>
-        <div class="bi-hi"><strong>${esc(srNo)}</strong> के लिए डेटा प्रकार चुनें। पहला रिकॉर्ड सेव होते ही 24 घंटे की घड़ी शुरू होगी।</div>
+        <div class="bi-en">Choose data to save for <strong>${esc(srNo)}</strong>. This button stays <strong>RED</strong> until you save <strong>Kundli OR Vastu</strong> (saving one locks the other and turns Sr. No. <strong>GREEN</strong>).</div>
+        <div class="bi-hi"><strong>${esc(srNo)}</strong> के लिए डेटा चुनें। <strong>कुंडली या वास्तु</strong> सेव होने तक बटन <strong>लाल</strong> रहेगा (एक सेव होने पर दूसरा लॉक होगा और बटन <strong>हरा</strong> हो जाएगा)।</div>
         <div class="grid-2" style="margin-top:8px;">
-          <button type="button" class="btn btn-brown" onclick="closeModal();markSerialSlotSaved('${esc(srNo)}','KUNDLI','Kundli Form');openWeakKundliForm();">🪔 Kundli ${canFull ? "(Full PDF)" : "(Sample PDF)"}</button>
-          <button type="button" class="btn btn-blue" onclick="closeModal();markSerialSlotSaved('${esc(srNo)}','VASTU','Vastu Form');openWeakVastuForm();">🏛 Vastu ${canFull ? "(Full PDF)" : "(Sample PDF)"}</button>
+          <button type="button" class="btn btn-brown" ${lockKundli ? `disabled style="opacity:0.5;cursor:not-allowed;"` : `onclick="closeModal();openWeakKundliForm('${esc(srNo)}');"`}>${lockKundli ? "🔒 Kundli Locked (Vastu Saved)" : `🪔 Kundli ${hasKundli ? "(Saved ✓)" : (canFull ? "(Full PDF)" : "(Sample PDF)")}`}</button>
+          <button type="button" class="btn btn-blue" ${lockVastu ? `disabled style="opacity:0.5;cursor:not-allowed;"` : `onclick="closeModal();openVastuTreatmentForm('${esc(srNo)}');"`}>${lockVastu ? "🔒 Vastu Locked (Kundli Saved)" : `🏛 Vastu ${hasVastu ? "(Saved ✓)" : (canFull ? "(27-Item Form)" : "(Main Door / Sample)")}`}</button>
           <button type="button" class="btn btn-green" onclick="closeModal();openReconciledPalmistryModal('${esc(srNo)}');">✋ Palmistry ${canPalmNum ? "(Full PDF)" : "(Sample PDF)"}</button>
-          <button type="button" class="btn btn-gold" onclick="closeModal();markSerialSlotSaved('${esc(srNo)}','NUMEROLOGY','Numerology Form');openQuickFacilityReport('numerology');">🔢 Numerology ${canPalmNum ? "(Full PDF)" : "(Sample PDF)"}</button>
+          <button type="button" class="btn btn-gold" onclick="closeModal();openNumerologySlotForm('${esc(srNo)}');">🔢 Numerology ${canPalmNum ? "(Data Form)" : "(Sample PDF)"}</button>
         </div>`;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
+    };
+
+    window.openNumerologySlotForm = (slotSr) => {
+      const fac = getActiveClientPackageFacilities();
+      const canFull = isEffectiveAdmin() || fac.allowFullPalmistryNumerology;
+      const defName = activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || "");
+      $("modalTitle").textContent = `🔢 Numerology Data Form${slotSr ? ` (${slotSr})` : ""}`;
+      $("modalBody").innerHTML = `
+        <div class="bi-en">${canFull ? "Enter birth, name &amp; mobile details to generate your full Lo Shu Grid &amp; 10-Year Life Path PDF report." : esc(fac.sampleOnlyMsgEn || "Preview Sample Numerology PDF after entering details.")}</div>
+        <div class="bi-hi">${canFull ? "अपनी पूर्ण लो-शु ग्रिड और 10 वर्षीय लाइफ पाथ PDF रिपोर्ट के लिए विवरण भरें।" : esc(fac.sampleOnlyMsgHi || "विवरण भरकर सैंपल PDF देखें।")}</div>
+        <form id="numSlotForm" style="display:flex;flex-direction:column;gap:9px;margin-top:8px;">
+          <div class="form-grid">
+            <div class="field"><label>Full Name *</label><input id="nsName" class="input" required value="${esc(defName)}" placeholder="e.g. Rajesh Kumar" /></div>
+            <div class="field"><label>Date of Birth *</label><input id="nsDob" type="date" class="input" required value="1990-05-14" /></div>
+            <div class="field"><label>Gender *</label><select id="nsGender" class="input"><option>Male</option><option>Female</option></select></div>
+            <div class="field"><label>Mobile Number *</label><input id="nsMobile" type="tel" class="input" required maxlength="13" placeholder="10-digit mobile" /></div>
+            <div class="field"><label>Business Name (optional)</label><input id="nsBizName" class="input" placeholder="e.g. Astrolab Solutions" /></div>
+            <div class="field"><label>Business Focus</label><select id="nsBizFocus" class="input">
+              <option value="GENERAL">General / Trade</option>
+              <option value="TECHNOLOGY">Tech / Digital / Global</option>
+              <option value="PROPERTY">Real Estate / Land</option>
+              <option value="LUXURY_ARTS">Luxury / Fashion / Arts</option>
+              <option value="WELLNESS_EDU">Education / Healing</option>
+              <option value="FINANCE">Finance / Law / Accounts</option>
+            </select></div>
+            <div class="field"><label>Preferred Target Number</label><select id="nsTarget" class="input">
+              <option value="0">Auto (Best Match)</option>
+              <option value="1">1 · Sun (Leadership)</option>
+              <option value="2">2 · Moon (Intuition)</option>
+              <option value="3">3 · Jupiter (Wisdom)</option>
+              <option value="4">4 · Mangal (Drive)</option>
+              <option value="5">5 · Shukra (Luxury)</option>
+              <option value="6">6 · Budh (Trade)</option>
+              <option value="7">7 · Ketu (Research)</option>
+              <option value="8">8 · Shani (Discipline)</option>
+              <option value="9">9 · Rahu (Breakthrough)</option>
+            </select></div>
+            <div class="field"><label>Preferred Mobile Prefix</label><input id="nsPrefix" class="input" maxlength="6" placeholder="e.g. 9815" /></div>
+            <div class="field" style="grid-column:span 2;"><label>Compare Names of Your Choice (comma-separated)</label><input id="nsNames" class="input" placeholder="e.g. Aarav, Aaravv, Aaraav" /></div>
+            <div class="field" style="grid-column:span 2;"><label>Compare Mobiles of Your Choice (comma-separated)</label><input id="nsMobiles" class="input" placeholder="e.g. 9876543210, 9815506655" /></div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-gold">🔢 Save Numerology &amp; View Report</button>
+          </div>
+        </form>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      $("numSlotForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const nm = $("nsName").value.trim() || "Client";
+        const dob = $("nsDob").value || "1990-05-14";
+        const gender = $("nsGender").value || "Male";
+        const mobile = $("nsMobile").value.trim() || D.GPAY_NUMBER;
+        const numOpts = {
+          businessName: $("nsBizName").value.trim(),
+          businessFocus: $("nsBizFocus").value,
+          targetNumber: Number($("nsTarget").value) || 0,
+          mobilePrefix: $("nsPrefix").value.trim(),
+          customNames: $("nsNames").value,
+          customMobiles: $("nsMobiles").value
+        };
+        if (slotSr) markSerialSlotSaved(slotSr, "NUMEROLOGY", nm);
+        const rpt = canFull
+          ? D.buildLoShuReport(nm, dob, mobile, gender, numOpts)
+          : D.buildLoShuReport("Sample Preview", "1990-05-15", "9855892912", "Male", {});
+        const html = (canFull ? "" : `<div class="notice" style="margin-bottom:8px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/><small>${esc(fac.sampleOnlyMsgHi)}</small></div>`) + R.renderNumerologyHtml(rpt);
+        if (canFull) openModalWithPrint(html, `Numerology Report — ${nm}`);
+        else { $("modalTitle").textContent = "Sample Numerology Report (Preview Only)"; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.add("hidden"); $("universalModal").classList.remove("hidden"); }
+        toast("✓ Numerology data saved! Save Kundli or Vastu to turn this Sr. No. green.");
+      };
+    };
+
+    window.toggleIncomeJaapVideo = () => {
+      const btn = $("incJaapPlayBtn");
+      const img = $("incJaapPreviewImg");
+      const lbl = $("incJaapPreviewLbl");
+      if (window._incomeJaapTimer) {
+        clearInterval(window._incomeJaapTimer); window._incomeJaapTimer = null;
+        stopJaapSpeech();
+        if (btn) btn.textContent = "▶ Play Video";
+        return;
+      }
+      const list = Object.values(D.JAAP_REAL_PERSON_MEDIA || {});
+      if (!list.length) return;
+      let idx = 0;
+      const showStep = () => {
+        const m = list[idx % list.length];
+        if (img) img.src = m.img;
+        if (lbl) lbl.textContent = `🎙 ${m.labelEn}`;
+        speakActiveVoice(m.speechHi || m.mantra, "hi");
+        idx++;
+      };
+      if (btn) btn.textContent = "⏸ Stop Video";
+      showStep();
+      window._incomeJaapTimer = setInterval(showStep, 4800);
     };
 
     // ---- Income Tab (Referral Eligibility Gate + Calculator) ----
@@ -3587,7 +3739,8 @@
       if (iw) iw.classList.toggle("hidden", m !== "PROMOTER_ID");
     };
 
-    window.openWeakKundliForm = () => {
+    window.openWeakKundliForm = (slotSr) => {
+      window._activeKundliSlotSr = typeof slotSr === "string" ? slotSr : "";
       wkPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
       const fac = getActiveClientPackageFacilities();
       const isFullKundli = isEffectiveAdmin() || fac.allowFullKundliPdf;
@@ -3640,7 +3793,11 @@
         window._activeKundliRpt = rpt;
         window._activeKundliTicks = new Set(rpt.redProblems.slice(0, 2).map((p) => p.id));
         saveReportToRecord(rpt, [...window._activeKundliTicks]);
-        toast("✓ KP 4-Part Kundli Report generated & saved as PDF link on your record!");
+        if (window._activeKundliSlotSr) {
+          markSerialSlotSaved(window._activeKundliSlotSr, "KUNDLI", rpt.fullName || $("wkName").value.trim());
+          window._activeKundliSlotSr = "";
+        }
+        toast("✓ KP 4-Part Kundli Report generated & saved! Vastu locked for this Sr. No.");
         window.showAndroidKundliReportModal("summary");
       };
     };
@@ -3779,7 +3936,8 @@
       if (iw) iw.classList.toggle("hidden", m !== "PROMOTER_ID");
     };
 
-    window.openVastuTreatmentForm = () => {
+    window.openVastuTreatmentForm = (slotSr) => {
+      window._activeVastuSlotSr = typeof slotSr === "string" ? slotSr : "";
       if (!vtItems.length) vtItems = defaultVastuItems();
       vtPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
       const fac = getActiveClientPackageFacilities();
@@ -3853,7 +4011,11 @@
         window._activeVastuRpt = rpt;
         window._activeVastuTicks = new Set(rpt.findings.filter((f) => f.isProblem).map((f) => f.id));
         saveReportToRecord(rpt, [...window._activeVastuTicks]);
-        toast(isFullVastu ? "✓ Android Vastu 16-Zone & 32-Entry Report saved as PDF link on your record!" : "✓ Main Door Entry saved! Showing Pt 2 Sample PDF preview.");
+        if (window._activeVastuSlotSr) {
+          markSerialSlotSaved(window._activeVastuSlotSr, "VASTU", $("vtName").value.trim());
+          window._activeVastuSlotSr = "";
+        }
+        toast(isFullVastu ? "✓ Android Vastu 16-Zone & 32-Entry Report saved! Kundli locked for this Sr. No." : "✓ Main Door Entry saved! Kundli locked for this Sr. No.");
         window.showAndroidVastuReportModal("summary");
       };
     };

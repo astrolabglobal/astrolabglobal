@@ -365,11 +365,11 @@
     }).join("");
 
     return `<div class="rg-doc">
-      ${reportHeader("Researched Numerology, Lo Shu & 10-Year Life Path Report", "Android-Parity Rules · 4=Mangal · 5=Shukra · 6=Budh · 9=Rahu · Bilingual Lal Kitab Remedies", r.fullName, `DOB: ${r.dob} · ${r.gender} · Mobile: ${r.mobile || "—"}`)}
+      ${reportHeader("Numerology, Lo Shu & 10-Year Life Path Report", "1=Sun · 2=Moon · 3=Jupiter · 4=Mangal · 5=Shukra · 6=Budh · 7=Ketu · 8=Shani · 9=Rahu · Lal Kitab Remedies", r.fullName, `DOB: ${r.dob} · ${r.gender} · Mobile: ${r.mobile || "—"}`)}
 
       <div class="rg-pill-warn" style="background:#FFF3E0;border-color:#D97706;color:#5C3522;">
-        <strong>🔬 Researched Planetary Vibration Mapping Applied (Same as Android Software):</strong><br/>
-        <strong>1</strong>=Sun (सूर्य) · <strong>2</strong>=Moon (चंद्र) · <strong>3</strong>=Jupiter (गुरु) · <strong style="color:#C62828;">4=Mars/Mangal (मंगल — NOT Rahu!)</strong> · <strong style="color:#AD1457;">5=Venus/Shukra (शुक्र — NOT Mercury!)</strong> · <strong style="color:#00695C;">6=Mercury/Budh (बुध — NOT Venus!)</strong> · <strong>7</strong>=Ketu (केतु) · <strong>8</strong>=Saturn/Shani (शनि) · <strong style="color:#00838F;">9=Rahu (राहु — NOT Mars!)</strong>
+        <strong>Planetary Vibration Mapping:</strong><br/>
+        <strong>1</strong>=Sun (सूर्य) · <strong>2</strong>=Moon (चंद्र) · <strong>3</strong>=Jupiter (गुरु) · <strong style="color:#C62828;">4=Mangal</strong> · <strong style="color:#AD1457;">5=Shukra</strong> · <strong style="color:#00695C;">6=Budh</strong> · <strong>7</strong>=Ketu (केतु) · <strong>8</strong>=Shani (शनि) · <strong style="color:#00838F;">9=Rahu</strong>
       </div>
 
       <div class="rg-grid4">
@@ -399,7 +399,7 @@
 
       <div class="rg-grid2">
         <div class="rg-box">
-          <h4>1–9 Energy Spectrum (Researched Planets)</h4>
+          <h4>1–9 Planetary Energy Spectrum</h4>
           ${[1,2,3,4,5,6,7,8,9].map((n) => {
             const cnt = (r.counts && r.counts[n]) || 0;
             const sc = (r.energyScores && r.energyScores[n]) || (cnt > 0 ? 74 : 18);
@@ -413,7 +413,7 @@
       </div>
 
       <div class="rg-box" style="overflow-x:auto;">
-        <h4>9×9 Researched Compatibility &amp; Conflict Matrix (★Same · ✓Friendly · +Supportive · ·Neutral · !Caution · ✕Conflict)</h4>
+        <h4>9×9 Compatibility &amp; Conflict Matrix (★Same · ✓Friendly · +Supportive · ·Neutral · !Caution · ✕Conflict)</h4>
         <table class="rg-tbl">
           <thead><tr><th>Planet</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>Friends / Conflicts</th></tr></thead>
           <tbody>${matrixRows}</tbody>
@@ -504,7 +504,7 @@
         <div style="margin-top:8px;">${yrBlocksHtml}</div>
       </div>` : ""}
 
-      <div class="rg-foot"><span>Astrolab△E Researched Numerology · 4=Mangal · 5=Shukra · 6=Budh · 9=Rahu</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
+      <div class="rg-foot"><span>Astrolab△E Numerology Report · Lo Shu &amp; 10-Year Life Path</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
     </div>`;
   }
 

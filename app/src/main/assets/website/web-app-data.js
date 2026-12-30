@@ -824,7 +824,7 @@
       monthPredHi: "ज्ञान, शिक्षा, परामर्श आय, परिवार में शुभ समाचार और व्यापार विस्तार के अच्छे योग।"
     },
     4: {
-      number: 4, planetEn: "Mars (Mangal) — Researched (NOT Rahu)", planetHi: "मंगल (Mars) — शोधित (राहु नहीं!)",
+      number: 4, planetEn: "Mars (Mangal)", planetHi: "मंगल (Mars)",
       titleEn: "Number 4 · Mangal — Action, Drive & Courage", titleHi: "अंक 4 · मंगल — साहस, कर्म, भूमि और ऊर्जा",
       archetypeEn: "Mangal Active Fire · Strength & Precision", archetypeHi: "मंगल सक्रिय अग्नि ऊर्जा · दृढ़ता, भूमि और तकनीकी शक्ति",
       luckyColor: "Coral Red / Terracotta", colorHex: "#E55353",
@@ -846,7 +846,7 @@
       monthPredHi: "मंगल की सक्रिय ऊर्जा! प्रॉपर्टी/भूमि, तकनीकी कार्य व लक्ष्य पूर्ति के लिए शुभ; क्रोध और विवाद से बचें।"
     },
     5: {
-      number: 5, planetEn: "Venus (Shukra) — Researched (NOT Mercury)", planetHi: "शुक्र (Venus) — शोधित (बुध नहीं!)",
+      number: 5, planetEn: "Venus (Shukra)", planetHi: "शुक्र (Venus)",
       titleEn: "Number 5 · Shukra — Harmony, Luxury & Grace", titleHi: "अंक 5 · शुक्र — सौंदर्य, संतुलन और सुख-समृद्धि",
       archetypeEn: "Shukra Aesthetics · Heart & Comfort", archetypeHi: "शुक्र ऊर्जा · सौंदर्य, कला, आकर्षण और सुख-सुविधा",
       luckyColor: "Lotus Pink / Pure White", colorHex: "#EC407A",
@@ -868,7 +868,7 @@
       monthPredHi: "शुक्र से सुख-सुविधा, प्रेम, सौंदर्य, वाहन/घर सजावट व संबंधों में मधुरता; अनावश्यक खर्च पर संयम रखें।"
     },
     6: {
-      number: 6, planetEn: "Mercury (Budh) — Researched (NOT Venus)", planetHi: "बुध (Mercury) — शोधित (शुक्र नहीं!)",
+      number: 6, planetEn: "Mercury (Budh)", planetHi: "बुध (Mercury)",
       titleEn: "Number 6 · Budh — Intellect, Trade & Speech", titleHi: "अंक 6 · बुध — बुद्धि, व्यापार और संवाद",
       archetypeEn: "Budh Analytical Clarity · Commerce & Wit", archetypeHi: "बुध ऊर्जा · तीव्र बुद्धि, संवाद कौशल, गणना और व्यापारिक समझ",
       luckyColor: "Emerald Green / Fresh Mint", colorHex: "#26A69A",
@@ -934,7 +934,7 @@
       monthPredHi: "शनि परिश्रम, न्याय, अनुशासन और स्थायी संपत्ति का फल देता है; देरी होने पर धैर्य व ईमानदारी रखें।"
     },
     9: {
-      number: 9, planetEn: "Rahu — Researched (NOT Mars)", planetHi: "राहु (Rahu) — शोधित (मंगल नहीं!)",
+      number: 9, planetEn: "Rahu", planetHi: "राहु (Rahu)",
       titleEn: "Number 9 · Rahu — Breakthrough & Global Scale", titleHi: "अंक 9 · राहु — नवाचार, विस्तार और प्रभाव",
       archetypeEn: "Rahu Magnetic Strategy · Bold Transformation", archetypeHi: "राहु ऊर्जा · तीव्र महत्वाकांक्षा, वैश्विक सोच और असाधारण परिवर्तन शक्ति",
       luckyColor: "Electric Indigo / Deep Cyan", colorHex: "#00ACC1",
