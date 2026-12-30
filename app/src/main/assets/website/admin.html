@@ -205,9 +205,67 @@
     .jaap-slot-card { background:#fff; border:1.6px solid var(--border-strong); border-radius:13px; padding:11px; display:flex; flex-direction:column; gap:6px; }
     .jaap-slot-card.done { border-color:var(--green); background:var(--green-soft); }
 
+    /* DISTINCT ENGLISH vs HINDI BORDERS — applied everywhere */
+    .bi-en { border:1.4px solid #1565c0; border-left:5px solid #1565c0; background:#f4f8ff; color:#102a4c; border-radius:10px; padding:7px 11px; margin:4px 0; font-size:0.84rem; line-height:1.48; }
+    .bi-hi { border:1.4px solid #d97706; border-left:5px solid #c62828; background:#fffaf0; color:#4a1d0c; border-radius:10px; padding:7px 11px; margin:4px 0; font-size:0.84rem; line-height:1.55; }
+    .bi-en strong,.bi-hi strong { font-weight:900; }
+
+    /* BLINKING "How It Works" top tab/button */
+    @keyframes blinkHiw {
+      0%,100% { background:#ffd54f; color:#26160e; box-shadow:0 0 0 0 rgba(255,213,79,0.85); transform:scale(1); }
+      50% { background:#ff6f00; color:#fff; box-shadow:0 0 16px 4px rgba(255,152,0,0.75); transform:scale(1.04); }
+    }
+    .blink-hiw { animation:blinkHiw 1.15s ease-in-out infinite; border:2px solid #fff !important; font-weight:900 !important; }
+
+    /* Top Daily Panchang Strip */
+    .top-panchang-bar { background:linear-gradient(90deg,#1a237e,#5c1d00,#004d40); color:#fff; border-bottom:1.5px solid var(--gold); padding:6px 14px; font-size:0.75rem; font-weight:800; }
+    .top-panchang-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .top-panchang-link { color:#ffd54f; text-decoration:underline; cursor:pointer; background:none; border:none; font-size:0.75rem; font-weight:900; padding:0; }
+
+    /* Triangle of Life Box with 3 Points positioned inside triangle */
+    .tri-hero-box { position:relative; background:radial-gradient(circle at 50% 42%,#3a1d11,#1b0d07); border:2.5px solid var(--gold); border-radius:22px; padding:18px; color:#fff; box-shadow:0 12px 30px rgba(43,24,16,0.28); }
+    .tri-svg-wrap { position:relative; max-width:440px; width:100%; aspect-ratio:1.12/1; margin:8px auto 0; }
+    .tri-point-btn { position:absolute; transform:translate(-50%,-50%); min-width:128px; max-width:154px; padding:8px 10px; border-radius:14px; border:2px solid #ffd54f; background:rgba(255,255,255,0.96); color:#26160e; text-align:center; font-size:0.74rem; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.35); cursor:pointer; transition:transform .12s; }
+    .tri-point-btn:hover { transform:translate(-50%,-50%) scale(1.06); background:#fff8e1; }
+    .tri-point-btn small { display:block; font-size:0.65rem; font-weight:700; color:#c62828; }
+
+    /* Serial Number Red / Green Buttons on Add Data tab */
+    .sr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+    .sr-btn { min-height:76px; border-radius:14px; border:2.5px solid #fff; padding:10px 12px; color:#fff; font-weight:900; text-align:left; display:flex; flex-direction:column; gap:3px; box-shadow:0 6px 16px rgba(0,0,0,0.14); transition:transform .1s; }
+    .sr-btn:hover { transform:translateY(-2px); }
+    .sr-btn.saved { background:linear-gradient(135deg,#15803d,#16a34a); border-color:#bbf7d0; }
+    .sr-btn.pending { background:linear-gradient(135deg,#b91c1c,#dc2626); border-color:#fecaca; }
+    .sr-btn small { font-size:0.71rem; font-weight:700; opacity:0.95; }
+
+    /* Real-person Jaap Card */
+    .jaap-person-stage { position:relative; border-radius:18px; overflow:hidden; border:2.5px solid var(--gold); background:#1d0f08; }
+    .jaap-person-stage img { width:100%; max-height:290px; object-fit:cover; display:block; transition:transform 1.8s ease-in-out; }
+    .jaap-person-stage.breathing img { transform:scale(1.05); }
+    .jaap-voice-pill { position:absolute; top:10px; right:10px; background:rgba(27,138,78,0.92); color:#fff; padding:4px 10px; border-radius:999px; font-size:0.72rem; font-weight:900; border:1.5px solid #a5d6a7; }
+    .jaap-faith-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+    .jaap-faith-card { border:2px solid var(--border-strong); border-radius:13px; overflow:hidden; background:#fff; cursor:pointer; padding:0; text-align:center; }
+    .jaap-faith-card.active { border-color:var(--green); box-shadow:0 0 0 3px rgba(27,138,78,0.28); }
+    .jaap-faith-card img { width:100%; height:86px; object-fit:cover; display:block; }
+    .jaap-faith-card div { padding:5px 6px; font-size:0.74rem; font-weight:900; color:var(--espresso); }
+
+    /* Tarot Spread Buttons */
+    .spread-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:7px; }
+    .spread-btn { min-height:48px; border-radius:12px; border:1.8px solid #90caf9; background:#f0f7ff; color:#0d47a1; font-size:0.76rem; font-weight:900; padding:6px 8px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+    .spread-btn.active { background:linear-gradient(135deg,#1565c0,#4a148c); color:#ffd54f; border-color:#ffd54f; }
+
+    /* Income 3 Solutions Row */
+    .sol-row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    @media (max-width:720px) { .sol-row-3 { grid-template-columns:1fr; } }
+    .sol-media-card { border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#fff; display:flex; flex-direction:column; box-shadow:var(--shadow); }
+    .sol-media-card img { width:100%; height:150px; object-fit:cover; display:block; }
+    .sol-media-card .smc-body { padding:10px 12px; display:flex; flex-direction:column; gap:5px; }
+
+    /* Suvichar List Items */
+    .suv-list-item { background:#fff; border:1.5px solid #a5d6a7; border-left:5px solid #1b8a4e; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:6px; }
+
     @media print {
       body { background:#fff !important; }
-      .hdr,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
+      .hdr,.top-panchang-bar,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
       .modal-bg { position:static !important; background:none !important; padding:0 !important; }
       .modal-card { max-width:none !important; max-height:none !important; border:none !important; box-shadow:none !important; padding:0 !important; }
       .modal-hdr { display:none !important; }
@@ -217,13 +275,21 @@
   </style>
 </head>
 <body>
+  <div class="top-panchang-bar no-print" id="topPanchangBar">
+    <div class="top-panchang-inner">
+      <span id="topPanchangTicker">📅 Loading Today's Panchang...</span>
+      <button type="button" class="top-panchang-link" onclick="openTab('utilities', () => selectUtilityView('panchang'))">View Gochar, Devtas &amp; 108 Jaap →</button>
+    </div>
+  </div>
   <header class="hdr no-print">
     <div class="hdr-inner">
       <a class="brand" href="admin.html">
         <span class="brand-title">ASTROLAB<span style="color:#FFD54F;">△E</span></span>
-        <span class="brand-sub">Triangle of Life · Complete Web Software &amp; Master DB</span>
+        <span class="brand-sub">Triangle of Life · Client &amp; Master DB Portal</span>
       </a>
       <div class="hdr-right">
+        <button id="howItWorksTopBtn" class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
+        <button id="anyProblemTopBtn" class="btn btn-sm btn-red" type="button" onclick="openAnyProblemModal()">⚠ Any Problem</button>
         <select id="viewAsSelect" class="hdr-select hidden" title="Parent Admin: Preview any Client or Parent mode"></select>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
         <span id="rolePill" class="pill hidden">Signed Out</span>
@@ -251,37 +317,72 @@
 
     <div id="appWorkspace" class="hidden">
       <nav class="tabs no-print" id="mainTabs">
-        <button class="tab-btn active" data-tab="home" type="button">△ Your Triangle of Life</button>
-        <button class="tab-btn" data-tab="ranks" type="button">🏆 Rank Achievers</button>
-        <button class="tab-btn" data-tab="masterdb" type="button">🗄 Master DB &amp; Clocks</button>
-        <button class="tab-btn" data-tab="reports" type="button">📄 Reports &amp; PDFs</button>
-        <button class="tab-btn" data-tab="video" type="button">🎬 Video (12-Lang Voice)</button>
-        <button class="tab-btn" data-tab="utilities" type="button">🧭 Utilities</button>
+        <button class="tab-btn active" data-tab="home" type="button">△ Triangle of Life</button>
+        <button class="tab-btn" data-tab="about" type="button">ℹ About Us</button>
+        <button class="tab-btn" data-tab="adddata" type="button">➕ Add Data</button>
+        <button class="tab-btn" data-tab="masterdb" type="button">📋 Records</button>
+        <button class="tab-btn admin-only-tab hidden" data-tab="reports" type="button">📄 Report Studio (Admin)</button>
+        <button class="tab-btn" data-tab="utilities" type="button">📅 Panchang &amp; Tarot</button>
         <button class="tab-btn" data-tab="packages" type="button">💎 5 Packages</button>
-        <button class="tab-btn" data-tab="about" type="button">ℹ About</button>
+        <button class="tab-btn" data-tab="income" type="button">💰 Income</button>
       </nav>
 
-      <!-- TAB 1: YOUR TRIANGLE OF LIFE (3 Pillars: Kundli Problems · Vastu Problems · Daily 2x Jaap) -->
+      <!-- TAB 1: TRIANGLE OF LIFE (Starts with Triangle Box & 3 Points Inside Picture!) -->
       <section class="tab-panel active" id="panel-home">
         <div id="clientStatusBox" class="hidden"></div>
 
-        <div class="card" style="border:2px solid var(--gold);background:linear-gradient(155deg,#fffaf0,#fff);display:flex;flex-direction:column;gap:11px;">
+        <div class="tri-hero-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <span class="badge b-brown">ASTROLAB△E · EXACT ANDROID FLOW</span>
-              <h1 style="font-size:1.35rem;margin-top:4px;color:#c62828;">△ Your Triangle of Life</h1>
-              <p style="font-size:0.82rem;color:var(--muted);">1. Check Your Kundli Problems · 2. Create Your Vastu Problems · 3. Daily 2× Jaap Commitment &amp; Counter</p>
+              <span class="badge" style="background:#ffd54f;color:#26160e;">ASTROLAB△E · EXACT ANDROID SYSTEM</span>
+              <h1 style="font-size:1.45rem;margin-top:4px;color:#ffd54f;">△ Triangle of Life</h1>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-gold" type="button" onclick="openTab('video', () => window._webVideo && window._webVideo.startAuto())">▶ Watch 12-Lang Video</button>
-              <button class="btn btn-sm btn-outline" type="button" onclick="openTab('ranks')">🏆 Rank Achievers</button>
+              <button class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
+              <button class="btn btn-sm btn-green" type="button" onclick="openTab('adddata')">➕ Add Data</button>
             </div>
           </div>
-          <div class="tri-subtabs" id="triSubTabs">
+          <div class="bi-en" style="margin-top:8px;"><strong>English:</strong> Your life outcome rests on 3 connected pillars — Balance your <strong>Kundli (Destiny)</strong>, your <strong>Vastu (Space)</strong>, and your <strong>Daily 2× Naam Jaap (Karma)</strong>. Tap any point inside the Triangle below.</div>
+          <div class="bi-hi"><strong>हिन्दी:</strong> आपके जीवन के परिणाम 3 जुड़े हुए स्तंभों पर निर्भर करते हैं — <strong>कुंडली (भाग्य)</strong>, <strong>वास्तु (स्थान)</strong> और <strong>दैनिक 2× नाम जाप (कर्म)</strong>। नीचे त्रिभुज में किसी भी बिंदु पर क्लिक करें।</div>
+          <div class="tri-svg-wrap">
+            <svg viewBox="0 0 400 355" style="width:100%;height:100%;display:block;">
+              <defs>
+                <linearGradient id="triGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffd54f" stop-opacity="0.32"/>
+                  <stop offset="50%" stop-color="#e65100" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#1b8a4e" stop-opacity="0.35"/>
+                </linearGradient>
+              </defs>
+              <polygon points="200,32 372,316 28,316" fill="url(#triGrad)" stroke="#ffd54f" stroke-width="5" stroke-linejoin="round"/>
+              <polygon points="200,90 318,284 82,284" fill="rgba(255,255,255,0.06)" stroke="#ffab91" stroke-width="2" stroke-dasharray="6 5"/>
+              <circle cx="200" cy="212" r="38" fill="#26160e" stroke="#ffd54f" stroke-width="2.5"/>
+              <text x="200" y="208" fill="#ffd54f" font-size="13" font-weight="900" text-anchor="middle">ASTROLAB△E</text>
+              <text x="200" y="224" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">TRIANGLE OF LIFE</text>
+            </svg>
+            <button type="button" class="tri-point-btn" style="left:50%;top:17%;" onclick="selectTriangleTab('kundli')">🪔 1. Kundli Problems<small>कुंडली दोष · Destiny</small></button>
+            <button type="button" class="tri-point-btn" style="left:21%;top:81%;" onclick="selectTriangleTab('vastu')">🏛 2. Vastu Problems<small>वास्तु संतुलन · Space</small></button>
+            <button type="button" class="tri-point-btn" style="left:79%;top:81%;" onclick="selectTriangleTab('jaap')">🙏 3. Daily 2× Jaap<small>नाम जाप · Karma</small></button>
+          </div>
+          <div class="tri-subtabs" id="triSubTabs" style="margin-top:12px;">
             <button class="tri-subbtn active" data-tri="kundli" type="button" onclick="selectTriangleTab('kundli')">🪔 1. Check Your Kundli Problems</button>
             <button class="tri-subbtn" data-tri="vastu" type="button" onclick="selectTriangleTab('vastu')">🏛 2. Create Your Vastu Problems</button>
             <button class="tri-subbtn" data-tri="jaap" type="button" onclick="selectTriangleTab('jaap')">🙏 3. Daily 2× Jaap</button>
           </div>
+        </div>
+
+        <!-- Daily Suvichar in LIST FORM on Start Page (date-based + Next Set) -->
+        <div class="card" style="background:linear-gradient(155deg,#f4fbf5,#fff);border:1.8px solid #2e7d32;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <h2 style="font-size:1.08rem;color:#1b5e20;">✨ Today's Suvichar · आज के सुविचार (Date-Based List)</h2>
+              <small style="color:var(--muted);">Auto-changes daily by date · Click "Next Set →" to read more</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-xs btn-outline" type="button" onclick="shiftSuvicharSet(-1)">← Prev Set</button>
+              <button class="btn btn-xs btn-green" type="button" onclick="shiftSuvicharSet(1)">Next Set →</button>
+            </div>
+          </div>
+          <div id="homeSuvicharList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <!-- TRI SUB-TAB 1: YOUR WEAK KUNDLI (Android DownfallFiveReasonsSection Box 1 + Umbrella Solution + Form + KP Report) -->
@@ -403,6 +504,19 @@
             </div>
           </div>
 
+          <!-- Real-Person Guided Jaap (Active Voice · All 5 Faiths) -->
+          <div class="card" style="background:linear-gradient(155deg,#181024,#2b1c12);color:#fff;border:2px solid #ffd54f;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="color:#ffd54f;font-size:1.06rem;">🙏 Real-Person Guided Naam Jaap (Active Voice)</h3>
+                <small style="color:#e2d7f0;">Real devotees (not digital silhouettes) · Select your faith to see &amp; hear active voice guidance</small>
+              </div>
+              <span class="badge b-green" id="jaapVoiceBadge">🔊 Active Voice Ready</span>
+            </div>
+            <div class="jaap-faith-row" id="jaapFaithRow"></div>
+            <div class="jaap-person-stage" id="jaapPersonStage"></div>
+          </div>
+
           <!-- Embedded 108-Chant Hand Jaap Tutorial Video -->
           <div class="card" style="background:#0c1226;color:#fff;border:2px solid #ffd54f;display:flex;flex-direction:column;gap:11px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -503,7 +617,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <h2 style="font-size:1.05rem;">🏆 Our Created Rank Achievers (Live Promoter Engine)</h2>
-            <button class="btn btn-sm btn-outline" type="button" onclick="openTab('ranks')">View Full Leaderboard →</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="openTab('income')">View Income &amp; Ranks →</button>
           </div>
           <div class="grid-3" id="homeRankPreview"></div>
         </div>
@@ -535,7 +649,33 @@
         <div id="rankAchieversList" class="entry-list"></div>
       </section>
 
-      <!-- TAB 3: MASTER DB (ALL ANDROID COMMANDS INTERACTIVE) -->
+      <!-- TAB: ADD DATA (Assigned Serial No. Buttons: Green = Saved, Red = Yet to Save + 24h Clock) -->
+      <section class="tab-panel" id="panel-adddata">
+        <div class="clock-banner" id="addDataClockBanner">
+          <div>
+            <div style="font-size:0.72rem;font-weight:900;color:#FFD54F;">⏱ 24-HOUR DATA SUBMISSION CLOCK</div>
+            <div style="font-size:0.95rem;font-weight:800;" id="addDataClockMsg">Clock starts automatically when you save your 1st record.</div>
+          </div>
+          <div class="clock-live" id="addDataClockTick">24:00:00</div>
+        </div>
+        <div class="notice err" style="border-width:2px;">
+          <div class="bi-en"><strong>Important Notice:</strong> Group remedy can only be started after <strong>total group data is saved</strong>. Please save all your data as early as possible to avoid delay in starting your remedy.</div>
+          <div class="bi-hi"><strong>महत्वपूर्ण सूचना:</strong> ग्रुप रेमेडी तभी शुरू की जा सकती है जब <strong>पूरे ग्रुप का संपूर्ण डेटा सेव</strong> हो जाए। उपाय शुरू होने में देरी से बचने के लिए कृपया अपना सारा डेटा जल्द से जल्द सेव करें।</div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="font-size:1.18rem;">➕ Add Data · Assigned Serial Numbers</h2>
+              <small style="color:var(--muted);">🟢 <strong>GREEN</strong> = Saved · 🔴 <strong>RED</strong> = Yet to Save — Tap any Serial No. button to open Kundli, Vastu, Palmistry or Numerology.</small>
+            </div>
+            <button class="btn btn-sm btn-outline" type="button" onclick="renderAddDataTab()">↻ Refresh Slots</button>
+          </div>
+          <div id="addDataPdfConditionNote" class="notice"></div>
+          <div id="addDataSerialGrid" class="sr-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: RECORDS (Renamed from Master DB — hides owner filter chips on client site!) -->
       <section class="tab-panel" id="panel-masterdb">
         <div class="clock-banner">
           <div>
@@ -549,7 +689,7 @@
 
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 style="font-size:1.03rem;">Master DB Commands (All Interactive)</h2>
+            <h2 style="font-size:1.03rem;" id="recordsHeadingTitle">📋 Records</h2>
             <span id="seedStatusNote" style="font-size:0.75rem;font-weight:800;color:var(--dim);"></span>
           </div>
           <div class="mdb-actions" id="adminOnlyBar">
@@ -568,18 +708,19 @@
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('compass')">🧭 Test Energy (Compass)</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('upi')">📥 Manual UPI Records</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('charts')">📊 Shared Charts</button>
+            <button class="btn btn-sm btn-green" id="waMasterToggleBtn" type="button" onclick="toggleWaMaster()">💬 WhatsApp: ACTIVE</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="exportBackupJson()">💾 Backup JSON</button>
             <label class="btn btn-sm btn-outline" style="cursor:pointer;">📂 Restore JSON<input type="file" id="restoreJsonInput" accept=".json" class="hidden" /></label>
             <button class="btn btn-sm btn-outline" type="button" onclick="exportCsv()">📑 Export CSV</button>
           </div>
           <div class="notice hidden" id="clientModeBanner">
-            Client Mode: Showing only your own records &amp; charts. Owner account (<code>888healthcaresystems@gmail.com</code>) unlocks full Master DB.
+            Showing only your saved records &amp; PDFs. Owner account unlocks Master DB controls.
           </div>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:9px;">
-          <input id="mdbSearch" class="input" type="search" placeholder="Search name, phone, email, UTR, group ID, promoter ref, package..." />
-          <div class="filter-row" id="mdbFilters">
+          <input id="mdbSearch" class="input" type="search" placeholder="Search name, phone, email, serial no., group ID, package..." />
+          <div class="filter-row hidden" id="mdbFilters">
             <button class="chip active" data-f="all" type="button">All</button>
             <button class="chip" data-f="fresher" type="button">Fresher</button>
             <button class="chip" data-f="waiting_paid" type="button">New Paid</button>
@@ -592,6 +733,9 @@
             <button class="chip" data-f="suvichar_jaap" type="button">Suvichar &amp; Jaap DB</button>
             <button class="chip" data-f="master_records" type="button">Master Records (MAS-1001+)</button>
             <button class="chip" data-f="my_strategy" type="button">🧠 My Strategy DB (STR-1001+)</button>
+            <button class="chip" data-f="whatsapp_logs" type="button">💬 WhatsApp Outbox</button>
+            <button class="chip" data-f="new_query" type="button">❓ New Query DB</button>
+            <button class="chip" data-f="new_client_problem" type="button">⚠ New Client Problem DB</button>
             <button class="chip" data-f="confirmed" type="button">Active Clock</button>
             <button class="chip" data-f="referred" type="button">Promoter Referred</button>
           </div>
@@ -619,10 +763,39 @@
             <div class="field"><label>Main Entry Direction</label><select id="rgEntry" class="input"><option>East (E3)</option><option>North (N3)</option><option>North-East (NE2)</option><option>South-East (SE2)</option><option>South (S4)</option><option>West (W4)</option></select></div>
             <div class="field"><label>Palm Photo (optional)</label><input id="rgPalmFile" class="input" type="file" accept="image/*" /></div>
           </div>
+          <div id="rgNumChoiceBox" class="hidden" style="background:#fffaf0;border:1.5px solid #d97706;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+            <strong style="font-size:0.84rem;color:#5c3522;">🎯 Numerology Choice Options (Researched: 4=Mangal · 5=Shukra · 6=Budh · 9=Rahu)</strong>
+            <div class="form-grid">
+              <div class="field"><label>Business Name (optional)</label><input id="rgBizName" class="input" placeholder="e.g. Astrolab Solutions" /></div>
+              <div class="field"><label>Business Focus</label><select id="rgBizFocus" class="input">
+                <option value="GENERAL">General / Trade (6,5,1,3)</option>
+                <option value="TECHNOLOGY">Tech / Digital / Global (9,6,1,5)</option>
+                <option value="PROPERTY">Real Estate / Land (4-Mangal,8,1,3)</option>
+                <option value="LUXURY_ARTS">Luxury / Fashion / Arts (5-Shukra,3,6,1)</option>
+                <option value="WELLNESS_EDU">Education / Healing (3,7,2,1)</option>
+                <option value="FINANCE">Finance / Law / Accounts (6-Budh,8,3,1)</option>
+              </select></div>
+              <div class="field"><label>Preferred Target Number (Choice)</label><select id="rgNumTarget" class="input">
+                <option value="0">Auto (Best for Driver + Conductor)</option>
+                <option value="1">1 · Sun (सूर्य — Leadership)</option>
+                <option value="2">2 · Moon (चंद्र — Intuition)</option>
+                <option value="3">3 · Jupiter (गुरु — Wisdom)</option>
+                <option value="4">4 · Mars / Mangal (मंगल — Drive, NOT Rahu)</option>
+                <option value="5">5 · Venus / Shukra (शुक्र — Luxury, NOT Mercury)</option>
+                <option value="6">6 · Mercury / Budh (बुध — Trade, NOT Venus)</option>
+                <option value="7">7 · Ketu (केतु — Research)</option>
+                <option value="8">8 · Saturn / Shani (शनि — Discipline)</option>
+                <option value="9">9 · Rahu (राहु — Breakthrough, NOT Mars)</option>
+              </select></div>
+              <div class="field"><label>Preferred Mobile Start Digits</label><input id="rgMobPrefix" class="input" placeholder="e.g. 9815 or 9876" maxlength="6" /></div>
+              <div class="field" style="grid-column:span 2;"><label>Compare Multiple Names of Your Choice (comma-separated)</label><input id="rgCustomNames" class="input" placeholder="e.g. Aarav, Aaravv, Aaravh, Aaraav" /></div>
+              <div class="field" style="grid-column:span 2;"><label>Compare Multiple Mobiles of Your Choice (comma-separated 10-digit)</label><input id="rgCustomMobiles" class="input" placeholder="e.g. 9876543210, 9815506655, 9814099661" /></div>
+            </div>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button class="btn btn-brown" type="button" onclick="generateStudioReport()">⚡ Generate &amp; Save PDF Report</button>
-            <button class="btn btn-blue" type="button" onclick="openMyStrategyFromStudio()">🧠 My Strategy (Deploy New)</button>
-            <button class="btn btn-green" type="button" onclick="openModalWithPrint(window.lastStudioHtml, 'Astrolab△E Report')">🖨 Print / Save as A4 PDF</button>
+            <button class="btn btn-blue" id="studioMyStrategyBtn" type="button" onclick="openMyStrategyFromStudio()">🧠 My Strategy (Deploy New)</button>
+            <button class="btn btn-green" type="button" onclick="document.querySelectorAll('.rg-yr-details').forEach(d=>d.open=true);openModalWithPrint(window.lastStudioHtml, 'Astrolab△E Report');setTimeout(()=>document.querySelectorAll('#modalBody .rg-yr-details').forEach(d=>d.open=true),60);">🖨 Print / Save as A4 PDF (All 10 Yrs)</button>
           </div>
         </div>
         <div id="studioReportPreview"></div>
@@ -709,35 +882,31 @@
 
         <div id="utilPanel-tarot" class="card hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h3 style="font-size:1.12rem;color:#1565c0;">🃏 Tarot Card Spread &amp; Bilingual Reading</h3>
+            <h3 style="font-size:1.12rem;color:#1565c0;">🃏 Advanced Tarot Card Spreads &amp; Bilingual Oracle</h3>
             <button class="btn btn-sm btn-brown" type="button" onclick="drawTarotCard()">🔮 Draw Spread</button>
           </div>
-          <div class="form-grid">
-            <div class="field"><label>Spread Type</label><select id="tarotSpreadSelect" class="input"><option value="1">1-Card · Daily Focus</option><option value="3" selected>3-Card · Past / Present / Future</option><option value="5">5-Card · Life Guidance Cross</option></select></div>
-            <div class="field"><label>Reading Language</label><select id="tarotLangSelect" class="input"><option value="both" selected>Both (English + हिन्दी)</option><option value="hi">हिन्दी केवल (Hindi)</option><option value="en">English Only</option></select></div>
-            <div class="field" style="grid-column:1/-1;"><label>Optional Question / Intention (optional)</label><input id="tarotQuestion" class="input" placeholder="e.g. Career direction, family harmony, business timing..." /></div>
+          <div>
+            <label style="font-size:0.75rem;font-weight:800;color:var(--muted);display:block;margin-bottom:5px;">Choose Spread Type (Tap Button) / स्प्रेड चुनें:</label>
+            <div id="tarotSpreadButtons" class="spread-btns"></div>
           </div>
-          <div id="tarotResult" class="notice">Choose your spread and language, then tap "Draw Spread" to reveal guidance from the 22 Major Arcana deck.</div>
+          <div class="form-grid">
+            <div class="field"><label>Reading Language</label><select id="tarotLangSelect" class="input"><option value="both" selected>Both (English + हिन्दी)</option><option value="hi">हिन्दी केवल (Hindi)</option><option value="en">English Only</option></select></div>
+            <div class="field"><label>Include Reversed Cards</label><select id="tarotRevToggle" class="input"><option value="yes" selected>Yes (Upright + Reversed)</option><option value="no">Upright Only</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label>Optional Question / Intention</label><input id="tarotQuestion" class="input" placeholder="e.g. Career direction, family harmony, business timing..." /></div>
+          </div>
+          <div id="tarotResult" class="notice">Tap any spread button above and press "Draw Spread" to reveal element, planet, timing, Yes/No signal, and bilingual remedies.</div>
         </div>
 
         <div id="utilPanel-suvichar" class="card hidden" style="display:flex;flex-direction:column;gap:10px;background:linear-gradient(155deg,#f4fbf5,#fff);border-color:#2e7d32;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h3 style="font-size:1.12rem;color:#1b5e20;">✨ Today Suvichar · आज का सुविचार</h3>
+            <h3 style="font-size:1.12rem;color:#1b5e20;">✨ Today Suvichar List · आज के सुविचार</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-xs btn-outline" type="button" onclick="stepSuvichar(-1)">← Prev</button>
-              <button class="btn btn-xs btn-gold" type="button" onclick="stepSuvichar(0,true)">Random</button>
-              <button class="btn btn-xs btn-outline" type="button" onclick="stepSuvichar(1)">Next →</button>
-              <button class="btn btn-xs btn-brown" type="button" onclick="copyCurrentSuvichar()">Copy</button>
-              <button class="btn btn-xs btn-green" type="button" onclick="shareCurrentSuvicharWa()">WhatsApp</button>
+              <button class="btn btn-xs btn-outline" type="button" onclick="shiftSuvicharSet(-1)">← Prev Set</button>
+              <button class="btn btn-xs btn-green" type="button" onclick="shiftSuvicharSet(1)">Next Set →</button>
             </div>
           </div>
           <div id="suvicharFilterChips" class="filter-row"></div>
-          <div style="background:#fff;border:1.6px solid #a5d6a7;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:7px;">
-            <span id="suvicharRef" class="badge b-green" style="align-self:flex-start;"></span>
-            <blockquote id="suvicharBox" style="font-size:1.05rem;font-weight:800;color:var(--espresso);line-height:1.45;"></blockquote>
-            <blockquote id="suvicharHi" style="font-size:0.96rem;font-weight:700;color:var(--brown);line-height:1.5;"></blockquote>
-            <div id="suvicharAuthor" style="font-size:0.8rem;color:var(--muted);font-weight:800;"></div>
-          </div>
+          <div id="suvicharListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div class="util-site-card">
@@ -752,7 +921,7 @@
         </div>
       </section>
 
-      <!-- TAB 7: PACKAGES -->
+      <!-- TAB: PACKAGES -->
       <section class="tab-panel" id="panel-packages">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -765,15 +934,92 @@
         </div>
       </section>
 
-      <!-- TAB 8: ABOUT -->
+      <!-- TAB: ABOUT US (RECONCILED WITH FULL ANDROID AboutMissionVisionSection.kt!) -->
       <section class="tab-panel" id="panel-about">
-        <div class="card" style="display:flex;flex-direction:column;gap:9px;">
-          <h2>About Astrolab△E — Triangle of Life</h2>
-          <p style="font-size:0.88rem;color:var(--muted);">Uniting Vedic &amp; Lal Kitab Astrology, 16-Zone Scientific Vastu, and 108 Natural-Hand Naam Jaap — synced with live Solution Clocks, Rank Achiever rewards (10%/20%/30%), and Android-parity A4 PDF reports.</p>
-          <div class="grid-2">
-            <div class="notice ok"><strong>Mission:</strong> Clear, practical, zero-fear cosmic and Vastu guidance for every family.</div>
-            <div class="notice"><strong>Vision:</strong> Seamless parity between Android APK and Web Software.</div>
+        <div class="andr-dark-card andr-indigo">
+          <div class="andr-rw-hdr"><div><h3>1. About Us</h3><small>हमारे बारे में</small></div></div>
+          <div class="bi-en"><strong>English:</strong> Dr. Bhuvnesh Gupta (Gold Medalist in Astro and Vastu Sciences) has more than 15 years of experience in Astro and Vastu Sciences. He is forward-looking to adopt the latest tech world so everyone can be benefited from his experience.</div>
+          <div class="bi-hi"><strong>हिन्दी:</strong> डॉ. भुवनेश गुप्ता (ज्योतिष एवं वास्तु विज्ञान में स्वर्ण पदक विजेता) को ज्योतिष और वास्तु विज्ञान का 15 वर्षों से अधिक का अनुभव है। वे आधुनिक तकनीक को अपनाने में सदैव अग्रणी रहते हैं ताकि हर कोई उनके अनुभव से लाभान्वित हो सके।</div>
+        </div>
+        <div class="andr-dark-card andr-crimson">
+          <div class="andr-rw-hdr"><div><h3>2. Founder's Message</h3><small>संस्थापक का संदेश · ASTROLAB△E</small></div></div>
+          <div class="bi-en"><strong>English:</strong> Astro, Vastu and other occult sciences are very wide — just like medicine has cardiology, gastro, and ENT departments, you master one. With my experience, I found that the <em>remedial</em> part deserves deepest research. During my own 18-year Rahu Dasha (starting at age 19), I went from managing 100 employees to losing everything and starting over. In the final year of Rahu Dasha, I took occult sciences seriously, achieved Gold Medals in Vastu and Astro Sciences, and when Jupiter Dasha began, moved from a minus balance to three properties, name, fame, and success in 2–3 years. I then promised myself to build an effective remedial system so any Dasha, Sade Sati, or Dosha can be removed effectively. That's why I'm here with <strong>Astrolab△E</strong>.</div>
+          <div class="bi-hi"><strong>हिन्दी:</strong> ज्योतिष, वास्तु और अन्य गूढ़ विज्ञान अत्यंत व्यापक हैं — अपने अनुभव से मैंने पाया कि उपचार (उपाय) पक्ष पर गहन शोध सबसे आवश्यक है। 19 वर्ष की आयु में शुरू हुई मेरी 18 वर्ष की राहु दशा में मैं 100 कर्मचारियों से शून्य पर आ गया। अंतिम वर्ष मैंने गंभीर अध्ययन कर ज्योतिष व वास्तु में स्वर्ण पदक प्राप्त किए। गुरु दशा आने पर मात्र 2–3 वर्षों में माइनस बैलेंस से तीन संपत्तियाँ, नाम व सफलता मिली। तभी मैंने संकल्प लिया कि मानवता की सेवा के लिए प्रभावी उपाय पद्धति बनाऊँगा। इसीलिए मैं आज <strong>Astrolab△E</strong> के साथ आपके समक्ष हूँ।</div>
+        </div>
+        <div class="grid-2">
+          <div class="andr-dark-card andr-emerald">
+            <div class="andr-rw-hdr"><div><h3>3. Vision</h3><small>दृष्टिकोण</small></div></div>
+            <div class="bi-en"><strong>English:</strong> We are seeing mankind improving dramatically with unique, exclusive, effective life recharge package plans — spreading widely and positively.</div>
+            <div class="bi-hi"><strong>हिन्दी:</strong> हम मानवता को अनोखे, विशेष और अत्यंत प्रभावी 'लाइफ रिचार्ज पैकेज प्लान्स' के माध्यम से तेजी से उन्नति करते हुए देख रहे हैं।</div>
           </div>
+          <div class="andr-dark-card andr-purple">
+            <div class="andr-rw-hdr"><div><h3>4. Mission</h3><small>मिशन</small></div></div>
+            <div class="bi-en"><strong>English:</strong> We are sons of GOD. He is King and kind and we are HIS princes and princesses — here for prosperity, abundance, happiness, spiritual awakening, and peace regardless of religion, caste, color, or background.</div>
+            <div class="bi-hi"><strong>हिन्दी:</strong> हम ईश्वर की संतान हैं। वे राजा और दयालु हैं — हम यहाँ समृद्धि, प्रचुरता, खुशियाँ और आध्यात्मिक जागृति के लिए हैं, चाहे आप किसी भी धर्म, जाति या पृष्ठभूमि से हों।</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: INCOME (SHOWN LAST IN NAV!) -->
+      <section class="tab-panel" id="panel-income">
+        <div class="card" style="background:linear-gradient(135deg,#26160e,#5c3522);color:#fff;border:2.5px solid var(--gold);">
+          <span class="badge" style="background:#ffd54f;color:#26160e;">WELCOME · ASTROLAB△E SOCIETY INITIATIVE</span>
+          <h2 style="font-size:1.38rem;color:#ffd54f;margin-top:6px;">🙏 Welcome to Your Prosperity &amp; Service Journey</h2>
+          <div class="bi-en" style="margin-top:8px;"><strong>Welcome &amp; Moral Duty:</strong> First experience real improvement in your own life — calmer mind, stronger family harmony, better career &amp; home energy. Once you feel positive change, it becomes our <strong>moral duty to help society</strong> overcome the three core problems of life. While uplifting others, you also earn generous referral income!</div>
+          <div class="bi-hi"><strong>स्वागत एवं नैतिक कर्तव्य:</strong> पहले अपने जीवन में वास्तविक सुधार अनुभव करें — शांत मन, बेहतर पारिवारिक सुख, करियर और घर की सकारात्मक ऊर्जा। जब आपको सुधार महसूस हो, तो जीवन की तीन प्रमुख समस्याओं से समाज को बाहर निकालना हमारा <strong>नैतिक कर्तव्य</strong> है। समाज की मदद करते हुए आप सम्मानजनक रेफरल आय भी कमा सकते हैं!</div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.25rem;color:#c62828;text-align:center;margin-bottom:10px;">△ Astrolab△E Solution — 3 Pillars for Society</h2>
+          <div class="sol-row-3">
+            <div class="sol-media-card">
+              <img src="images/vimshottari-dasha.jpg" alt="Kundli Solution" />
+              <div class="smc-body">
+                <strong>1. Weak Kundli / Dasha Balance</strong>
+                <div class="bi-en">Accurate KP &amp; Lal Kitab diagnosis balancing 9 planets across 108 steps.</div>
+                <div class="bi-hi">108 चरणों में 9 ग्रहों का सटीक केपी व लाल किताब संतुलन।</div>
+              </div>
+            </div>
+            <div class="sol-media-card">
+              <img src="images/vastu-energy-harmony.jpg" alt="Vastu Solution" />
+              <div class="smc-body">
+                <strong>2. Vastu 16-Zone Space Energy</strong>
+                <div class="bi-en">Zero-demolition main door &amp; 16-zone home harmony remedies.</div>
+                <div class="bi-hi">बिना तोड़फोड़ मुख्य द्वार व 16-ज़ोन घर ऊर्जा संतुलन।</div>
+              </div>
+            </div>
+            <div class="sol-media-card">
+              <img src="images/jaap-person-hindu.jpg" alt="Daily Naam Jaap Solution" />
+              <div class="smc-body">
+                <strong>3. Daily 2× Scientific Naam Jaap</strong>
+                <div class="bi-en">Real-person guided chanting for every faith with active voice.</div>
+                <div class="bi-hi">सभी धर्मों के लिए वास्तविक व्यक्ति व सक्रिय आवाज़ में दैनिक जाप।</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="incomeReferralBox" style="border:2px solid var(--green);"></div>
+
+        <div class="card">
+          <h3 style="font-size:1.12rem;color:#5c3522;margin-bottom:8px;">🏆 Ranks &amp; Commission % (Complementary Gift Bonus)</h3>
+          <div class="grid-3">
+            <div class="rank-card promoter"><strong style="color:#0288d1;">Promoter · 10%</strong><small>Qualified client (Ind 3M+ or Family 1M+) · 0–10 active referrals</small></div>
+            <div class="rank-card helper"><strong style="color:#d97706;">Society Helper · 20%</strong><small>11–30 qualified referrals helping families across society</small></div>
+            <div class="rank-card life"><strong style="color:#1b8a4e;">Life Changer · 30%</strong><small>31+ qualified referrals — top community leader rank</small></div>
+          </div>
+          <div class="bi-en" style="margin-top:10px;"><strong>How to Earn ₹20,000 – ₹30,000/month Easily:</strong> Just help <strong>20 to 30 families</strong> in a month choose a Family 3M+ / 1Y plan (average ₹3,000–₹4,000). At <strong>20% Society Helper</strong> or <strong>30% Life Changer</strong> rank, 25 families × ₹3,500 × 25% ≈ <strong>₹21,875 to ₹31,500/month</strong>!</div>
+          <div class="bi-hi"><strong>आसानी से ₹20,000 से ₹30,000/माह कैसे कमाएँ:</strong> महीने में केवल <strong>20 से 30 परिवारों</strong> को समाज सुधार के लिए सही पैकेज दिलाएँ। 20% या 30% रैंक पर आपकी मासिक सहयोग राशि आसानी से <strong>₹20,000 से ₹30,000+</strong> हो सकती है।</div>
+        </div>
+
+        <div class="card" style="border:2px solid var(--gold);background:#fffdf7;">
+          <h3 style="font-size:1.12rem;color:#26160e;margin-bottom:8px;">🧮 Interactive Monthly Income Calculator</h3>
+          <div class="form-grid">
+            <div class="field"><label>Families Helped per Month</label><input id="incFamilies" type="number" min="1" max="200" value="25" class="input" oninput="calcIncomeEst()" /></div>
+            <div class="field"><label>Avg Package Value (₹)</label><select id="incPkgVal" class="input" onchange="calcIncomeEst()"><option value="1500">₹1,500 (Ind 3M / Fam 1M)</option><option value="3000" selected>₹3,000 (Fam 3M)</option><option value="5000">₹5,000 (Fam 6M)</option><option value="8000">₹8,000 (Fam 1 Year)</option></select></div>
+            <div class="field"><label>Your Rank Tier</label><select id="incRankPct" class="input" onchange="calcIncomeEst()"><option value="10">Promoter (10%)</option><option value="20">Society Helper (20%)</option><option value="30" selected>Life Changer (30%)</option></select></div>
+          </div>
+          <div id="incomeCalcOutput" class="notice ok" style="margin-top:10px;font-size:1rem;text-align:center;"></div>
         </div>
       </section>
     </div>
@@ -855,7 +1101,9 @@
     let reportType = "kundli", palmPhotoDataUrl = "", compassListener = null, compassOffset = 0, compassTimer = null, compassSecs = 60;
     let smoothSin = 0, smoothCos = 1;
     let activeUtilView = "panchang", panchangCity = "New Delhi", panchangDayOffset = 0;
-    let suvicharFilter = "All", suvicharIndex = 0, currentSuvicharObj = D.DAILY_SUVICHAR[0];
+    let suvicharFilter = "All", suvicharPageOffset = 0, currentSuvicharList = [];
+    let activeTarotSpreadId = "three";
+    let activeJaapFaith = "HINDU", jaapVoiceSpeaking = false, activeJaapSlotSr = "";
     let promoterMode = "SELF", urlLockedRef = "", urlLockedName = "";
     window.lastStudioHtml = "";
 
@@ -945,6 +1193,16 @@
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
+      // Show Master DB filter chips (All .. Promoter Referred) & Report Studio & My Strategy strictly for Owner
+      const mdbF = $("mdbFilters"); if (mdbF) mdbF.classList.toggle("hidden", !effAdmin);
+      document.querySelectorAll(".admin-only-tab").forEach((b) => b.classList.toggle("hidden", !effAdmin));
+      const stratBtn = $("studioMyStrategyBtn"); if (stratBtn) stratBtn.classList.toggle("hidden", !effAdmin);
+      const rht = $("recordsHeadingTitle"); if (rht) rht.textContent = effAdmin ? "📋 Records & Master DB" : "📋 Records";
+      if (!effAdmin) {
+        mdbFilter = "all";
+        const activeTabBtn = document.querySelector(".tab-btn.active");
+        if (activeTabBtn && activeTabBtn.classList.contains("admin-only-tab")) openTab("home");
+      }
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -976,13 +1234,20 @@
     }
 
     function renderAll() {
+      renderTopPanchangBar();
       renderSeedState();
       renderClientStatusBox();
       renderSavedReportsLists();
       renderPackages();
       renderRanks();
+      renderAddDataTab();
       renderMasterDb();
       renderUtilities();
+      renderTarotSpreadButtons();
+      renderRealPersonJaapStage();
+      renderHomeSuvicharList();
+      renderIncomeTab();
+      calcIncomeEst();
       renderJaap();
       renderJaapTutorial();
       renderJaapCommitmentAndRecords();
@@ -1423,7 +1688,30 @@
       $("unseed100Btn").classList.toggle("hidden", n <= 0);
       $("seed100Btn").textContent = n > 0 ? "🔄 Re-Seed 100 Fresh" : "🌱 Seed 100 Fresh";
       $("seedStatusNote").textContent = `${cloudEntries.length} Cloud + ${n} Seeded (Bhuvnesh 30%, Rajesh 20%, Anita 10%)`;
+      renderWaStatusPill();
     }
+    function renderWaStatusPill() {
+      const btn = $("waMasterToggleBtn");
+      if (!btn) return;
+      const ws = (appState && appState.whatsappSettings) || { enabled: true, autoLaunch: true };
+      const isOn = Boolean(ws.enabled && ws.autoLaunch);
+      const readyCnt = ((appState && appState.whatsappLogsDb) || []).filter((l) => l.status !== "SENT").length;
+      btn.classList.toggle("btn-green", isOn);
+      btn.classList.toggle("btn-orange", !isOn);
+      btn.textContent = isOn
+        ? `💬 WhatsApp: ACTIVE${readyCnt ? ` (${readyCnt} Ready)` : ""}`
+        : `⏸ WhatsApp: PAUSED${readyCnt ? ` (${readyCnt})` : ""}`;
+    }
+    window.refreshWaStatus = () => { appState = D.ensureWebState(); renderWaStatusPill(); };
+    window.toggleWaMaster = () => {
+      const ws = (appState && appState.whatsappSettings) || { enabled: true, autoLaunch: true };
+      const next = !(ws.enabled && ws.autoLaunch);
+      D.toggleWhatsAppActive(next);
+      appState = D.ensureWebState();
+      renderWaStatusPill();
+      renderMasterDb();
+      toast(next ? "✓ WhatsApp Messages ACTIVATED (auto-launch ON)!" : "⏸ WhatsApp auto-launch paused (manual send).");
+    };
     window.handleSeed100 = () => {
       if (!isAdmin) return toast("Owner access required.");
       appState = D.seed100FreshEntries();
@@ -1516,20 +1804,122 @@
       });
     };
 
-    window.openWaNoticeModal = (title, phoneRaw, msgText, bannerText) => {
+    window.openWaNoticeModal = (title, phoneRaw, msgText, bannerText, meta) => {
       window._lastWaMsg = String(msgText || "");
-      const cleanPh = String(phoneRaw || "").replace(/\D/g, "").slice(-10);
-      const waHref = cleanPh.length === 10 ? `https://wa.me/91${cleanPh}?text=${encodeURIComponent(window._lastWaMsg)}` : `https://wa.me/?text=${encodeURIComponent(window._lastWaMsg)}`;
+      const m = meta || {};
+      const ws = (D.ensureWebState().whatsappSettings) || { enabled: true, autoLaunch: true };
+      const autoOn = Boolean(ws.enabled && ws.autoLaunch);
+      const waHref = D.buildWhatsAppHref(phoneRaw, window._lastWaMsg);
+      const logRec = D.logWhatsAppMessage({
+        entryId: m.entryId || "",
+        ticketNumber: m.ticketNumber || "",
+        registryCode: m.registryCode || "",
+        personName: m.personName || title,
+        phone: phoneRaw || "",
+        type: m.type || "GENERAL_UPDATE",
+        message: window._lastWaMsg,
+        waHref,
+        status: "READY"
+      });
+      appState = D.ensureWebState();
+      renderWaStatusPill();
+      let launched = false;
+      if (autoOn && !m.skipAutoOpen) {
+        try {
+          const w = window.open(waHref, "_blank", "noopener");
+          launched = Boolean(w);
+        } catch (_) { launched = false; }
+      }
+      window._lastWaLogId = logRec.id;
+      const launchBanner = autoOn
+        ? (launched
+          ? `<div class="notice ok" style="margin-top:6px;"><strong>✓ WhatsApp Activated &amp; Launched!</strong> Pre-filled WhatsApp opened in a new tab/app. Tap Send in WhatsApp, then click <strong>✓ Mark Sent</strong> below.</div>`
+          : `<div class="notice" style="margin-top:6px;"><strong>📲 Ready to Send on WhatsApp</strong> (your browser blocked auto-popup). Click <strong>Send WhatsApp Message</strong> below to open WhatsApp directly.</div>`)
+        : `<div class="notice" style="margin-top:6px;">⏸ Auto-launch is paused. Click <strong>Send WhatsApp Message</strong> below to send manually.</div>`;
       $("modalTitle").textContent = title;
       $("modalBody").innerHTML = `<div class="notice ok">${esc(bannerText)}</div>
+        ${m.registryCode ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef5ff;border:1.5px solid #1565c0;border-radius:10px;padding:8px 11px;">
+          <span style="font-size:0.86rem;color:#0f3a6e;">🔑 Stored Registration Code in Master DB: <strong style="font-size:0.96rem;">${esc(m.registryCode)}</strong></span>
+          <button class="btn btn-xs btn-blue" type="button" onclick="copyText('${esc(m.registryCode)}')">📋 Copy Code</button>
+        </div>` : ""}
         <div style="background:#f6f2ec;border:1.5px solid var(--border-strong);border-radius:11px;padding:11px;font-size:0.84rem;white-space:pre-line;">${esc(window._lastWaMsg)}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="${esc(waHref)}">📲 Send WhatsApp Message</a>
+        ${launchBanner}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="${esc(waHref)}" onclick="markWaSentFromModal('${esc(logRec.id)}',true)">📲 Send WhatsApp Message</a>
+          <button class="btn btn-sm btn-blue" id="waMarkSentBtn" type="button" onclick="markWaSentFromModal('${esc(logRec.id)}',false)">✓ Mark Sent</button>
           <button class="btn btn-sm btn-outline" type="button" onclick="copyText(window._lastWaMsg)">📋 Copy Message</button>
           <button class="btn btn-sm btn-brown" type="button" onclick="closeModal()">Done</button>
         </div>`;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
+    };
+    window.markWaSentFromModal = (logId, silent) => {
+      D.markWhatsAppLogSent(logId);
+      appState = D.ensureWebState();
+      renderWaStatusPill();
+      const btn = $("waMarkSentBtn");
+      if (btn) { btn.textContent = "✅ Sent Logged"; btn.disabled = true; }
+      if (!silent) toast("✓ Marked WhatsApp message as SENT in Outbox!");
+    };
+    window.openEntryWhatsApp = (enc) => {
+      const e = findEntry(enc); if (!e) return;
+      const stNow = entryStatus(e, Date.now());
+      const stObj = D.ensureWebState();
+      const regRec = (stObj.newRegistryDb || []).find((r) => r.entryId === e.id || (e.registryCode && r.registryCode === e.registryCode)) || null;
+      const code = (regRec && regRec.registryCode) || e.registryCode || "";
+      let msg = "";
+      let msgType = "GENERAL_UPDATE";
+      let banner = `WhatsApp Update for ${e.personName}:`;
+      if (stNow === "expired" || e.reportsStopped) {
+        msg = window.AstrolabePipeline ? window.AstrolabePipeline.buildExpiredWaMsg(e) : `Namaste ${e.personName},\nYour Astrolab△E package (${e.packageTitle}) has EXPIRED. May God bless your future!`;
+        msgType = "EXPIRED_NOTICE";
+        banner = `Send Package Expired / Remedy Stopped WhatsApp message to ${e.personName}:`;
+      } else if (e.confirmed) {
+        msg = window.AstrolabePipeline ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, regRec, true) : `Namaste ${e.personName},\nYour Astrolab△E Remedy Process has STARTED! ✅`;
+        msgType = "REMEDY_STARTED";
+        banner = `Send Remedy Started + Daily Suvichar & Jaap WhatsApp message to ${e.personName}:`;
+      } else if (e.paymentConfirmed) {
+        msg = window.AstrolabePipeline ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, regRec, false) : `Namaste ${e.personName},\nYour payment is CONFIRMED! Registration Code: ${code}`;
+        msgType = "PAYMENT_CONFIRMED_REG";
+        banner = `Send Payment Confirmed + Registration Code (${code || "Assigning"}) + Suvichar/Jaap Links:`;
+      } else {
+        const amt = e.priceValue || String(e.priceLabel || "").replace(/\D/g, "") || "";
+        msg = `Namaste ${e.personName},\nAstrolab△E — Triangle of Life update for ${e.ticketNumber ? "Ticket " + e.ticketNumber + " — " : ""}${e.packageTitle}${amt ? " (Rs " + amt + ")" : ""}.\nPlease confirm your payment on GPay/UPI ${D.GPAY_NUMBER} (${D.UPI_ID}) to unlock your Registration Code & 24h portal access. 🙏`;
+        msgType = "PAYMENT_REMINDER";
+        banner = `Send Payment Reminder WhatsApp message to ${e.personName}:`;
+      }
+      openWaNoticeModal(`WhatsApp — ${e.personName}`, e.phoneNumber || e.whatsappNumber, msg, banner, {
+        entryId: e.id,
+        ticketNumber: e.ticketNumber || "",
+        registryCode: code,
+        personName: e.personName,
+        type: msgType
+      });
+    };
+    window.openTicketWhatsApp = (id) => {
+      const t = (appState.tickets || []).find((x) => x.id === id);
+      if (!t) return;
+      const linked = (appState.entries || []).find((x) => (t.linkedEntryId && x.id === t.linkedEntryId) || (t.ticketNumber && x.ticketNumber === t.ticketNumber));
+      const regRec = linked ? (appState.newRegistryDb || []).find((r) => r.entryId === linked.id) : null;
+      const code = (regRec && regRec.registryCode) || (linked && linked.registryCode) || t.registryCode || "";
+      const msg = (t.status === "CONFIRMED" && linked && window.AstrolabePipeline)
+        ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(linked, regRec, Boolean(linked.confirmed))
+        : `Namaste ${t.personName},\nAstrolab△E Ticket ${t.ticketNumber} (${t.status}) · Amount ₹${t.receivedAmountInr}/₹${t.expectedAmountInr}.${code ? `\n• Your Registration Code: ${code}` : ""}\nThank you! 🙏`;
+      openWaNoticeModal(`WhatsApp — Ticket ${t.ticketNumber}`, t.phone || (linked && linked.phoneNumber) || "", msg, `Send WhatsApp update for Ticket ${t.ticketNumber}:`, {
+        entryId: linked ? linked.id : "",
+        ticketNumber: t.ticketNumber,
+        registryCode: code,
+        personName: t.personName,
+        type: t.status === "CONFIRMED" ? "TICKET_CONFIRMED_WA" : "TICKET_UPDATE_WA"
+      });
+    };
+    window.openGiftWhatsApp = (id) => {
+      const g = (appState.giftTickets || []).find((x) => x.id === id);
+      if (!g) return;
+      const msg = `Namaste ${g.clientName},\nAstrolab△E Gift Bonus ${g.ticketNumber} (Rs ${g.requestedAmountInr}) Status: ${g.status}${g.paymentUpiRefNo ? `\nPaid UPI Ref: ${g.paymentUpiRefNo}` : ""}\nPromoter ID: ${g.promoterId || "—"} 🙏`;
+      openWaNoticeModal(`Gift Bonus WhatsApp — ${g.ticketNumber}`, g.whatsappNumber || "", msg, `Send Gift Bonus WhatsApp update to ${g.clientName}:`, {
+        ticketNumber: g.ticketNumber, personName: g.clientName, type: "GIFT_BONUS_WA"
+      });
     };
 
     window.toggleCompletedRemedyStopped = (enc, checked) => {
@@ -1540,7 +1930,9 @@
       renderMasterDb();
       if (checked) {
         const msg = window.AstrolabePipeline ? window.AstrolabePipeline.buildExpiredWaMsg(e) : `Namaste ${e.personName},\nYour Astrolab△E package (${e.packageBaseTitle || e.packageTitle}) has expired and in the next 1–3 days your remedy will be stopped. May God bless your future! 🙏`;
-        openWaNoticeModal(`Remedy Stopped — ${e.personName}`, e.phoneNumber || e.whatsappNumber, msg, `✓ Marked as Remedy Stopped. Send this positive "May God Bless Your Future" WhatsApp message to ${e.personName}:`);
+        openWaNoticeModal(`Remedy Stopped — ${e.personName}`, e.phoneNumber || e.whatsappNumber, msg, `✓ Marked as Remedy Stopped. Send this positive "May God Bless Your Future" WhatsApp message to ${e.personName}:`, {
+          entryId: e.id, ticketNumber: e.ticketNumber || "", registryCode: e.registryCode || "", personName: e.personName, type: "REMEDY_STOPPED"
+        });
       } else {
         toast(`Remedy resumed for ${e.personName}.`);
       }
@@ -1587,9 +1979,9 @@
         <div class="kpi"><small>Done (No Repeat)</small><strong style="color:var(--red);">${counts.completed_not_repeated}</strong></div>`;
 
       // Route new dedicated pipeline tabs to master-pipeline-ui.js
-      window.refreshMdbView = () => { appState = D.ensureWebState(); renderMasterDb(); };
+      window.refreshMdbView = () => { appState = D.ensureWebState(); renderWaStatusPill(); renderMasterDb(); };
       window.refreshClientExtras = () => { appState = D.ensureWebState(); renderClientStatusBox(); };
-      if (window.AstrolabePipeline && ["new_registry", "repeat_registry", "repeat_paid", "repeat_remedy_waiting", "edit_requested", "suvichar_jaap", "master_records", "my_strategy"].includes(mdbFilter)) {
+      if (window.AstrolabePipeline && ["new_registry", "repeat_registry", "repeat_paid", "repeat_remedy_waiting", "edit_requested", "suvichar_jaap", "master_records", "my_strategy", "whatsapp_logs", "new_query", "new_client_problem"].includes(mdbFilter)) {
         $("mdbList").innerHTML = window.AstrolabePipeline.renderPipelineDbView(mdbFilter, q) || "";
         return;
       }
@@ -1640,7 +2032,7 @@
             <div>
               <strong>${esc(e.personName)}</strong>
               ${e.srNo ? `<span class="badge b-brown">Sr: ${esc(e.srNo)}</span>` : ""}
-              ${e.registryCode ? `<span class="badge b-blue">Code: ${esc(e.registryCode)}</span>` : ""}
+              ${e.registryCode ? `<span class="badge b-blue" style="cursor:pointer;" title="Click to copy Registration Code" onclick="copyText('${esc(e.registryCode)}')">🔑 Reg Code: ${esc(e.registryCode)} 📋</span>` : ""}
               <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : (e.source === "PUBLIC_WEBSITE" ? "PUBLIC WEB" : "CLOUD")}</span>
               ${e.ticketNumber ? `<span class="badge b-blue">🎫 ${esc(e.ticketNumber)}</span>` : ""}
               ${e.clientType ? `<span class="badge b-brown">${esc(e.clientType)}</span>` : ""}
@@ -1697,7 +2089,7 @@
               const linked = (appState?.savedReports || []).filter((sr) => (e.emailAddress && sr.ownerEmail && sr.ownerEmail.toLowerCase() === e.emailAddress.toLowerCase()) || (e.personName && sr.fullName && sr.fullName.toLowerCase() === e.personName.toLowerCase()));
               return linked.length ? linked.slice(0, 3).map((sr) => `<button class="btn btn-xs btn-gold" type="button" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🔗 Kundli PDF":"🔗 Vastu PDF"}</button>`).join("") : "";
             })()}
-            ${e.phoneNumber ? `<a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, Astrolab△E update for ${e.ticketNumber ? "Ticket " + e.ticketNumber + " - " : ""}${e.packageTitle}.`)}">WA</a>` : ""}
+            ${e.phoneNumber || e.whatsappNumber ? `<button class="btn btn-xs btn-green" type="button" onclick="openEntryWhatsApp('${enc}')">📲 WA</button>` : ""}
             ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-outline" type="button" onclick="editEntry('${enc}')">Edit</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteEntry('${enc}')">Del</button>` : ""}
@@ -1724,20 +2116,55 @@
       const e = findEntry(enc); if (!e) return;
       const ts = val ? Date.now() : 0;
       const isRep = e.clientType === "REPEAT" || e.leadStage === "REPEAT_PAYMENT_TO_CONFIRM";
-      if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val, paymentConfirmedAtMillis: ts, updatedAt: serverTimestamp() });
-      else {
+      let issuedCode = e.registryCode || "";
+      let regRec = null;
+      if (e.cloud) {
+        const patch = { paymentConfirmed: val, paymentConfirmedAtMillis: ts, updatedAt: serverTimestamp() };
+        if (val) {
+          if (!issuedCode) issuedCode = `REG-${Math.floor(100000 + Math.random() * 899999)}`;
+          const baseSr = e.baseSrNo || D.nextClientBaseSrNo();
+          const slots = (Array.isArray(e.reservedSlots) && e.reservedSlots.length) ? e.reservedSlots : D.allotSerialSlots(baseSr, e.totalPackages || 1);
+          patch.registryCode = issuedCode;
+          patch.baseSrNo = baseSr;
+          patch.reservedSlots = slots;
+          patch.leadStage = isRep ? "REPEAT_PAID" : "NEW_REGISTRY";
+          patch.status = isRep ? "REPEAT_PAID" : "NEW_REGISTRY";
+          e.registryCode = issuedCode;
+          e.baseSrNo = baseSr;
+          e.reservedSlots = slots;
+          e.paymentConfirmed = true;
+          e.paymentConfirmedAtMillis = ts;
+          regRec = { registryCode: issuedCode, reservedSlots: slots, entryId: e.id };
+        } else {
+          patch.confirmed = false;
+          patch.confirmedAtMillis = 0;
+        }
+        await updateDoc(doc(db, "master_db", e.id), patch);
+      } else {
         e.paymentConfirmed = val; e.paymentConfirmedAtMillis = ts;
         if (val && isRep) { e.leadStage = "REPEAT_CONFIRMED_PAYMENT"; e.status = "REPEAT_CONFIRMED_PAYMENT"; }
         if (!val) { e.confirmed = false; e.confirmedAtMillis = 0; }
-        persist(); renderAll();
+        persist();
+        if (val) {
+          regRec = D.issueRegistrationCode(e.id);
+          appState = D.ensureWebState();
+          const fresh = appState.entries.find((x) => x.id === e.id) || e;
+          issuedCode = (regRec && regRec.registryCode) || fresh.registryCode || "";
+        }
+        renderAll();
       }
       if (val) {
-        const regRec = !e.cloud ? D.issueRegistrationCode(e.id) : null;
-        if (!e.cloud) { appState = D.ensureWebState(); renderAll(); }
+        const freshEntry = (!e.cloud && appState.entries.find((x) => x.id === e.id)) || e;
         const waMsg = window.AstrolabePipeline
-          ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, regRec, false)
-          : `Namaste ${e.personName},\nYour payment for Astrolab△E — ${e.packageTitle} is CONFIRMED! Please wait 1–3 days for remedy start.`;
-        openWaNoticeModal(`Payment Confirmed — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `💰 Payment Confirmed! Code ${regRec ? regRec.registryCode : ""} generated. Send WhatsApp with Register, Daily Suvichar (9 AM) & Jaap (9 AM / 7 PM) links:`);
+          ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(freshEntry, regRec, false)
+          : `Namaste ${freshEntry.personName},\nYour payment for Astrolab△E — ${freshEntry.packageTitle} is CONFIRMED!\n• Registration Code: ${issuedCode}\nPlease wait 1–3 days for remedy start.`;
+        openWaNoticeModal(
+          `Payment Confirmed — ${freshEntry.personName}`,
+          freshEntry.phoneNumber || freshEntry.whatsappNumber,
+          waMsg,
+          `💰 Payment Confirmed! Code ${issuedCode} saved in Master DB client record${e.cloud ? " (Cloud)" : ""}. WhatsApp activated with Register, Daily Suvichar (9 AM) & Jaap (9 AM / 7 PM) links:`,
+          { entryId: freshEntry.id, ticketNumber: freshEntry.ticketNumber || "", registryCode: issuedCode, personName: freshEntry.personName, type: "PAYMENT_CONFIRMED_REG" }
+        );
       } else {
         toast("Marked Unpaid.");
       }
@@ -1759,7 +2186,13 @@
         const waMsg = window.AstrolabePipeline
           ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(e, null, true)
           : `Namaste ${e.personName},\nYour order is CONFIRMED! Your ${e.durationDays}-day Solution Clock is active.`;
-        openWaNoticeModal(`Remedy & Clock Started — ${e.personName}`, e.phoneNumber || e.whatsappNumber, waMsg, `⏰ Package Activated! ${e.durationDays}-day clock started. Send WhatsApp with Daily Suvichar & Jaap links:`);
+        openWaNoticeModal(
+          `Remedy & Clock Started — ${e.personName}`,
+          e.phoneNumber || e.whatsappNumber,
+          waMsg,
+          `⏰ Package Activated! ${e.durationDays}-day clock started. WhatsApp activated with Daily Suvichar & Jaap links:`,
+          { entryId: e.id, ticketNumber: e.ticketNumber || "", registryCode: e.registryCode || "", personName: e.personName, type: "REMEDY_STARTED" }
+        );
       } else {
         toast("Order unconfirmed.");
       }
@@ -1799,7 +2232,9 @@
 
     window.openEntryModal = (entry, prePkgId) => {
       editingEntry = entry || null;
-      $("entryModalTitle").textContent = entry ? `Edit ${entry.personName}` : "Add / Book Entry";
+      $("entryModalTitle").textContent = entry
+        ? `Edit ${entry.personName}${entry.registryCode ? ` · Reg Code: ${entry.registryCode}` : ""}`
+        : "Add / Book Entry";
       $("efName").value = entry?.personName || ""; $("efPkg").value = prePkgId || entry?.packageId || "three_months";
       $("efPhone").value = entry?.phoneNumber || ""; $("efEmail").value = entry?.emailAddress || activeClientEmail() || currentUser?.email || "";
       $("efDob").value = entry?.birthDate || "1992-05-14"; $("efPlace").value = entry?.birthPlace || "";
@@ -1841,6 +2276,15 @@
         groupId: gidVal, groupEmail: emailVal, promoterRef: rawPrm, testimony: $("efTestimony").value.trim(),
         concernsSummary: $("efConcerns").value.trim(), notes: $("efNotes").value.trim(), paymentReference: $("efRef").value.trim(), gpayNumber: D.GPAY_NUMBER
       };
+      // Preserve registration code & slot lifecycle fields when editing an existing record
+      if (editingEntry) {
+        if (editingEntry.registryCode) base.registryCode = editingEntry.registryCode;
+        if (editingEntry.baseSrNo) base.baseSrNo = editingEntry.baseSrNo;
+        if (Array.isArray(editingEntry.reservedSlots) && editingEntry.reservedSlots.length) base.reservedSlots = editingEntry.reservedSlots;
+        if (editingEntry.linkedGmail) base.linkedGmail = editingEntry.linkedGmail;
+        if (editingEntry.registeredViaCode) base.registeredViaCode = true;
+        if (editingEntry.clock24hStartMillis) base.clock24hStartMillis = editingEntry.clock24hStartMillis;
+      }
       if (editingEntry && editingEntry.cloud) await updateDoc(doc(db, "master_db", editingEntry.id), { ...base, updatedAt: serverTimestamp() });
       else if (editingEntry && editingEntry.seeded) {
         Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim() });
@@ -1864,6 +2308,7 @@
     window.openModalWithPrint = (html, title) => { $("modalTitle").textContent = title; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.remove("hidden"); $("universalModal").classList.remove("hidden"); };
     window.closeModal = () => {
       $("universalModal").classList.add("hidden");
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       if (compassListener) { window.removeEventListener("deviceorientation", compassListener); compassListener = null; }
       if (compassTimer) { clearInterval(compassTimer); compassTimer = null; }
     };
@@ -1925,13 +2370,16 @@
           const confirmBtnLabel = (typeKey === "fresher" || typeKey === "waiting_paid")
             ? "✓ Confirm Payment → Issue REG Code"
             : "✓ Verify &amp; Confirm Payment";
+          const linkedRec = (appState.entries || []).find((x) => (t.linkedEntryId && x.id === t.linkedEntryId) || (t.ticketNumber && x.ticketNumber === t.ticketNumber));
+          const displayRegCode = t.registryCode || (linkedRec && linkedRec.registryCode) || "";
           return `<div class="entry-card ${t.status==="CONFIRMED"?"confirmed":((t.isJointPayment || t.status==="WAITING_PAID")?"paid":"pending")}">
-            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${typeBadge} ${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note || "")}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(t.status)}</span></div>
+            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${typeBadge} ${displayRegCode?`<span class="badge b-blue" style="cursor:pointer;" title="Copy Registration Code" onclick="copyText('${esc(displayRegCode)}')">🔑 ${esc(displayRegCode)} 📋</span>`:""} ${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note || "")}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(t.status)}</span></div>
             <div style="height:8px;background:#efe8e0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${pct>=100?"var(--green)":"var(--gold)"};"></div></div>
             <div class="entry-btns">
               ${t.paymentScreenshotDataUrl?`<button class="btn btn-xs btn-blue" onclick="viewPaymentScreenshot('${encodeURIComponent(t.id)}')">🖼 Screenshot</button>`:""}
               ${t.isJointPayment && t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-gold" onclick="addJoint100('${esc(t.id)}')">+₹100 Received</button>`:""}
               ${t.status!=="CONFIRMED"?`<button class="btn btn-xs btn-green" onclick="confirmTicket('${esc(t.id)}')">${confirmBtnLabel}</button>`:""}
+              <button class="btn btn-xs btn-green" type="button" onclick="openTicketWhatsApp('${esc(t.id)}')">📲 Send WA</button>
               <button class="btn btn-xs btn-red" onclick="deleteTicket('${esc(t.id)}')">Delete</button>
             </div>
           </div>`;
@@ -1940,7 +2388,7 @@
           <div class="entry-top"><div><strong>${esc(g.ticketNumber)} — ${esc(g.clientName)}</strong> <span class="badge b-gold">GIFT BONUS</span> (${esc(g.promoterId)})<br/><small>UPI: ${esc(g.clientUpiId)} · Amount: <strong>₹${g.requestedAmountInr}</strong> · Coupons: ${esc(g.couponCodesSummary)}</small>${g.paymentUpiRefNo?`<div style="font-size:0.75rem;color:var(--green);">Locked Paid Ref: <strong>${esc(g.paymentUpiRefNo)}</strong></div>`:""}</div><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${esc(g.status)}</span></div>
           <div class="entry-btns">
             ${g.status!=="RESOLVED"?`<button class="btn btn-xs btn-green" onclick="resolveGiftTicket('${esc(g.id)}')">💳 Enter UPI Ref &amp; Mark Paid</button>`:""}
-            <a class="btn btn-xs btn-blue" target="_blank" rel="noopener" href="https://wa.me/91${esc(g.whatsappNumber)}?text=${encodeURIComponent(`Namaste ${g.clientName}, Astrolab△E Gift Bonus ${g.ticketNumber} (Rs ${g.requestedAmountInr}) Status: ${g.status} ${g.paymentUpiRefNo ? "Ref: "+g.paymentUpiRefNo : ""}`)}">WA Notice</a>
+            <button class="btn btn-xs btn-blue" type="button" onclick="openGiftWhatsApp('${esc(g.id)}')">📲 WA Notice</button>
             <button class="btn btn-xs btn-red" onclick="deleteGiftTicket('${esc(g.id)}')">Del</button>
           </div>
         </div>`;
@@ -1978,7 +2426,7 @@
           <div class="entry-top"><div><strong>${esc(g.ticketNumber)} — ${esc(g.clientName)}</strong> (${esc(g.promoterId)})<br/><small>UPI: ${esc(g.clientUpiId)} · Amount: <strong>₹${g.requestedAmountInr}</strong> · Coupons: ${esc(g.couponCodesSummary)}</small>${g.paymentUpiRefNo?`<div style="font-size:0.75rem;color:var(--green);">Locked Paid Ref: <strong>${esc(g.paymentUpiRefNo)}</strong></div>`:""}</div><span class="badge ${g.status==="RESOLVED"?"b-green":"b-yellow"}">${esc(g.status)}</span></div>
           <div class="entry-btns">
             ${g.status!=="RESOLVED"?`<button class="btn btn-xs btn-green" onclick="resolveGiftTicket('${esc(g.id)}')">💳 Enter UPI Ref &amp; Mark Paid</button>`:""}
-            <a class="btn btn-xs btn-blue" target="_blank" rel="noopener" href="https://wa.me/91${esc(g.whatsappNumber)}?text=${encodeURIComponent(`Namaste ${g.clientName}, Astrolab△E Gift Bonus ${g.ticketNumber} (Rs ${g.requestedAmountInr}) Status: ${g.status} ${g.paymentUpiRefNo ? "Ref: "+g.paymentUpiRefNo : ""}`)}">WA Notice</a>
+            <button class="btn btn-xs btn-blue" type="button" onclick="openGiftWhatsApp('${esc(g.id)}')">📲 WA Notice</button>
             <button class="btn btn-xs btn-red" onclick="deleteGiftTicket('${esc(g.id)}')">Del</button>
           </div>
         </div>`).join("");
@@ -1990,7 +2438,7 @@
       } else if (kind === "completed") {
         title = "Completed Duration Clients (Expired Clocks)";
         const list = allEntries().filter((e) => entryStatus(e, Date.now()) === "expired");
-        html = list.map((e) => { const enc = encodeURIComponent(e.id); return `<div class="entry-card expired"><div class="entry-top"><div><strong>${esc(e.personName)}</strong> · ${esc(e.packageTitle)}<br/><small>Phone: ${esc(e.phoneNumber)} · Remedies: <b>${e.reportsStopped?"STOPPED":"ACTIVE"}</b></small></div><div class="entry-btns"><button class="btn btn-xs ${e.reportsStopped?"btn-green":"btn-red"}" onclick="toggleStopRemedies('${enc}')">${e.reportsStopped?"▶ Resume":"⏹ Stop Remedies"}</button><button class="btn btn-xs btn-gold" onclick="openEntryModal(null,'three_months')">🔁 Repeat Order</button><a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/91${esc(String(e.phoneNumber).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent(`Namaste ${e.personName}, your ${e.packageTitle} duration has completed. Renew to keep protection active!`)}">WA Notice</a></div></div></div>`; }).join("") || `<div class="notice">No expired clocks yet.</div>`;
+        html = list.map((e) => { const enc = encodeURIComponent(e.id); return `<div class="entry-card expired"><div class="entry-top"><div><strong>${esc(e.personName)}</strong> · ${esc(e.packageTitle)}<br/><small>Phone: ${esc(e.phoneNumber)} · Remedies: <b>${e.reportsStopped?"STOPPED":"ACTIVE"}</b></small></div><div class="entry-btns"><button class="btn btn-xs ${e.reportsStopped?"btn-green":"btn-red"}" onclick="toggleStopRemedies('${enc}')">${e.reportsStopped?"▶ Resume":"⏹ Stop Remedies"}</button><button class="btn btn-xs btn-gold" onclick="openEntryModal(null,'three_months')">🔁 Repeat Order</button><button class="btn btn-xs btn-green" type="button" onclick="openEntryWhatsApp('${enc}')">📲 WA Notice</button></div></div></div>`; }).join("") || `<div class="notice">No expired clocks yet.</div>`;
       } else if (kind === "catalogue") {
         title = "Vastu Products Catalogue (13 Categories — Editable Stock)";
         html = (appState.catalogue || D.DEFAULT_VASTU_CATALOGUE).map((cat, ci) => `<div class="entry-card"><strong style="color:var(--brown);">${esc(cat.cat)}</strong><div class="grid-3">${cat.items.map((it, ii) => `<div style="background:var(--paper);padding:8px;border-radius:9px;font-size:0.78rem;display:flex;flex-direction:column;gap:4px;"><strong>${esc(it.name)}</strong><span>SKU: ${esc(it.sku)} · ${esc(it.zone)}</span><span><b>₹${it.price}</b> · Qty: <b>${it.qty}</b></span><div style="display:flex;gap:5px;"><button class="btn btn-xs btn-outline" onclick="adjStock(${ci},${ii},-1)">−</button><button class="btn btn-xs btn-green" onclick="adjStock(${ci},${ii},1)">+</button></div></div>`).join("")}</div></div>`).join("");
@@ -2059,13 +2507,20 @@
         persist();
       }
       renderClientStatusBox(); renderMasterDb();
+      const code = (regRec && regRec.registryCode) || (linked && linked.registryCode) || t.registryCode || "";
       const waMsg = (linked && window.AstrolabePipeline)
         ? window.AstrolabePipeline.buildConfirmedWhatsAppMsg(linked, regRec, false)
-        : `Namaste ${t.personName},\nYour payment for Astrolab△E Ticket ${t.ticketNumber} (Rs ${t.expectedAmountInr}) is CONFIRMED! ✅\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
+        : `Namaste ${t.personName},\nYour payment for Astrolab△E Ticket ${t.ticketNumber} (Rs ${t.expectedAmountInr}) is CONFIRMED! ✅${code ? `\n• Your Registration Code: ${code}` : ""}\n\nPlease wait for the remedy process and start of your package in the next 2–3 days. 🙏`;
       const bannerTxt = regRec
-        ? `✓ Payment Confirmed! Code ${regRec.registryCode} issued — client is now eligible to Register Himself. Send WhatsApp (package activation stays locked until Registration + Saved Kundli):`
-        : `✓ Ticket ${t.ticketNumber} payment confirmed! Send this WhatsApp confirmation to ${t.personName}:`;
-      openWaNoticeModal(`Ticket Payment Confirmed — ${t.ticketNumber}`, t.phone, waMsg, bannerTxt);
+        ? `✓ Payment Confirmed! Code ${regRec.registryCode} stored in Master DB & Ticket — client is now eligible to Register Himself. WhatsApp activated:`
+        : `✓ Ticket ${t.ticketNumber} payment confirmed! WhatsApp activated for ${t.personName}:`;
+      openWaNoticeModal(`Ticket Payment Confirmed — ${t.ticketNumber}`, t.phone || (linked && linked.phoneNumber) || "", waMsg, bannerTxt, {
+        entryId: linked ? linked.id : "",
+        ticketNumber: t.ticketNumber,
+        registryCode: code,
+        personName: t.personName,
+        type: "TICKET_PAYMENT_CONFIRMED_REG"
+      });
     };
     window.resolveEditFromTickets = (id, status) => {
       D.resolveEditRequestTicket(id, status, `Marked ${status} from Tickets Center`);
@@ -2166,19 +2621,32 @@
     };
 
     // ---- Report Studio ----
-    window.selectReportBuilder = (rt) => { reportType = rt; document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => c.classList.toggle("active", c.dataset.rt === rt)); generateStudioReport(true); };
+    window.selectReportBuilder = (rt) => {
+      reportType = rt;
+      document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => c.classList.toggle("active", c.dataset.rt === rt));
+      const box = $("rgNumChoiceBox"); if (box) box.classList.toggle("hidden", rt !== "numerology");
+      generateStudioReport(true);
+    };
     document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => { c.onclick = () => selectReportBuilder(c.dataset.rt); });
     $("rgPalmFile").onchange = (ev) => { const f = ev.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { palmPhotoDataUrl = rd.result; if (reportType === "palmistry") generateStudioReport(true); }; rd.readAsDataURL(f); };
     window.generateStudioReport = (silent) => {
       const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19", time = $("rgTime").value || "09:30 AM", place = $("rgPlace").value || "Chandigarh", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male", entry = $("rgEntry").value || "East (E3)";
       const seed = name.split("").reduce((a, c) => a + c.charCodeAt(0), 29);
+      const numOpts = {
+        businessName: $("rgBizName") ? $("rgBizName").value.trim() : "",
+        businessFocus: $("rgBizFocus") ? $("rgBizFocus").value : "GENERAL",
+        targetNumber: $("rgNumTarget") ? Number($("rgNumTarget").value) : 0,
+        mobilePrefix: $("rgMobPrefix") ? $("rgMobPrefix").value.trim() : "",
+        customNames: $("rgCustomNames") ? $("rgCustomNames").value : "",
+        customMobiles: $("rgCustomMobiles") ? $("rgCustomMobiles").value : ""
+      };
       const html = reportType === "kundli" ? R.renderKundliHtml(D.buildKundliReport(name, dob, time, place, seed))
         : reportType === "vastu" ? R.renderVastuHtml(D.buildVastuReport(name, place, entry, seed))
         : reportType === "palmistry" ? R.renderPalmistryHtml(D.buildPalmistryReport(name, gender === "Female" ? "Left (Active)" : "Right (Active)", seed), palmPhotoDataUrl)
-        : R.renderNumerologyHtml(D.buildLoShuReport(name, dob, mobile, gender));
+        : R.renderNumerologyHtml(D.buildLoShuReport(name, dob, mobile, gender, numOpts));
       window.lastStudioHtml = html;
       $("studioReportPreview").innerHTML = html;
-      if (!silent) toast("✓ PDF report generated!");
+      if (!silent) toast("✓ Researched Numerology / PDF report generated!");
     };
     window.openMyStrategyFromStudio = () => {
       if (!isAdmin) return toast("Owner access required for My Strategy.");
@@ -2199,52 +2667,101 @@
       document.querySelectorAll("[data-util]").forEach((b) => b.classList.toggle("active-util", b.dataset.util === view));
       renderUtilities();
     };
-    window.openUtilityPalmistry = () => {
+    window.openUtilityPalmistry = (slotSr) => {
       const dur = activeClientDuration();
       if (dur.durationFinished) {
         toast("🔒 Palmistry deactivated — your package duration has finished. Renew to reactivate!");
         openTab("packages");
         return;
       }
-      openTab("reports", () => selectReportBuilder("palmistry"));
+      openReconciledPalmistryModal(slotSr || "");
     };
-    window.setPanchangCity = (city) => { panchangCity = city; renderPanchang(); };
+    window.setPanchangCity = (city) => { panchangCity = city; renderTopPanchangBar(); renderPanchang(); };
     window.shiftPanchangDay = (delta, reset) => { panchangDayOffset = reset ? 0 : panchangDayOffset + delta; renderPanchang(); };
-    window.setSuvicharFilter = (src) => { suvicharFilter = src; suvicharIndex = 0; renderSuvichar(); };
-    window.stepSuvichar = (delta, rand) => {
-      const pool = getFilteredSuvichar();
-      suvicharIndex = rand ? Math.floor(Math.random() * pool.length) : (suvicharIndex + delta + pool.length) % pool.length;
-      renderSuvichar();
-    };
-    window.copyCurrentSuvichar = () => {
-      const q = currentSuvicharObj;
+    window.setSuvicharFilter = (src) => { suvicharFilter = src; suvicharPageOffset = 0; renderSuvichar(); renderHomeSuvicharList(); };
+    window.shiftSuvicharSet = (delta) => { suvicharPageOffset += (delta || 1); renderSuvichar(); renderHomeSuvicharList(); };
+    window.copySuvicharIdx = (idx) => {
+      const q = currentSuvicharList[idx];
+      if (!q) return;
       copyText(`"${q.en}"\n"${q.hi}"\n— ${q.author} (${q.ref})`);
     };
-    window.shareCurrentSuvicharWa = () => {
-      const q = currentSuvicharObj;
+    window.shareSuvicharIdxWa = (idx) => {
+      const q = currentSuvicharList[idx];
+      if (!q) return;
       const msg = `✨ Today Suvichar (Astrolab△E)\n"${q.en}"\n"${q.hi}"\n— ${q.author} (${q.ref})`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     };
 
-    function getFilteredSuvichar() {
-      if (suvicharFilter === "All") return D.DAILY_SUVICHAR;
-      return D.DAILY_SUVICHAR.filter((q) => q.source === suvicharFilter);
+    function renderTopPanchangBar() {
+      const el = $("topPanchangTicker");
+      if (!el) return;
+      const p = D.getPanchangFor(panchangCity, 0);
+      const flags = (p.specialDays || []).map((f) => `<span style="background:#ffd54f;color:#3e1b08;padding:1px 7px;border-radius:99px;font-weight:900;font-size:0.68rem;">${esc(f)}</span>`).join(" ");
+      el.innerHTML = `${flags ? flags + " · " : ""}<strong>${esc(p.vara)}</strong> · Tithi: <strong>${esc(p.tithi)}</strong> · Nak: <strong>${esc(p.nakshatra)} (Pada ${esc(p.pada || 1)})</strong> · Sub Lord: <strong>${esc(p.subLord || "—")}</strong> · Rashi: <strong>${esc(p.moonSign)}</strong> · Rahu Kaal: <strong style="color:#ffab91;">${esc(p.rahuKaal)}</strong>`;
+    }
+
+    function buildSuvicharItemsHtml(items, baseIdx) {
+      return items.map((q, i) => `
+        <div class="suv-list-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge b-brown">${esc(q.source)} · ${esc(q.ref)}</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-xs btn-outline" type="button" onclick="copySuvicharIdx(${baseIdx + i})">📋 Copy</button>
+              <button class="btn btn-xs btn-green" type="button" onclick="shareSuvicharIdxWa(${baseIdx + i})">📲 WA</button>
+            </div>
+          </div>
+          <div class="bi-en">"${esc(q.en)}"</div>
+          <div class="bi-hi">"${esc(q.hi)}"</div>
+          <div style="font-size:0.75rem;font-weight:800;color:#5c3522;text-align:right;">— ${esc(q.author)}</div>
+        </div>`).join("");
+    }
+
+    function renderHomeSuvicharList() {
+      const box = $("homeSuvicharList");
+      if (!box) return;
+      const page = D.getSuvicharPage(suvicharPageOffset, "All");
+      const items = Array.isArray(page) ? page : (page && page.items) || [];
+      currentSuvicharList = items;
+      box.innerHTML = buildSuvicharItemsHtml(items, 0);
     }
 
     function renderPanchang() {
       const p = D.getPanchangFor(panchangCity, panchangDayOffset);
-      $("panchangDateLabel").textContent = `${p.cityName}, ${p.cityState} · ${p.dateStr}${panchangDayOffset === 0 ? " (Today)" : ` (${panchangDayOffset > 0 ? "+" : ""}${panchangDayOffset}d)`}`;
-      $("panchangCityChips").innerHTML = D.PANCHANG_CITIES.map((c) =>
+      if ($("panchangDateLabel")) $("panchangDateLabel").textContent = `${p.cityName}, ${p.cityState} · ${p.dateStr}${panchangDayOffset === 0 ? " (Today)" : ` (${panchangDayOffset > 0 ? "+" : ""}${panchangDayOffset}d)`}`;
+      if ($("panchangCityChips")) $("panchangCityChips").innerHTML = D.PANCHANG_CITIES.map((c) =>
         `<button class="chip ${c.name === panchangCity ? "active" : ""}" type="button" onclick="setPanchangCity('${esc(c.name)}')">${esc(c.name)}</button>`
       ).join("");
+      const flagsHtml = (p.specialDays || []).length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${p.specialDays.map((f) => `<span class="badge b-yellow" style="font-size:0.8rem;padding:5px 10px;">✨ ${esc(f)}</span>`).join("")}</div>`
+        : "";
+      const gocharSvg = D.renderGocharChartSvg ? D.renderGocharChartSvg(p.gochar || [], p.moonSignIdx || 0) : "";
+      const gocharRows = (p.gochar || []).map((g) => `
+        <tr>
+          <td><strong>${esc(g.planet)}${g.retro ? " (R)" : ""}</strong></td>
+          <td><strong>${esc(g.sign || "")}</strong> <small>${esc(g.degree || "")}°</small></td>
+          <td>${esc(g.nakshatra || "")}</td>
+          <td><span class="badge ${String(g.effect || "").includes("Supportive") ? "b-green" : "b-yellow"}">H${esc(g.houseFromMoon || 1)} · ${esc(g.effect || "")}</span></td>
+        </tr>`).join("");
+      const td = p.tithiDevta || {};
+      const devtasHtml = (p.threeDevtas || []).map((dv, idx) => `
+        <div class="card" style="padding:11px;border:1.8px solid ${idx===0?"#c62828":idx===1?"#1e6cb3":"#2e7d32"};background:#fffdf9;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span class="badge ${idx===0?"b-red":idx===1?"b-blue":"b-green"}">${esc(dv.role)}</span>
+          </div>
+          <div style="font-size:0.98rem;font-weight:900;color:#26160e;">${esc(dv.nameEn)} · ${esc(dv.nameHi || "")}</div>
+          <div class="bi-en" style="font-size:0.8rem;"><strong>Naam Jaap:</strong> ${esc(dv.jaapEn)}</div>
+          <div class="bi-hi" style="font-size:0.82rem;"><strong>नाम जाप:</strong> ${esc(dv.jaapHi)}</div>
+          <button class="btn btn-xs btn-gold" type="button" onclick='openDevtaJaapModal(${JSON.stringify(dv.nameEn)},${JSON.stringify(dv.jaapEn)},${JSON.stringify(dv.jaapHi)},${JSON.stringify(dv.faithKey || "HINDU")})'>▶ Play 108 Jaap Video (Real Person + Voice)</button>
+        </div>`).join("");
       $("panchangBox").innerHTML = `
+        ${flagsHtml}
         <div class="grid-3">
-          <div class="kpi"><small>Vara (Day)</small><strong style="font-size:0.96rem;">${esc(p.vara)}</strong></div>
-          <div class="kpi"><small>Tithi &amp; Paksha</small><strong style="font-size:0.96rem;">${esc(p.tithi)}</strong></div>
-          <div class="kpi"><small>Nakshatra</small><strong style="font-size:0.96rem;">${esc(p.nakshatra)}</strong></div>
-          <div class="kpi"><small>Yoga</small><strong style="font-size:0.96rem;">${esc(p.yoga)}</strong></div>
-          <div class="kpi"><small>Karana</small><strong style="font-size:0.96rem;">${esc(p.karana)}</strong></div>
-          <div class="kpi"><small>Moon Sign (Rashi)</small><strong style="font-size:0.96rem;">${esc(p.moonSign)}</strong></div>
+          <div class="kpi"><small>Vara (Day)</small><strong style="font-size:0.94rem;">${esc(p.vara)}</strong></div>
+          <div class="kpi"><small>Tithi &amp; Paksha</small><strong style="font-size:0.94rem;">${esc(p.tithi)}</strong></div>
+          <div class="kpi"><small>Nakshatra · Pada</small><strong style="font-size:0.94rem;">${esc(p.nakshatra)} (Pada ${esc(p.pada || 1)})</strong></div>
+          <div class="kpi"><small>KP Sub Lord</small><strong style="font-size:0.94rem;color:#1565c0;">${esc(p.subLord || "—")}</strong></div>
+          <div class="kpi"><small>Moon Sign (Rashi)</small><strong style="font-size:0.94rem;">${esc(p.moonSign)}</strong></div>
+          <div class="kpi"><small>Yoga / Karana</small><strong style="font-size:0.86rem;">${esc(p.yoga)} / ${esc(p.karana)}</strong></div>
         </div>
         <div class="grid-2">
           <div class="notice ok"><strong>☀ Sunrise / Sunset:</strong> ${esc(p.sunrise)} / ${esc(p.sunset)}</div>
@@ -2253,21 +2770,46 @@
           <div class="notice err"><strong>⚠ Rahu Kaal (Ashubh):</strong> ${esc(p.rahuKaal)}</div>
           <div class="notice err"><strong>⚠ Yamaganda:</strong> ${esc(p.yamaganda)}</div>
           <div class="notice"><strong>Gulika Kaal:</strong> ${esc(p.gulikaKaal)}</div>
+        </div>
+        <div class="card" style="background:#fffaf0;border:2px solid #d97706;">
+          <h4 style="color:#5c3522;margin-bottom:6px;">🪔 Today's Tithi Devta &amp; Simple Remedies / आज के तिथि देवता व सरल उपाय</h4>
+          <div style="font-size:0.95rem;font-weight:900;color:#b71c1c;margin-bottom:5px;">Tithi Devta: ${esc(td.nameEn || "")} ${td.nameHi ? `(${esc(td.nameHi)})` : ""}</div>
+          <div class="bi-en">${esc(p.todayRemedyEn || "")}</div>
+          <div class="bi-hi">${esc(p.todayRemedyHi || "")}</div>
+        </div>
+        <div class="card" style="border:2px solid #1e6cb3;">
+          <h4 style="color:#0f3a6e;margin-bottom:8px;">🌌 Gochar Kundli Chart &amp; Transit Planets (Moon Sign = House 1)</h4>
+          <div class="grid-2" style="align-items:start;">
+            <div style="display:flex;justify-content:center;background:#fffdf7;border:1.5px solid var(--border);border-radius:12px;padding:8px;">${gocharSvg}</div>
+            <div style="overflow-x:auto;">
+              <table class="rg-tbl" style="width:100%;border-collapse:collapse;font-size:0.76rem;">
+                <thead><tr><th style="background:#0f3a6e;color:#ffd54f;padding:6px;">Planet</th><th style="background:#0f3a6e;color:#ffd54f;padding:6px;">Gochar Rashi</th><th style="background:#0f3a6e;color:#ffd54f;padding:6px;">Nakshatra</th><th style="background:#0f3a6e;color:#ffd54f;padding:6px;">Transit Effect</th></tr></thead>
+                <tbody>${gocharRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:#26160e;margin-bottom:7px;">🙏 3 Related Devtas (Tithi · Nakshatra · Sub Lord) &amp; 108 Naam Jaap Videos</h4>
+          <div class="grid-3">${devtasHtml}</div>
         </div>`;
     }
 
     function renderSuvichar() {
-      const sources = ["All", ...new Set(D.DAILY_SUVICHAR.map((q) => q.source))];
-      $("suvicharFilterChips").innerHTML = sources.map((src) =>
-        `<button class="chip ${src === suvicharFilter ? "active" : ""}" type="button" onclick="setSuvicharFilter('${esc(src)}')">${esc(src)}</button>`
-      ).join("");
-      const pool = getFilteredSuvichar();
-      const q = pool[suvicharIndex % pool.length] || D.DAILY_SUVICHAR[0];
-      currentSuvicharObj = q;
-      $("suvicharRef").textContent = `${q.source} · ${q.ref}`;
-      $("suvicharBox").textContent = `"${q.en}"`;
-      $("suvicharHi").textContent = `"${q.hi}"`;
-      $("suvicharAuthor").textContent = `— ${q.author}`;
+      const chipBox = $("suvicharFilterChips");
+      if (chipBox) {
+        const sources = ["All", ...new Set(D.DAILY_SUVICHAR.map((q) => q.source))];
+        chipBox.innerHTML = sources.map((src) =>
+          `<button class="chip ${src === suvicharFilter ? "active" : ""}" type="button" onclick="setSuvicharFilter('${esc(src)}')">${esc(src)}</button>`
+        ).join("");
+      }
+      const listBox = $("suvicharListBox");
+      if (listBox) {
+        const page = D.getSuvicharPage(suvicharPageOffset, suvicharFilter);
+        const items = Array.isArray(page) ? page : (page && page.items) || [];
+        currentSuvicharList = items;
+        listBox.innerHTML = buildSuvicharItemsHtml(items, 0);
+      }
     }
 
     function renderUtilities() {
@@ -2278,39 +2820,415 @@
       if (palmBadge) palmBadge.classList.toggle("hidden", !dur.durationFinished);
       renderPanchang();
       renderSuvichar();
+      renderTarotSpreadButtons();
     }
 
+    function renderTarotSpreadButtons() {
+      const mount = $("tarotSpreadButtons");
+      if (!mount || !D.TAROT_SPREADS) return;
+      mount.innerHTML = D.TAROT_SPREADS.map((sp) => `
+        <button type="button" class="spread-btn ${sp.id === activeTarotSpreadId ? "active" : ""}" onclick="setTarotSpread('${esc(sp.id)}')">
+          <span>${esc(sp.icon || "🃏")} ${esc(sp.labelEn)}</span>
+          <small>${esc(sp.labelHi || `${sp.count} Cards`)}</small>
+        </button>`).join("");
+    }
+    window.setTarotSpread = (id) => {
+      activeTarotSpreadId = id;
+      renderTarotSpreadButtons();
+      window.drawTarotCard();
+    };
+
     window.drawTarotCard = () => {
-      const count = Number($("tarotSpreadSelect")?.value || 3);
+      const sp = (D.TAROT_SPREADS || []).find((x) => x.id === activeTarotSpreadId) || { count: 3, labelEn: "Past / Present / Future", positions: ["Past / Root", "Present Energy", "Future Outcome"] };
+      const count = sp.count || 3;
       const lang = $("tarotLangSelect")?.value || "both";
+      const allowRev = ($("tarotRevToggle")?.value || "yes") === "yes";
       const q = ($("tarotQuestion")?.value || "").trim();
-      const positions = count === 1
-        ? ["Daily Guidance"]
-        : count === 3
-          ? ["Past / Root", "Present Energy", "Future Outcome"]
-          : ["Present Core", "Challenge", "Root Lesson", "Action Advice", "Likely Outcome"];
+      const positions = sp.positions || Array.from({ length: count }, (_, i) => `Card ${i + 1}`);
       const pool = [...D.TAROT_DECK].sort(() => Math.random() - 0.5).slice(0, count);
       const cardsHtml = pool.map((c, i) => {
-        const rev = Math.random() < 0.25;
+        const deckIdx = D.TAROT_DECK.indexOf(c);
+        const meta = D.getTarotCardMeta ? D.getTarotCardMeta(deckIdx >= 0 ? deckIdx : i) : { element: "Fire", planet: "Sun", timing: "1–3 weeks", yesNo: "Favourable" };
+        const rev = allowRev && Math.random() < 0.25;
         const mEn = rev ? c.reversedEn : c.uprightEn;
         const mHi = rev ? c.reversedHi : c.uprightHi;
         const meaningBlock = lang === "en"
-          ? `<div style="font-size:0.82rem;">${esc(mEn)}</div><div style="font-size:0.78rem;color:var(--green);"><strong>Remedy:</strong> ${esc(c.remedyEn)}</div>`
+          ? `<div class="bi-en" style="font-size:0.81rem;">${esc(mEn)}</div><div class="bi-en" style="font-size:0.77rem;"><strong>Remedy:</strong> ${esc(c.remedyEn)}</div>`
           : lang === "hi"
-            ? `<div style="font-size:0.84rem;">${esc(mHi)}</div><div style="font-size:0.78rem;color:var(--green);"><strong>उपाय:</strong> ${esc(c.remedyHi)}</div>`
-            : `<div style="font-size:0.82rem;">${esc(mEn)}</div><div style="font-size:0.82rem;color:var(--brown);">${esc(mHi)}</div><div style="font-size:0.77rem;color:var(--green);"><strong>Remedy / उपाय:</strong> ${esc(c.remedyEn)} · ${esc(c.remedyHi)}</div>`;
+            ? `<div class="bi-hi" style="font-size:0.83rem;">${esc(mHi)}</div><div class="bi-hi" style="font-size:0.78rem;"><strong>उपाय:</strong> ${esc(c.remedyHi)}</div>`
+            : `<div class="bi-en" style="font-size:0.8rem;">${esc(mEn)}<br/><strong>Remedy:</strong> ${esc(c.remedyEn)}</div><div class="bi-hi" style="font-size:0.81rem;">${esc(mHi)}<br/><strong>उपाय:</strong> ${esc(c.remedyHi)}</div>`;
         return `<div class="tarot-card-box ${rev ? "rev" : ""}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span class="badge b-blue">${esc(positions[i])}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="badge b-blue">${esc(positions[i] || `Position ${i+1}`)}</span>
             <span class="badge ${rev ? "b-red" : "b-green"}">${rev ? "REVERSED" : "UPRIGHT"}</span>
           </div>
-          <div style="font-size:1.5rem;margin-top:2px;">${c.symbol || "🃏"} <strong>${esc(c.name)}</strong></div>
-          <div style="font-size:0.78rem;font-weight:800;color:var(--brown);">${esc(c.nameHi || "")} · ${esc(c.arcana)}</div>
+          <div style="font-size:1.35rem;margin-top:2px;">${c.symbol || "🃏"} <strong>${esc(c.name)}</strong></div>
+          <div style="font-size:0.77rem;font-weight:800;color:var(--brown);">${esc(c.nameHi || "")} · ${esc(c.arcana)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;font-size:0.69rem;">
+            <span class="badge b-brown">🔥 ${esc(meta.element)}</span>
+            <span class="badge b-yellow">🪐 ${esc(meta.planet)}</span>
+            <span class="badge b-blue">⏳ ${esc(meta.timing)}</span>
+            <span class="badge ${rev ? "b-red" : "b-green"}">${esc(rev ? "Wait / Reflect" : meta.yesNo)}</span>
+          </div>
           ${meaningBlock}
         </div>`;
       }).join("");
       $("tarotResult").className = "";
-      $("tarotResult").innerHTML = `${q ? `<div class="notice ok" style="margin-bottom:8px;"><strong>Intention:</strong> ${esc(q)}</div>` : ""}<div class="tarot-cards-grid">${cardsHtml}</div>`;
+      $("tarotResult").innerHTML = `<div class="notice ok" style="margin-bottom:8px;"><strong>Spread:</strong> ${esc(sp.labelEn)}${q ? ` · <strong>Intention:</strong> ${esc(q)}` : ""}</div><div class="tarot-cards-grid">${cardsHtml}</div>`;
+    };
+
+    // ---- Blinking How It Works Video Modal, Any Problem DB, Add Data 24h Clock, Income Tab, Real-Person Jaap, Palmistry QR ----
+    window.openHowItWorksVideoModal = () => {
+      $("modalTitle").textContent = "▶ How It Works — Official Tutorial Video (12 Languages)";
+      $("modalBody").innerHTML = `<div id="hiwModalVideoMount"></div>
+        <div class="bi-en" style="margin-top:8px;"><strong>Tip:</strong> Switch between 12 languages inside the player to hear the full Astrolab△E — Triangle of Life walkthrough.</div>
+        <div class="bi-hi"><strong>सुझाव:</strong> पूरी प्रस्तुति सुनने के लिए प्लेयर में अपनी भाषा चुनें।</div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      setTimeout(() => { V.mountPresentationPlayer("hiwModalVideoMount", { defaultLang: "hi", autoPlay: true }); }, 40);
+    };
+
+    window.openAnyProblemModal = () => {
+      const em = activeClientEmail() || "";
+      const summary = getClientSummaryForEmail(em);
+      $("modalTitle").textContent = "⚠ Any Problem? — Client Support Ticket";
+      $("modalBody").innerHTML = `<div class="bi-en">Describe the problem you are facing. It saves into our dedicated <strong>New Client Problem DB</strong> for fast Owner support.</div>
+        <div class="bi-hi">आपको जो भी समस्या आ रही है उसका विवरण लिखें। यह सीधे <strong>New Client Problem DB</strong> में सेव होगा।</div>
+        <form id="clientProbForm" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+          <div class="field"><label>Problem Details *</label><textarea id="cpDetails" class="input" rows="4" required placeholder="Explain your issue clearly (package, data upload, PDF, payment, remedy)..."></textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-red">💾 Save Problem Ticket</button>
+          </div>
+        </form>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      $("clientProbForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const details = $("cpDetails").value.trim();
+        if (!details) return;
+        const rec = D.createNewClientProblem({
+          clientName: summary.selfName || currentUser?.displayName || "Client",
+          clientEmail: em,
+          phone: summary.phone || "",
+          groupId: summary.groupId || "",
+          details
+        });
+        appState = D.ensureWebState();
+        closeModal();
+        toast(`✓ Ticket ${rec.ticketNo || rec.ticketNumber} saved! Our team will resolve it shortly.`);
+        renderMasterDb();
+      };
+    };
+
+    function getClientSerialSlots() {
+      const em = activeClientEmail() || "demo";
+      if (!appState.clientSerialSlots) appState.clientSerialSlots = {};
+      if (!appState.clientFirstSaveMs) appState.clientFirstSaveMs = {};
+      if (!appState.clientSerialSlots[em]) {
+        const reg = (appState.newRegistryDb || []).find((r) => String(r.linkedGmail || "").toLowerCase() === em);
+        if (reg && (reg.reservedSlots || []).length) {
+          appState.clientSerialSlots[em] = reg.reservedSlots.map((sr) => {
+            const done = (reg.filledSlots || []).find((f) => f.srNo === sr);
+            return { srNo: sr, saved: Boolean(done), kind: done ? done.kind : "", name: done ? (done.name || "") : "" };
+          });
+        } else {
+          appState.clientSerialSlots[em] = ["101a", "101b", "101c", "101d", "101e"].map((sr) => ({ srNo: sr, saved: false, kind: "", name: "" }));
+        }
+      }
+      return appState.clientSerialSlots[em];
+    }
+
+    function markSerialSlotSaved(srNo, kind, name) {
+      if (!srNo) return;
+      const em = activeClientEmail() || "demo";
+      const slots = getClientSerialSlots();
+      const s = slots.find((x) => x.srNo === srNo);
+      if (s) { s.saved = true; s.kind = kind; s.name = name || ""; }
+      if (!appState.clientFirstSaveMs[em]) {
+        appState.clientFirstSaveMs[em] = Date.now();
+        toast("⏱ 24-hour submission clock started! Save all remaining slots early.");
+      }
+      persist();
+      renderAddDataTab();
+    }
+    window.markSerialSlotSaved = markSerialSlotSaved;
+
+    function renderAddDataTab() {
+      const grid = $("addDataSerialGrid");
+      if (!grid) return;
+      const slots = getClientSerialSlots();
+      const fac = getActiveClientPackageFacilities();
+      const note = $("addDataPdfConditionNote");
+      if (note) {
+        if (isEffectiveAdmin()) {
+          note.className = "notice ok";
+          note.innerHTML = `<div class="bi-en"><strong>Owner Full Access:</strong> All 4 services (Kundli, Vastu, Palmistry, Numerology) generate full downloadable PDFs.</div>`;
+        } else if (fac.canDownloadPdf) {
+          note.className = "notice ok";
+          note.innerHTML = `<div class="bi-en"><strong>PDF Access (1 Year Plan):</strong> Full personalized Kundli, Vastu, Palmistry &amp; Numerology PDFs unlocked &amp; <strong>downloadable</strong>.</div><div class="bi-hi"><strong>PDF सुविधा (1 वर्ष प्लान):</strong> सभी पूर्ण PDF अनलॉक और डाउनलोड योग्य हैं।</div>`;
+        } else if (fac.allowFullKundliPdf) {
+          note.className = "notice";
+          note.innerHTML = `<div class="bi-en"><strong>PDF Access (Ind 3M+ / Family 1M+):</strong> Full personalized PDFs viewable in app (download unlocks on 1 Year plan).</div><div class="bi-hi"><strong>PDF सुविधा:</strong> पूर्ण PDF ऐप में देखी जा सकती है (डाउनलोड केवल 1 वर्ष प्लान में)।</div>`;
+        } else {
+          note.className = "notice err";
+          note.innerHTML = `<div class="bi-en"><strong>Sample PDF Mode (Starter / 1M Individual):</strong> ${esc(fac.sampleOnlyMsgEn || "Only sample PDFs are shown on this plan.")}</div><div class="bi-hi"><strong>सैंपल PDF मोड:</strong> ${esc(fac.sampleOnlyMsgHi || "इस प्लान पर केवल सैंपल PDF दिखाई जाएगी।")}</div>`;
+        }
+      }
+      const savedCnt = slots.filter((s) => s.saved).length;
+      grid.innerHTML = slots.map((s) => `
+        <button type="button" class="sr-btn ${s.saved ? "saved" : "pending"}" onclick="openSerialSlotModal('${esc(s.srNo)}')">
+          <span class="sr-id">${s.saved ? "🟢" : "🔴"} ${esc(s.srNo)}</span>
+          <small>${s.saved ? `SAVED · ${esc(s.kind || "DONE")}` : "YET TO SAVE · TAP"}</small>
+        </button>`).join("");
+      const msgEl = $("addDataClockMsg");
+      if (msgEl) {
+        const em = activeClientEmail() || "demo";
+        const stMs = appState.clientFirstSaveMs?.[em] || 0;
+        msgEl.textContent = stMs
+          ? `${savedCnt} / ${slots.length} Slots Saved — Group remedy starts once ALL ${slots.length} records are saved.`
+          : `Clock starts automatically when you save your 1st record (${savedCnt} / ${slots.length} saved).`;
+      }
+      tickAddDataClock();
+    }
+
+    function tickAddDataClock() {
+      const tickEl = $("addDataClockTick");
+      if (!tickEl) return;
+      const em = activeClientEmail() || "demo";
+      const startMs = appState.clientFirstSaveMs?.[em] || 0;
+      if (!startMs) { tickEl.textContent = "24:00:00"; return; }
+      const rem = (startMs + 24 * 60 * 60 * 1000) - Date.now();
+      if (rem <= 0) { tickEl.textContent = "00:00:00 (EXPIRED)"; return; }
+      const hh = String(Math.floor(rem / 3600000)).padStart(2, "0");
+      const mm = String(Math.floor((rem % 3600000) / 60000)).padStart(2, "0");
+      const ss = String(Math.floor((rem % 60000) / 1000)).padStart(2, "0");
+      tickEl.textContent = `${hh}:${mm}:${ss}`;
+    }
+    setInterval(tickAddDataClock, 1000);
+
+    window.openSerialSlotModal = (srNo) => {
+      activeJaapSlotSr = srNo;
+      const fac = getActiveClientPackageFacilities();
+      const canFull = isEffectiveAdmin() || fac.allowFullKundliPdf;
+      const canPalmNum = isEffectiveAdmin() || fac.allowFullPalmistryNumerology;
+      $("modalTitle").textContent = `Serial No. ${srNo} — Choose Data Type`;
+      $("modalBody").innerHTML = `
+        <div class="bi-en">Choose which record you want to save for <strong>${esc(srNo)}</strong>. Saving your 1st record starts the 24-hour clock.</div>
+        <div class="bi-hi"><strong>${esc(srNo)}</strong> के लिए डेटा प्रकार चुनें। पहला रिकॉर्ड सेव होते ही 24 घंटे की घड़ी शुरू होगी।</div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button type="button" class="btn btn-brown" onclick="closeModal();markSerialSlotSaved('${esc(srNo)}','KUNDLI','Kundli Form');openWeakKundliForm();">🪔 Kundli ${canFull ? "(Full PDF)" : "(Sample PDF)"}</button>
+          <button type="button" class="btn btn-blue" onclick="closeModal();markSerialSlotSaved('${esc(srNo)}','VASTU','Vastu Form');openWeakVastuForm();">🏛 Vastu ${canFull ? "(Full PDF)" : "(Sample PDF)"}</button>
+          <button type="button" class="btn btn-green" onclick="closeModal();openReconciledPalmistryModal('${esc(srNo)}');">✋ Palmistry ${canPalmNum ? "(Full PDF)" : "(Sample PDF)"}</button>
+          <button type="button" class="btn btn-gold" onclick="closeModal();markSerialSlotSaved('${esc(srNo)}','NUMEROLOGY','Numerology Form');openQuickFacilityReport('numerology');">🔢 Numerology ${canPalmNum ? "(Full PDF)" : "(Sample PDF)"}</button>
+        </div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
+    // ---- Income Tab (Referral Eligibility Gate + Calculator) ----
+    function renderIncomeTab() {
+      const box = $("incomeReferralBox");
+      if (!box) return;
+      const fac = getActiveClientPackageFacilities();
+      const s = getClientSummaryForEmail(activeClientEmail());
+      const prm = s.promoterId || D.promoterIdForGroup(s.groupId || "GRP-DEMO");
+      const link = s.referenceLink || D.buildReferenceLink(prm, s.selfName || "Member");
+      const eligible = isEffectiveAdmin() || fac.isQualifiedPromoter;
+      if (eligible) {
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span class="badge b-green">✓ REFERRAL ELIGIBLE</span>
+              <h3 style="margin-top:4px;color:#1b5e20;">Your Promoter ID: ${esc(prm)}</h3>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-gold" type="button" onclick="copyText('${esc(link)}')">📋 Copy Link</button>
+              <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Help your family solve the 3 problems of life with Astrolab△E — Triangle of Life! Use my referral link: ${link}`)}">📲 Share WhatsApp</a>
+              <a class="btn btn-sm btn-blue" href="sms:?body=${encodeURIComponent(`Check Astrolab△E Triangle of Life: ${link}`)}">💬 Share SMS</a>
+            </div>
+          </div>
+          <div style="margin-top:8px;padding:8px 10px;background:#eefaf2;border:1.5px solid #2e7d32;border-radius:10px;font-size:0.79rem;word-break:break-all;font-weight:700;color:#1b5e20;">${esc(link)}</div>`;
+      } else {
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="badge b-red">🔒 REFERRAL NOT YET ELIGIBLE</span>
+              <div class="bi-en" style="margin-top:5px;">Unlock your personal Referral Link to earn 10%–30% while helping society.</div>
+              <div class="bi-hi">समाज की सहायता करते हुए 10%–30% आय अर्जित करने के लिए अपना रेफ़रल लिंक अनलॉक करें।</div>
+            </div>
+            <button class="btn btn-sm btn-orange" type="button" onclick="openNotEligiblePopup()">❓ How to Become Eligible</button>
+          </div>`;
+      }
+    }
+    window.openNotEligiblePopup = () => {
+      $("modalTitle").textContent = "How to Become Eligible for Referral Income";
+      $("modalBody").innerHTML = `<div class="bi-en">To activate your <strong>Promoter ID &amp; Referral Link</strong>, simply choose any <strong>Individual 3 Months+</strong> or <strong>Family 1 Month+</strong> (or higher) package. Starter / 1 Month Individual plans do not include promoter referral access.</div>
+        <div class="bi-hi">अपनी <strong>प्रमोटर आईडी और रेफ़रल लिंक</strong> को सक्रिय करने के लिए कोई भी <strong>व्यक्तिगत 3 माह+</strong> या <strong>परिवार 1 माह+</strong> (या बड़ा) पैकेज चुनें।</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button class="btn btn-outline" type="button" onclick="closeModal()">Close</button>
+          <button class="btn btn-green" type="button" onclick="closeModal();openTab('packages');">💎 View Eligible Packages →</button>
+        </div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+    window.calcIncomeEst = () => {
+      const out = $("incomeCalcOutput");
+      if (!out) return;
+      const fams = Math.max(1, Number($("incFamilies")?.value || 25));
+      const pkg = Number($("incPkgVal")?.value || 3000);
+      const pct = Number($("incRankPct")?.value || 30);
+      const monthly = Math.round(fams * pkg * (pct / 100));
+      out.innerHTML = `<div style="font-size:0.84rem;color:#3e1b08;">${fams} Families × ₹${pkg.toLocaleString("en-IN")} × ${pct}%</div>
+        <div style="font-size:1.55rem;font-weight:900;color:#1b5e20;">₹${monthly.toLocaleString("en-IN")} / month</div>
+        <div style="font-size:0.78rem;color:#5c3522;">Yearly Potential: <strong>₹${(monthly * 12).toLocaleString("en-IN")}</strong> (Complementary Gift Bonus)</div>`;
+    };
+
+    // ---- Real-Person 5-Faith Jaap Photo Stage + Web Speech API Active Voice ----
+    function stopJaapSpeech() {
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      jaapVoiceSpeaking = false;
+      const b = $("jaapVoiceBadge"); if (b) b.textContent = "🔊 Active Voice Ready";
+    }
+    function speakActiveVoice(text, langPref) {
+      if (!window.speechSynthesis) { toast("Voice synthesis unavailable in this browser."); return; }
+      stopJaapSpeech();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const hiV = voices.find((v) => /hi[-_]?IN/i.test(v.lang));
+      const enV = voices.find((v) => /en[-_]?IN/i.test(v.lang));
+      u.voice = langPref === "hi" ? (hiV || enV || null) : (enV || hiV || null);
+      u.lang = u.voice ? u.voice.lang : (langPref === "hi" ? "hi-IN" : "en-IN");
+      u.rate = 0.86;
+      u.pitch = 1.0;
+      u.onstart = () => { jaapVoiceSpeaking = true; const b = $("jaapVoiceBadge"); if (b) b.textContent = "🎙 Active Voice ON"; };
+      u.onend = () => { jaapVoiceSpeaking = false; const b = $("jaapVoiceBadge"); if (b) b.textContent = "🔊 Active Voice Ready"; };
+      u.onerror = () => { jaapVoiceSpeaking = false; };
+      window.speechSynthesis.speak(u);
+    }
+    function renderRealPersonJaapStage() {
+      const row = $("jaapFaithRow");
+      const stage = $("jaapPersonStage");
+      if (!row || !stage || !D.JAAP_REAL_PERSON_MEDIA) return;
+      const entries = Object.entries(D.JAAP_REAL_PERSON_MEDIA);
+      const curKey = D.JAAP_REAL_PERSON_MEDIA[activeJaapFaith] ? activeJaapFaith : entries[0][0];
+      const cur = D.JAAP_REAL_PERSON_MEDIA[curKey];
+      row.innerHTML = entries.map(([k, f]) => `
+        <button type="button" class="jaap-faith-card ${k === curKey ? "active" : ""}" onclick="selectJaapFaith('${esc(k)}')">
+          <img src="${esc(f.img)}" alt="${esc(f.labelEn)} real person chanting" />
+          <strong>${esc(f.labelEn.split(" · ")[0])}</strong>
+        </button>`).join("");
+      stage.innerHTML = `
+        <div class="jp-photo">
+          <img src="${esc(cur.img)}" alt="${esc(cur.labelEn)} devotee" />
+          <span class="jp-live-pill">REAL PERSON · ACTIVE VOICE</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+          <h4 style="color:#ffd54f;font-size:1.05rem;">${esc(cur.labelEn)} — ${esc(cur.mantra)}</h4>
+          <div class="bi-en" style="background:rgba(30,108,179,0.22);color:#e3f2fd;">${esc(cur.speechEn || cur.mantra)}</div>
+          <div class="bi-hi" style="background:rgba(217,119,6,0.22);color:#fff8e1;">${esc(cur.speechHi || cur.mantra)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-gold" onclick="playCurrentJaapVoice('hi')">🎙 Speak Hindi Active Voice</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="playCurrentJaapVoice('en')">🎙 Speak English Active Voice</button>
+            <button type="button" class="btn btn-sm btn-red" onclick="stopJaapVoiceBtn()">⏹ Stop</button>
+          </div>
+        </div>`;
+    }
+    window.selectJaapFaith = (key) => { activeJaapFaith = key; renderRealPersonJaapStage(); };
+    window.playCurrentJaapVoice = (lang) => {
+      const cur = (D.JAAP_REAL_PERSON_MEDIA || {})[activeJaapFaith] || D.JAAP_REAL_PERSON_MEDIA.HINDU;
+      if (!cur) return;
+      speakActiveVoice(lang === "hi" ? (cur.speechHi || cur.mantra) : (cur.speechEn || cur.mantra), lang);
+    };
+    window.stopJaapVoiceBtn = () => stopJaapSpeech();
+    window.openDevtaJaapModal = (devtaName, mantraEn, mantraHi, faithKey) => {
+      const media = (D.JAAP_REAL_PERSON_MEDIA || {})[faithKey || "HINDU"] || D.JAAP_REAL_PERSON_MEDIA.HINDU;
+      $("modalTitle").textContent = `🙏 108 Naam Jaap Video — ${devtaName}`;
+      $("modalBody").innerHTML = `
+        <div class="jaap-person-stage" style="background:#181024;padding:12px;border-radius:14px;color:#fff;">
+          <div class="jp-photo">
+            <img src="${esc(media.img)}" alt="${esc(devtaName)} real person jaap" />
+            <span class="jp-live-pill">108 JAAP · ACTIVE VOICE</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+            <h3 style="color:#ffd54f;">${esc(devtaName)}</h3>
+            <div class="bi-en" style="background:rgba(30,108,179,0.25);color:#e3f2fd;">${esc(mantraEn)}</div>
+            <div class="bi-hi" style="background:rgba(217,119,6,0.25);color:#fff8e1;">${esc(mantraHi)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-gold" onclick='speakModalDevta(${JSON.stringify(mantraHi)},"hi")'>🎙 Chant Hindi (Voice)</button>
+              <button type="button" class="btn btn-sm btn-blue" onclick='speakModalDevta(${JSON.stringify(mantraEn)},"en")'>🎙 Chant English (Voice)</button>
+              <button type="button" class="btn btn-sm btn-red" onclick="stopJaapVoiceBtn()">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+        <div class="notice ok" style="margin-top:8px;">Repeat calmly <strong>108 times</strong> following the 18-point hand technique (Left Hand + Right Hand × 3 cycles).</div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      speakActiveVoice(`${devtaName}. ${mantraHi}`, "hi");
+    };
+    window.speakModalDevta = (txt, lang) => speakActiveVoice(txt, lang);
+
+    // ---- Reconciled Palmistry Form (Android PalmistryScreen.kt + Phone-to-Laptop QR Scanner Guide) ----
+    window.openReconciledPalmistryModal = (slotSr) => {
+      const portalUrl = /^https?:$/i.test(location.protocol) ? location.href.split("#")[0] : "https://astrolabe.in/admin.html";
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(portalUrl)}`;
+      $("modalTitle").textContent = `✋ Palmistry Form ${slotSr ? `(${slotSr})` : ""} — Android Reconciled`;
+      $("modalBody").innerHTML = `
+        <div class="bi-en">Upload clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> close-up for detailed Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
+        <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए दिन के उजाले में <strong>बाएँ हाथ</strong>, <strong>दाएँ हाथ</strong> व कलाई की साफ़ फोटो अपलोड करें।</div>
+        <div class="card" style="background:#f5f9ff;border:1.8px solid #1e6cb3;margin-top:8px;">
+          <div style="display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;">
+            <img src="${esc(qrSrc)}" alt="QR code to connect phone camera to laptop" style="width:144px;height:144px;border-radius:10px;border:2px solid #0f3a6e;background:#fff;padding:4px;" />
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:0.79rem;">
+              <strong style="color:#0f3a6e;">📱 Connect Phone Camera to Laptop (4-Step QR Scanner Guide)</strong>
+              <div>1. Open your phone camera &amp; scan this QR code (opens this exact portal on phone).</div>
+              <div>2. Sign in with the <strong>same Gmail</strong> on your phone and capture Left, Right &amp; Wrist photos in bright daylight.</div>
+              <div>3. Save or WhatsApp the photos to yourself and attach them below on your laptop.</div>
+              <div>4. All saved records sync automatically to your laptop &amp; Records tab!</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" class="btn btn-xs btn-blue" onclick="copyText('${esc(portalUrl)}')">📋 Copy Portal Link</button>
+                <a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Open Astrolab△E on your phone to capture Palm Photos: ${portalUrl}`)}">📲 Send Link to Phone (WA)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <form id="reconciledPalmForm" style="display:flex;flex-direction:column;gap:9px;margin-top:8px;">
+          <div class="form-grid">
+            <div class="field"><label>Full Name *</label><input id="rpName" class="input" required value="${esc(getClientSummaryForEmail(activeClientEmail()).selfName || "Client")}" /></div>
+            <div class="field"><label>Dominant Hand</label><select id="rpDom" class="input"><option value="Right (Active)">Right Hand (Active)</option><option value="Left (Active)">Left Hand (Active)</option></select></div>
+            <div class="field"><label>Report Variety</label><select id="rpVariety" class="input"><option value="ALL">All-in-One (Vedic + Cheiro + Lal Kitab)</option><option value="LAL_KITAB">Lal Kitab Special Remedies</option><option value="VEDIC">Vedic Samudrika Shastra</option><option value="CHEIRO">Cheiro Classical Lines</option></select></div>
+            <div class="field"><label>Language</label><select id="rpLang" class="input"><option value="both">Bilingual (EN + हिन्दी)</option><option value="hi">हिन्दी (Hindi)</option><option value="en">English</option></select></div>
+            <div class="field"><label>Quick Focus</label><select id="rpFocus" class="input"><option>Career &amp; Wealth</option><option>Marriage &amp; Family</option><option>Health &amp; Longevity</option><option>Foreign Travel &amp; Success</option></select></div>
+            <div class="field"><label>Left Hand Photo *</label><input id="rpLeft" type="file" accept="image/*" capture="environment" class="input" /></div>
+            <div class="field"><label>Right Hand Photo *</label><input id="rpRight" type="file" accept="image/*" capture="environment" class="input" /></div>
+            <div class="field"><label>Side Edge / Wrist (Optional)</label><input id="rpSide" type="file" accept="image/*" capture="environment" class="input" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-green">✋ Generate &amp; Save Palmistry Report</button>
+          </div>
+        </form>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+      $("reconciledPalmForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const nm = $("rpName").value.trim() || "Client";
+        const dom = $("rpDom").value;
+        const variety = $("rpVariety").value;
+        const focus = $("rpFocus").value;
+        const seed = nm.split("").reduce((a, c) => a + c.charCodeAt(0), 41) + focus.length * 7;
+        const fLeft = $("rpLeft").files?.[0];
+        const finish = (imgUrl) => {
+          if (slotSr) markSerialSlotSaved(slotSr, "PALMISTRY", nm);
+          const html = R.renderPalmistryHtml(D.buildPalmistryReport(`${nm} (${variety} · ${focus})`, dom, seed), imgUrl || "");
+          openModalWithPrint(html, `Palmistry Report — ${nm}`);
+        };
+        if (fLeft) {
+          const rd = new FileReader();
+          rd.onload = () => finish(rd.result);
+          rd.readAsDataURL(fLeft);
+        } else {
+          finish("");
+        }
+      };
     };
 
     // ---- 18-Point Hand Jaap (with Client Duration-Finished Lock!) ----
@@ -2556,8 +3474,8 @@
       const fac = getActiveClientPackageFacilities();
       const isFullKundli = isEffectiveAdmin() || fac.allowFullKundliPdf;
       const tierBanner = isFullKundli
-        ? `<div class="notice ok"><strong>Exact Android Flow — "Your Kundli":</strong> Enter accurate birth details to generate your 4-Part KP Sub-Lord Report (1. Natal/Bhavas, 2. Mahadasha→Antardasha→Shukshma, 3. Varshaphal + Muntha, 4. Gochar Transits). ${!isEffectiveAdmin() && !fac.canDownloadPdf ? "<br/><small>🔒 View-only PDF saved to your record (download unlocks on the 1 Year Package plan).</small>" : ""}</div>`
-        : `<div class="notice"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/>${esc(fac.sampleOnlyMsgHi)}<br/><small>You can save your Kundli details now and preview Sample PDF pages. Upgrade to Individual 3 Months+ or Family 1 Month+ to unlock your full personalized KP PDF &amp; Promoter ID.</small></div>`;
+        ? `<div class="bi-en" style="margin-bottom:6px;"><strong>Android Professional Kundli Instructions:</strong> Use your <strong>exact hospital / birth record time</strong> (even 4 minutes shifts the KP Sub Lord!). Verify city &amp; DST before submitting. Generates 4-Part KP Report: Natal/Bhavas, Mahadasha→Shukshma, Varshaphal + Muntha, Gochar Transits.${!isEffectiveAdmin() && !fac.canDownloadPdf ? " (View-only PDF; download unlocks on 1 Year plan.)" : ""}</div><div class="bi-hi" style="margin-bottom:8px;"><strong>कुंडली प्रोफेशनल निर्देश:</strong> कृपया <strong>सटीक जन्म समय</strong> (अस्पताल रिकॉर्ड / पुरानी कुंडली) भरें — 4 मिनट के अंतर से के.पी. सब लॉर्ड बदल जाता है।</div>`
+        : `<div class="bi-en" style="margin-bottom:6px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong> Save your Kundli details now and preview Sample PDF pages. Upgrade to Ind 3M+ or Family 1M+ to unlock your full personalized KP PDF &amp; Promoter ID.</div><div class="bi-hi" style="margin-bottom:8px;">${esc(fac.sampleOnlyMsgHi)}</div>`;
       const html = `${tierBanner}
         <form id="wkForm" style="display:flex;flex-direction:column;gap:10px;">
           <div class="form-grid">

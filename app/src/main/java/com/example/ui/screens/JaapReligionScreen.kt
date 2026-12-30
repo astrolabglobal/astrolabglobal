@@ -75,12 +75,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.BookmarkAdded
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -417,19 +419,19 @@ fun JaapReligionScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
               ) {
-                Box(
+                val previewPainter = if (LocalInspectionMode.current) {
+                  painterResource(option.personDrawableRes)
+                } else null
+                AsyncImage(
+                  model = option.personDrawableRes,
+                  contentDescription = "${option.labelEn} practitioner chanting peacefully",
+                  placeholder = previewPainter,
+                  error = previewPainter,
+                  contentScale = ContentScale.Crop,
                   modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) option.accentColor else option.containerColor),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Text(
-                    text = option.number.toString(),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = if (selected) Color.White else option.accentColor,
-                  )
-                }
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(14.dp)),
+                )
                 Column(modifier = Modifier.weight(1f)) {
                   Text(
                     text = "${option.labelEn} / ${option.labelHi}",
@@ -621,6 +623,39 @@ private fun JaapVideoCard(
       modifier = Modifier.padding(15.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+      val cardPreviewPainter = if (LocalInspectionMode.current) {
+        painterResource(item.religion.personDrawableRes)
+      } else null
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .height(145.dp)
+          .clip(RoundedCornerShape(14.dp)),
+      ) {
+        AsyncImage(
+          model = item.religion.personDrawableRes,
+          contentDescription = "${item.religion.labelEn} real person performing ${item.titleEn}",
+          placeholder = cardPreviewPainter,
+          error = cardPreviewPainter,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+        Surface(
+          color = Color(0xCC1B8A4E),
+          shape = RoundedCornerShape(50),
+          modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(8.dp),
+        ) {
+          Text(
+            text = "ACTIVE VOICE · REAL PERSON",
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
+            color = Color.White,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+          )
+        }
+      }
+
       // Category & duration badges
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -792,17 +827,23 @@ private fun GuidedJaapPlayerDialog(
       return@LaunchedEffect
     }
     runCatching {
-      tts.language = java.util.Locale.forLanguageTag("hi-IN")
-      tts.setSpeechRate(0.88f)
-      val speechLine = session.chantHindi.ifBlank { session.chantPrimary }
+      val hiLocale = java.util.Locale.forLanguageTag("hi-IN")
+      val res = tts.setLanguage(hiLocale)
+      val useHi = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED)
+      if (!useHi) {
+        tts.setLanguage(java.util.Locale.forLanguageTag("en-IN"))
+      }
+      tts.setSpeechRate(0.86f)
+      val speechLine = if (useHi) session.chantHindi.ifBlank { session.chantPrimary } else session.chantMeaningEn.ifBlank { session.titleEn }
       tts.speak("${session.titleEn}. $speechLine", TextToSpeech.QUEUE_FLUSH, null, "guided_jaap_${session.id}_start")
     }
     var beat = 1
     while (isRunning && isAudioEnabled) {
-      delay(6_000L)
+      delay(5_500L)
       if (!isRunning || !isAudioEnabled) break
       runCatching {
-        val chantPhrase = session.chantHindi.ifBlank { session.chantPrimary }
+        val hiCheck = tts.voice?.locale?.language == "hi"
+        val chantPhrase = if (hiCheck) session.chantHindi.ifBlank { session.chantPrimary } else session.chantMeaningEn.ifBlank { session.chantPrimary }
         tts.speak(chantPhrase, TextToSpeech.QUEUE_FLUSH, null, "guided_jaap_${session.id}_$beat")
       }
       beat += 1
@@ -902,46 +943,100 @@ private fun GuidedJaapPlayerDialog(
           }
         }
 
-        // Animated progress + breathing ring
+        // Real-Person Animated Jaap Stage with Active Voice Indicator
+        val stagePreviewPainter = if (LocalInspectionMode.current) {
+          painterResource(session.religion.personDrawableRes)
+        } else null
         Box(
-          modifier = Modifier.size(168.dp),
-          contentAlignment = Alignment.Center,
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(210.dp)
+            .clip(RoundedCornerShape(18.dp)),
         ) {
-          val accent = session.religion.accentColor
-          val trackColor = session.religion.containerColor
-          Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokePx = 10.dp.toPx()
-            val radius = (size.minDimension - strokePx) / 2f
-            if (isRunning) {
-              drawCircle(
-                color = accent.copy(alpha = 0.14f),
-                radius = radius * pulse.coerceAtMost(1.0f),
-              )
-            }
-            drawCircle(
-              color = trackColor,
-              radius = radius,
-              style = Stroke(width = strokePx),
-            )
-            drawArc(
-              color = accent,
-              startAngle = -90f,
-              sweepAngle = 360f * progress,
-              useCenter = false,
-              style = Stroke(width = strokePx, cap = StrokeCap.Round),
+          AsyncImage(
+            model = session.religion.personDrawableRes,
+            contentDescription = "${session.religion.labelEn} practitioner chanting ${session.titleEn}",
+            placeholder = stagePreviewPainter,
+            error = stagePreviewPainter,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+              .fillMaxSize()
+              .graphicsLayer {
+                val scale = if (isRunning) pulse else 1f
+                scaleX = scale
+                scaleY = scale
+              },
+          )
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .background(
+                Brush.verticalGradient(
+                  listOf(Color(0x22000000), Color(0xBB1A0E08)),
+                ),
+              ),
+          )
+          Surface(
+            color = if (isAudioEnabled && isRunning) Color(0xDD1B8A4E) else Color(0xCC5C3522),
+            shape = RoundedCornerShape(50),
+            modifier = Modifier
+              .align(Alignment.TopStart)
+              .padding(10.dp),
+          ) {
+            Text(
+              text = if (isAudioEnabled && isRunning) "🔊 Active Voice ON · आवाज़ चालू" else "🔇 Voice Paused · आवाज़ बंद",
+              style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+              color = Color.White,
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             )
           }
-          Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-              text = formattedTime,
-              style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-              color = StarlightIvory,
-            )
-            Text(
-              text = if (remainingSeconds == 0) "Completed / पूर्ण" else if (isRunning) "Chant gently / शांत मन से" else "Paused / रुका हुआ",
-              style = MaterialTheme.typography.labelSmall,
-              color = StarlightMuted,
-            )
+          Row(
+            modifier = Modifier
+              .align(Alignment.BottomCenter)
+              .fillMaxWidth()
+              .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column {
+              Text(
+                text = formattedTime,
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = Color(0xFFFFD54F),
+              )
+              Text(
+                text = if (remainingSeconds == 0) "Completed / पूर्ण" else if (isRunning) "Chant gently / शांत मन से" else "Paused / रुका हुआ",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+              )
+            }
+            Box(
+              modifier = Modifier.size(64.dp),
+              contentAlignment = Alignment.Center,
+            ) {
+              val accent = session.religion.accentColor
+              Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokePx = 6.dp.toPx()
+                val radius = (size.minDimension - strokePx) / 2f
+                drawCircle(
+                  color = Color.White.copy(alpha = 0.25f),
+                  radius = radius,
+                  style = Stroke(width = strokePx),
+                )
+                drawArc(
+                  color = accent,
+                  startAngle = -90f,
+                  sweepAngle = 360f * progress,
+                  useCenter = false,
+                  style = Stroke(width = strokePx, cap = StrokeCap.Round),
+                )
+              }
+              Text(
+                text = "${(progress * 100).toInt()}%",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = Color.White,
+              )
+            }
           }
         }
 

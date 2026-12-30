@@ -119,10 +119,18 @@
       .rg-bar-bg { width:100%; height:9px; background:#EDE5DC; border-radius:999px; overflow:hidden; }
       .rg-bar-fill { height:100%; border-radius:999px; }
       .rg-pill-red { background:#FFEBEE; border:1px solid #EF9A9A; color:#B71C1C; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
+      .rg-pill-warn { background:#FFF8E1; border:1px solid #F59E0B; color:#92400E; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
       .rg-pill-green { background:#E3F7EC; border:1px solid #81C784; color:#1B5E20; border-radius:9px; padding:7px 9px; font-size:0.78rem; margin-bottom:6px; }
+      .rg-tbl { width:100%; border-collapse:collapse; font-size:0.74rem; }
+      .rg-tbl th { background:#5C3522; color:#FFD54F; padding:6px; text-align:left; }
+      .rg-tbl td { border:1px solid #E5E1DC; padding:5px 6px; vertical-align:top; }
+      .rg-yr-details { border:1.2px solid #D8C7B5; border-radius:10px; margin-bottom:8px; overflow:hidden; background:#fff; }
+      .rg-yr-details summary { cursor:pointer; padding:8px 10px; background:#F8F1E7; font-weight:800; font-size:0.82rem; color:#2B1810; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; list-style:none; }
+      .rg-yr-body { padding:8px 10px; overflow-x:auto; }
       .rg-svg { display:block; margin:0 auto; max-width:100%; }
-      .rg-loshu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:260px; margin:6px auto; }
-      .rg-cell { aspect-ratio:1/1; border:2px solid #5C3522; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#FFFDF9; font-weight:900; }
+      .rg-loshu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:290px; margin:6px auto; }
+      .rg-cell { aspect-ratio:1/1; border:2px solid #5C3522; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#FFFDF9; font-weight:900; padding:4px; }
+      @media print { .rg-yr-details { break-inside:avoid; } }
       .rg-cell.miss { background:#FFEBEE; border-color:#C62828; color:#C62828; }
       .rg-cell.hit { background:#E3F7EC; border-color:#1B8A4E; color:#1B5E20; }
       .rg-cell span { font-size:1.3rem; }
@@ -267,64 +275,236 @@
 
   function renderNumerologyHtml(r) {
     injectReportStyles();
+    const D = global.AstrolabeData;
+    const PROFS = (D && D.NUM_PROFILES) || {};
     const order = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+    const shortPlanet = (n) => {
+      const p = PROFS[n];
+      return p ? String(p.planetEn).split("—")[0].trim().replace(/\s*\(.*\)/, "") : "";
+    };
     const gridCells = order.map((n) => {
-      const cnt = r.counts[n] || 0;
+      const cnt = (r.counts && r.counts[n]) || 0;
       return `<div class="rg-cell ${cnt > 0 ? "hit" : "miss"}">
-        <span>${cnt > 0 ? String(n).repeat(Math.min(cnt, 4)) : "—"}</span>
-        <small>Pos ${n} (${cnt})</small>
+        <span style="font-size:1.15rem;">${cnt > 0 ? String(n).repeat(Math.min(cnt, 4)) : "—"}</span>
+        <small style="font-size:0.65rem;color:${cnt > 0 ? "#1B5E20" : "#B71C1C"};">${esc(shortPlanet(n))} · #${n} (${cnt}×)</small>
       </div>`;
     }).join("");
-    const radarPts = r.radar.map((a) => ({ label: a.axis, val: a.val }));
+    const radarPts = (r.radar || []).map((a) => ({ label: a.axis, val: a.val }));
+
+    // 9x9 Conflict & Friendship Matrix (exact Android compatibilityScore rules!)
+    const matrixRows = [1,2,3,4,5,6,7,8,9].map((row) => {
+      const rp = PROFS[row] || {};
+      const cells = [1,2,3,4,5,6,7,8,9].map((col) => {
+        const rel = D && D.numRelationLabel ? D.numRelationLabel(row, col) : { key: "NEUTRAL", color: "#5c3522" };
+        const sym = rel.key === "SELF" ? "★" : (rel.key === "FRIENDLY" ? "✓" : (rel.key === "SUPPORTIVE" ? "+" : (rel.key === "CONFLICT" ? "✕" : (rel.key === "CAUTION" ? "!" : "·"))));
+        const bg = rel.key === "CONFLICT" ? "#FFEBEE" : (rel.key === "CAUTION" ? "#FFF8E1" : (rel.key === "FRIENDLY" || rel.key === "SELF" ? "#E8F5E9" : "#fff"));
+        return `<td style="text-align:center;font-weight:900;background:${bg};color:${esc(rel.color)};padding:3px;">${sym}</td>`;
+      }).join("");
+      return `<tr><td style="font-weight:800;white-space:nowrap;">#${row} ${esc(shortPlanet(row))}</td>${cells}<td style="font-size:0.68rem;">F:${esc((rp.friendly||[]).join(","))} | <span style="color:#c62828;">C:${esc((rp.caution||[]).join(",")||"None")}</span></td></tr>`;
+    }).join("");
+
+    // 10-Year SVG Overview Bar Chart
+    const fy = r.tenYearForecast || [];
+    const barW = 46, gap = 8, chartW = Math.max(420, fy.length * (barW + gap) + 28), chartH = 148;
+    const svg10Yr = fy.length ? `<svg width="100%" viewBox="0 0 ${chartW} ${chartH}" style="max-width:680px;display:block;margin:6px auto;background:#FFFDF9;border:1px solid #E5E1DC;border-radius:10px;">
+      ${fy.map((yObj, i) => {
+        const bh = Math.max(18, Math.round((yObj.score / 100) * 88));
+        const x = 14 + i * (barW + gap);
+        const y = 108 - bh;
+        const fill = yObj.score >= 78 ? "#1B8A4E" : (yObj.score >= 60 ? "#D97706" : "#C62828");
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="${fill}" opacity="0.9"/>
+          <text x="${x + barW/2}" y="${y - 4}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#2B1810">${yObj.score}%</text>
+          <text x="${x + barW/2}" y="${y + 13}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">PY ${yObj.personalYear}</text>
+          <text x="${x + barW/2}" y="123" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2B1810">${yObj.year}</text>
+          <text x="${x + barW/2}" y="136" text-anchor="middle" font-size="7.5" font-weight="700" fill="#5D3E2E">${esc(shortPlanet(yObj.personalYear))}</text>`;
+      }).join("")}
+    </svg>` : "";
+
+    const lp = r.lifePath || null;
+    const pName = r.personalNameEval || null;
+    const bName = r.businessNameEval || null;
+    const mob = r.mobileEval || null;
+    const cNames = r.customNameChoices || [];
+    const cMobs = r.customMobileChoices || [];
+
+    const conflictsHtml = (r.conflictsSummary && r.conflictsSummary.length)
+      ? `<div class="rg-box" style="border-color:#EF9A9A;background:#FFF7F7;">
+          <h4 style="color:#C62828;">⚠ Detected Conflicts &amp; Caution Alerts / ऊर्जा टकराव व सावधानी</h4>
+          ${r.conflictsSummary.map((c) => `<div class="rg-pill-red">⚠ ${esc(c)}</div>`).join("")}
+        </div>`
+      : `<div class="rg-pill-green">✓ Zero harsh conflicts detected between Driver, Conductor, Name &amp; Mobile under researched rules!</div>`;
+
+    const yrBlocksHtml = fy.map((yObj, yi) => {
+      const mRows = yObj.months.map((mObj) => {
+        const badgeCol = mObj.status === "Favorable" ? "#1B8A4E" : (mObj.status === "Balanced" ? "#D97706" : "#C62828");
+        return `<tr>
+          <td style="white-space:nowrap;"><strong>${esc(mObj.monthLabel)}</strong><br/><small>${esc(mObj.monthLabelHi)}</small></td>
+          <td style="white-space:nowrap;text-align:center;"><strong style="color:${esc(mObj.colorHex)};">PM #${mObj.personalMonth}</strong><br/><small>${esc(shortPlanet(mObj.personalMonth))}</small></td>
+          <td style="white-space:nowrap;text-align:center;"><span style="display:inline-block;padding:2px 6px;border-radius:99px;font-size:0.68rem;font-weight:800;color:#fff;background:${badgeCol};">${mObj.score}% · ${esc(mObj.status)}</span><br/><small>${esc(mObj.statusHi)}</small></td>
+          <td><div>${esc(mObj.predEn)}</div><div style="color:#5D3E2E;margin-top:2px;">${esc(mObj.predHi)}</div></td>
+          <td><div>${esc(mObj.remedyEn)}</div><div style="color:#5D3E2E;margin-top:2px;">${esc(mObj.remedyHi)}</div></td>
+        </tr>`;
+      }).join("");
+      return `<details class="rg-yr-details" ${yi === 0 ? "open" : ""}>
+        <summary>
+          <span>📅 <strong>${yObj.year}</strong> · PY #${yObj.personalYear} (${esc(yObj.planetEn)} / ${esc(yObj.planetHi)})</span>
+          <span style="color:${yObj.score >= 78 ? "#1B8A4E" : (yObj.score >= 60 ? "#D97706" : "#C62828")};">${yObj.score}% · ${esc(yObj.relation.labelEn)}</span>
+        </summary>
+        <div class="rg-yr-body">
+          <div class="rg-pill-warn" style="margin-bottom:7px;">
+            <strong>Year ${yObj.year} Guidance:</strong> ${esc(yObj.guidanceEn)}<br/>
+            <span>${esc(yObj.guidanceHi)}</span><br/>
+            <strong>Year Lal Kitab Upay:</strong> ${esc(yObj.remedyEn)} · <em>${esc(yObj.remedyHi)}</em>
+          </div>
+          <table class="rg-tbl">
+            <thead><tr><th>Month / माह</th><th>PM / ग्रह</th><th>Score / स्थिति</th><th>Prediction (EN / HI)</th><th>Lal Kitab Remedy (EN / HI)</th></tr></thead>
+            <tbody>${mRows}</tbody>
+          </table>
+        </div>
+      </details>`;
+    }).join("");
 
     return `<div class="rg-doc">
-      ${reportHeader("Numerology & Lo Shu Grid Report", "Driver · Conductor · Kua · Planes · Mobile & Name Synergy", r.fullName, `DOB: ${r.dob} · ${r.gender} · Mobile: ${r.mobile}`)}
-      <div class="rg-grid4">
-        <div class="rg-kpi"><small>Driver (Moolank)</small><strong style="color:#D97706;">${r.driver}</strong></div>
-        <div class="rg-kpi"><small>Conductor (Bhagyank)</small><strong style="color:#1B8A4E;">${r.conductor}</strong></div>
-        <div class="rg-kpi"><small>Kua Number</small><strong style="color:#5C3522;">${r.kua}</strong></div>
-        <div class="rg-kpi"><small>Personal Year</small><strong style="color:#C62828;">${r.personalYear}</strong></div>
+      ${reportHeader("Researched Numerology, Lo Shu & 10-Year Life Path Report", "Android-Parity Rules · 4=Mangal · 5=Shukra · 6=Budh · 9=Rahu · Bilingual Lal Kitab Remedies", r.fullName, `DOB: ${r.dob} · ${r.gender} · Mobile: ${r.mobile || "—"}`)}
+
+      <div class="rg-pill-warn" style="background:#FFF3E0;border-color:#D97706;color:#5C3522;">
+        <strong>🔬 Researched Planetary Vibration Mapping Applied (Same as Android Software):</strong><br/>
+        <strong>1</strong>=Sun (सूर्य) · <strong>2</strong>=Moon (चंद्र) · <strong>3</strong>=Jupiter (गुरु) · <strong style="color:#C62828;">4=Mars/Mangal (मंगल — NOT Rahu!)</strong> · <strong style="color:#AD1457;">5=Venus/Shukra (शुक्र — NOT Mercury!)</strong> · <strong style="color:#00695C;">6=Mercury/Budh (बुध — NOT Venus!)</strong> · <strong>7</strong>=Ketu (केतु) · <strong>8</strong>=Saturn/Shani (शनि) · <strong style="color:#00838F;">9=Rahu (राहु — NOT Mars!)</strong>
       </div>
+
+      <div class="rg-grid4">
+        <div class="rg-kpi"><small>Driver (Moolank)</small><strong style="color:#D97706;">#${r.driver}</strong><small>${esc(shortPlanet(r.driver))}</small></div>
+        <div class="rg-kpi"><small>Conductor (Bhagyank)</small><strong style="color:#1B8A4E;">#${r.conductor}</strong><small>${esc(shortPlanet(r.conductor))}</small></div>
+        <div class="rg-kpi"><small>Kua Number</small><strong style="color:#5C3522;">#${r.kua}</strong><small>${esc(shortPlanet(r.kua))}</small></div>
+        <div class="rg-kpi"><small>Personal Year</small><strong style="color:#C62828;">#${r.personalYear}</strong><small>${esc(shortPlanet(r.personalYear))}</small></div>
+      </div>
+
+      ${conflictsHtml}
+
       <div class="rg-grid2">
         <div class="rg-box" style="text-align:center;">
-          <h4>3×3 Lo Shu Matrix</h4>
+          <h4>3×3 Lo Shu Sacred Matrix / लो-शु ग्रिड</h4>
           <div class="rg-loshu">${gridCells}</div>
-          <div style="font-size:0.74rem;color:#7D5A44;">Green = Present · Red = Missing</div>
+          <div style="font-size:0.74rem;color:#7D5A44;">Green = Present (${(r.present||[]).length}/9) · Red = Missing (${(r.missing||[]).join(", ")||"None"}) · Includes DOB + Driver (2-digit) + Conductor + Kua</div>
         </div>
         <div class="rg-box" style="text-align:center;">
-          <h4>Core Synergy Donut &amp; 6-Axis Radar</h4>
+          <h4>Core Synergy Donut &amp; 6-Axis Life Radar</h4>
           <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center;">
-            ${svgDonut(r.synergyPct, r.synergyPct >= 72 ? "#1B8A4E" : "#D97706", "Synergy", `Name ${r.nameCompound}→${r.nameSingle}`, 118)}
-            ${svgRadar(radarPts, "#5C3522", 185)}
+            ${svgDonut(r.synergyPct, r.synergyPct >= 75 ? "#1B8A4E" : (r.synergyPct >= 60 ? "#D97706" : "#C62828"), "Synergy", `Name ${r.nameCompound}→${r.nameSingle}`, 120)}
+            ${svgRadar(radarPts, "#5C3522", 195)}
+          </div>
+          <div style="font-size:0.74rem;margin-top:4px;"><strong>Lucky Numbers:</strong> ${(r.luckyNums||[]).join(", ")} · <strong style="color:#C62828;">Caution/Conflict:</strong> ${(r.cautionNums||[]).join(", ")||"None"}</div>
+        </div>
+      </div>
+
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>1–9 Energy Spectrum (Researched Planets)</h4>
+          ${[1,2,3,4,5,6,7,8,9].map((n) => {
+            const cnt = (r.counts && r.counts[n]) || 0;
+            const sc = (r.energyScores && r.energyScores[n]) || (cnt > 0 ? 74 : 18);
+            return barHtml(`#${n} ${shortPlanet(n)} (${cnt}×)`, sc, cnt > 0 ? "#1B8A4E" : "#C62828");
+          }).join("")}
+        </div>
+        <div class="rg-box">
+          <h4>8 Planes &amp; Yogs (स्वर्ण 4-5-6 · रजत 2-5-8)</h4>
+          ${(r.planes || []).map((p) => barHtml(`${p.name} · ${p.nameHi || ""}`, p.pct, p.color)).join("")}
+        </div>
+      </div>
+
+      <div class="rg-box" style="overflow-x:auto;">
+        <h4>9×9 Researched Compatibility &amp; Conflict Matrix (★Same · ✓Friendly · +Supportive · ·Neutral · !Caution · ✕Conflict)</h4>
+        <table class="rg-tbl">
+          <thead><tr><th>Planet</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>Friends / Conflicts</th></tr></thead>
+          <tbody>${matrixRows}</tbody>
+        </table>
+      </div>
+
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4 style="color:#C62828;">Missing Number Lal Kitab Remedies (${r.missing.length ? r.missing.join(", ") : "None"})</h4>
+          ${(r.missingRemedies && r.missingRemedies.length) ? r.missingRemedies.map((m) =>
+            `<div class="rg-pill-red"><strong>Missing #${m.num} · ${esc(m.planet)} / ${esc(m.planetHi || "")}</strong><br/>${esc(m.lalKitab || m.remedy)}<br/><span style="color:#4E342E;">${esc(m.lalKitabHi || m.remedyHi || "")}</span></div>`).join("")
+            : `<div class="rg-pill-green">Complete 1–9 grid — zero missing numbers! / पूर्ण लो-शु ग्रिड!</div>`}
+        </div>
+        <div class="rg-box">
+          <h4 style="color:#92400E;">Repeating Number Balance Remedies / दोहराए अंकों के उपाय</h4>
+          ${(r.repeating && r.repeating.length) ? r.repeating.map((rep) =>
+            `<div class="rg-pill-warn"><strong>#${rep.num} repeats ${rep.count}× (${esc(rep.planetEn)} / ${esc(rep.planetHi)})</strong><br/>${esc(rep.remedyEn)}<br/><span style="color:#4E342E;">${esc(rep.remedyHi)}</span></div>`).join("")
+            : `<div class="rg-pill-green">No excess repeating numbers detected.</div>`}
+        </div>
+      </div>
+
+      <!-- PERSONAL NAME, BUSINESS NAME & MOBILE EVALUATION + SUGGESTIONS -->
+      <div class="rg-grid2">
+        <div class="rg-box">
+          <h4>Personal Name Check &amp; Spelling Suggestions / नाम जाँच व सुझाव</h4>
+          ${pName ? `<p style="font-size:0.82rem;"><strong>${esc(pName.inputName)}</strong> · Chaldean: <strong>${pName.chaldeanCompound} → #${pName.chaldeanSingle}</strong> (${esc(pName.planetEn)}) · Pythagorean: <strong>#${pName.pythagoreanSingle}</strong> · Match: <strong style="color:${pName.compatibilityPercent>=80?"#1B8A4E":(pName.compatibilityPercent>=65?"#D97706":"#C62828")};">${pName.compatibilityPercent}%</strong></p>
+          <div class="${pName.compatibilityPercent>=80?"rg-pill-green":(pName.compatibilityPercent>=65?"rg-pill-warn":"rg-pill-red")}">${esc(pName.verdictEn)}<br/><span>${esc(pName.verdictHi)}</span></div>
+          <ul class="rg-list">${(pName.suggestedPatterns || []).map((s) => `<li><strong>${esc(s.title)}</strong> (${s.compoundValue}→#${s.singleValue}, ${esc(shortPlanet(s.singleValue))}, ${s.matchScore}%)<br/><small>${esc(s.noteEn)}</small></li>`).join("")}</ul>` : ""}
+          ${bName && r.businessName ? `<hr style="margin:8px 0;border:0;border-top:1px dashed #ccc;"/>
+            <h4 style="margin-top:6px;">Business Name: ${esc(bName.inputName)} (${esc(r.businessFocus)})</h4>
+            <p style="font-size:0.8rem;">Chaldean: <strong>${bName.chaldeanCompound} → #${bName.chaldeanSingle}</strong> (${esc(bName.planetEn)}) · Match: <strong>${bName.compatibilityPercent}%</strong></p>
+            <div class="${bName.compatibilityPercent>=80?"rg-pill-green":(bName.compatibilityPercent>=65?"rg-pill-warn":"rg-pill-red")}">${esc(bName.verdictEn)}<br/><span>${esc(bName.verdictHi)}</span></div>
+            <ul class="rg-list">${(bName.suggestedPatterns || []).slice(0,4).map((s) => `<li><strong>${esc(s.title)}</strong> (${s.compoundValue}→#${s.singleValue}, ${s.matchScore}%)</li>`).join("")}</ul>` : ""}
+        </div>
+
+        <div class="rg-box">
+          <h4>Mobile Number Check &amp; Lucky Suggestions / मोबाइल नंबर जाँच व सुझाव</h4>
+          ${mob ? `<p style="font-size:0.82rem;"><strong>${esc(mob.digitsOnly || "—")}</strong> · Total: <strong>${mob.compoundTotal} → #${mob.reducedTotal}</strong> (${esc(mob.planetEn || "—")}) · Last 4: <strong>${mob.lastFourTotal} → #${mob.lastFourSingle}</strong> · Match: <strong style="color:${mob.scorePercent>=80?"#1B8A4E":(mob.scorePercent>=65?"#D97706":"#C62828")};">${mob.scorePercent}%</strong></p>
+          <div class="${mob.scorePercent>=80?"rg-pill-green":(mob.scorePercent>=65?"rg-pill-warn":"rg-pill-red")}">${esc(mob.verdictEn)}<br/><span>${esc(mob.verdictHi)}</span></div>
+          ${(mob.digitHighlightsEn || []).length ? `<ul class="rg-list" style="margin-bottom:6px;">${mob.digitHighlightsEn.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+          <h4 style="margin-top:6px;">Suggested Lucky Mobile Numbers</h4>
+          <table class="rg-tbl"><thead><tr><th>Sample Number</th><th>Total</th><th>Score</th></tr></thead><tbody>
+            ${(mob.suggestedNumbers || []).map((sn) => `<tr><td><strong>${esc(sn.sampleNumber)}</strong></td><td>${sn.compoundSum}→#${sn.singleSum} (${esc(shortPlanet(sn.singleSum))})</td><td><strong style="color:#1B8A4E;">${sn.matchScore}%</strong></td></tr>`).join("")}
+          </tbody></table>` : ""}
+        </div>
+      </div>
+
+      ${(cNames.length || cMobs.length) ? `<div class="rg-grid2">
+        ${cNames.length ? `<div class="rg-box"><h4>🎯 Your Custom Name Choices Ranked (Best → Lowest)</h4>
+          <table class="rg-tbl"><thead><tr><th>Choice Name</th><th>Chaldean</th><th>Planet</th><th>Score / Verdict</th></tr></thead><tbody>
+            ${cNames.map((cn, idx) => `<tr><td><strong>${idx===0?"🥇 ":""}${esc(cn.inputName)}</strong></td><td>${cn.chaldeanCompound}→#${cn.chaldeanSingle}</td><td>${esc(shortPlanet(cn.chaldeanSingle))}</td><td><strong style="color:${cn.compatibilityPercent>=80?"#1B8A4E":(cn.compatibilityPercent>=65?"#D97706":"#C62828")};">${cn.compatibilityPercent}%</strong>${cn.conflicts.length?`<br/><small style="color:#c62828;">${esc(cn.conflicts[0])}</small>`:""}</td></tr>`).join("")}
+          </tbody></table></div>` : ""}
+        ${cMobs.length ? `<div class="rg-box"><h4>🎯 Your Custom Mobile Choices Ranked (Best → Lowest)</h4>
+          <table class="rg-tbl"><thead><tr><th>Choice Mobile</th><th>Total</th><th>Last 4</th><th>Score / Alerts</th></tr></thead><tbody>
+            ${cMobs.map((cm, idx) => `<tr><td><strong>${idx===0?"🥇 ":""}${esc(cm.digitsOnly)}</strong></td><td>${cm.compoundTotal}→#${cm.reducedTotal} (${esc(shortPlanet(cm.reducedTotal))})</td><td>#${cm.lastFourSingle}</td><td><strong style="color:${cm.scorePercent>=80?"#1B8A4E":(cm.scorePercent>=65?"#D97706":"#C62828")};">${cm.scorePercent}%</strong>${cm.conflicts.length?`<br/><small style="color:#c62828;">${esc(cm.conflicts[0])}</small>`:""}</td></tr>`).join("")}
+          </tbody></table></div>` : ""}
+      </div>` : ""}
+
+      <!-- BILINGUAL LIFE PATH REPORT -->
+      ${lp ? `<div class="rg-box" style="border:1.8px solid #D97706;background:#FFFDF7;">
+        <h4>🌟 Bilingual Life Path Report / लाइफ पाथ रिपोर्ट — ${esc(lp.titleEn)} | ${esc(lp.titleHi)}</h4>
+        <p style="font-size:0.82rem;"><strong>Purpose:</strong> ${esc(lp.purposeSummaryEn)}<br/><span style="color:#5D3E2E;">${esc(lp.purposeSummaryHi)}</span></p>
+        <p style="font-size:0.78rem;margin:5px 0;"><strong>Color:</strong> ${esc(lp.luckyColorEn)} · <strong>Day:</strong> ${esc(lp.luckyDayEn)} (${esc(lp.luckyDayHi)}) · <strong>Direction:</strong> ${esc(lp.directionEn)} · <strong>Metal/Tone:</strong> ${esc(lp.crystalMetalEn)}</p>
+        <div class="rg-grid2" style="margin-top:6px;">
+          <div>
+            <strong>Core Strengths / प्रमुख शक्तियाँ</strong>
+            <ul class="rg-list">${lp.strengthsEn.map((s, i) => `<li>${esc(s)}<br/><small style="color:#5D3E2E;">${esc(lp.strengthsHi[i] || "")}</small></li>`).join("")}</ul>
+          </div>
+          <div>
+            <strong style="color:#C62828;">Growth Watchouts &amp; Life Path Lal Kitab Remedy</strong>
+            <ul class="rg-list">${lp.watchoutsEn.map((w, i) => `<li>${esc(w)}<br/><small style="color:#5D3E2E;">${esc(lp.watchoutsHi[i] || "")}</small></li>`).join("")}</ul>
+            <div class="rg-pill-green" style="margin-top:6px;"><strong>Lal Kitab Upay:</strong> ${esc(lp.lalKitabRemedyEn)}<br/><span>${esc(lp.lalKitabRemedyHi)}</span></div>
           </div>
         </div>
-      </div>
-      <div class="rg-grid2">
-        <div class="rg-box">
-          <h4>1–9 Energy Spectrum</h4>
-          ${[1,2,3,4,5,6,7,8,9].map((n) => barHtml(`Number ${n}`, Math.min(100, (r.counts[n] || 0) * 38), (r.counts[n] || 0) > 0 ? "#1B8A4E" : "#C62828", `${r.counts[n] || 0}×`)).join("")}
+        <div class="rg-grid4" style="margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+          ${lp.phases.map((ph) => `<div style="background:#fff;border:1.4px solid ${esc(ph.color)};border-radius:10px;padding:8px;font-size:0.76rem;">
+            <strong style="color:${esc(ph.color)};">#${ph.num} · ${esc(ph.titleEn)}</strong><br/><small style="font-weight:700;color:#5D3E2E;">${esc(ph.titleHi)}</small>
+            <p style="margin-top:4px;">${esc(ph.focusEn)}<br/><span style="color:#5D3E2E;">${esc(ph.focusHi)}</span></p>
+          </div>`).join("")}
         </div>
-        <div class="rg-box">
-          <h4>8 Planes &amp; Yogs Completion</h4>
-          ${r.planes.map((p) => barHtml(p.name, p.pct)).join("")}
-        </div>
-      </div>
-      <div class="rg-grid2">
-        <div class="rg-box">
-          <h4>Mobile Compatibility &amp; Lucky Numbers</h4>
-          <p style="font-size:0.82rem;"><strong>Mobile Total:</strong> ${r.mobileTotal} (Compatibility: <strong>${r.mobileScore}%</strong>)</p>
-          <p style="font-size:0.82rem;"><strong>Lucky Numbers:</strong> ${r.luckyNums.join(", ")}</p>
-          <h4 style="margin-top:8px;">Name Spelling Suggestions</h4>
-          <ul class="rg-list">${r.nameSuggestions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-        </div>
-        <div class="rg-box">
-          <h4 style="color:#C62828;">Missing Number Remedies (${r.missing.length ? r.missing.join(", ") : "None"})</h4>
-          ${r.missingRemedies.length ? r.missingRemedies.map((m) =>
-            `<div class="rg-pill-red"><strong>Missing ${m.num} (${esc(m.planet)} · ${esc(m.trait)})</strong><br/>${esc(m.remedy)}</div>`).join("")
-            : `<div class="rg-pill-green">Complete 1–9 grid — zero missing numbers!</div>`}
-        </div>
-      </div>
-      <div class="rg-foot"><span>Astrolab△E Lo Shu &amp; Chaldean Analysis</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
+      </div>` : ""}
+
+      <!-- 10-YEAR MONTH-WISE PREDICTIONS (120 MONTHS) & LAL KITAB REMEDIES IN BILINGUAL -->
+      ${fy.length ? `<div class="rg-box">
+        <h4>📆 10-Year Numerology Prediction (Month-Wise · 120 Months) &amp; Lal Kitab Remedies / 10 वर्षीय माहवार भविष्यफल एवं लाल किताब उपाय</h4>
+        <div style="font-size:0.76rem;color:#5D3E2E;margin-bottom:4px;">Tap any year to expand/collapse all 12 months. Printing automatically displays all expanded years.</div>
+        ${svg10Yr}
+        <div style="margin-top:8px;">${yrBlocksHtml}</div>
+      </div>` : ""}
+
+      <div class="rg-foot"><span>Astrolab△E Researched Numerology · 4=Mangal · 5=Shukra · 6=Budh · 9=Rahu</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
     </div>`;
   }
 

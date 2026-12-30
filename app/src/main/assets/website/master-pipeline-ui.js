@@ -93,7 +93,7 @@
         const filled = (r.filledSlots || []).map((f) => `${f.srNo}(${f.kind})`).join(", ") || "—";
         const pending = (r.pendingSlots || []).join(", ") || "All Filled";
         return `<tr>
-          <td><strong>${esc(r.registryCode)}</strong><br/><small>${esc(r.ticketNumber)}</small></td>
+          <td><strong>${esc(r.registryCode)}</strong> <button class="btn btn-xs btn-outline" style="padding:2px 6px;min-height:24px;" type="button" onclick="navigator.clipboard?.writeText('${esc(r.registryCode)}').then(()=>window.toast?.('Copied ${esc(r.registryCode)}'))">📋</button><br/><small>${esc(r.ticketNumber)}</small></td>
           <td><strong>${esc(r.personName)}</strong><br/><small>📞 ${esc(r.phone)}</small>${r.linkedGmail ? `<br/><small style="color:#1b8a4e;">✉ ${esc(r.linkedGmail)}</small>` : ""}</td>
           <td><strong>${esc(r.packageTypeLabel || "Kundli")}</strong></td>
           <td><strong>${esc(r.durationDays || 14)} days</strong></td>
@@ -278,6 +278,105 @@
         </td>
       </tr>`).join("");
       return hdr + renderTableWrap(["Strategy Sr. No.", "Client / Type", "Basis & Reference Book", "Prediction & Remedies Commands", "Actions"], rows);
+    }
+
+    // 9. WHATSAPP MESSAGES OUTBOX & ACTIVATION LOG
+    if (filter === "whatsapp_logs") {
+      const ws = st.whatsappSettings || { enabled: true, autoLaunch: true };
+      const isOn = Boolean(ws.enabled && ws.autoLaunch);
+      const allLogs = st.whatsappLogsDb || [];
+      const list = allLogs.filter((l) => match([l.personName, l.phone, l.registryCode, l.ticketNumber, l.type, l.status, l.message]));
+      const sentCnt = allLogs.filter((l) => l.status === "SENT").length;
+      const readyCnt = allLogs.length - sentCnt;
+      const hdr = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:${isOn ? "#e8f5e9" : "#fff3e0"};border:1.5px solid ${isOn ? "#1b8a4e" : "#d97706"};">
+        <div>
+          <strong style="color:${isOn ? "#1b5e20" : "#b45309"};">💬 WhatsApp Messages: ${isOn ? "ACTIVATED (Auto-Launch ON)" : "PAUSED (Manual Send)"}</strong><br/>
+          <small style="color:#4e342e;">Total: <strong>${allLogs.length}</strong> · Sent: <strong style="color:#1b8a4e;">${sentCnt}</strong> · Ready to Send: <strong style="color:#c62828;">${readyCnt}</strong> · Auto-opens WhatsApp Web/App pre-filled whenever payment is confirmed, code issued, remedy starts, or expired.</small>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-xs ${isOn ? "btn-red" : "btn-green"}" type="button" onclick="window.AstrolabePipeline.toggleWaActive(${isOn ? "false" : "true"})">${isOn ? "⏸ Pause Auto-Launch" : "▶ Activate WhatsApp Auto-Launch"}</button>
+        </div>
+      </div>`;
+      if (!list.length) return hdr + `<div class="card" style="text-align:center;">No WhatsApp messages logged yet. Confirm a payment or click <strong>WA</strong> on any Master DB card to queue &amp; send.</div>`;
+      const rows = list.map((l) => {
+        const dt = l.createdAtMillis ? new Date(l.createdAtMillis).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+        const preview = String(l.message || "").replace(/\s+/g, " ").slice(0, 95);
+        return `<tr>
+          <td><small>${esc(dt)}</small></td>
+          <td><strong>${esc(l.personName)}</strong><br/><small>📞 ${esc(l.phone || "—")}</small></td>
+          <td><span class="badge b-blue">${esc(l.type || "UPDATE")}</span>${l.ticketNumber ? `<br/><small>🎫 ${esc(l.ticketNumber)}</small>` : ""}</td>
+          <td>${l.registryCode ? `<strong style="color:#0f3a6e;">${esc(l.registryCode)}</strong> <button class="btn btn-xs btn-outline" style="padding:1px 5px;min-height:22px;" type="button" onclick="navigator.clipboard?.writeText('${esc(l.registryCode)}').then(()=>window.toast?.('Copied ${esc(l.registryCode)}'))">📋</button>` : "—"}</td>
+          <td><small>${esc(preview)}${String(l.message || "").length > 95 ? "…" : ""}</small></td>
+          <td><span class="badge ${l.status === "SENT" ? "b-green" : "b-yellow"}">${esc(l.status)}</span></td>
+          <td>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <button class="btn btn-xs btn-green" type="button" onclick="window.AstrolabePipeline.openWaFromLog('${esc(l.id)}')">📲 Open WA</button>
+              ${l.status !== "SENT" ? `<button class="btn btn-xs btn-blue" type="button" onclick="window.AstrolabePipeline.markWaLogSent('${esc(l.id)}')">✓ Mark Sent</button>` : ""}
+              <button class="btn btn-xs btn-red" type="button" onclick="window.AstrolabePipeline.deleteWaLog('${esc(l.id)}')">Del</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+      return hdr + renderTableWrap(["Time", "Client / Phone", "Type / Ticket", "Reg Code", "Message Preview", "Status", "Actions"], rows);
+    }
+
+    // 10. PUBLIC "ANY QUESTION" -> NEW QUERY DB
+    if (filter === "new_query") {
+      const allQ = st.newQueryDb || [];
+      const list = allQ.filter((x) => match([x.ticketNo, x.ticketNumber, x.name, x.contactNumber, x.phone, x.details, x.status]));
+      const openCnt = allQ.filter((x) => x.status !== "RESOLVED").length;
+      const hdr = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#eef5ff;border:1.5px solid #1e6cb3;">
+        <div><strong style="color:#0f3a6e;">❓ Public "Any Question" — New Query DB</strong><br/><small style="color:#365475;">Total: <strong>${allQ.length}</strong> · Open: <strong style="color:#c62828;">${openCnt}</strong> · Separate database created when visitors submit the "Any Question" button on the public website.</small></div>
+      </div>`;
+      if (!list.length) return hdr + `<div class="card" style="text-align:center;">No public queries yet. Visitors clicking <strong>Any Question</strong> on the public site appear here automatically.</div>`;
+      const rows = list.map((x) => {
+        const dt = x.createdAtMillis ? new Date(x.createdAtMillis).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+        const isOpen = x.status !== "RESOLVED";
+        const tkt = x.ticketNo || x.ticketNumber || "QRY";
+        const ph = x.contactNumber || x.phone || "";
+        return `<tr>
+          <td><strong>${esc(tkt)}</strong><br/><small>${esc(dt)}</small></td>
+          <td><strong>${esc(x.name || "Visitor")}</strong><br/><small>📞 ${esc(ph || "—")}</small></td>
+          <td style="max-width:340px;">${esc(x.details || "—")}</td>
+          <td><span class="badge ${isOpen ? "b-red" : "b-green"}">${esc(x.status || "OPEN")}</span></td>
+          <td>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              ${ph ? `<button class="btn btn-xs btn-green" type="button" onclick="window.open('${esc(D.buildWhatsAppHref(ph, `Namaste ${x.name || ""}, regarding your Astrolab△E query (${tkt}): `))}','_blank','noopener')">📲 WA Reply</button>` : ""}
+              <button class="btn btn-xs ${isOpen ? "btn-blue" : "btn-outline"}" type="button" onclick="window.AstrolabePipeline.resolveQuery('${esc(x.id)}','${isOpen ? "RESOLVED" : "OPEN"}')">${isOpen ? "✓ Resolve" : "Reopen"}</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+      return hdr + renderTableWrap(["Ticket / Time", "Name & Contact", "Query Details", "Status", "Actions"], rows);
+    }
+
+    // 11. CLIENT SITE "ANY PROBLEM" -> NEW CLIENT PROBLEM DB
+    if (filter === "new_client_problem") {
+      const allP = st.newClientProblemDb || [];
+      const list = allP.filter((x) => match([x.ticketNo, x.ticketNumber, x.clientName, x.clientEmail, x.phone, x.groupId, x.details, x.status]));
+      const openCnt = allP.filter((x) => x.status !== "RESOLVED").length;
+      const hdr = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fff4f4;border:1.5px solid #c62828;">
+        <div><strong style="color:#b71c1c;">⚠ Client "Any Problem" — New Client Problem DB</strong><br/><small style="color:#6d3333;">Total: <strong>${allP.length}</strong> · Open: <strong style="color:#c62828;">${openCnt}</strong> · Separate database created when registered clients click <strong>Any Problem</strong> on the client site.</small></div>
+      </div>`;
+      if (!list.length) return hdr + `<div class="card" style="text-align:center;">No client problems reported yet. Submissions from the client site <strong>Any Problem</strong> button appear here.</div>`;
+      const rows = list.map((x) => {
+        const dt = x.createdAtMillis ? new Date(x.createdAtMillis).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+        const isOpen = x.status !== "RESOLVED";
+        const tkt = x.ticketNo || x.ticketNumber || "PRB";
+        return `<tr>
+          <td><strong>${esc(tkt)}</strong><br/><small>${esc(dt)}</small></td>
+          <td><strong>${esc(x.clientName || "Client")}</strong><br/><small>✉ ${esc(x.clientEmail || "—")}</small>${x.phone ? `<br/><small>📞 ${esc(x.phone)}</small>` : ""}${x.groupId ? `<br/><small>Grp: ${esc(x.groupId)}</small>` : ""}</td>
+          <td style="max-width:340px;">${esc(x.details || "—")}</td>
+          <td><span class="badge ${isOpen ? "b-red" : "b-green"}">${esc(x.status || "OPEN")}</span></td>
+          <td>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              ${x.phone ? `<button class="btn btn-xs btn-green" type="button" onclick="window.open('${esc(D.buildWhatsAppHref(x.phone, `Namaste ${x.clientName || ""}, regarding your Astrolab△E support ticket (${tkt}): `))}','_blank','noopener')">📲 WA Reply</button>` : ""}
+              <button class="btn btn-xs ${isOpen ? "btn-blue" : "btn-outline"}" type="button" onclick="window.AstrolabePipeline.resolveProblem('${esc(x.id)}','${isOpen ? "RESOLVED" : "OPEN"}')">${isOpen ? "✓ Resolve" : "Reopen"}</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+      return hdr + renderTableWrap(["Ticket / Time", "Client / Group", "Problem Details", "Status", "Actions"], rows);
     }
 
     return null;
@@ -633,7 +732,13 @@
       const e = st.entries.find((x) => x.id === entryId);
       const reg = st.newRegistryDb.find((r) => r.entryId === entryId);
       if (e && typeof global.openWaNoticeModal === "function") {
-        global.openWaNoticeModal(`Registration Code — ${e.personName}`, e.phoneNumber, buildConfirmedWhatsAppMsg(e, reg, false), "Send Registration Code + 24h Instructions + Daily Suvichar & Jaap Links:");
+        global.openWaNoticeModal(
+          `Registration Code — ${e.personName}`,
+          e.phoneNumber,
+          buildConfirmedWhatsAppMsg(e, reg, false),
+          "Send Registration Code + 24h Instructions + Daily Suvichar & Jaap Links:",
+          { entryId: e.id, ticketNumber: e.ticketNumber || "", registryCode: (reg && reg.registryCode) || e.registryCode || "", personName: e.personName, type: "REG_CODE_RESEND" }
+        );
       }
     },
     tickRemedyStart: (waitingId, checked) => {
@@ -642,7 +747,13 @@
       if (!res.ok) return alert(res.error);
       if (typeof global.refreshMdbView === "function") global.refreshMdbView();
       if (res.entry && typeof global.openWaNoticeModal === "function") {
-        global.openWaNoticeModal(`Remedy Started — ${res.entry.personName}`, res.entry.phoneNumber, buildConfirmedWhatsAppMsg(res.entry, null, true), "✓ Remedy Started & Solution Clock Running! Send WhatsApp with Suvichar & Jaap links:");
+        global.openWaNoticeModal(
+          `Remedy Started — ${res.entry.personName}`,
+          res.entry.phoneNumber,
+          buildConfirmedWhatsAppMsg(res.entry, null, true),
+          "✓ Remedy Started & Solution Clock Running! Send WhatsApp with Suvichar & Jaap links:",
+          { entryId: res.entry.id, ticketNumber: res.entry.ticketNumber || "", registryCode: res.entry.registryCode || "", personName: res.entry.personName, type: "REMEDY_STARTED" }
+        );
       }
     },
     resendRemedyWa: (waitingId) => {
@@ -650,7 +761,13 @@
       const w = st.repeatRemedyWaitingDb.find((x) => x.id === waitingId);
       const e = w ? st.entries.find((x) => x.id === w.entryId) : null;
       if (e && typeof global.openWaNoticeModal === "function") {
-        global.openWaNoticeModal(`Remedy Started — ${e.personName}`, e.phoneNumber, buildConfirmedWhatsAppMsg(e, null, true), "Resend Remedy Started WhatsApp message:");
+        global.openWaNoticeModal(
+          `Remedy Started — ${e.personName}`,
+          e.phoneNumber,
+          buildConfirmedWhatsAppMsg(e, null, true),
+          "Resend Remedy Started WhatsApp message:",
+          { entryId: e.id, ticketNumber: e.ticketNumber || "", registryCode: e.registryCode || "", personName: e.personName, type: "REMEDY_STARTED" }
+        );
       }
     },
     resolveEdit: (id, status) => {
@@ -701,6 +818,36 @@
       const religion = (document.getElementById("clJaapRel")?.value) || "HINDU";
       getD().toggleJaapSubscription({ ownerKey: key, religion, active, pkgEndMillis: endMs });
       if (typeof global.refreshClientExtras === "function") global.refreshClientExtras();
+    },
+    toggleWaActive: (enabled) => {
+      getD().toggleWhatsAppActive(enabled);
+      if (typeof global.refreshWaStatus === "function") global.refreshWaStatus();
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+    },
+    openWaFromLog: (logId) => {
+      const st = getD().ensureWebState();
+      const rec = (st.whatsappLogsDb || []).find((x) => x.id === logId);
+      if (!rec) return;
+      try { global.open(rec.waHref || getD().buildWhatsAppHref(rec.phone, rec.message), "_blank", "noopener"); } catch (_) {}
+      getD().markWhatsAppLogSent(logId);
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+    },
+    markWaLogSent: (logId) => {
+      getD().markWhatsAppLogSent(logId);
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+    },
+    deleteWaLog: (logId) => {
+      if (!confirm("Delete this WhatsApp log entry?")) return;
+      getD().deleteWhatsAppLog(logId);
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+    },
+    resolveQuery: (id, status) => {
+      if (typeof getD().resolveNewQuery === "function") getD().resolveNewQuery(id, status, `Marked ${status}`);
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+    },
+    resolveProblem: (id, status) => {
+      if (typeof getD().resolveNewClientProblem === "function") getD().resolveNewClientProblem(id, status, `Marked ${status}`);
+      if (typeof global.refreshMdbView === "function") global.refreshMdbView();
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);

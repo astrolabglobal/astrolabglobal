@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
+import com.example.R
 
 enum class ReligionOption(
   val number: Int,
@@ -10,6 +12,7 @@ enum class ReligionOption(
   val subtitleHi: String,
   val accentColor: Color,
   val containerColor: Color,
+  @DrawableRes val personDrawableRes: Int,
 ) {
   HINDU(
     number = 1,
@@ -19,6 +22,7 @@ enum class ReligionOption(
     subtitleHi = "2–3 मिनट वैदिक मंत्र एवं नाम जाप वीडियो",
     accentColor = Color(0xFFE65100),
     containerColor = Color(0xFFFFE8D6),
+    personDrawableRes = R.drawable.img_jaap_person_hindu,
   ),
   SIKH(
     number = 2,
@@ -28,6 +32,7 @@ enum class ReligionOption(
     subtitleHi = "2–3 मिनट वाहेगुरु सिमरन एवं गुरबाणी जाप वीडियो",
     accentColor = Color(0xFFD97706),
     containerColor = Color(0xFFFFF3CD),
+    personDrawableRes = R.drawable.img_jaap_person_sikh,
   ),
   MUSLIM(
     number = 3,
@@ -37,6 +42,7 @@ enum class ReligionOption(
     subtitleHi = "2–3 मिनट ज़िक्र, अस्तग़फ़िरुल्लाह एवं दुरूद वीडियो",
     accentColor = Color(0xFF1B8A4E),
     containerColor = Color(0xFFE3F7EC),
+    personDrawableRes = R.drawable.img_jaap_person_muslim,
   ),
   CHRISTIAN(
     number = 4,
@@ -46,6 +52,7 @@ enum class ReligionOption(
     subtitleHi = "2–3 मिनट प्रभु की प्रार्थना, भजन संहिता 23 एवं शांति वीडियो",
     accentColor = Color(0xFF3949AB),
     containerColor = Color(0xFFE8EAF6),
+    personDrawableRes = R.drawable.img_jaap_person_christian,
   ),
   OTHERS(
     number = 5,
@@ -55,6 +62,7 @@ enum class ReligionOption(
     subtitleHi = "2–3 मिनट दैनिक सकारात्मक विचार (Affirmation) वीडियो",
     accentColor = Color(0xFFB83254),
     containerColor = Color(0xFFFCE4EC),
+    personDrawableRes = R.drawable.img_jaap_person_others,
   ),
 }
 

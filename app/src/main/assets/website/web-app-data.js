@@ -314,6 +314,55 @@
     [70.8,54.2],[75.2,47.8],[81.6,41.5],[49.6,72.2],[50.2,82.2],[50.8,92.2]
   ];
 
+  // Real-person photography mapped to each faith path (replaces digital silhouettes everywhere)
+  const JAAP_REAL_PERSON_MEDIA = {
+    HINDU:     { img: "images/jaap-person-hindu.jpg",     labelEn: "Hindu · Vedic Naam Jaap",        labelHi: "हिंदू · वैदिक नाम जाप",          mantra: "ॐ नमः शिवाय",                     speechEn: "Om Namah Shivaya. Chant calmly with your breath and touch each finger joint gently.", speechHi: "ॐ नमः शिवाय। शांत श्वास के साथ प्रत्येक उंगली के जोड़ पर जप करें।" },
+    SIKH:      { img: "images/jaap-person-sikh.jpg",      labelEn: "Sikh · Waheguru Simran",         labelHi: "सिख · वाहेगुरु सिमरन",           mantra: "ਵਾਹਿਗੁਰੂ · सतनाम वाहेगुरु",        speechEn: "Satnam Waheguru. Breathe softly and remember the Wondrous Creator.",                   speechHi: "सतनाम वाहेगुरु। शांत श्वास के साथ सच्चे मन से सिमरन करें।" },
+    MUSLIM:    { img: "images/jaap-person-muslim.jpg",    labelEn: "Muslim · Peaceful Zikr",         labelHi: "मुस्लिम · शांत ज़िक्र",          mantra: "अस्तग़फ़िरुल्लाह · सुब्हान अल्लाह", speechEn: "Astaghfirullah. Subhan Allah. Calm remembrance brings deep peace to the heart.",        speechHi: "अस्तग़फ़िरुल्लाह। सुब्हान अल्लाह। सच्चा ज़िक्र हृदय को शांति देता है।" },
+    CHRISTIAN: { img: "images/jaap-person-christian.jpg", labelEn: "Christian · Grace & Peace",      labelHi: "ईसाई · कृपा व शांति प्रार्थना",  mantra: "Lord, fill my home with peace",   speechEn: "Lord, fill my heart and home with Your peace, wisdom, and steady grace.",              speechHi: "हे प्रभु, मेरे हृदय और घर को अपनी शांति, बुद्धि और कृपा से भर दें।" },
+    OTHERS:    { img: "images/jaap-person-others.jpg",    labelEn: "Others · Positive Affirmations", labelHi: "अन्य · सकारात्मक विचार",         mantra: "I am calm, protected & abundant", speechEn: "I am calm, protected, grateful, and open to abundance today.",                         speechHi: "मैं शांत, सुरक्षित, कृतज्ञ और समृद्धि के लिए तैयार हूँ।" }
+  };
+
+  // Advanced Tarot Spreads (rendered as direct BUTTONS, not dropdown!)
+  const TAROT_SPREADS = [
+    { id: "single",   count: 1, labelEn: "1-Card Daily",         labelHi: "1 कार्ड · दैनिक",      icon: "☀",  positions: ["Today's Energy / आज की ऊर्जा"] },
+    { id: "three",    count: 3, labelEn: "3-Card Past/Now/Next", labelHi: "3 कार्ड · त्रिकाल",     icon: "⏳", positions: ["Past / भूत", "Present / वर्तमान", "Future / भविष्य"] },
+    { id: "yesno",    count: 3, labelEn: "Yes / No Oracle",      labelHi: "हाँ / नहीं उत्तर",      icon: "❓", positions: ["Core Energy / मुख्य ऊर्जा", "Hidden Factor / छुपा पक्ष", "Outcome Signal / परिणाम संकेत"] },
+    { id: "love",     count: 3, labelEn: "Love & Family",        labelHi: "प्रेम व परिवार",        icon: "💞", positions: ["You / आप", "Partner or Family / साथी/परिवार", "Bond Path / संबंध दिशा"] },
+    { id: "career",   count: 4, labelEn: "Career & Money",       labelHi: "करियर व धन",            icon: "💼", positions: ["Current Role / स्थिति", "Block / बाधा", "Action / कर्म", "Reward / फल"] },
+    { id: "life5",    count: 5, labelEn: "5-Card Life Cross",    labelHi: "5 कार्ड · जीवन क्रॉस",  icon: "✝",  positions: ["Center / केंद्र", "Challenge / चुनौती", "Root / मूल", "Support / सहयोग", "Blessing / आशीर्वाद"] },
+    { id: "chakra7",  count: 7, labelEn: "7-Chakra Alignment",   labelHi: "7 चक्र संतुलन",         icon: "🪷", positions: ["Root / मूलाधार", "Sacral / स्वाधिष्ठान", "Solar / मणिपुर", "Heart / अनाहत", "Throat / विशुद्ध", "Third Eye / आज्ञा", "Crown / सहस्रार"] }
+  ];
+
+  const TAROT_META_BY_IDX = [
+    { element: "Air · वायु",   planet: "Uranus / Rahu",    timing: "1–3 Days",     yesNo: "Yes (Leap)" },
+    { element: "Air · वायु",   planet: "Mercury · बुध",    timing: "This Week",    yesNo: "Strong Yes" },
+    { element: "Water · जल",   planet: "Moon · चंद्र",     timing: "Next Full Moon", yesNo: "Wait & Observe" },
+    { element: "Earth · पृथ्वी", planet: "Venus · शुक्र",  timing: "1–3 Months",   yesNo: "Strong Yes" },
+    { element: "Fire · अग्नि", planet: "Mars · मंगल",      timing: "This Month",   yesNo: "Yes (Structure)" },
+    { element: "Earth · पृथ्वी", planet: "Jupiter · गुरु", timing: "Thursday Cycle", yesNo: "Yes (Guidance)" },
+    { element: "Air · वायु",   planet: "Mercury · बुध",    timing: "2–4 Weeks",    yesNo: "Yes (Aligned)" },
+    { element: "Water · जल",   planet: "Moon · चंद्र",     timing: "7–21 Days",    yesNo: "Strong Yes" },
+    { element: "Fire · अग्नि", planet: "Sun · सूर्य",      timing: "Steady Growth", yesNo: "Yes (Patience)" },
+    { element: "Earth · पृथ्वी", planet: "Mercury · बुध",  timing: "2–6 Weeks",    yesNo: "Pause & Reflect" },
+    { element: "Fire · अग्नि", planet: "Jupiter · गुरु",   timing: "Sudden Shift", yesNo: "Strong Yes" },
+    { element: "Air · वायु",   planet: "Venus · शुक्र",    timing: "Legal / Fair Cycle", yesNo: "Balanced / Conditional" },
+    { element: "Water · जल",   planet: "Saturn · शनि",    timing: "Delayed",      yesNo: "Wait / Pause" },
+    { element: "Water · जल",   planet: "Mars / Ketu",      timing: "Transition",   yesNo: "No (Old Path Ends)" },
+    { element: "Fire · अग्नि", planet: "Jupiter · गुरु",   timing: "1–2 Months",   yesNo: "Yes (Moderate)" },
+    { element: "Earth · पृथ्वी", planet: "Saturn · शनि",  timing: "Heavy Cycle",  yesNo: "No (Release Habit)" },
+    { element: "Fire · अग्नि", planet: "Mars · मंगल",      timing: "Abrupt Turn",  yesNo: "No (Reset First)" },
+    { element: "Air · वायु",   planet: "Saturn / Moon",    timing: "Healing Phase", yesNo: "Strong Yes" },
+    { element: "Water · जल",   planet: "Moon · चंद्र",     timing: "18–30 Days",   yesNo: "Unclear / Wait" },
+    { element: "Fire · अग्नि", planet: "Sun · सूर्य",      timing: "Immediate",    yesNo: "Definite Yes ★" },
+    { element: "Fire · अग्नि", planet: "Jupiter / Ketu",   timing: "Turning Point", yesNo: "Yes (Awaken)" },
+    { element: "Earth · पृथ्वी", planet: "Saturn · शनि",  timing: "Cycle Complete", yesNo: "Definite Yes ★" }
+  ];
+
+  function getTarotCardMeta(cardIdx) {
+    return TAROT_META_BY_IDX[cardIdx % TAROT_META_BY_IDX.length];
+  }
+
   const TAROT_DECK = [
     { name: "The Fool", nameHi: "द फूल (नई शुरुआत)", arcana: "Major 0", symbol: "🌟", meaning: "A leap of pure faith opens a fresh karmic road.", uprightEn: "New beginnings, innocent trust, fresh journey, unexpected opportunity.", uprightHi: "नई शुरुआत, निश्छल विश्वास, नई यात्रा और अनपेक्षित अवसर।", reversedEn: "Recklessness, skipping preparation, scattered direction.", reversedHi: "जल्दबाज़ी, बिना तैयारी निर्णय और दिशाहीनता।", remedy: "Pause 10 minutes before signing new commitments.", remedyEn: "Write down 3 practical steps before taking your leap.", remedyHi: "कोई बड़ा कदम उठाने से पहले 3 व्यावहारिक चरण लिखें।" },
     { name: "The Magician", nameHi: "द मैजिशियन (इच्छाशक्ति)", arcana: "Major I", symbol: "✨", meaning: "All four tools—mind, speech, action, devotion—are ready in your hands.", uprightEn: "Manifestation, resourcefulness, skill, focused intention.", uprightHi: "मन, वाणी, कर्म और श्रद्धा की पूर्ण शक्ति से लक्ष्य सिद्धि।", reversedEn: "Unfocused energy, delayed action, self-doubt.", reversedHi: "बिखरी ऊर्जा, टालमटोल और आत्म-संदेह।", remedy: "Write one clear 28-day goal and align actions daily.", remedyEn: "Write one clear 28-day goal and act on it every morning.", remedyHi: "एक स्पष्ट 28-दिवसीय लक्ष्य लिखें और प्रतिदिन सुबह उस पर कार्य करें।" },
@@ -376,18 +425,159 @@
     return `${String(hh12).padStart(2, "0")}:${String(mm).padStart(2, "0")} ${ampm}`;
   }
 
+  const TITHI_DEVTA_LIST = [
+    { nameEn: "Agni Dev",     nameHi: "अग्नि देव",       jaapEn: "Om Agnaye Namah (108)",         jaapHi: "ॐ अग्नये नमः (108)",             faithKey: "HINDU" },
+    { nameEn: "Brahma Dev",   nameHi: "ब्रह्मा देव",     jaapEn: "Om Brahmane Namah (108)",       jaapHi: "ॐ ब्रह्मणे नमः (108)",           faithKey: "HINDU" },
+    { nameEn: "Maa Gauri",    nameHi: "माँ गौरी",        jaapEn: "Om Gauriye Namah (108)",        jaapHi: "ॐ गौर्यै नमः (108)",            faithKey: "HINDU" },
+    { nameEn: "Shri Ganesha", nameHi: "श्री गणेश",       jaapEn: "Om Gam Ganapataye Namah (108)", jaapHi: "ॐ गं गणपतये नमः (108)",         faithKey: "HINDU" },
+    { nameEn: "Naga Devta",   nameHi: "नाग देवता",       jaapEn: "Om Nagebhyo Namah (108)",       jaapHi: "ॐ नागेभ्यो नमः (108)",          faithKey: "HINDU" },
+    { nameEn: "Kartikeya",    nameHi: "कार्तिकेय",       jaapEn: "Om Sharavanabhavaya Namah (108)", jaapHi: "ॐ शरवणभवाय नमः (108)",        faithKey: "HINDU" },
+    { nameEn: "Surya Dev",    nameHi: "सूर्य देव",       jaapEn: "Om Suryaya Namah (108)",        jaapHi: "ॐ सूर्याय नमः (108)",           faithKey: "HINDU" },
+    { nameEn: "Maa Durga",    nameHi: "माँ दुर्गा",      jaapEn: "Om Dum Durgayei Namah (108)",   jaapHi: "ॐ दुं दुर्गायै नमः (108)",      faithKey: "HINDU" },
+    { nameEn: "Maa Ambika",   nameHi: "माँ अम्बिका",     jaapEn: "Om Ambikayei Namah (108)",      jaapHi: "ॐ अम्बिकायै नमः (108)",         faithKey: "HINDU" },
+    { nameEn: "Yama / Dharma", nameHi: "धर्मराज",        jaapEn: "Om Dharmaya Namah (108)",       jaapHi: "ॐ धर्माय नमः (108)",            faithKey: "HINDU" },
+    { nameEn: "Shri Vishnu",  nameHi: "श्री विष्णु",     jaapEn: "Om Namo Bhagavate Vasudevaya (108)", jaapHi: "ॐ नमो भगवते वासुदेवाय (108)", faithKey: "HINDU" },
+    { nameEn: "Shri Hari",    nameHi: "श्री हरि",        jaapEn: "Om Namo Narayanaya (108)",      jaapHi: "ॐ नमो नारायणाय (108)",          faithKey: "HINDU" },
+    { nameEn: "Lord Shiva",   nameHi: "भगवान शिव",       jaapEn: "Om Namah Shivaya (108)",        jaapHi: "ॐ नमः शिवाय (108)",             faithKey: "HINDU" },
+    { nameEn: "Rudra / Kali", nameHi: "रुद्र / माँ काली", jaapEn: "Om Rudraya Namah (108)",       jaapHi: "ॐ रुद्राय नमः (108)",           faithKey: "HINDU" },
+    { nameEn: "Chandra Dev (Purnima)", nameHi: "चंद्र देव (पूर्णिमा)", jaapEn: "Om Som Somaya Namah (108)", jaapHi: "ॐ सों सोमाय नमः (108)", faithKey: "HINDU" },
+    { nameEn: "Pitru Devta (Amavasya)", nameHi: "पितृ देव (अमावस्या)", jaapEn: "Om Pitribhyo Namah (108)", jaapHi: "ॐ पितृभ्यो नमः (108)", faithKey: "HINDU" }
+  ];
+
+  const NAKSHATRA_DEVTA_LIST = [
+    ["Ashwini Kumaras","अश्विनी कुमार","Ketu"], ["Yama Dev","यम देव","Venus"], ["Agni Dev","अग्नि देव","Sun"],
+    ["Brahma / Prajapati","ब्रह्मा देव","Moon"], ["Soma (Moon)","सोम देव","Mars"], ["Rudra","रुद्र देव","Rahu"],
+    ["Aditi","माँ अदिति","Jupiter"], ["Brihaspati","बृहस्पति देव","Saturn"], ["Sarpa Dev","सर्प देव","Mercury"],
+    ["Pitris","पितृ गण","Ketu"], ["Bhaga Dev","भग देव","Venus"], ["Aryaman","अर्यमा","Sun"],
+    ["Savitar (Sun)","सविता देव","Moon"], ["Vishvakarma","विश्वकर्मा","Mars"], ["Vayu Dev","वायु देव","Rahu"],
+    ["Indragni","इंद्राग्नि","Jupiter"], ["Mitra Dev","मित्र देव","Saturn"], ["Indra Dev","इंद्र देव","Mercury"],
+    ["Nirriti / Maa Kali","निरृति / काली","Ketu"], ["Apas (Water)","आपस देव","Venus"], ["Vishvadevas","विश्वदेव","Sun"],
+    ["Shri Vishnu","श्री विष्णु","Moon"], ["Vasus (8)","अष्ट वसु","Mars"], ["Varuna Dev","वरुण देव","Rahu"],
+    ["Aja Ekapada","अज एकपाद","Jupiter"], ["Ahirbudhnya","अहिर्बुध्न्य","Saturn"], ["Pushan","पूषा देव","Mercury"]
+  ];
+
+  const SUBLORD_DEVTA_MAP = {
+    Sun:     { devEn: "Surya Dev",     devHi: "सूर्य देव",     jaapEn: "Om Hram Hrim Hraum Suryaya Namah (108)", jaapHi: "ॐ ह्रां ह्रीं ह्रौं सूर्याय नमः (108)" },
+    Moon:    { devEn: "Chandra Dev",   devHi: "चंद्र देव",     jaapEn: "Om Shram Shrim Shraum Chandramase Namah (108)", jaapHi: "ॐ श्रां श्रीं श्रौं चंद्रमसे नमः (108)" },
+    Mars:    { devEn: "Hanuman Ji",    devHi: "हनुमान जी",     jaapEn: "Om Kram Krim Kraum Bhaumaya Namah (108)", jaapHi: "ॐ क्रां क्रीं क्रौं भौमाय नमः (108)" },
+    Mercury: { devEn: "Shri Ganesh / Vishnu", devHi: "श्री गणेश / विष्णु", jaapEn: "Om Bram Brim Braum Budhaya Namah (108)", jaapHi: "ॐ ब्रां ब्रीं ब्रौं बुधाय नमः (108)" },
+    Jupiter: { devEn: "Guru Brihaspati", devHi: "गुरु बृहस्पति", jaapEn: "Om Gram Grim Graum Gurave Namah (108)", jaapHi: "ॐ ग्रां ग्रीं ग्रौं गुरवे नमः (108)" },
+    Venus:   { devEn: "Maa Lakshmi",   devHi: "माँ लक्ष्मी",    jaapEn: "Om Dram Drim Draum Shukraya Namah (108)", jaapHi: "ॐ द्रां द्रीं द्रौं शुक्राय नमः (108)" },
+    Saturn:  { devEn: "Shani Dev / Shiva", devHi: "शनि देव / शिव", jaapEn: "Om Pram Prim Praum Shanaishcharaya Namah (108)", jaapHi: "ॐ प्रां प्रीं प्रौं शनैश्चराय नमः (108)" },
+    Rahu:    { devEn: "Maa Durga",     devHi: "माँ दुर्गा",     jaapEn: "Om Bhram Bhrim Bhraum Rahave Namah (108)", jaapHi: "ॐ भ्रां भ्रीं भ्रौं राहवे नमः (108)" },
+    Ketu:    { devEn: "Lord Ganesha",  devHi: "श्री गणेश",     jaapEn: "Om Sram Srim Sraum Ketave Namah (108)", jaapHi: "ॐ स्रां स्रीं स्रौं केतवे नमः (108)" }
+  };
+
+  const VIM_ORDER_9 = [
+    ["Ketu",7],["Venus",20],["Sun",6],["Moon",10],["Mars",7],["Rahu",18],["Jupiter",16],["Saturn",19],["Mercury",17]
+  ];
+
+  function kpSubLordFor(nakIdx, frac01) {
+    const startIdx = nakIdx % 9;
+    let rem = Math.max(0, Math.min(0.9999, frac01)) * 120;
+    for (let k = 0; k < 9; k++) {
+      const [lord, yrs] = VIM_ORDER_9[(startIdx + k) % 9];
+      if (rem < yrs) return lord;
+      rem -= yrs;
+    }
+    return VIM_ORDER_9[startIdx][0];
+  }
+
+  function renderGocharChartSvg(gocharPlanets, ascSignIdx) {
+    const lagna = (Number.isFinite(ascSignIdx) ? ascSignIdx : 0) % 12;
+    const shortSign = ["Ar","Ta","Ge","Ca","Le","Vi","Li","Sc","Sg","Cp","Aq","Pi"];
+    const pShort = { Sun:"Su", Moon:"Mo", Mars:"Ma", Mercury:"Me", Jupiter:"Ju", Venus:"Ve", Saturn:"Sa", Rahu:"Ra", Ketu:"Ke" };
+    const houseBuckets = Array.from({ length: 12 }, () => []);
+    (gocharPlanets || []).forEach((p) => {
+      const h = ((p.signIdx - lagna + 12) % 12);
+      houseBuckets[h].push((pShort[p.planet] || p.planet.slice(0,2)) + (p.retro ? "*" : ""));
+    });
+    const pts = [
+      [150,72],[76,40],[40,86],[76,150],[40,214],[76,260],
+      [150,228],[224,260],[260,214],[224,150],[260,86],[224,40]
+    ];
+    let labels = "";
+    for (let h = 0; h < 12; h++) {
+      const [x, y] = pts[h];
+      const signNum = ((lagna + h) % 12) + 1;
+      const plist = houseBuckets[h].join(" ");
+      labels += `<text x="${x}" y="${y - 9}" font-size="9" font-weight="800" fill="#8c5a00" text-anchor="middle">${signNum} ${shortSign[(lagna + h) % 12]}</text>`;
+      if (plist) {
+        labels += `<text x="${x}" y="${y + 7}" font-size="11" font-weight="900" fill="#c62828" text-anchor="middle">${plist}</text>`;
+      }
+    }
+    return `<svg viewBox="0 0 300 300" style="width:100%;max-width:300px;background:#fffaf0;border:2px solid #d97706;border-radius:12px;display:block;margin:0 auto;">
+      <rect x="6" y="6" width="288" height="288" fill="#fffdf7" stroke="#5c3522" stroke-width="2.2"/>
+      <line x1="6" y1="6" x2="294" y2="294" stroke="#5c3522" stroke-width="1.5"/>
+      <line x1="294" y1="6" x2="6" y2="294" stroke="#5c3522" stroke-width="1.5"/>
+      <polygon points="150,6 294,150 150,294 6,150" fill="none" stroke="#d97706" stroke-width="2"/>
+      ${labels}
+    </svg>`;
+  }
+
+  function getSuvicharPage(pageOffset, sourceFilter) {
+    const src = String(sourceFilter || "All");
+    const pool = src === "All" ? DAILY_SUVICHAR : DAILY_SUVICHAR.filter((q) => q.source === src);
+    const list = pool.length ? pool : DAILY_SUVICHAR;
+    const nowDay = Math.floor(Date.now() / DAY_MS);
+    const pageSize = 3;
+    const start = ((nowDay * pageSize) + ((Number(pageOffset) || 0) * pageSize)) % list.length;
+    const items = [];
+    for (let i = 0; i < Math.min(pageSize, list.length); i++) {
+      items.push(list[(start + i + list.length) % list.length]);
+    }
+    return { items, pageOffset: Number(pageOffset) || 0, total: list.length, pageSize };
+  }
+
   function getPanchangFor(cityName, dayOffset) {
     const city = PANCHANG_CITIES.find((c) => c.name === cityName) || PANCHANG_CITIES[0];
     const d = new Date(Date.now() + (Number(dayOffset) || 0) * DAY_MS);
     const dow = d.getDay();
     const dom = d.getDate();
     const mon = d.getMonth();
+    const jdDays = (d.getTime() / DAY_MS) + 2440587.5;
+    const daysSinceJ2000 = jdDays - 2451545.0;
+    const norm360 = (x) => ((x % 360) + 360) % 360;
+
+    // Lahiri ayanamsa approximation (~24.22° in 2026)
+    const ayan = 23.85 + (daysSinceJ2000 / 365.25) * 0.01397;
+    // Mean sidereal planetary longitudes (astronomically anchored to J2000!)
+    const sunTrop = norm360(280.460 + 0.9856474 * daysSinceJ2000 + 1.915 * Math.sin(norm360(357.528 + 0.9856003 * daysSinceJ2000) * Math.PI / 180));
+    const moonTrop = norm360(218.316 + 13.176396 * daysSinceJ2000 + 6.289 * Math.sin(norm360(134.963 + 13.064993 * daysSinceJ2000) * Math.PI / 180));
+    const sunLon = norm360(sunTrop - ayan);
+    const moonLon = norm360(moonTrop - ayan);
+    const marsLon = norm360(355.43 + 0.524033 * daysSinceJ2000 - ayan);
+    const mercLon = norm360(sunLon + 18 * Math.sin(daysSinceJ2000 * 0.0542));
+    const jupLon = norm360(34.35 + 0.083091 * daysSinceJ2000 - ayan);
+    const venLon = norm360(sunLon + 32 * Math.sin(daysSinceJ2000 * 0.01076));
+    const satLon = norm360(50.08 + 0.033459 * daysSinceJ2000 - ayan);
+    const rahuLon = norm360(125.04 - 0.0529538 * daysSinceJ2000 - ayan);
+    const ketuLon = norm360(rahuLon + 180);
+
     const tithis = [
       "Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami",
-      "Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima / Amavasya"
+      "Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima"
     ];
-    const paksha = ((Math.floor(d.getTime() / DAY_MS) + 11) % 30) < 15 ? "Shukla Paksha" : "Krishna Paksha";
-    const tithiIdx = (Math.floor(d.getTime() / DAY_MS) + 11) % 15;
+    const tithisHi = [
+      "प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी",
+      "नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"
+    ];
+    const elong = norm360(moonLon - sunLon);
+    const tithiIdx30 = Math.floor(elong / 12); // 0..29
+    const isShukla = tithiIdx30 < 15;
+    const paksha = isShukla ? "Shukla Paksha" : "Krishna Paksha";
+    const pakshaHi = isShukla ? "शुक्ल पक्ष" : "कृष्ण पक्ष";
+    const tithiInPaksha = tithiIdx30 % 15;
+    const tithiNameEn = tithiIdx30 === 14 ? "Purnima (Pooranmashi)" : tithiIdx30 === 29 ? "Amavasya" : tithis[tithiInPaksha];
+    const tithiNameHi = tithiIdx30 === 14 ? "पूर्णिमा (पूरणमासी)" : tithiIdx30 === 29 ? "अमावस्या" : tithisHi[tithiInPaksha];
+    const specialDays = [];
+    if (tithiIdx30 === 14) specialDays.push("🌕 Pooranmashi / Purnima");
+    if (tithiIdx30 === 29) specialDays.push("🌑 Amavasya");
+    if (tithiInPaksha === 10) specialDays.push("🪔 Ekadashi Vrat");
+    if (tithiInPaksha === 12) specialDays.push("🔱 Pradosh Vrat");
+    if (tithiInPaksha === 3) specialDays.push("🐘 Chaturthi (Ganesh)");
+    if (tithiInPaksha === 7) specialDays.push("⚔ Ashtami");
+
     const naks = [
       "Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha",
       "Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha",
@@ -396,9 +586,49 @@
     const yogas = ["Vishkambha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyana","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"];
     const karanas = ["Bava","Balava","Kaulava","Taitila","Gara","Vanija","Vishti (Bhadra)"];
     const varas = ["Ravivar (Sun)","Somvar (Moon)","Mangalvar (Mars)","Budhvar (Mercury)","Guruvar (Jupiter)","Shukravar (Venus)","Shanivar (Saturn)"];
+    const varaRemedies = [
+      ["Offer water to Surya at sunrise & speak respectfully to father.", "प्रातः सूर्य को अर्घ्य दें और पिता/बड़ों का सम्मान करें।"],
+      ["Offer milk/water to Shivling & keep silver near you.", "शिवलिंग पर जल/दूध चढ़ाएँ और मन को शांत रखें।"],
+      ["Recite Hanuman Chalisa & donate red/orange lentils or jaggery.", "हनुमान चालीसा का पाठ करें व गुड़ या मसूर दान करें।"],
+      ["Feed green fodder to cows & keep speech sweet and honest.", "गाय को हरा चारा खिलाएँ और वाणी मधुर रखें।"],
+      ["Apply saffron/turmeric tilak & honor your guru/elders.", "हल्दी/केसर तिलक लगाएँ और गुरु/बड़ों का आशीर्वाद लें।"],
+      ["Light a ghee diya & gift white sweets or perfume with gratitude.", "घी का दीपक जलाएँ और साफ़-सुथरे वस्त्र धारण करें।"],
+      ["Light mustard-oil lamp under Peepal & help needy workers.", "पीपल के पास सरसों तेल का दीपक जलाएँ और ज़रूरतमंद की मदद करें।"]
+    ];
     const signs = ["Mesha (Aries)","Vrishabha (Taurus)","Mithuna (Gemini)","Karka (Cancer)","Simha (Leo)","Kanya (Virgo)","Tula (Libra)","Vrishchika (Scorpio)","Dhanu (Sagittarius)","Makara (Capricorn)","Kumbha (Aquarius)","Meena (Pisces)"];
 
-    // Seasonal sunrise/sunset base around Delhi + city longitude offset
+    const nakSpan = 360 / 27;
+    const nakIdx = Math.floor(moonLon / nakSpan) % 27;
+    const nakFrac = (moonLon % nakSpan) / nakSpan;
+    const pada = Math.floor(nakFrac * 4) + 1;
+    const nakDevtaInfo = NAKSHATRA_DEVTA_LIST[nakIdx];
+    const nakLord = nakDevtaInfo[2];
+    const subLord = kpSubLordFor(nakIdx, nakFrac);
+    const subInfo = SUBLORD_DEVTA_MAP[subLord] || SUBLORD_DEVTA_MAP.Moon;
+    const tithiDevta = TITHI_DEVTA_LIST[tithiIdx30 === 29 ? 15 : tithiInPaksha];
+    const moonSignIdx = Math.floor(moonLon / 30) % 12;
+
+    const yogaIdx = Math.floor(norm360(sunLon + moonLon) / nakSpan) % 27;
+    const karanaIdx = Math.floor(elong / 6) % 7;
+
+    // Gochar (9 planets relative to today's Moon Rashi)
+    const rawPlanets = [
+      ["Sun", sunLon, false], ["Moon", moonLon, false], ["Mars", marsLon, false],
+      ["Mercury", mercLon, Math.cos(daysSinceJ2000 * 0.0542) < -0.25],
+      ["Jupiter", jupLon, Math.cos(daysSinceJ2000 * 0.009) < -0.5],
+      ["Venus", venLon, Math.cos(daysSinceJ2000 * 0.01076) < -0.6],
+      ["Saturn", satLon, Math.cos(daysSinceJ2000 * 0.004) < -0.45],
+      ["Rahu", rahuLon, true], ["Ketu", ketuLon, true]
+    ];
+    const gochar = rawPlanets.map(([planet, lon, retro]) => {
+      const sIdx = Math.floor(lon / 30) % 12;
+      const deg = (lon % 30).toFixed(1);
+      const nIdx = Math.floor(lon / nakSpan) % 27;
+      const houseFromMoon = ((sIdx - moonSignIdx + 12) % 12) + 1;
+      const eff = [1,2,3,5,6,7,9,10,11].includes(houseFromMoon) ? "Supportive · शुभ" : "Caution · सावधानी";
+      return { planet, signIdx: sIdx, sign: signs[sIdx], degree: deg, nakshatra: naks[nIdx], houseFromMoon, retro, effect: eff };
+    });
+
     const seasonShift = Math.round(Math.cos(((mon - 5) / 12) * Math.PI * 2) * 52);
     const srMin = 6 * 60 + 18 - seasonShift + city.srOffsetMin;
     const ssMin = 18 * 60 + 22 + seasonShift + city.ssOffsetMin;
@@ -409,17 +639,42 @@
     const gulikaOct = [6, 5, 4, 3, 2, 1, 0][dow];
     const midday = (srMin + ssMin) / 2;
 
+    const threeDevtas = [
+      { role: "Tithi Devta · तिथि देवता", nameEn: tithiDevta.nameEn, nameHi: tithiDevta.nameHi, jaapEn: tithiDevta.jaapEn, jaapHi: tithiDevta.jaapHi, faithKey: tithiDevta.faithKey || "HINDU" },
+      { role: "Nakshatra Devta · नक्षत्र देवता", nameEn: nakDevtaInfo[0], nameHi: nakDevtaInfo[1], jaapEn: `Om ${nakLord}aya Namah · ${naks[nakIdx]} Devta (108)`, jaapHi: `ॐ ${nakDevtaInfo[1]} नमो नमः (108)`, faithKey: "HINDU" },
+      { role: `Sub Lord Devta (${subLord}) · उप-स्वामी`, nameEn: subInfo.devEn, nameHi: subInfo.devHi, jaapEn: subInfo.jaapEn, jaapHi: subInfo.jaapHi, faithKey: "HINDU" }
+    ];
+
+    const todayRemedyEn = `${varaRemedies[dow][0]} Honor ${tithiDevta.nameEn} with 108 calm Naam Jaap (${tithiDevta.jaapEn}).`;
+    const todayRemedyHi = `${varaRemedies[dow][1]} आज ${tithiDevta.nameHi} का ध्यान कर 108 बार जप करें (${tithiDevta.jaapHi})।`;
+
     return {
       cityName: city.name,
       cityState: city.state,
       dateStr: d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
       vara: varas[dow],
-      paksha,
-      tithi: `${paksha.split(" ")[0]} ${tithis[tithiIdx]}`,
-      nakshatra: naks[(dom + mon * 2 + 4) % naks.length],
-      yoga: yogas[(dom * 2 + dow + mon) % yogas.length],
-      karana: karanas[(dom + dow) % karanas.length],
-      moonSign: signs[(Math.floor(d.getTime() / (DAY_MS * 2.25))) % 12],
+      paksha, pakshaHi,
+      tithiNumber: tithiIdx30 + 1,
+      tithi: `${paksha.split(" ")[0]} ${tithiNameEn}`,
+      tithiHi: `${pakshaHi} ${tithiNameHi}`,
+      specialDays,
+      isPurnima: tithiIdx30 === 14,
+      isAmavasya: tithiIdx30 === 29,
+      isEkadashi: tithiInPaksha === 10,
+      nakshatra: naks[nakIdx],
+      nakshatraLord: nakLord,
+      pada,
+      subLord,
+      yoga: yogas[yogaIdx],
+      karana: karanas[karanaIdx],
+      moonSign: signs[moonSignIdx],
+      moonSignIdx,
+      sunSign: signs[Math.floor(sunLon / 30) % 12],
+      gochar,
+      tithiDevta,
+      threeDevtas,
+      todayRemedyEn,
+      todayRemedyHi,
       sunrise: fmtMinClock(srMin),
       sunset: fmtMinClock(ssMin),
       brahmaMuhurta: `${fmtMinClock(srMin - 96)} – ${fmtMinClock(srMin - 48)}`,
@@ -483,56 +738,695 @@
   const PLANETS = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
   const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
   const BHAVAS = ["Self & Vitality","Wealth & Family","Courage & Siblings","Home & Mother","Intelligence & Kids","Health & Debt","Marriage & Partner","Obstacles & Depth","Luck & Dharma","Career & Status","Gains & Network","Expenses & Moksha"];
-  const NUM_MEAN = {
-    1:{planet:"Sun",trait:"Leadership & Authority",remedy:"Offer water to rising Sun daily; wear clean copper/gold tone."},
-    2:{planet:"Moon",trait:"Intuition & Harmony",remedy:"Drink water from silver/glass vessel; keep North clean."},
-    3:{planet:"Jupiter",trait:"Wisdom & Expansion",remedy:"Apply saffron/turmeric tilak; honor teachers & elders."},
-    4:{planet:"Rahu",trait:"Discipline & Order",remedy:"Declutter South-West storage; place a small wooden planter."},
-    5:{planet:"Mercury",trait:"Balance & Stability",remedy:"Keep green aventurine or emerald tone in East/Center."},
-    6:{planet:"Venus",trait:"Comfort & Family",remedy:"Keep home clean & fragrant; wear white on Fridays."},
-    7:{planet:"Ketu",trait:"Research & Spirituality",remedy:"Practice 108 silent Naam Jaap; serve street dogs gently."},
-    8:{planet:"Saturn",trait:"Persistence & Finance",remedy:"Light mustard oil diya Saturdays; support workers fairly."},
-    9:{planet:"Mars",trait:"Courage & Energy",remedy:"Wear red thread on right wrist; stay calm under pressure."}
+  // ================= ANDROID-PARITY RESEARCHED NUMEROLOGY ENGINE (EXACT NumerologyEngine.kt RULES) =================
+  // Researched Planetary Mapping: 4 = Mars/Mangal (NOT Rahu!), 5 = Venus/Shukra (NOT Mercury!), 6 = Mercury/Budh (NOT Venus!), 9 = Rahu (NOT Mars!)
+  const CHALDEAN_MAP = {
+    A:1,I:1,J:1,Q:1,Y:1, B:2,K:2,R:2, C:3,G:3,L:3,S:3, D:4,M:4,T:4,
+    E:5,H:5,N:5,X:5, U:6,V:6,W:6, O:7,Z:7, F:8,P:8
   };
+  const PYTHAGOREAN_MAP = {
+    A:1,J:1,S:1, B:2,K:2,T:2, C:3,L:3,U:3, D:4,M:4,V:4, E:5,N:5,W:5,
+    F:6,O:6,X:6, G:7,P:7,Y:7, H:8,Q:8,Z:8, I:9,R:9
+  };
+  const BUSINESS_FOCUS_OPTIONS = [
+    { id: "GENERAL", labelEn: "General / Trade", labelHi: "व्यापार / सामान्य", preferredTargets: [6, 5, 1, 3] },
+    { id: "TECHNOLOGY", labelEn: "Tech / Digital / Global", labelHi: "टेक / डिजिटल / वैश्विक", preferredTargets: [9, 6, 1, 5] },
+    { id: "PROPERTY", labelEn: "Real Estate / Infra / Land", labelHi: "प्रॉपर्टी / निर्माण", preferredTargets: [4, 8, 1, 3] },
+    { id: "LUXURY_ARTS", labelEn: "Luxury / Fashion / Beauty", labelHi: "लग्जरी / कला / सौंदर्य", preferredTargets: [5, 3, 6, 1] },
+    { id: "WELLNESS_EDU", labelEn: "Education / Healing / Advice", labelHi: "शिक्षा / स्वास्थ्य / परामर्श", preferredTargets: [3, 7, 2, 1] },
+    { id: "FINANCE", labelEn: "Finance / Accounts / Law", labelHi: "वित्त / अकाउंट्स / कानून", preferredTargets: [6, 8, 3, 1] }
+  ];
+  const NUM_PROFILES = {
+    1: {
+      number: 1, planetEn: "Sun (Surya)", planetHi: "सूर्य (Sun)",
+      titleEn: "Number 1 · Leadership & Authority", titleHi: "अंक 1 · नेतृत्व और तेज",
+      archetypeEn: "Solar Vitality · Sovereign Drive", archetypeHi: "सूर्य ऊर्जा · आत्मविश्वास और नेतृत्व",
+      luckyColor: "Gold / Saffron Orange", colorHex: "#F5A623",
+      luckyDayEn: "Sunday", luckyDayHi: "रविवार", directionEn: "East (पूर्व)", elementEn: "Solar Fire",
+      friendly: [1,2,3,4,6,9], neutral: [5,7], caution: [8],
+      traitsEn: "Natural command, pioneering vision, strong willpower, self-respect, and ability to lift an entire family or enterprise.",
+      traitsHi: "स्वाभाविक नेतृत्व, दूरदृष्टि, मजबूत इच्छाशक्ति और परिवार या संस्था को आगे बढ़ाने की क्षमता।",
+      guidanceEn: "Build visible authority early. Keep commitments transparent, respect elders and mentors, and channel pride into generous leadership.",
+      guidanceHi: "पारदर्शी कार्यशैली रखें, वरिष्ठों का सम्मान करें और अपने आत्मविश्वास को रचनात्मक नेतृत्व में बदलें।",
+      missingRemedyEn: "Offer morning water in a copper vessel facing East (Sun Arghya), keep a warm golden accent in the East zone, and wear sunrise orange or copper. Donate wheat/jaggery on Sunday.",
+      missingRemedyHi: "प्रातः पूर्व दिशा की ओर तांबे के लोटे से सूर्य को जल अर्पित करें, पूर्व दिशा में सुनहरा प्रकाश/रंग रखें और रविवार को गेहूँ या गुड़ दान करें।",
+      repeatRemedyEn: "Practice humility before major decisions, pause 24 hours before reacting to criticism, and donate wheat or jaggery on Sunday.",
+      repeatRemedyHi: "बड़े निर्णयों से पहले विनम्रता रखें, अहंकार से बचें और रविवार को गेहूँ या गुड़ का दान करें।",
+      lalKitabRemedyEn: "Lal Kitab Upay: Drink water after eating a pinch of jaggery before important work; respect father/elders; offer Arghya in copper lota facing East.",
+      lalKitabRemedyHi: "लाल किताब उपाय: महत्वपूर्ण कार्य से पहले थोड़ा गुड़ खाकर पानी पिएँ; पिता/बुजुर्गों का सम्मान करें और तांबे के लोटे से सूर्य को जल दें।",
+      bestCareersEn: "Executive leadership, Government, Entrepreneurship, Medicine, Public Advisory",
+      crystalMetalEn: "Gold / Copper / Ruby tone",
+      monthPredEn: "Fresh starts, leadership recognition, promotions & authority decisions gain momentum.",
+      monthPredHi: "नई शुरुआत, नेतृत्व में मान-सम्मान, पदोन्नति और महत्वपूर्ण निर्णयों के लिए उत्तम माह।"
+    },
+    2: {
+      number: 2, planetEn: "Moon (Chandra)", planetHi: "चंद्र (Moon)",
+      titleEn: "Number 2 · Intuition & Harmony", titleHi: "अंक 2 · अंतर्ज्ञान और सौहार्द",
+      archetypeEn: "Lunar Flow · Emotional Intelligence", archetypeHi: "चंद्र ऊर्जा · संवेदनशीलता और संतुलन",
+      luckyColor: "Pearl White / Soft Silver", colorHex: "#64B5F6",
+      luckyDayEn: "Monday", luckyDayHi: "सोमवार", directionEn: "North-West (उत्तर-पश्चिम)", elementEn: "Pure Water",
+      friendly: [1,2,3,5,6], neutral: [4,7], caution: [8,9],
+      traitsEn: "Deep empathy, diplomatic grace, creative imagination, partnership magnetism, and acute reading of people.",
+      traitsHi: "गहरी संवेदनशीलता, कूटनीतिक सूझबूझ, रचनात्मक कल्पना और लोगों के मन को समझने की शक्ति।",
+      guidanceEn: "Pair intuition with written timelines so emotions never sway business deals. Stay hydrated and protect quiet evening rest.",
+      guidanceHi: "अंतर्ज्ञान के साथ लिखित योजना रखें ताकि भावनाएँ वित्तीय निर्णयों को प्रभावित न करें।",
+      missingRemedyEn: "Drink water from a silver glass or keep a solid square silver coin in your wallet, honor your mother/elders, and place a clean water bowl in the North-West.",
+      missingRemedyHi: "चाँदी के गिलास में जल पिएँ, पर्स में चौकोर चाँदी रखें, माता/बुजुर्गों का आशीर्वाद लें और उत्तर-पश्चिम में स्वच्छ जल रखें।",
+      repeatRemedyEn: "Avoid overthinking late at night, practice 10 minutes of rhythmic breathwork daily, and donate white rice or milk on Monday.",
+      repeatRemedyHi: "रात्रि में अधिक चिंतन से बचें, प्राणायाम करें और सोमवार को सफेद चावल या दूध का दान करें।",
+      lalKitabRemedyEn: "Lal Kitab Upay: Touch feet of mother daily; keep pure silver piece in wallet/North-West; donate milk or white rice at a shrine on Monday.",
+      lalKitabRemedyHi: "लाल किताब उपाय: प्रतिदिन माता का आशीर्वाद लें; पर्स में चौकोर चाँदी रखें और सोमवार को दूध या सफेद चावल दान करें।",
+      bestCareersEn: "Counselling, Hospitality, Healthcare, Design, HR, Water/Liquid Trade",
+      crystalMetalEn: "Silver / Pearl / Moonstone tone",
+      monthPredEn: "Partnerships, family bonding, diplomacy, and intuition peak. Avoid emotional financial commitments.",
+      monthPredHi: "साझेदारी, पारिवारिक सौहार्द और अंतर्ज्ञान मजबूत रहेगा; भावनात्मक होकर बड़े वित्तीय फैसले न लें।"
+    },
+    3: {
+      number: 3, planetEn: "Jupiter (Guru)", planetHi: "गुरु (Jupiter)",
+      titleEn: "Number 3 · Wisdom & Expansion", titleHi: "अंक 3 · ज्ञान और विस्तार",
+      archetypeEn: "Guru Wisdom · Dharma & Prosperity", archetypeHi: "गुरु ऊर्जा · विवेक, शिक्षा और उन्नति",
+      luckyColor: "Saffron Yellow / Turmeric Gold", colorHex: "#FFC107",
+      luckyDayEn: "Thursday", luckyDayHi: "गुरुवार", directionEn: "North-East (उत्तर-पूर्व)", elementEn: "Sacred Wood",
+      friendly: [1,2,3,4,7,9], neutral: [5,6], caution: [8],
+      traitsEn: "Expansive wisdom, ethical judgment, mentoring charisma, optimism, financial foresight, and respect across communities.",
+      traitsHi: "व्यापक ज्ञान, नैतिक विवेक, मार्गदर्शन क्षमता, आशावाद और दीर्घकालिक समृद्धि।",
+      guidanceEn: "Invest steadily in learning, certification, and ethical partnerships. Teaching others multiplies your own prosperity rapidly.",
+      guidanceHi: "शिक्षा, नैतिक साझेदारी और दूसरों के मार्गदर्शन से आपका भाग्य तेजी से बढ़ता है।",
+      missingRemedyEn: "Apply a subtle saffron/turmeric tilak on Thursdays, keep a yellow crystal/sacred text in the North-East, and study wisdom daily.",
+      missingRemedyHi: "गुरुवार को केसर/हल्दी का तिलक लगाएँ, उत्तर-पूर्व दिशा में पीला रंग या पावन पुस्तक रखें और नियमित स्वाध्याय करें।",
+      repeatRemedyEn: "Stay grounded on promises without over-committing; donate chana dal or yellow sweets on Thursday and honor teachers.",
+      repeatRemedyHi: "अधिक वादों से बचें, गुरुजनों का सम्मान करें और गुरुवार को चना दाल या पीली मिठाई दान करें।",
+      lalKitabRemedyEn: "Lal Kitab Upay: Saffron (kesar) tilak on forehead/navel/tongue; donate chana dal & turmeric on Thursday; water a Peepal tree.",
+      lalKitabRemedyHi: "लाल किताब उपाय: गुरुवार को केसर का तिलक लगाएँ, चना दाल व हल्दी का दान करें और बड़ों/गुरुओं का सम्मान करें।",
+      bestCareersEn: "Teaching, Consulting, Finance Advisory, Law, Spiritual Leadership, Publishing",
+      crystalMetalEn: "Yellow Gold / Citrine / Yellow Sapphire tone",
+      monthPredEn: "Growth, education, advisory income, good news in family & expansion opportunities shine.",
+      monthPredHi: "ज्ञान, शिक्षा, परामर्श आय, परिवार में शुभ समाचार और व्यापार विस्तार के अच्छे योग।"
+    },
+    4: {
+      number: 4, planetEn: "Mars (Mangal) — Researched (NOT Rahu)", planetHi: "मंगल (Mars) — शोधित (राहु नहीं!)",
+      titleEn: "Number 4 · Mangal — Action, Drive & Courage", titleHi: "अंक 4 · मंगल — साहस, कर्म, भूमि और ऊर्जा",
+      archetypeEn: "Mangal Active Fire · Strength & Precision", archetypeHi: "मंगल सक्रिय अग्नि ऊर्जा · दृढ़ता, भूमि और तकनीकी शक्ति",
+      luckyColor: "Coral Red / Terracotta", colorHex: "#E55353",
+      luckyDayEn: "Tuesday / Early Morning Power Window", luckyDayHi: "मंगलवार / प्रातः सक्रिय ऊर्जा समय", directionEn: "South (दक्षिण)", elementEn: "Active Fire",
+      friendly: [1,2,3,6,7], neutral: [4,5], caution: [8,9],
+      traitsEn: "Fearless execution, razor focus under pressure, natural command over physical assets, property, engineering, and crisis turnaround.",
+      traitsHi: "निडर कार्यक्षमता, संकट में धैर्य, भूमि/प्रॉपर्टी एवं तकनीकी क्षेत्रों में दक्षता और तीव्र निर्णय शक्ति।",
+      guidanceEn: "Direct strong Mangal energy into structured fitness, timely milestones, and courageous problem-solving. Calm speech multiplies your wins.",
+      guidanceHi: "अपनी प्रबल मंगल ऊर्जा को नियमित व्यायाम, समयबद्ध लक्ष्य और शांत वाणी के साथ दिशा दें।",
+      missingRemedyEn: "Keep a warm terracotta/copper decor piece in the South zone, wear a touch of coral or deep red in the morning, and do brisk sunrise walks. Offer sweet roti/masoor dal on Tuesday.",
+      missingRemedyHi: "दक्षिण दिशा में तांबे या टेराकोटा की वस्तु रखें, प्रातः लाल/कोरल रंग व नियमित व्यायाम का प्रयोग करें और मंगलवार को मसूर दाल/मीठी रोटी दान करें।",
+      repeatRemedyEn: "Cool excess impatience with 5 minutes of slow exhale breathing, avoid impulsive arguments, and donate red lentils (masoor dal) on Tuesday.",
+      repeatRemedyHi: "जल्दबाजी व क्रोध पर नियंत्रण रखें, शांत श्वास अभ्यास करें और मंगलवार को मसूर दाल का दान करें।",
+      lalKitabRemedyEn: "Lal Kitab Upay (Mangal): Distribute sweet tandoori roti/gur on Tuesday; carry a clean red handkerchief; respect brothers & avoid harsh speech.",
+      lalKitabRemedyHi: "लाल किताब उपाय (मंगल): मंगलवार को मीठी रोटी/गुड़ बाँटें, लाल रूमाल साथ रखें, भाइयों का सम्मान करें और क्रोध से बचें।",
+      bestCareersEn: "Real Estate, Engineering, Defense, Surgery, Manufacturing, Sports, Logistics",
+      crystalMetalEn: "Copper / Terracotta / Red Coral tone",
+      monthPredEn: "High Mangal action energy! Great for land/property deals, execution, sports & overcoming obstacles; avoid angry conflicts.",
+      monthPredHi: "मंगल की सक्रिय ऊर्जा! प्रॉपर्टी/भूमि, तकनीकी कार्य व लक्ष्य पूर्ति के लिए शुभ; क्रोध और विवाद से बचें।"
+    },
+    5: {
+      number: 5, planetEn: "Venus (Shukra) — Researched (NOT Mercury)", planetHi: "शुक्र (Venus) — शोधित (बुध नहीं!)",
+      titleEn: "Number 5 · Shukra — Harmony, Luxury & Grace", titleHi: "अंक 5 · शुक्र — सौंदर्य, संतुलन और सुख-समृद्धि",
+      archetypeEn: "Shukra Aesthetics · Heart & Comfort", archetypeHi: "शुक्र ऊर्जा · सौंदर्य, कला, आकर्षण और सुख-सुविधा",
+      luckyColor: "Lotus Pink / Pure White", colorHex: "#EC407A",
+      luckyDayEn: "Friday / Evening Harmony Window", luckyDayHi: "शुक्रवार / सांय सौहार्द एवं कला समय", directionEn: "South-East (दक्षिण-पूर्व)", elementEn: "Radiant Silk",
+      friendly: [1,2,6,8,9], neutral: [3,4,5], caution: [7],
+      traitsEn: "Magnetic charm, elevated taste, artistic fluency, relationship grace, hospitality talent, and natural pull toward comfort and fine quality.",
+      traitsHi: "आकर्षक व्यक्तित्व, उच्च रुचि, कलात्मक समझ, मधुर संबंध और सुख-समृद्धि को आकर्षित करने की क्षमता।",
+      guidanceEn: "Keep living and working spaces spotless, fragrant, and well-lit. Balance indulgence with disciplined long-term asset building.",
+      guidanceHi: "घर और कार्यस्थल को स्वच्छ, सुगंधित और सुव्यवस्थित रखें; विलासिता के साथ बचत भी संतुलित रखें।",
+      missingRemedyEn: "Place fresh white flowers or rose quartz in the South-East, use gentle natural fragrance (ittar), wear clean white/pink on Friday, and serve white sweets/curd.",
+      missingRemedyHi: "दक्षिण-पूर्व में ताजे सफेद फूल या रोज क्वार्ट्ज रखें, सौम्य सुगंध (इत्र) लगाएँ और शुक्रवार को स्वच्छ सफेद/गुलाबी वस्त्र व दही/सफेद मिठाई दान करें।",
+      repeatRemedyEn: "Avoid impulse luxury spending, maintain clear emotional boundaries, and donate white sweets or curd to needy families on Friday.",
+      repeatRemedyHi: "अनावश्यक खर्च पर संयम रखें और शुक्रवार को सफेद मिठाई या दही का दान करें।",
+      lalKitabRemedyEn: "Lal Kitab Upay (Shukra): Serve green fodder/chapati to cow on Friday; keep clean fragrant home & honor spouse/women; donate curd or kheer.",
+      lalKitabRemedyHi: "लाल किताब उपाय (शुक्र): शुक्रवार को गाय की सेवा करें, घर स्वच्छ व सुगंधित रखें, जीवनसाथी का सम्मान करें और दही/खीर दान करें।",
+      bestCareersEn: "Fashion, Luxury Retail, Interiors, Media, Hospitality, Automobiles, Beauty & Events",
+      crystalMetalEn: "Silver / Rose Quartz / White Opal tone",
+      monthPredEn: "Shukra brings comfort, love, artistic wins, vehicle/luxury upgrades & relationship harmony; control overspending.",
+      monthPredHi: "शुक्र से सुख-सुविधा, प्रेम, सौंदर्य, वाहन/घर सजावट व संबंधों में मधुरता; अनावश्यक खर्च पर संयम रखें।"
+    },
+    6: {
+      number: 6, planetEn: "Mercury (Budh) — Researched (NOT Venus)", planetHi: "बुध (Mercury) — शोधित (शुक्र नहीं!)",
+      titleEn: "Number 6 · Budh — Intellect, Trade & Speech", titleHi: "अंक 6 · बुध — बुद्धि, व्यापार और संवाद",
+      archetypeEn: "Budh Analytical Clarity · Commerce & Wit", archetypeHi: "बुध ऊर्जा · तीव्र बुद्धि, संवाद कौशल, गणना और व्यापारिक समझ",
+      luckyColor: "Emerald Green / Fresh Mint", colorHex: "#26A69A",
+      luckyDayEn: "Wednesday / Mid-Day Clarity Window", luckyDayHi: "बुधवार / दोपहर निर्णय एवं व्यापार समय", directionEn: "North (उत्तर)", elementEn: "Living Breeze",
+      friendly: [1,2,4,5,6,8,9], neutral: [3,7], caution: [],
+      traitsEn: "Sharp calculation, persuasive communication, multi-tasking agility, commercial instinct, writing fluency, and fast negotiation skill.",
+      traitsHi: "तेज गणना, प्रभावी संवाद, व्यापारिक सूझबूझ, लेखन क्षमता और त्वरित निर्णय कौशल।",
+      guidanceEn: "Document every agreement cleanly, keep accounts reconciled weekly, and leverage writing, digital marketing, or advisory skills.",
+      guidanceHi: "सभी अनुबंध लिखित रखें, सप्ताह में एक बार हिसाब जाँचें और संवाद/लेखन कौशल का लाभ उठाएँ।",
+      missingRemedyEn: "Keep healthy green indoor plants in the North zone, write daily priorities in green ink, wear emerald green on Wednesday, and feed green moong/fodder.",
+      missingRemedyHi: "उत्तर दिशा में हरे पौधे रखें, बुधवार को हरा रंग धारण करें, लक्ष्य लिखकर तय करें और हरी मूंग या गाय को हरा चारा दें।",
+      repeatRemedyEn: "Pause mental chatter with journaling, finish one priority before opening three new ones, and donate green moong on Wednesday.",
+      repeatRemedyHi: "एक समय में एक मुख्य कार्य पूरा करें और बुधवार को हरी मूंग या गाय को हरा चारा दें।",
+      lalKitabRemedyEn: "Lal Kitab Upay (Budh): Feed soaked whole green moong to birds/cows on Wednesday; respect sister/daughter/aunt; keep North clean & green.",
+      lalKitabRemedyHi: "लाल किताब उपाय (बुध): बुधवार को भिगोई साबुत हरी मूंग पक्षियों/गाय को दें; बहन-बेटी-बुआ का सम्मान करें और उत्तर दिशा हरी-भरी रखें।",
+      bestCareersEn: "Business & Trading, Accounting, Software, Marketing, Journalism, Brokerage, Law",
+      crystalMetalEn: "Green Aventurine / Emerald tone / Brass pen",
+      monthPredEn: "Budh activates trade profits, smart contracts, travel, marketing & fast networking — ZERO caution conflicts!",
+      monthPredHi: "बुध से व्यापारिक लाभ, नई डील, संवाद, मार्केटिंग और गणना में तेज उन्नति — कोई विरोधी अंक नहीं!"
+    },
+    7: {
+      number: 7, planetEn: "Ketu", planetHi: "केतु (Ketu)",
+      titleEn: "Number 7 · Research & Spiritual Insight", titleHi: "अंक 7 · शोध और आध्यात्मिक अंतर्दृष्टि",
+      archetypeEn: "Ketu Depth · Intuition & Truth", archetypeHi: "केतु ऊर्जा · गूढ़ ज्ञान, ध्यान और अनुसंधान",
+      luckyColor: "Smoky Grey / Mystic Violet", colorHex: "#7E57C2",
+      luckyDayEn: "Thursday / Sunday", luckyDayHi: "गुरुवार / रविवार", directionEn: "NE / South-West", elementEn: "Ether Mist",
+      friendly: [1,3,4,6,7], neutral: [2,8,9], caution: [5],
+      traitsEn: "Deep investigative mind, quiet spiritual sensitivity, pattern recognition, loyalty to truth, and mastery in niche expertise.",
+      traitsHi: "गहन शोध क्षमता, आध्यात्मिक संवेदनशीलता, सत्य के प्रति निष्ठा और विशेषज्ञता की शक्ति।",
+      guidanceEn: "Trust verified data and inner stillness equally. Protect alone-time for deep work without completely isolating from family.",
+      guidanceHi: "तथ्यों और अंतर्ज्ञान दोनों का संतुलन रखें और परिवार से जुड़े रहते हुए एकांत में गहरा अध्ययन करें।",
+      missingRemedyEn: "Spend 10 minutes in silent morning meditation, hang a subtle metal wind chime near a window, and feed stray dogs with kindness weekly.",
+      missingRemedyHi: "प्रातः 10 मिनट मौन ध्यान करें और सप्ताह में एक बार श्वान (कुत्ते) को भोजन दें।",
+      repeatRemedyEn: "Guard against cynicism or over-withdrawal; ground yourself in physical routine, sunlight, and community service.",
+      repeatRemedyHi: "अत्यधिक एकांत या संदेह से बचें और नियमित धूप, व्यायाम व सेवा कार्य अपनाएँ।",
+      lalKitabRemedyEn: "Lal Kitab Upay (Ketu): Feed bread/biscuit to black-white street dogs; wear a clean gold/saffron ear or tilak cue; do silent 108 Naam Jaap.",
+      lalKitabRemedyHi: "लाल किताब उपाय (केतु): काले-सफेद कुत्ते को रोटी खिलाएँ, नियमित 108 मौन नाम जाप करें और संदेह से बचें।",
+      bestCareersEn: "Research, Analytics, Astrology/Vastu, Coding, Healing, Philosophy, Audit",
+      crystalMetalEn: "Cat's Eye vibe / Amethyst / Silver",
+      monthPredEn: "Research breakthroughs, astrology/spiritual insight, quiet review & healing. Avoid rushing risky speculative deals.",
+      monthPredHi: "शोध, आध्यात्मिक अंतर्दृष्टि, अध्ययन और आत्म-समीक्षा का समय; जल्दबाजी में सट्टेबाजी से बचें।"
+    },
+    8: {
+      number: 8, planetEn: "Saturn (Shani)", planetHi: "शनि (Saturn)",
+      titleEn: "Number 8 · Karma, Discipline & Scale", titleHi: "अंक 8 · कर्म, अनुशासन और स्थायित्व",
+      archetypeEn: "Shani Justice · Endurance & Empire", archetypeHi: "शनि ऊर्जा · न्याय, धैर्य और दीर्घकालिक सफलता",
+      luckyColor: "Royal Navy / Midnight Indigo", colorHex: "#3949AB",
+      luckyDayEn: "Saturday", luckyDayHi: "शनिवार", directionEn: "West (पश्चिम)", elementEn: "Deep Earth",
+      friendly: [5,6,8,9], neutral: [7], caution: [1,2,3,4],
+      traitsEn: "Unbreakable grit, fairness, organizational mastery, compounding wealth through patience, and capacity to govern huge responsibilities.",
+      traitsHi: "अटूट धैर्य, न्यायप्रियता, प्रबंधन कौशल और समय के साथ स्थायी साम्राज्य बनाने की शक्ति।",
+      guidanceEn: "Play the long game with spotless ethics. Never cut corners on taxes, staff wages, or promises—patience yields compounding rewards.",
+      guidanceHi: "ईमानदारी, समयपालन और कर्मचारियों के सम्मान से दीर्घकालिक सफलता सुनिश्चित होती है।",
+      missingRemedyEn: "Organize the West zone cleanly with zero clutter, follow a fixed wake-up schedule, and light a mustard oil diya facing West on Saturday evening.",
+      missingRemedyHi: "पश्चिम दिशा को साफ-सुथरा रखें, नियमित दिनचर्या अपनाएँ और शनिवार शाम पश्चिम मुख सरसों तेल का दीपक जलाएँ।",
+      repeatRemedyEn: "Soften perfectionism with warmth toward loved ones; serve underprivileged workers and donate black sesame or oil on Saturday.",
+      repeatRemedyHi: "अत्यधिक कठोरता से बचें और शनिवार को जरूरतमंदों की सेवा या काले तिल/तेल का दान करें।",
+      lalKitabRemedyEn: "Lal Kitab Upay (Shani): Light mustard oil diya Saturday evening; pay workers fairly & donate black til/urad; avoid alcohol & late-night anger.",
+      lalKitabRemedyHi: "लाल किताब उपाय (शनि): शनिवार शाम सरसों तेल का दीपक जलाएँ, कर्मचारियों का सम्मान करें और काले तिल/उड़द दान करें।",
+      bestCareersEn: "Corporate Governance, Law, Banking, Industry, Mining, Supply Chain, Infrastructure",
+      crystalMetalEn: "Iron / Steel / Blue Sapphire tone",
+      monthPredEn: "Shani rewards hard work, legal clarity, long-term assets & patience. Delays teach precision — stay ethical & steady.",
+      monthPredHi: "शनि परिश्रम, न्याय, अनुशासन और स्थायी संपत्ति का फल देता है; देरी होने पर धैर्य व ईमानदारी रखें।"
+    },
+    9: {
+      number: 9, planetEn: "Rahu — Researched (NOT Mars)", planetHi: "राहु (Rahu) — शोधित (मंगल नहीं!)",
+      titleEn: "Number 9 · Rahu — Breakthrough & Global Scale", titleHi: "अंक 9 · राहु — नवाचार, विस्तार और प्रभाव",
+      archetypeEn: "Rahu Magnetic Strategy · Bold Transformation", archetypeHi: "राहु ऊर्जा · तीव्र महत्वाकांक्षा, वैश्विक सोच और असाधारण परिवर्तन शक्ति",
+      luckyColor: "Electric Indigo / Deep Cyan", colorHex: "#00ACC1",
+      luckyDayEn: "Saturday / Twilight Focus Window", luckyDayHi: "संध्या ध्यान एवं योजना समय", directionEn: "South-West / North", elementEn: "Electric Sky",
+      friendly: [1,3,5,6,8,9], neutral: [7], caution: [2,4],
+      traitsEn: "Breakthrough ambition, magnetic public presence, comfort with cutting-edge technology, global thinking, and rapid reinvention.",
+      traitsHi: "असाधारण महत्वाकांक्षा, आकर्षक जन-प्रभाव, आधुनिक तकनीक की समझ और त्वरित विस्तार क्षमता।",
+      guidanceEn: "Pair bold innovation with strict financial verification and grounded mentors. Channel restlessness into scalable digital or global projects.",
+      guidanceHi: "बड़े प्रयोगों के साथ वित्तीय जाँच और अनुभवी मार्गदर्शकों का साथ अवश्य रखें।",
+      missingRemedyEn: "Keep a solid square silver piece in your wallet, declutter electronic cables in your workspace, and feed birds grains in the morning.",
+      missingRemedyHi: "पर्स में चौकोर चाँदी का टुकड़ा रखें, कार्यस्थल की उलझी तारें व्यवस्थित रखें और पक्षियों को दाना डालें।",
+      repeatRemedyEn: "Anchor ambitions in sleep hygiene and truth; avoid overnight hype traps and practice daily grounding silence with family.",
+      repeatRemedyHi: "अफवाहों या शॉर्टकट से बचें, नियमित नींद रखें और परिवार के साथ शांत समय बिताएँ।",
+      lalKitabRemedyEn: "Lal Kitab Upay (Rahu): Keep solid square silver in pocket; avoid clutter/broken electronics at home; feed birds/ants barley or grains; verify deals in writing.",
+      lalKitabRemedyHi: "लाल किताब उपाय (राहु): जेब/पर्स में चौकोर चाँदी रखें, खराब इलेक्ट्रॉनिक्स/कबाड़ हटाएँ, पक्षियों को दाना डालें और हर डील लिखित जाँचकर करें।",
+      bestCareersEn: "AI & Emerging Tech, Aviation, Foreign Trade, Media, Brand Strategy, Politics, Scale-ups",
+      crystalMetalEn: "Silver / Hessonite tone / Labradorite",
+      monthPredEn: "Rahu sparks bold innovation, foreign/digital growth & sudden breakthroughs. Double-check facts, papers & stay grounded.",
+      monthPredHi: "राहु से अचानक उन्नति, विदेशी/डिजिटल अवसर व बड़ा विस्तार; अफवाहों से बचें और हर कागज की दोहरी जाँच करें।"
+    }
+  };
+  const NUM_MEAN = Object.fromEntries(Object.keys(NUM_PROFILES).map((k) => {
+    const p = NUM_PROFILES[k];
+    return [k, { planet: p.planetEn, planetHi: p.planetHi, trait: p.titleEn.split("·")[1]?.trim() || p.archetypeEn, remedy: p.missingRemedyEn, remedyHi: p.missingRemedyHi, lalKitab: p.lalKitabRemedyEn, lalKitabHi: p.lalKitabRemedyHi }];
+  }));
 
-  function buildLoShuReport(fullName, dobStr, mobileStr, gender) {
-    const cleanDob = (dobStr || "1990-05-14").replace(/\D/g, "");
-    const y = Number(cleanDob.slice(0, 4)) || 1990, m = Number(cleanDob.slice(4, 6)) || 5, d = Number(cleanDob.slice(6, 8)) || 14;
-    const driver = sumDigits(d), conductor = sumDigits(`${d}${m}${y}`.split("").reduce((a, b) => a + Number(b), 0));
-    const ySum = sumDigits(String(y).split("").reduce((a, b) => a + Number(b), 0));
-    const kua = sumDigits(gender === "Female" ? ySum + 4 : (11 - ySum <= 0 ? 20 - ySum : 11 - ySum));
-    const personalYear = sumDigits(d + m + sumDigits(new Date().getFullYear()));
-    const counts = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
-    `${String(d).padStart(2,"0")}${String(m).padStart(2,"0")}${y}`.split("").forEach((ch) => { const n = Number(ch); if (n >= 1 && n <= 9) counts[n]++; });
-    counts[driver]++; counts[conductor]++;
-    const missing = [1,2,3,4,5,6,7,8,9].filter((n) => counts[n] === 0);
-    const planePct = (arr) => Math.round((arr.filter((n) => counts[n] > 0).length / 3) * 100);
-    const planes = [
-      {name:"Mental Plane (4-9-2)",pct:planePct([4,9,2])},{name:"Emotional Plane (3-5-7)",pct:planePct([3,5,7])},
-      {name:"Practical Plane (8-1-6)",pct:planePct([8,1,6])},{name:"Thought Plane (4-3-8)",pct:planePct([4,3,8])},
-      {name:"Will Plane (9-5-1)",pct:planePct([9,5,1])},{name:"Action Plane (2-7-6)",pct:planePct([2,7,6])},
-      {name:"Golden Yog (4-5-6)",pct:planePct([4,5,6])},{name:"Silver Yog (2-5-8)",pct:planePct([2,5,8])}
-    ];
-    const mobDigits = String(mobileStr || GPAY_NUMBER).replace(/\D/g, "");
-    const mobSum = sumDigits(mobDigits.split("").reduce((a, b) => a + Number(b), 0));
-    const fMap = {1:[1,2,3,5,9],2:[1,2,3,5],3:[1,2,3,5,9],4:[1,5,6,7],5:[1,2,3,5,6],6:[4,5,6,7,8],7:[1,4,5,6],8:[3,5,6,7],9:[1,2,3,5,9]};
-    const luckyNums = fMap[driver] || [1,5,6];
-    const mobScore = luckyNums.includes(mobSum) ? 88 : (mobSum === 4 || mobSum === 8 ? 58 : 74);
-    const chVal = {A:1,I:1,J:1,Q:1,Y:1,B:2,K:2,R:2,C:3,G:3,L:3,S:3,D:4,M:4,T:4,E:5,H:5,N:5,X:5,U:6,V:6,W:6,O:7,Z:7,F:8,P:8};
-    const nameCompound = (fullName || "CLIENT").toUpperCase().split("").reduce((acc, ch) => acc + (chVal[ch] || 0), 0) || 23;
-    const nameSingle = sumDigits(nameCompound);
-    const synergyPct = Math.round(((luckyNums.includes(conductor) ? 90 : 66) + mobScore + (luckyNums.includes(nameSingle) ? 86 : 62)) / 3);
+  function numCompatScore(a, b) {
+    if (!a || !b) return 55;
+    const pa = NUM_PROFILES[a] || NUM_PROFILES[1];
+    const pb = NUM_PROFILES[b] || NUM_PROFILES[1];
+    if (a === b) return 92;
+    if (pa.friendly.includes(b) && pb.friendly.includes(a)) return 90;
+    if (pa.friendly.includes(b) || pb.friendly.includes(a)) return 78;
+    if (pa.caution.includes(b) && pb.caution.includes(a)) return 38;
+    if (pa.caution.includes(b) || pb.caution.includes(a)) return 52;
+    return 68;
+  }
+
+  function numRelationLabel(a, b) {
+    const pa = NUM_PROFILES[a] || NUM_PROFILES[1];
+    const pb = NUM_PROFILES[b] || NUM_PROFILES[1];
+    if (a === b) return { key: "SELF", labelEn: "Same Energy (92%)", labelHi: "समान ऊर्जा", color: "#1b8a4e" };
+    if (pa.friendly.includes(b) && pb.friendly.includes(a)) return { key: "FRIENDLY", labelEn: "Friendly (90%)", labelHi: "मित्र", color: "#1b8a4e" };
+    if (pa.friendly.includes(b) || pb.friendly.includes(a)) return { key: "SUPPORTIVE", labelEn: "Supportive (78%)", labelHi: "सहयोगी", color: "#2e7d32" };
+    if (pa.caution.includes(b) && pb.caution.includes(a)) return { key: "CONFLICT", labelEn: "Conflict! (38%)", labelHi: "तीव्र टकराव!", color: "#c62828" };
+    if (pa.caution.includes(b) || pb.caution.includes(a)) return { key: "CAUTION", labelEn: "Caution / Friction (52%)", labelHi: "सावधानी / घर्षण", color: "#d97706" };
+    return { key: "NEUTRAL", labelEn: "Neutral (68%)", labelHi: "सम / सामान्य", color: "#5c3522" };
+  }
+
+  function chaldeanCompound(name) {
+    return String(name || "").toUpperCase().split("").reduce((acc, ch) => acc + (CHALDEAN_MAP[ch] || 0), 0);
+  }
+  function pythagoreanCompound(name) {
+    return String(name || "").toUpperCase().split("").reduce((acc, ch) => acc + (PYTHAGOREAN_MAP[ch] || 0), 0);
+  }
+  function computeKua(year, gender) {
+    const yrSum = sumDigits(String(year).split("").reduce((a, b) => a + Number(b), 0));
+    const isFem = String(gender || "Male").toLowerCase().startsWith("f");
+    let raw = isFem ? (yrSum + 4) : (11 - yrSum <= 0 ? 20 - yrSum : 11 - yrSum);
+    let kua = sumDigits(raw);
+    if (kua === 5) kua = isFem ? 8 : 2;
+    return Math.max(1, Math.min(9, kua));
+  }
+
+  function evaluateCustomNameChoice(inputName, driver, conductor, missing, isBusiness, focusId, preferredTarget) {
+    const clean = String(inputName || "").trim() || (isBusiness ? "Your Venture" : "Sample Client");
+    const focus = BUSINESS_FOCUS_OPTIONS.find((f) => f.id === focusId) || BUSINESS_FOCUS_OPTIONS[0];
+    const chComp = chaldeanCompound(clean);
+    const chSingle = chComp > 0 ? sumDigits(chComp) : 1;
+    const pyComp = pythagoreanCompound(clean);
+    const pySingle = pyComp > 0 ? sumDigits(pyComp) : 1;
+    const dRel = numRelationLabel(driver, chSingle);
+    const cRel = numRelationLabel(conductor, chSingle);
+    const baseCompat = Math.round((numCompatScore(chSingle, driver) + numCompatScore(chSingle, conductor)) / 2);
+    const targetNum = Number(preferredTarget) >= 1 && Number(preferredTarget) <= 9 ? Number(preferredTarget) : 0;
+    const targetBonus = targetNum ? (chSingle === targetNum ? 10 : (numCompatScore(chSingle, targetNum) >= 78 ? 4 : -8)) : 0;
+    const focusBonus = (isBusiness && focus.preferredTargets.includes(chSingle)) ? 8 : 0;
+    const missBonus = (missing || []).includes(chSingle) ? 6 : 0;
+    const compat = Math.max(28, Math.min(99, baseCompat + targetBonus + focusBonus + missBonus));
+    const p = NUM_PROFILES[chSingle] || NUM_PROFILES[1];
+
+    const conflicts = [];
+    if (dRel.key === "CONFLICT" || dRel.key === "CAUTION") conflicts.push(`Name #${chSingle} (${p.planetEn}) clashes with Driver #${driver} (${NUM_PROFILES[driver].planetEn}) — ${dRel.labelEn}`);
+    if (cRel.key === "CONFLICT" || cRel.key === "CAUTION") conflicts.push(`Name #${chSingle} (${p.planetEn}) clashes with Conductor #${conductor} (${NUM_PROFILES[conductor].planetEn}) — ${cRel.labelEn}`);
+    if (targetNum && chSingle !== targetNum) conflicts.push(`Chosen target is #${targetNum} (${NUM_PROFILES[targetNum].planetEn}); current spelling totals #${chSingle}.`);
+
+    const label = isBusiness ? "Business Name" : "Personal Name";
+    const verdictEn = compat >= 82
+      ? `Strong ${label} vibration (${chComp} → ${chSingle} · ${p.planetEn})! Harmonizes wonderfully with Driver ${driver} & Conductor ${conductor}.`
+      : (compat >= 66 ? `Balanced ${label} (${chComp} → ${chSingle} · ${p.planetEn}). Slight spelling adjustment can unlock higher synergy.`
+        : `Conflict/Friction detected in ${label} (${chComp} → ${chSingle} · ${p.planetEn}). Adjust spelling toward a friendly total below.`);
+    const verdictHi = compat >= 82
+      ? `यह नाम (योग ${chComp} → ${chSingle} · ${p.planetHi}) आपके मूलांक ${driver} व भाग्यांक ${conductor} से उत्तम तालमेल रखता है।`
+      : (compat >= 66 ? `यह संतुलित नाम है (${chComp} → ${chSingle}); हल्के स्पेलिंग सुधार से बेहतर परिणाम मिल सकते हैं।`
+        : `इस नाम (${chSingle} · ${p.planetHi}) में टकराव/घर्षण है; नीचे दिए गए अनुकूल योग के अनुसार स्पेलिंग सुधारें।`);
+
+    const baseTargets = targetNum
+      ? [targetNum, ...NUM_PROFILES[driver].friendly.filter((n) => n !== targetNum && numCompatScore(n, conductor) >= 68)]
+      : (isBusiness ? focus.preferredTargets : NUM_PROFILES[driver].friendly)
+          .filter((n) => numCompatScore(n, conductor) >= 68);
+    const targets = [...new Set(baseTargets.length ? baseTargets : [6, 5, 1, 3])].slice(0, 4);
+
+    // Build ACTUAL Chaldean-verified spelling tweaks for the user's chosen name!
+    const root = clean.split(/\s+/)[0] || clean;
+    const rest = clean.split(/\s+/).slice(1).join(" ");
+    const tweakPool = isBusiness
+      ? ["", "A", "AA", "E", "I", "N", "S", "Global", "Core", "Edge", "Hub", "Works", "Pro", "Ventures", "Studios", "Crest"]
+      : ["", "A", "AA", "E", "I", "EE", "H", "N", "R", "S", "Y", "V", "K"];
+    const suggestions = [];
+    const seenTitles = new Set([clean.toLowerCase()]);
+    targets.forEach((t) => {
+      let found = 0;
+      const compoundPrefs = [14, 15, 19, 21, 23, 24, 32, 33, 37, 41, 42, 46, 50, 51, 55, 59].filter((c) => sumDigits(c) === t);
+      for (const suf of tweakPool) {
+        if (found >= 2) break;
+        const candidate = isBusiness
+          ? (suf.length > 2 ? `${clean} ${suf}` : `${root}${suf}${rest ? " " + rest : ""}`)
+          : `${root}${suf}${rest ? " " + rest : ""}`;
+        if (seenTitles.has(candidate.toLowerCase())) continue;
+        const cSum = chaldeanCompound(candidate);
+        const cRed = sumDigits(cSum);
+        if (cRed === t) {
+          seenTitles.add(candidate.toLowerCase());
+          const sc = Math.max(78, Math.min(98, Math.round((numCompatScore(t, driver) + numCompatScore(t, conductor)) / 2 + ((missing || []).includes(t) ? 6 : 3))));
+          suggestions.push({
+            title: candidate,
+            compoundValue: cSum,
+            singleValue: cRed,
+            planetEn: NUM_PROFILES[cRed].planetEn,
+            planetHi: NUM_PROFILES[cRed].planetHi,
+            matchScore: sc,
+            noteEn: `Exact Chaldean ${cSum} → ${cRed} (${NUM_PROFILES[cRed].planetEn})${compoundPrefs.includes(cSum) ? " · Auspicious Compound ★" : ""}`
+          });
+          found++;
+        }
+      }
+      if (found === 0) {
+        const prefC = compoundPrefs[0] || (18 + t);
+        suggestions.push({
+          title: `${clean} (tune to total ${prefC})`,
+          compoundValue: prefC,
+          singleValue: t,
+          planetEn: NUM_PROFILES[t].planetEn,
+          planetHi: NUM_PROFILES[t].planetHi,
+          matchScore: 84,
+          noteEn: `Target ${prefC} → ${t} (${NUM_PROFILES[t].planetEn}) — add/adjust a letter summing to ${(t - chSingle + 9) % 9 || 9}`
+        });
+      }
+    });
+
     return {
-      fullName: fullName || "Client", dob: dobStr || "1990-05-14", gender: gender || "Male", mobile: mobDigits,
-      driver, conductor, kua, personalYear, mobileTotal: mobSum, mobileScore: mobScore,
-      nameCompound, nameSingle, synergyPct, counts, missing, planes, luckyNums,
-      radar: [
-        {axis:"Career",val:Math.min(98,45+counts[1]*22+counts[8]*18)},{axis:"Wealth",val:Math.min(98,42+counts[4]*20+counts[6]*22)},
-        {axis:"Family",val:Math.min(98,48+counts[2]*24+counts[6]*16)},{axis:"Health",val:Math.min(98,52+counts[5]*24+counts[3]*16)},
-        {axis:"Willpower",val:Math.min(98,46+counts[9]*22+counts[5]*18)},{axis:"Wisdom",val:Math.min(98,44+counts[3]*24+counts[7]*20)}
+      inputName: clean, chaldeanCompound: chComp, chaldeanSingle: chSingle, pythagoreanCompound: pyComp, pythagoreanSingle: pySingle,
+      planetEn: p.planetEn, planetHi: p.planetHi, driverRelation: dRel, conductorRelation: cRel,
+      compatibilityPercent: compat, verdictEn, verdictHi, conflicts,
+      targets,
+      tipsEn: [
+        `Chaldean Sound Total: ${chComp} → ${chSingle} (${p.planetEn}) | Pythagorean Rhythm: ${pyComp} → ${pySingle}`,
+        `Optimal Target Totals: ${targets.map((n) => `#${n} (${NUM_PROFILES[n].planetEn.split(" ")[0]})`).join(", ")}`,
+        (missing && missing.length) ? `Boosting missing Lo Shu number(s) ${missing.slice(0, 3).join(", ")} inside signature/tagline balances your grid.` : "Complete 1–9 grid — preserve your natural balance."
       ],
-      nameSuggestions: [`${fullName} (Target Total ${luckyNums[0] === 1 ? 19 : luckyNums[0] === 5 ? 23 : 24})`, `${(fullName || "Client").split(" ")[0]}A ${(fullName || "K").split(" ").slice(1).join(" ")}`.trim() + " (Mercury Balance)", "Signature tilt upward 12° with dot underneath"],
-      missingRemedies: missing.map((n) => ({num:n, ...NUM_MEAN[n]}))
+      suggestedPatterns: suggestions.slice(0, 6)
+    };
+  }
+
+  function evaluateCustomMobileChoice(raw, driver, conductor, missing, preferredTarget, customPrefix) {
+    const digits = String(raw || "").replace(/\D/g, "").slice(-10);
+    const compound = digits.length ? digits.split("").reduce((a, b) => a + Number(b), 0) : 0;
+    const single = compound > 0 ? sumDigits(compound) : 0;
+    const lastFour = digits.length >= 4 ? digits.slice(-4).split("").reduce((a, b) => a + Number(b), 0) : compound;
+    const lastFourSingle = lastFour > 0 ? sumDigits(lastFour) : 0;
+    const targetNum = Number(preferredTarget) >= 1 && Number(preferredTarget) <= 9 ? Number(preferredTarget) : 0;
+
+    const compatD = single ? numCompatScore(single, driver) : 60;
+    const compatC = single ? numCompatScore(single, conductor) : 60;
+    const missCovered = (missing || []).filter((m) => digits.includes(String(m)));
+    const missBonus = Math.min(3, missCovered.length) * 4;
+    const zeroPenalty = digits.endsWith("0") ? 12 : 0;
+    const repeat888Penalty = (digits.includes("888") || digits.includes("444")) ? 8 : 0;
+    const targetBonus = (targetNum && single) ? (single === targetNum ? 8 : (numCompatScore(single, targetNum) >= 78 ? 2 : -10)) : 0;
+    const score = digits.length < 10
+      ? 64
+      : Math.max(25, Math.min(98, Math.round((compatD * 0.45 + compatC * 0.45) + missBonus - zeroPenalty - repeat888Penalty + targetBonus)));
+
+    const dRel = single ? numRelationLabel(driver, single) : null;
+    const cRel = single ? numRelationLabel(conductor, single) : null;
+    const p = single ? (NUM_PROFILES[single] || NUM_PROFILES[1]) : null;
+    const conflicts = [];
+    if (dRel && (dRel.key === "CONFLICT" || dRel.key === "CAUTION")) conflicts.push(`Total #${single} (${p.planetEn}) clashes with Driver #${driver} (${NUM_PROFILES[driver].planetEn})`);
+    if (cRel && (cRel.key === "CONFLICT" || cRel.key === "CAUTION")) conflicts.push(`Total #${single} (${p.planetEn}) clashes with Conductor #${conductor} (${NUM_PROFILES[conductor].planetEn})`);
+    if (digits.endsWith("0")) conflicts.push("Ends with 0 (energy drain penalty −12%).");
+    if (digits.includes("444")) conflicts.push("Contains 444 (excess Mangal heat/friction penalty −8%).");
+    if (digits.includes("888")) conflicts.push("Contains 888 (heavy Shani delay penalty −8%).");
+    if (targetNum && single && single !== targetNum) conflicts.push(`Your preferred target is #${targetNum} (${NUM_PROFILES[targetNum].planetEn}); this number totals #${single}.`);
+
+    // Check internal adjacent pair conflicts (researched matrix!)
+    const pairWarnings = [];
+    for (let i = 0; i < digits.length - 1; i++) {
+      const a = Number(digits[i]), b = Number(digits[i + 1]);
+      if (a >= 1 && b >= 1 && a !== b && numRelationLabel(a, b).key === "CONFLICT") {
+        pairWarnings.push(`${a}${b}`);
+      }
+    }
+    if (pairWarnings.length) conflicts.push(`Adjacent harsh pair(s): ${[...new Set(pairWarnings)].slice(0, 4).join(", ")}`);
+
+    const verdictEn = digits.length < 10
+      ? `Enter a 10-digit mobile number to score it against Driver #${driver} & Conductor #${conductor}.`
+      : (score >= 82 ? `Highly auspicious mobile vibration (${compound}→${single} · ${p.planetEn}) strongly supporting your Driver ${driver} & Conductor ${conductor}!`
+        : (score >= 65 ? `Supportive balanced mobile (${compound}→${single} · ${p.planetEn}). Tuning last 4 digits unlocks stronger trade & harmony flow.`
+          : `Conflict/Friction detected with total ${compound}→${single} (${p.planetEn}). Switching or adding a secondary SIM aligned below is advised.`));
+    const verdictHi = digits.length < 10
+      ? `अपने 10 अंकों के मोबाइल नंबर की जाँच करें या नीचे दिए गए शुभ सुझाव अपनाएँ।`
+      : (score >= 82 ? `यह मोबाइल नंबर (योग ${compound}→${single} · ${p.planetHi}) आपके मूलांक ${driver} व भाग्यांक ${conductor} के लिए अत्यंत शुभ है।`
+        : (score >= 65 ? `यह मध्यम व संतुलित नंबर है; अंतिम 4 अंकों में सुधार से लाभ बढ़ सकता है।`
+          : `इस नंबर में ऊर्जा टकराव/घर्षण है; नीचे दिए गए अनुकूल योग वाला नंबर अपनाना बेहतर रहेगा।`));
+
+    const highlights = [];
+    if (digits.length) {
+      highlights.push(`Compound Total: ${compound} → Core #${single} (${p.planetEn} · ${p.luckyColor})`);
+      highlights.push(`Last 4 Digits Energy: ${lastFour} → #${lastFourSingle} (${NUM_PROFILES[lastFourSingle].planetEn})`);
+      for (let d = 1; d <= 9; d++) {
+        const c = digits.split("").filter((ch) => ch === String(d)).length;
+        if (c >= 3) highlights.push(`Digit ${d} repeats ${c}× (${NUM_PROFILES[d].planetEn}) — balance energy`);
+      }
+      if (missCovered.length) highlights.push(`Fills Missing Lo Shu Grid Numbers: ${missCovered.join(", ")}`);
+    }
+
+    // Generate 6 lucky mobile suggestions honoring user's preferred prefix & target number!
+    const cleanPref = String(customPrefix || "").replace(/\D/g, "").slice(0, 6);
+    const prefPool = targetNum
+      ? [targetNum, ...NUM_PROFILES[driver].friendly.filter((n) => n !== targetNum)]
+      : [...new Set([...NUM_PROFILES[driver].friendly, ...NUM_PROFILES[conductor].friendly])];
+    prefPool.sort((a, b) => (numCompatScore(b, driver) + numCompatScore(b, conductor)) - (numCompatScore(a, driver) + numCompatScore(a, conductor)));
+    const targets = prefPool.slice(0, 4);
+    const fillPool = [...new Set([...(missing || []), 6, 5, 1, 3])];
+    const suggestions = [];
+    targets.forEach((tgt, i) => {
+      [0, 1].forEach((variant) => {
+        if (suggestions.length >= 6) return;
+        const a = fillPool[(i + variant) % fillPool.length];
+        const b = fillPool[(i + variant + 1) % fillPool.length];
+        const c = tgt;
+        const d = ((a + b + c) % 9) || 9;
+        const head = cleanPref || `9${Math.min(9, a + 1)}${b}${c}${tgt % 9 || 6}6`;
+        const fillNeeded = Math.max(0, 10 - head.length);
+        let tail = `${a}${b}${c}${d}${a}${c}`.slice(0, fillNeeded);
+        while (tail.length < fillNeeded) tail += String(fillPool[tail.length % fillPool.length]);
+        const partial = (head + tail).slice(0, 10);
+        const pSum = partial.split("").reduce((acc, ch) => acc + Number(ch), 0);
+        const delta = (tgt - sumDigits(pSum) + 9) % 9;
+        let last = Number(partial[9]) + delta;
+        if (last > 9) last -= 9;
+        if (last === 0) last = 9;
+        const finalNum = partial.slice(0, 9) + String(last);
+        const fSum = finalNum.split("").reduce((acc, ch) => acc + Number(ch), 0);
+        const fSingle = sumDigits(fSum);
+        const mScore = Math.max(82, Math.min(98, Math.round((numCompatScore(fSingle, driver) + numCompatScore(fSingle, conductor)) / 2 + 6)));
+        suggestions.push({
+          sampleNumber: `${finalNum.slice(0, 5)}-${finalNum.slice(5)}`,
+          rawDigits: finalNum,
+          endingPattern: finalNum.slice(-4),
+          compoundSum: fSum,
+          singleSum: fSingle,
+          planetEn: NUM_PROFILES[fSingle].planetEn,
+          planetHi: NUM_PROFILES[fSingle].planetHi,
+          matchScore: mScore,
+          reasonEn: `Total ${fSum} → #${fSingle} (${NUM_PROFILES[fSingle].planetEn})`
+        });
+      });
+    });
+
+    return {
+      rawNumber: raw || "", digitsOnly: digits, compoundTotal: compound, reducedTotal: single,
+      lastFourTotal: lastFour, lastFourSingle, scorePercent: score,
+      planetEn: p ? p.planetEn : "", planetHi: p ? p.planetHi : "",
+      driverRelation: dRel, conductorRelation: cRel,
+      verdictEn, verdictHi, conflicts, digitHighlightsEn: highlights, suggestedNumbers: suggestions
+    };
+  }
+
+  const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MONTH_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+
+  function buildNumerology10YearForecast(day, month, driver, conductor, startYear) {
+    const sy = Number(startYear) || new Date().getFullYear();
+    const years = [];
+    for (let yOff = 0; yOff < 10; yOff++) {
+      const yr = sy + yOff;
+      const py = sumDigits(day + month + yr);
+      const pyp = NUM_PROFILES[py] || NUM_PROFILES[1];
+      const yScore = Math.round((numCompatScore(py, driver) + numCompatScore(py, conductor)) / 2);
+      const yRel = numRelationLabel(driver, py);
+      const months = [];
+      for (let m = 1; m <= 12; m++) {
+        const pm = sumDigits(py + m);
+        const pmp = NUM_PROFILES[pm] || NUM_PROFILES[1];
+        const mScore = Math.round((numCompatScore(pm, driver) + numCompatScore(pm, conductor)) / 2);
+        const mStatus = mScore >= 78 ? "Favorable" : (mScore >= 60 ? "Balanced" : "Caution");
+        const mStatusHi = mScore >= 78 ? "शुभ / अनुकूल" : (mScore >= 60 ? "संतुलित" : "सावधानी");
+        months.push({
+          monthIndex: m,
+          monthLabel: `${MONTH_SHORT[m - 1]} ${yr}`,
+          monthLabelHi: `${MONTH_HI[m - 1]} ${yr}`,
+          personalMonth: pm,
+          planetEn: pmp.planetEn,
+          planetHi: pmp.planetHi,
+          score: mScore,
+          status: mStatus,
+          statusHi: mStatusHi,
+          colorHex: pmp.colorHex,
+          predEn: pmp.monthPredEn,
+          predHi: pmp.monthPredHi,
+          remedyEn: pmp.lalKitabRemedyEn,
+          remedyHi: pmp.lalKitabRemedyHi
+        });
+      }
+      years.push({
+        year: yr,
+        personalYear: py,
+        planetEn: pyp.planetEn,
+        planetHi: pyp.planetHi,
+        titleEn: pyp.titleEn,
+        titleHi: pyp.titleHi,
+        score: yScore,
+        relation: yRel,
+        colorHex: pyp.colorHex,
+        luckyColor: pyp.luckyColor,
+        directionEn: pyp.directionEn,
+        guidanceEn: pyp.guidanceEn,
+        guidanceHi: pyp.guidanceHi,
+        remedyEn: pyp.lalKitabRemedyEn,
+        remedyHi: pyp.lalKitabRemedyHi,
+        months
+      });
+    }
+    return years;
+  }
+
+  function buildLoShuReport(fullName, dobStr, mobileStr, gender, opts) {
+    const o = opts || {};
+    const cleanDob = (dobStr || "1990-05-14").replace(/\D/g, "");
+    const y = Math.max(1900, Math.min(2100, Number(cleanDob.slice(0, 4)) || 1990));
+    const m = Math.max(1, Math.min(12, Number(cleanDob.slice(4, 6)) || 5));
+    const d = Math.max(1, Math.min(31, Number(cleanDob.slice(6, 8)) || 14));
+    const startYear = Number(o.startYear) || new Date().getFullYear();
+
+    const driver = sumDigits(d);
+    const dobPadded = `${String(d).padStart(2, "0")}${String(m).padStart(2, "0")}${String(y).padStart(4, "0")}`;
+    const conductor = sumDigits(dobPadded.split("").reduce((a, b) => a + Number(b), 0));
+    const kua = computeKua(y, gender);
+    const personalYear = sumDigits(d + m + startYear);
+
+    // Exact Android Lo Shu counts: full DOB + Driver (only if day > 9 && day % 10 != 0) + Conductor + Kua!
+    const counts = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+    dobPadded.split("").forEach((ch) => { const n = Number(ch); if (n >= 1 && n <= 9) counts[n]++; });
+    if (d > 9 && d % 10 !== 0) counts[driver]++;
+    counts[conductor]++;
+    counts[kua]++;
+
+    const present = [1,2,3,4,5,6,7,8,9].filter((n) => counts[n] > 0);
+    const missing = [1,2,3,4,5,6,7,8,9].filter((n) => counts[n] === 0);
+    const repeating = [1,2,3,4,5,6,7,8,9].filter((n) => counts[n] >= 2).map((n) => ({
+      num: n, count: counts[n],
+      planetEn: NUM_PROFILES[n].planetEn, planetHi: NUM_PROFILES[n].planetHi,
+      remedyEn: NUM_PROFILES[n].repeatRemedyEn, remedyHi: NUM_PROFILES[n].repeatRemedyHi
+    }));
+
+    const energyScores = {};
+    for (let n = 1; n <= 9; n++) {
+      const c = counts[n];
+      const base = c === 0 ? 18 : (c === 1 ? 74 : (c === 2 ? 92 : (c === 3 ? 84 : 68)));
+      const bonus = (n === driver ? 10 : 0) + (n === conductor ? 10 : 0) + (n === kua ? 5 : 0);
+      energyScores[n] = Math.max(15, Math.min(100, base + bonus));
+    }
+
+    const mkPlane = (name, nameHi, nums, meaningEn, meaningHi, color) => {
+      const hit = nums.filter((n) => counts[n] > 0).length;
+      const pct = hit === 3 ? 100 : (hit === 2 ? 68 : (hit === 1 ? 36 : 12));
+      return { name, nameHi, nums, presentCount: hit, pct, meaningEn, meaningHi, color };
+    };
+    const planes = [
+      mkPlane("Mental Plane (4-9-2)", "मानसिक तल (4-9-2)", [4,9,2], "Sharp strategy, memory, Mangal courage & Rahu breakthrough ideas.", "तीव्र स्मरण शक्ति, मंगल साहस और राहु नवाचार।", "#00ACC1"),
+      mkPlane("Emotional Plane (3-5-7)", "भावनात्मक तल (3-5-7)", [3,5,7], "Guru wisdom, Shukra grace & Ketu intuition.", "गुरु विवेक, शुक्र सौंदर्य और केतु अंतर्ज्ञान।", "#EC407A"),
+      mkPlane("Practical Plane (8-1-6)", "व्यावहारिक तल (8-1-6)", [8,1,6], "Shani discipline, Sun leadership & Budh trade execution.", "शनि अनुशासन, सूर्य नेतृत्व और बुध व्यापारिक दक्षता।", "#26A69A"),
+      mkPlane("Thought Plane (4-3-8)", "विचार तल (4-3-8)", [4,3,8], "Mangal action planning, Guru wisdom & Shani endurance.", "मंगल साहसिक योजना, गुरु विवेक और शनि धैर्य।", "#FFC107"),
+      mkPlane("Will Plane (9-5-1)", "संकल्प तल (9-5-1)", [9,5,1], "Rahu ambition, Shukra poise & Sun command.", "राहु महत्वाकांक्षा, शुक्र सौम्य प्रभाव और सूर्य संकल्प।", "#F5A623"),
+      mkPlane("Action Plane (2-7-6)", "कर्म तल (2-7-6)", [2,7,6], "Moon sensing, Ketu depth & Budh swift trade action.", "चंद्र संवेदनशीलता, केतु शोध और बुध व्यापारिक गति।", "#7E57C2"),
+      mkPlane("Golden Yog (4-5-6)", "स्वर्ण योग (4-5-6)", [4,5,6], "Mangal drive + Shukra luxury + Budh intellect for peak prosperity!", "मंगल साहस + शुक्र सुख-सुविधा + बुध व्यापारिक बुद्धि का महायोग!", "#D4AF37"),
+      mkPlane("Silver Yog (2-5-8)", "रजत योग (2-5-8)", [2,5,8], "Property stability, Shukra harmony & Shani lasting reserves.", "स्थायी संपत्ति, संतुलन और बचत शक्ति।", "#64B5F6")
+    ];
+
+    const avgE = (a, b, c) => Math.round((energyScores[a] + energyScores[b] + energyScores[c]) / 3);
+    const radar = [
+      { axis: "Leadership", val: avgE(1, 4, 9) },
+      { axis: "Wealth & Trade", val: avgE(6, 3, 8) },
+      { axis: "Love & Harmony", val: avgE(5, 2, 6) },
+      { axis: "Intuition", val: avgE(2, 7, 3) },
+      { axis: "Vitality (Mangal)", val: avgE(4, 1, 9) },
+      { axis: "Stability (Shani)", val: avgE(8, 2, 4) }
+    ];
+
+    const businessFocus = o.businessFocus || "GENERAL";
+    const targetNumber = Number(o.targetNumber) || 0;
+    const mobPrefix = o.mobilePrefix || "";
+    const personalNameEval = evaluateCustomNameChoice(fullName || "Client", driver, conductor, missing, false, businessFocus, targetNumber);
+    const businessNameEval = evaluateCustomNameChoice(o.businessName || "", driver, conductor, missing, true, businessFocus, targetNumber);
+    const mobileEval = evaluateCustomMobileChoice(mobileStr || GPAY_NUMBER, driver, conductor, missing, targetNumber, mobPrefix);
+
+    // Optional multiple custom choices passed by user to compare side-by-side!
+    const customNameChoices = (Array.isArray(o.customNames) ? o.customNames : String(o.customNames || "").split(","))
+      .map((s) => String(s || "").trim()).filter(Boolean)
+      .map((nm) => evaluateCustomNameChoice(nm, driver, conductor, missing, false, businessFocus, targetNumber))
+      .sort((a, b) => b.compatibilityPercent - a.compatibilityPercent);
+    const customMobileChoices = (Array.isArray(o.customMobiles) ? o.customMobiles : String(o.customMobiles || "").split(","))
+      .map((s) => String(s || "").replace(/\D/g, "")).filter((s) => s.length >= 4)
+      .map((mb) => evaluateCustomMobileChoice(mb, driver, conductor, missing, targetNumber, mobPrefix))
+      .sort((a, b) => b.scorePercent - a.scorePercent);
+
+    // Bilingual Life Path Report (exact Android buildLifePathReport)
+    const lp = conductor, dp = NUM_PROFILES[driver], cp = NUM_PROFILES[lp];
+    const driverConductorHarmony = numCompatScore(driver, conductor);
+    const phase1Num = sumDigits(m + d), phase2Num = sumDigits(d + y);
+    const ageShift1 = Math.max(27, Math.min(35, 36 - lp)), ageShift2 = ageShift1 + 9;
+    const lifePathWatchoutsEn = lp === 4
+      ? ["Channel strong Mangal drive into clear milestones instead of hurried friction.", "Avoid impulsive decisions during high-stress deadlines; ground energy with physical discipline."]
+      : lp === 5 ? ["Balance Shukra comfort & luxury taste with disciplined savings and written budgets.", "Keep clear boundaries in relationships so charm never blurs practical priorities."]
+      : lp === 6 ? ["Avoid Budh mental overload from juggling too many parallel projects at once.", "Double-check written terms, figures, and contracts before final sign-off."]
+      : lp === 9 ? ["Verify bold Rahu ideas with grounded mentors and transparent financial audits.", "Protect nightly rest and stay centered amid fast-moving digital or global change."]
+      : [`Honor your caution/conflict numbers (${cp.caution.join(", ") || "None"}) by pausing before major commitments.`, `Stay balanced during Personal Year #${personalYear} with steady daily discipline.`];
+    const lifePathWatchoutsHi = lp === 4
+      ? ["अपनी प्रबल मंगल ऊर्जा को जल्दबाजी के बजाय स्पष्ट लक्ष्यों और नियमित अनुशासन में लगाएँ।", "दबाव में त्वरित विवाद या भावनात्मक निर्णय लेने से बचें।"]
+      : lp === 5 ? ["शुक्र सुख-सुविधा और सौंदर्य के साथ नियमित बचत व लिखित बजट का संतुलन बनाए रखें।", "संबंधों में स्पष्ट सीमाएँ रखें ताकि व्यावहारिक लक्ष्य प्रभावित न हों।"]
+      : lp === 6 ? ["बुध प्रभाव में एक साथ अनेक कार्य खोलकर मानसिक थकान से बचें; प्राथमिकता तय करें।", "किसी भी अनुबंध या वित्तीय सौदे पर हस्ताक्षर से पहले शर्तों की लिखित जाँच करें।"]
+      : lp === 9 ? ["बड़े राहु नवाचार या विस्तार से पहले अनुभवी मार्गदर्शकों और वित्तीय आँकड़ों की पुष्टि करें।", "तेज बदलाव के बीच नियमित नींद और पारिवारिक शांत समय सुरक्षित रखें।"]
+      : [`सावधानी/टकराव वाले अंकों (${cp.caution.join(", ") || "कोई नहीं"}) के समय बड़े निर्णयों में धैर्य रखें।`, `व्यक्तिगत वर्ष #${personalYear} में नियमित दिनचर्या बनाए रखें।`];
+    const lifePath = {
+      lifePathNumber: lp, driverNumber: driver,
+      titleEn: `Life Path #${lp} · ${cp.planetEn}`, titleHi: `लाइफ पाथ #${lp} · ${cp.planetHi}`,
+      purposeSummaryEn: cp.guidanceEn, purposeSummaryHi: cp.guidanceHi,
+      luckyColorEn: cp.luckyColor, luckyDayEn: cp.luckyDayEn, luckyDayHi: cp.luckyDayHi,
+      directionEn: cp.directionEn, elementEn: cp.elementEn, crystalMetalEn: cp.crystalMetalEn,
+      friendly: cp.friendly, neutral: cp.neutral, caution: cp.caution,
+      remedyEn: cp.missingRemedyEn, remedyHi: cp.missingRemedyHi,
+      lalKitabRemedyEn: cp.lalKitabRemedyEn, lalKitabRemedyHi: cp.lalKitabRemedyHi,
+      strengthsEn: [
+        `Core Life Direction (#${lp} · ${cp.planetEn}): ${cp.traitsEn}`,
+        `Inner Operating Style (Driver #${driver} · ${dp.planetEn}): ${dp.traitsEn}`,
+        `Natural Career Domains: ${cp.bestCareersEn}`,
+        `Driver–Conductor Synergy: ${driverConductorHarmony}% (${numRelationLabel(driver, conductor).labelEn})`
+      ],
+      strengthsHi: [
+        `मुख्य जीवन दिशा (भाग्यांक #${lp} · ${cp.planetHi}): ${cp.traitsHi}`,
+        `आंतरिक कार्यशैली (मूलांक #${driver} · ${dp.planetHi}): ${dp.traitsHi}`,
+        `अनुकूल कार्य क्षेत्र: ${cp.bestCareersEn}`,
+        `मूलांक–भाग्यांक तालमेल: ${driverConductorHarmony}% (${numRelationLabel(driver, conductor).labelHi})`
+      ],
+      watchoutsEn: lifePathWatchoutsEn, watchoutsHi: lifePathWatchoutsHi,
+      phases: [
+        { titleEn: `Foundation Phase (Birth – Age ${ageShift1})`, titleHi: `नींव काल (जन्म से ${ageShift1} वर्ष)`, num: phase1Num, planetEn: NUM_PROFILES[phase1Num].planetEn, focusEn: `${NUM_PROFILES[phase1Num].titleEn} — Skill building & identity shaping. Best day: ${NUM_PROFILES[phase1Num].luckyDayEn}.`, focusHi: `${NUM_PROFILES[phase1Num].titleHi} — कौशल विकास और पहचान निर्माण। उत्तम दिन: ${NUM_PROFILES[phase1Num].luckyDayHi}।`, color: NUM_PROFILES[phase1Num].colorHex },
+        { titleEn: `Expansion Phase (Age ${ageShift1 + 1} – ${ageShift2})`, titleHi: `विस्तार काल (${ageShift1 + 1} से ${ageShift2} वर्ष)`, num: phase2Num, planetEn: NUM_PROFILES[phase2Num].planetEn, focusEn: `${NUM_PROFILES[phase2Num].titleEn} — Career acceleration & wealth compounding. Direction: ${NUM_PROFILES[phase2Num].directionEn}.`, focusHi: `${NUM_PROFILES[phase2Num].titleHi} — करियर विस्तार और संपत्ति निर्माण। अनुकूल दिशा: ${NUM_PROFILES[phase2Num].directionEn}।`, color: NUM_PROFILES[phase2Num].colorHex },
+        { titleEn: `Mastery & Legacy Phase (Age ${ageShift2 + 1}+)`, titleHi: `सिद्धि व विरासत काल (${ageShift2 + 1}+ वर्ष)`, num: lp, planetEn: cp.planetEn, focusEn: `${cp.titleEn} — Fulfilling life purpose, mentoring & lasting peace. Tone: ${cp.crystalMetalEn}.`, focusHi: `${cp.titleHi} — वास्तविक जीवन उद्देश्य की पूर्ति, मार्गदर्शन व स्थायी शांति। सहायक तत्व: ${cp.crystalMetalEn}।`, color: cp.colorHex }
+      ]
+    };
+
+    const tenYearForecast = buildNumerology10YearForecast(d, m, driver, conductor, startYear);
+    const luckyNums = [...new Set([...dp.friendly, ...cp.friendly])].sort((a, b) => (numCompatScore(b, driver) + numCompatScore(b, conductor)) - (numCompatScore(a, driver) + numCompatScore(a, conductor)));
+    const synergyPct = Math.round((driverConductorHarmony + mobileEval.scorePercent + personalNameEval.compatibilityPercent) / 3);
+    const conflictsSummary = [...personalNameEval.conflicts, ...mobileEval.conflicts];
+    if (numRelationLabel(driver, conductor).key === "CONFLICT" || numRelationLabel(driver, conductor).key === "CAUTION") {
+      conflictsSummary.unshift(`Driver #${driver} (${dp.planetEn}) vs Conductor #${conductor} (${cp.planetEn}) — ${numRelationLabel(driver, conductor).labelEn}`);
+    }
+
+    return {
+      fullName: fullName || "Client", businessName: o.businessName || "", businessFocus,
+      dob: dobStr || "1990-05-14", gender: gender || "Male", mobile: mobileEval.digitsOnly,
+      driver, conductor, kua, personalYear, driverConductorHarmony,
+      driverProfile: dp, conductorProfile: cp, kuaProfile: NUM_PROFILES[kua],
+      mobileTotal: mobileEval.reducedTotal, mobileCompound: mobileEval.compoundTotal, mobileScore: mobileEval.scorePercent,
+      nameCompound: personalNameEval.chaldeanCompound, nameSingle: personalNameEval.chaldeanSingle,
+      synergyPct, counts, present, missing, repeating, energyScores, planes, radar, luckyNums,
+      cautionNums: [...new Set([...dp.caution, ...cp.caution])],
+      conflictsSummary,
+      personalNameEval, businessNameEval, mobileEval,
+      customNameChoices, customMobileChoices,
+      nameSuggestions: personalNameEval.suggestedPatterns.map((s) => `${s.title} — ${s.noteEn}`),
+      missingRemedies: missing.map((n) => ({
+        num: n, planet: NUM_PROFILES[n].planetEn, planetHi: NUM_PROFILES[n].planetHi,
+        trait: NUM_PROFILES[n].titleEn.split("·")[1]?.trim() || "",
+        remedy: NUM_PROFILES[n].missingRemedyEn, remedyHi: NUM_PROFILES[n].missingRemedyHi,
+        lalKitab: NUM_PROFILES[n].lalKitabRemedyEn, lalKitabHi: NUM_PROFILES[n].lalKitabRemedyHi
+      })),
+      lifePath,
+      tenYearForecast
     };
   }
 
@@ -1171,6 +2065,51 @@
       suvicharJaapDb,
       masterRecordsDb,
       myStrategiesDb,
+      whatsappSettings: { enabled: true, autoLaunch: true },
+      whatsappLogsDb: [
+        {
+          id: "WA-SEED-101",
+          entryId: "SEED-081",
+          ticketNumber: "SOL-2031",
+          registryCode: "REG-410101",
+          personName: "Suresh Family Group",
+          phone: "9822003010",
+          type: "PAYMENT_CONFIRMED_REG",
+          message: "Namaste Suresh Family Group,\nYour payment for Astrolab△E (Ticket SOL-2031) — 3 Months is CONFIRMED! ✅\n• Assigned Sr. No. Slots: 101a, 101b, 101c, 101d, 101e\n• Your Registration Code: REG-410101\n• Please complete your remaining package details within 24 hours. Wait 1–3 days for remedy start. 🙏",
+          waHref: "https://wa.me/919822003010?text=" + encodeURIComponent("Namaste Suresh Family Group,\nYour payment for Astrolab△E (Ticket SOL-2031) is CONFIRMED! Registration Code: REG-410101"),
+          status: "SENT",
+          createdAtMillis: now - 4 * HOUR_MS,
+          sentAtMillis: now - 4 * HOUR_MS
+        },
+        {
+          id: "WA-SEED-102",
+          entryId: "SEED-082",
+          ticketNumber: "SOL-2032",
+          registryCode: "REG-410102",
+          personName: "Pooja & Arjun Home",
+          phone: "9822003011",
+          type: "PAYMENT_CONFIRMED_REG",
+          message: "Namaste Pooja & Arjun Home,\nYour payment for Astrolab△E (Ticket SOL-2032) — 6 Months is CONFIRMED! ✅\n• Assigned Sr. No. Slots: 102a, 102b, 102c\n• Your Registration Code: REG-410102",
+          waHref: "https://wa.me/919822003011?text=" + encodeURIComponent("Namaste Pooja & Arjun Home,\nYour payment for Astrolab△E (Ticket SOL-2032) is CONFIRMED! Registration Code: REG-410102"),
+          status: "READY",
+          createdAtMillis: now - 90 * 60 * 1000,
+          sentAtMillis: 0
+        },
+        {
+          id: "WA-SEED-103",
+          entryId: "SEED-002",
+          ticketNumber: "",
+          registryCode: "",
+          personName: "Bhuvnesh Gupta",
+          phone: "9876543210",
+          type: "REMEDY_STARTED",
+          message: "Namaste Bhuvnesh Gupta,\nYour Astrolab△E Remedy Process has STARTED! ✅\n• Your 365-day Solution Clock is now running.\n🌅 Daily 9:00 AM Suvichar & 📿 Daily Jaap (9 AM / 7 PM) links active.",
+          waHref: "https://wa.me/919876543210?text=" + encodeURIComponent("Namaste Bhuvnesh Gupta,\nYour Astrolab△E Remedy Process has STARTED!"),
+          status: "SENT",
+          createdAtMillis: now - 2 * DAY_MS,
+          sentAtMillis: now - 2 * DAY_MS
+        }
+      ],
       serialCounters: { nextBaseSrNo: 120, nextMasterSrNo: 1005, nextStrategySrNo: 1005 }
     };
     saveAppState(state);
@@ -1205,6 +2144,9 @@
     st.suvicharJaapDb = [];
     st.masterRecordsDb = [];
     st.myStrategiesDb = [];
+    st.whatsappLogsDb = [];
+    st.newQueryDb = [];
+    st.newClientProblemDb = [];
     st.lockedRefs = [];
     st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 };
     saveAppState(st);
@@ -1806,6 +2748,12 @@
     if (!Array.isArray(st.suvicharJaapDb)) st.suvicharJaapDb = [];
     if (!Array.isArray(st.masterRecordsDb)) st.masterRecordsDb = [];
     if (!Array.isArray(st.myStrategiesDb)) st.myStrategiesDb = [];
+    if (!st.whatsappSettings || typeof st.whatsappSettings !== "object") st.whatsappSettings = { enabled: true, autoLaunch: true };
+    if (typeof st.whatsappSettings.enabled !== "boolean") st.whatsappSettings.enabled = true;
+    if (typeof st.whatsappSettings.autoLaunch !== "boolean") st.whatsappSettings.autoLaunch = true;
+    if (!Array.isArray(st.whatsappLogsDb)) st.whatsappLogsDb = [];
+    if (!Array.isArray(st.newQueryDb)) st.newQueryDb = [];
+    if (!Array.isArray(st.newClientProblemDb)) st.newClientProblemDb = [];
     if (!st.serialCounters || typeof st.serialCounters !== "object") st.serialCounters = { nextBaseSrNo: 101, nextMasterSrNo: 1001, nextStrategySrNo: 1001 };
     if (!Number.isFinite(st.serialCounters.nextBaseSrNo) || st.serialCounters.nextBaseSrNo < 101) st.serialCounters.nextBaseSrNo = 101;
     if (!Number.isFinite(st.serialCounters.nextMasterSrNo) || st.serialCounters.nextMasterSrNo < 1001) st.serialCounters.nextMasterSrNo = 1001;
@@ -2610,6 +3558,20 @@
         createdAtMillis: now
       };
       st.newRegistryDb.unshift(regRec);
+    } else {
+      regRec.registryCode = e.registryCode;
+      if (!regRec.reservedSlots || !regRec.reservedSlots.length) regRec.reservedSlots = [...e.reservedSlots];
+    }
+    // Store the assigned registration code directly on any linked ticket as well
+    if (Array.isArray(st.tickets)) {
+      const tNoUp = String(e.ticketNumber || "").trim().toUpperCase();
+      st.tickets.forEach((t) => {
+        if ((t.linkedEntryId && t.linkedEntryId === e.id) || (tNoUp && String(t.ticketNumber || "").trim().toUpperCase() === tNoUp)) {
+          t.registryCode = e.registryCode;
+          t.baseSrNo = e.baseSrNo;
+          t.reservedSlots = [...e.reservedSlots];
+        }
+      });
     }
     saveAppState(st);
     return regRec;
@@ -2991,23 +3953,146 @@
     return rec;
   }
 
+  // ================= WHATSAPP ACTIVATION & OUTBOX ENGINE =================
+  function buildWhatsAppHref(phoneRaw, msgText) {
+    const cleanPh = normalizePhone10(phoneRaw);
+    const enc = encodeURIComponent(String(msgText || ""));
+    return cleanPh.length === 10
+      ? `https://wa.me/91${cleanPh}?text=${enc}`
+      : `https://wa.me/?text=${enc}`;
+  }
+
+  function toggleWhatsAppActive(enabled) {
+    const st = ensureWebState();
+    const val = Boolean(enabled);
+    st.whatsappSettings = { enabled: val, autoLaunch: val };
+    saveAppState(st);
+    return st.whatsappSettings;
+  }
+
+  function logWhatsAppMessage(payload) {
+    const p = payload || {};
+    const st = ensureWebState();
+    const now = Date.now();
+    const phone = normalizePhone10(p.phone || "");
+    const message = String(p.message || "");
+    const waHref = p.waHref || buildWhatsAppHref(phone, message);
+    const rec = {
+      id: `WA-${now}-${Math.floor(100 + Math.random() * 899)}`,
+      entryId: String(p.entryId || ""),
+      ticketNumber: String(p.ticketNumber || ""),
+      registryCode: String(p.registryCode || ""),
+      personName: String(p.personName || "Client"),
+      phone,
+      type: String(p.type || "GENERAL_UPDATE"),
+      message,
+      waHref,
+      status: p.status === "SENT" ? "SENT" : "READY",
+      createdAtMillis: now,
+      sentAtMillis: p.status === "SENT" ? now : 0
+    };
+    st.whatsappLogsDb.unshift(rec);
+    if (st.whatsappLogsDb.length > 300) st.whatsappLogsDb.length = 300;
+    saveAppState(st);
+    return rec;
+  }
+
+  function markWhatsAppLogSent(logId) {
+    const st = ensureWebState();
+    const rec = st.whatsappLogsDb.find((x) => x.id === logId);
+    if (!rec) return null;
+    rec.status = "SENT";
+    rec.sentAtMillis = Date.now();
+    saveAppState(st);
+    return rec;
+  }
+
+  function deleteWhatsAppLog(logId) {
+    const st = ensureWebState();
+    st.whatsappLogsDb = st.whatsappLogsDb.filter((x) => x.id !== logId);
+    saveAppState(st);
+    return true;
+  }
+
+  /* Separate databases for Public "Any Question" -> newQueryDb & Client "Any Problem" -> newClientProblemDb */
+  function createNewQuery(payload) {
+    const st = ensureWebState();
+    const p = payload || {};
+    const rec = {
+      id: `qry_${Date.now()}_${Math.floor(Math.random() * 900 + 100)}`,
+      ticketNo: `QRY-${String(Math.floor(100000 + Math.random() * 900000))}`,
+      name: String(p.name || "").trim(),
+      contactNumber: String(p.contactNumber || "").trim(),
+      details: String(p.details || "").trim(),
+      source: "PUBLIC_SITE",
+      status: "OPEN",
+      createdAtMillis: Date.now()
+    };
+    st.newQueryDb.unshift(rec);
+    saveAppState(st);
+    return rec;
+  }
+
+  function resolveNewQuery(id, status) {
+    const st = ensureWebState();
+    const rec = st.newQueryDb.find((x) => x.id === id);
+    if (!rec) return null;
+    rec.status = status || "RESOLVED";
+    rec.resolvedAtMillis = Date.now();
+    saveAppState(st);
+    return rec;
+  }
+
+  function createNewClientProblem(payload) {
+    const st = ensureWebState();
+    const p = payload || {};
+    const rec = {
+      id: `prb_${Date.now()}_${Math.floor(Math.random() * 900 + 100)}`,
+      ticketNo: `PRB-${String(Math.floor(100000 + Math.random() * 900000))}`,
+      clientName: String(p.clientName || "").trim(),
+      clientEmail: String(p.clientEmail || "").trim().toLowerCase(),
+      groupId: String(p.groupId || "").trim(),
+      phone: String(p.phone || "").trim(),
+      details: String(p.details || "").trim(),
+      source: "CLIENT_SITE",
+      status: "OPEN",
+      createdAtMillis: Date.now()
+    };
+    st.newClientProblemDb.unshift(rec);
+    saveAppState(st);
+    return rec;
+  }
+
+  function resolveNewClientProblem(id, status) {
+    const st = ensureWebState();
+    const rec = st.newClientProblemDb.find((x) => x.id === id);
+    if (!rec) return null;
+    rec.status = status || "RESOLVED";
+    rec.resolvedAtMillis = Date.now();
+    saveAppState(st);
+    return rec;
+  }
+
   global.AstrolabeData = {
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
     PUBLIC_LEAD_SOURCES, REPEAT_BENEFITS_LIST, ANDROID_DISCLAIMER_OPENING, ANDROID_DISCLAIMER_FACTORS, ANDROID_DISCLAIMER_NOTE, ANDROID_DISCLAIMER_NO_REFUND,
     SOLUTION_PACKAGES, VASTU_16_ZONES, VASTU_32_GATES, VASTU_ITEM_TYPES, VASTU_FLOOR_PRESETS,
     DEFAULT_VASTU_CATALOGUE, PALM_DOT_NAMES, PALM_DOT_COORDS,
-    JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS,
-    TAROT_DECK, DAILY_SUVICHAR, PANCHANG_CITIES,
+    JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS, JAAP_REAL_PERSON_MEDIA,
+    TAROT_DECK, TAROT_SPREADS, getTarotCardMeta, DAILY_SUVICHAR, getSuvicharPage, PANCHANG_CITIES,
     DHARMA_OPTIONS, SUVICHAR_BY_DHARMA,
     STRATEGY_PRESETS,
+    NUM_PROFILES, NUM_MEAN, BUSINESS_FOCUS_OPTIONS, CHALDEAN_MAP, PYTHAGOREAN_MAP,
+    numCompatScore, numRelationLabel, chaldeanCompound, pythagoreanCompound, computeKua,
+    evaluateCustomNameChoice, evaluateCustomMobileChoice, buildNumerology10YearForecast,
     groupIdFromEmail, promoterIdForGroup, isSchemeEligiblePkg,
     commissionPercentForSequence, rankForCounts, generateGiftCouponCode, buildReferenceLink,
     computeDiscountConfigActive, discountPrice, evaluateDiscountClock,
     evaluateFamily5x3m, computeAllGroupSummaries, computeClientDurationStatus, nextRankGoal,
     evaluatePackageFacilities,
     normalizeDeg, zoneForDegree, entryGateForDegree,
-    getPanchangFor, getTodayPanchang, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
+    getPanchangFor, getTodayPanchang, renderGocharChartSvg, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     buildAndroidKundliReport, buildAndroidVastuReport,
     seed100FreshEntries, clearAllAndReseed100, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,
     normalizePhone10, hashPhonePassword, findGroupByIdOrPhone, verifyOrRegisterPhoneAccount, calculatePublicPackageTotal,
@@ -3016,6 +4101,8 @@
     assignNextReservedSlot, issueRegistrationCode, lookupRegistrationCode, bindGmailToRegistrationCode, evaluateActivationEligibility, markRemedyStarted,
     createEditRequestTicket, resolveEditRequestTicket,
     toggleSuvicharSubscription, toggleJaapSubscription, recordJaapDailyCount, saveMasterDirectRecord,
-    deployMyStrategy
+    deployMyStrategy,
+    buildWhatsAppHref, toggleWhatsAppActive, logWhatsAppMessage, markWhatsAppLogSent, deleteWhatsAppLog,
+    createNewQuery, resolveNewQuery, createNewClientProblem, resolveNewClientProblem
   };
 })(typeof window !== "undefined" ? window : globalThis);
