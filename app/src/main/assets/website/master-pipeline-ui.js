@@ -443,15 +443,54 @@
     const st = D.ensureWebState();
     const ex = editId ? st.masterRecordsDb.find((x) => x.id === editId) : null;
     const kind = (ex && ex.recordType) || defaultKind || "KUNDLI";
+    const tParts = typeof global.parseTime12Parts === "function"
+      ? global.parseTime12Parts(ex ? ex.time : "08:30 AM")
+      : { hour: "08", minute: "30", ampm: "AM" };
+    const hrOpts = typeof global.buildHourOptions === "function"
+      ? global.buildHourOptions(tParts.hour)
+      : Array.from({ length: 12 }, (_, i) => { const v = String(i + 1).padStart(2, "0"); return `<option value="${v}" ${v === tParts.hour ? "selected" : ""}>${v} Hr</option>`; }).join("");
+    const mnOpts = typeof global.buildMinuteOptions === "function"
+      ? global.buildMinuteOptions(tParts.minute)
+      : Array.from({ length: 60 }, (_, i) => { const v = String(i).padStart(2, "0"); return `<option value="${v}" ${v === tParts.minute ? "selected" : ""}>${v} Min</option>`; }).join("");
+    const apOpts = typeof global.buildAmPmOptions === "function"
+      ? global.buildAmPmOptions(tParts.ampm)
+      : `<option value="AM" ${tParts.ampm === "AM" ? "selected" : ""}>AM</option><option value="PM" ${tParts.ampm === "PM" ? "selected" : ""}>PM</option>`;
+    const initPlace = ex ? (ex.place || "Chandigarh, Chandigarh (UT), India") : "Chandigarh, Chandigarh (UT), India";
     document.getElementById("modalTitle").textContent = ex ? `Edit Master Record (${ex.srNo})` : `New Master DB Record (Auto MAS-1001+)`;
     document.getElementById("modalBody").innerHTML = `<form id="masRecForm" style="display:flex;flex-direction:column;gap:10px;">
       <div class="form-grid">
         <div class="field"><label>Record Type *</label><select id="mrType" class="input"><option value="KUNDLI" ${kind==="KUNDLI"?"selected":""}>Kundli</option><option value="VASTU" ${kind==="VASTU"?"selected":""}>Vastu</option><option value="PALMISTRY" ${kind==="PALMISTRY"?"selected":""}>Palmistry</option><option value="NUMEROLOGY" ${kind==="NUMEROLOGY"?"selected":""}>Numerology</option></select></div>
         <div class="field"><label>Full Name *</label><input id="mrName" class="input" required value="${esc(ex ? ex.fullName : "")}" /></div>
         <div class="field"><label>WhatsApp / Mobile</label><input id="mrPhone" class="input" value="${esc(ex ? ex.phone : "")}" /></div>
-        <div class="field"><label>DOB</label><input id="mrDob" type="date" class="input" value="${esc(ex ? ex.dob : "1990-05-14")}" /></div>
-        <div class="field"><label>Birth Time</label><input id="mrTime" class="input" value="${esc(ex ? ex.time : "08:30 AM")}" /></div>
-        <div class="field"><label>City / Place</label><input id="mrPlace" class="input" value="${esc(ex ? ex.place : "Chandigarh, India")}" /></div>
+        <div class="field"><label>Date of Birth</label><input id="mrDob" type="date" class="input" value="${esc(ex ? ex.dob : "1990-05-14")}" /></div>
+        <div class="field">
+          <label>Birth Time (Hour : Min · AM/PM)</label>
+          <div class="time-picker-row">
+            <select id="mrHour" class="input" aria-label="Birth Hour">${hrOpts}</select>
+            <select id="mrMin" class="input" aria-label="Birth Minute">${mnOpts}</select>
+            <select id="mrAmPm" class="input" aria-label="AM or PM">${apOpts}</select>
+          </div>
+        </div>
+        <div class="field" style="grid-column:span 2;">
+          <label>Birth Place — India &amp; World Cities (540+ Cities) · Optional Lat / Lon / Timezone</label>
+          <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+            <select id="mrScope" class="input" aria-label="City Region Filter">
+              <option value="all">🌍 All (540+)</option>
+              <option value="india">🇮🇳 India (418)</option>
+              <option value="world">🌐 World (122)</option>
+            </select>
+            <div class="city-picker">
+              <input id="mrPlace" class="input" autocomplete="off" value="${esc(initPlace)}" placeholder="Click or type India / World city..." />
+              <div id="mrPlaceList" class="city-dropdown hidden"></div>
+            </div>
+          </div>
+          <div class="time-picker-row" style="margin-top:6px;">
+            <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Latitude (Optional)</small><input id="mrLat" class="input" type="number" step="0.0001" min="-90" max="90" value="${esc(ex && ex.latitude !== undefined ? ex.latitude : 30.7333)}" placeholder="e.g. 51.5074" /></div>
+            <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Longitude (Optional)</small><input id="mrLon" class="input" type="number" step="0.0001" min="-180" max="180" value="${esc(ex && ex.longitude !== undefined ? ex.longitude : 76.7794)}" placeholder="e.g. -0.1278" /></div>
+            <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Timezone (UTC Offset)</small><select id="mrTz" class="input" aria-label="Timezone">${global.AstrolabeCities ? global.AstrolabeCities.buildTimezoneOptions(ex && ex.tzOffsetMin !== undefined ? ex.tzOffsetMin : 330) : `<option value="330">UTC+05:30 (IST)</option>`}</select></div>
+          </div>
+          <div id="mrPlaceMeta" class="city-meta"></div>
+        </div>
         <div class="field"><label>Main Entry Deg (Vastu)</label><input id="mrDeg" class="input" type="number" min="0" max="359" value="${esc(ex ? (ex.entryDegree || 90) : 90)}" /></div>
         <div class="field"><label>Gender</label><select id="mrGender" class="input"><option ${ex?.gender==="Male"?"selected":""}>Male</option><option ${ex?.gender==="Female"?"selected":""}>Female</option></select></div>
         <div class="field"><label>Ref Name (SELF if Direct/Ad/Podcast) *</label><input id="mrRefName" class="input" required value="${esc(ex ? (ex.refName || "SELF") : "SELF")}" /></div>
@@ -464,23 +503,35 @@
     </form>`;
     document.getElementById("modalPrintBtn").classList.add("hidden");
     document.getElementById("universalModal").classList.remove("hidden");
+    if (typeof global.attachCityPicker === "function") {
+      global.attachCityPicker("mrPlace", "mrPlaceList", "mrPlaceMeta", "mrLat", "mrLon", "mrTz", "mrScope");
+    }
     document.getElementById("masRecForm").onsubmit = (ev) => {
       ev.preventDefault();
+      const mrTime = typeof global.formatTime12 === "function"
+        ? global.formatTime12(document.getElementById("mrHour").value, document.getElementById("mrMin").value, document.getElementById("mrAmPm").value)
+        : `${document.getElementById("mrHour").value}:${document.getElementById("mrMin").value} ${document.getElementById("mrAmPm").value}`;
+      const latRaw = document.getElementById("mrLat").value.trim();
+      const lonRaw = document.getElementById("mrLon").value.trim();
+      const tzRaw = document.getElementById("mrTz").value.trim();
       const saved = D.saveMasterDirectRecord({
         id: ex ? ex.id : undefined,
         recordType: document.getElementById("mrType").value,
         fullName: document.getElementById("mrName").value.trim(),
         phone: document.getElementById("mrPhone").value.trim(),
         dob: document.getElementById("mrDob").value,
-        time: document.getElementById("mrTime").value.trim(),
+        time: mrTime,
         place: document.getElementById("mrPlace").value.trim(),
+        latitude: (latRaw !== "" && !isNaN(Number(latRaw))) ? Number(latRaw) : 30.7333,
+        longitude: (lonRaw !== "" && !isNaN(Number(lonRaw))) ? Number(lonRaw) : 76.7794,
+        tzOffsetMin: (tzRaw !== "" && !isNaN(Number(tzRaw))) ? Number(tzRaw) : 330,
         entryDegree: Number(document.getElementById("mrDeg").value) || 90,
         gender: document.getElementById("mrGender").value,
         refName: document.getElementById("mrRefName").value.trim() || "SELF",
         refPhone: document.getElementById("mrRefPhone").value.trim() || "SELF"
       });
       if (typeof global.refreshMdbView === "function") global.refreshMdbView();
-      else if (typeof global.renderMasterDb === "function") global.renderMasterDb();
+      if (typeof global.renderAddDataTab === "function") global.renderAddDataTab();
       openMasterRecPdf(saved.id);
     };
   }

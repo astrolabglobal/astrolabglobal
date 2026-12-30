@@ -6,8 +6,11 @@
   <title>Astrolab△E — Full Web Software &amp; Master DB</title>
   <meta name="theme-color" content="#26160E" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <link rel="manifest" href="manifest.webmanifest" />
   <script src="web-app-data.js"></script>
+  <script src="cities-data.js"></script>
   <script src="presentation-video.js"></script>
   <script src="report-generators.js"></script>
   <script src="advanced-kundli-report.js"></script>
@@ -59,7 +62,7 @@
     .notice.ok { border-color:var(--green); background:var(--green-soft); color:var(--green); }
 
     .auth-gate { max-width:540px; margin:34px auto; text-align:center; display:flex; flex-direction:column; gap:13px; align-items:center; border:2px solid var(--gold); }
-    .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; overflow-x:visible; padding-bottom:6px; margin-bottom:14px; }
     .tab-btn { flex:0 0 auto; min-height:42px; padding:7px 13px; border-radius:999px; border:1.5px solid var(--border-strong); background:#fff; color:var(--espresso); font-size:0.82rem; font-weight:800; display:inline-flex; align-items:center; gap:5px; }
     .tab-btn.active { background:var(--brown); border-color:var(--gold); color:var(--gold-bright); }
     .tab-panel { display:none; flex-direction:column; gap:13px; }
@@ -272,6 +275,17 @@
     .about-stat-num { font-size:1.25rem; font-weight:900; color:#ffd54f; }
     .about-stat-lbl { font-size:0.74rem; font-weight:700; color:#fff8ee; margin-top:2px; }
 
+    /* Standard Kundli Time (Hour / Min / AM-PM) & Searchable City Dropdown */
+    .time-picker-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+    .time-picker-row select.input { padding:8px 6px; font-weight:800; text-align:center; }
+    .city-picker { position:relative; }
+    .city-dropdown { position:absolute; top:calc(100% + 4px); left:0; right:0; max-height:220px; overflow-y:auto; background:#fff; border:2px solid var(--brown); border-radius:12px; box-shadow:0 12px 28px rgba(43,24,16,0.22); z-index:400; }
+    .city-item { width:100%; text-align:left; border:none; border-bottom:1px solid #f0e4d4; background:#fff; padding:9px 11px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.84rem; color:#2b1810; min-height:42px; }
+    .city-item:last-child { border-bottom:none; }
+    .city-item:hover, .city-item:focus { background:#fff3d6; outline:none; }
+    .city-item small { color:var(--dim); font-weight:700; white-space:nowrap; font-size:0.72rem; }
+    .city-meta { font-size:0.72rem; color:#1b5e20; font-weight:800; margin-top:3px; min-height:15px; }
+
     @media print {
       body { background:#fff !important; }
       .hdr,.top-panchang-bar,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
@@ -299,7 +313,7 @@
       <div class="hdr-right">
         <button id="howItWorksTopBtn" class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
         <button id="anyProblemTopBtn" class="btn btn-sm btn-red" type="button" onclick="openAnyProblemModal()">⚠ Any Problem</button>
-        <select id="viewAsSelect" class="hdr-select hidden" title="Parent Admin: Preview any Client or Parent mode"></select>
+        <select id="viewAsSelect" class="hdr-select hidden" autocomplete="off" title="Parent Admin: Preview any Client or Parent mode"></select>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
         <span id="rolePill" class="pill hidden">Signed Out</span>
         <a href="index.html" class="btn btn-sm btn-ghost">🌐 Public Site</a>
@@ -788,8 +802,34 @@
           <div class="form-grid">
             <div class="field"><label>Full Name</label><input id="rgName" class="input" value="Bhuvnesh Gupta" /></div>
             <div class="field"><label>Date of Birth</label><input id="rgDob" class="input" type="date" value="1984-08-19" /></div>
-            <div class="field"><label>Birth Time</label><input id="rgTime" class="input" value="09:30 AM" /></div>
-            <div class="field"><label>City / Place</label><input id="rgPlace" class="input" value="Chandigarh" /></div>
+            <div class="field">
+              <label>Birth Time (Hour : Min · AM/PM)</label>
+              <div class="time-picker-row">
+                <select id="rgHour" class="input" aria-label="Birth Hour"></select>
+                <select id="rgMin" class="input" aria-label="Birth Minute"></select>
+                <select id="rgAmPm" class="input" aria-label="AM or PM"><option value="AM">AM</option><option value="PM">PM</option></select>
+              </div>
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>Birth Place — India &amp; World Cities (540+ Cities) · Optional Lat / Lon / Timezone</label>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+                <select id="rgScope" class="input" aria-label="City Region Filter">
+                  <option value="all">🌍 All (540+)</option>
+                  <option value="india">🇮🇳 India (418)</option>
+                  <option value="world">🌐 World (122)</option>
+                </select>
+                <div class="city-picker">
+                  <input id="rgPlace" class="input" autocomplete="off" value="Chandigarh, Chandigarh (UT), India" placeholder="Type or click city (India or World)..." />
+                  <div id="rgPlaceList" class="city-dropdown hidden"></div>
+                </div>
+              </div>
+              <div class="time-picker-row" style="margin-top:6px;">
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Latitude (Optional)</small><input id="rgLat" class="input" type="number" step="0.0001" min="-90" max="90" value="30.7333" placeholder="e.g. 28.6139" /></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Longitude (Optional)</small><input id="rgLon" class="input" type="number" step="0.0001" min="-180" max="180" value="76.7794" placeholder="e.g. 77.2090" /></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Timezone (UTC Offset)</small><select id="rgTz" class="input" aria-label="Timezone"></select></div>
+              </div>
+              <div id="rgPlaceMeta" class="city-meta">📍 Auto-filled from selected city — or override Lat / Lon / UTC manually for any place worldwide.</div>
+            </div>
             <div class="field"><label>Mobile Number</label><input id="rgMobile" class="input" value="9876543210" /></div>
             <div class="field"><label>Gender</label><select id="rgGender" class="input"><option>Male</option><option>Female</option></select></div>
             <div class="field"><label>Main Entry Direction</label><select id="rgEntry" class="input"><option>East (E3)</option><option>North (N3)</option><option>North-East (NE2)</option><option>South-East (SE2)</option><option>South (S4)</option><option>West (W4)</option></select></div>
@@ -1289,16 +1329,24 @@
 
     function applyModeChrome() {
       const effAdmin = isEffectiveAdmin();
-      $("viewAsSelect").classList.toggle("hidden", !isAdmin);
+      const vs = $("viewAsSelect");
+      if (vs) {
+        vs.classList.toggle("hidden", !isAdmin);
+        if (isAdmin && vs.value !== viewAsAccount) vs.value = viewAsAccount || "ADMIN";
+      }
       const rp = $("rolePill"); rp.classList.remove("hidden", "admin", "client"); rp.classList.add(effAdmin ? "admin" : "client");
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
-      // Show Master DB filter chips (All .. Promoter Referred) & Report Studio & My Strategy strictly for Owner
+      // Show ALL Master DB tabs & filter chips deterministically for Owner
       const mdbF = $("mdbFilters"); if (mdbF) mdbF.classList.toggle("hidden", !effAdmin);
       document.querySelectorAll(".admin-only-tab").forEach((b) => b.classList.toggle("hidden", !effAdmin));
       const stratBtn = $("studioMyStrategyBtn"); if (stratBtn) stratBtn.classList.toggle("hidden", !effAdmin);
       const rht = $("recordsHeadingTitle"); if (rht) rht.textContent = effAdmin ? "📋 Records & Master DB" : "📋 Records";
+      const recTabBtn = document.querySelector('#mainTabs .tab-btn[data-tab="masterdb"]');
+      if (recTabBtn) recTabBtn.textContent = effAdmin ? "📋 Records & Master DB" : "📋 Records";
+      const addMaster = $("addDataMasterView"); if (addMaster) addMaster.classList.toggle("hidden", !effAdmin);
+      const addClient = $("addDataClientView"); if (addClient) addClient.classList.toggle("hidden", effAdmin);
       if (!effAdmin) {
         mdbFilter = "all";
         const activeTabBtn = document.querySelector(".tab-btn.active");
@@ -1306,21 +1354,39 @@
       }
     }
 
+    function enforceOwnerFullTabs() {
+      if (!isAdmin) return;
+      viewAsAccount = "ADMIN";
+      if ($("viewAsSelect")) $("viewAsSelect").value = "ADMIN";
+      applyModeChrome();
+      if (typeof renderAddDataTab === "function") renderAddDataTab();
+      if (typeof renderMasterDb === "function") renderMasterDb();
+    }
+    window.addEventListener("pageshow", () => {
+      if (currentUser && isAdmin) enforceOwnerFullTabs();
+    });
+
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = [];
       if (!user) {
+        isAdmin = false;
+        viewAsAccount = "ADMIN";
         $("authGate").classList.remove("hidden"); $("appWorkspace").classList.add("hidden");
         $("signOutBtn").classList.add("hidden"); $("rolePill").classList.add("hidden"); $("seedPill").classList.add("hidden"); $("viewAsSelect").classList.add("hidden");
         return;
       }
-      isAdmin = Boolean(user.emailVerified && user.email && user.email.toLowerCase() === PARENT_ADMIN_EMAIL);
-      viewAsAccount = isAdmin ? "ADMIN" : user.email.toLowerCase();
+      const emailNorm = String(user.email || "").trim().toLowerCase();
+      const isGoogleVerified = Boolean(user.emailVerified || (user.providerData || []).some((p) => p && p.providerId === "google.com"));
+      isAdmin = Boolean(isGoogleVerified && emailNorm === String(PARENT_ADMIN_EMAIL || "").trim().toLowerCase());
+      viewAsAccount = isAdmin ? "ADMIN" : emailNorm;
       if ($("viewAsSelect")) $("viewAsSelect").value = isAdmin ? "ADMIN" : "";
       $("authGate").classList.add("hidden"); $("appWorkspace").classList.remove("hidden"); $("signOutBtn").classList.remove("hidden");
       applyModeChrome();
       subscribeCloud();
       renderAll();
+      // Re-assert chrome after renderAll so Owner always lands on full (more-tab) Master DB layout
+      applyModeChrome();
       if (!window._webVideo) window._webVideo = V.mountPresentationPlayer("webVideoMount", { defaultLang: "hi" });
       renderJaap();
       generateStudioReport(true);
@@ -2784,8 +2850,130 @@
     };
     document.querySelectorAll("#reportTypeTabs .chip").forEach((c) => { c.onclick = () => selectReportBuilder(c.dataset.rt); });
     $("rgPalmFile").onchange = (ev) => { const f = ev.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { palmPhotoDataUrl = rd.result; if (reportType === "palmistry") generateStudioReport(true); }; rd.readAsDataURL(f); };
+    // ---- Standard Kundli Time (Hour / Min / AM-PM) & Searchable 450-City Selection Helpers ----
+    function parseTime12Parts(str) {
+      const s = String(str || "08:30 AM").trim().toUpperCase();
+      const m12 = s.match(/^(\d{1,2})\s*:\s*(\d{2})\s*(AM|PM)$/);
+      if (m12) {
+        let h = Math.max(1, Math.min(12, Number(m12[1]) || 8));
+        let mn = Math.max(0, Math.min(59, Number(m12[2]) || 0));
+        return { hour: String(h).padStart(2, "0"), minute: String(mn).padStart(2, "0"), ampm: m12[3] };
+      }
+      const m24 = s.match(/^(\d{1,2})\s*:\s*(\d{2})$/);
+      if (m24) {
+        let h24 = Number(m24[1]) || 0;
+        const mn = Math.max(0, Math.min(59, Number(m24[2]) || 0));
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        let h12 = h24 % 12; if (h12 === 0) h12 = 12;
+        return { hour: String(h12).padStart(2, "0"), minute: String(mn).padStart(2, "0"), ampm };
+      }
+      return { hour: "08", minute: "30", ampm: "AM" };
+    }
+    function formatTime12(hour, minute, ampm) {
+      const h = String(Math.max(1, Math.min(12, Number(hour) || 12))).padStart(2, "0");
+      const m = String(Math.max(0, Math.min(59, Number(minute) || 0))).padStart(2, "0");
+      const ap = String(ampm || "AM").toUpperCase() === "PM" ? "PM" : "AM";
+      return `${h}:${m} ${ap}`;
+    }
+    function buildHourOptions(sel) {
+      const cur = String(sel || "08").padStart(2, "0");
+      return Array.from({ length: 12 }, (_, i) => {
+        const v = String(i + 1).padStart(2, "0");
+        return `<option value="${v}" ${v === cur ? "selected" : ""}>${v} Hr</option>`;
+      }).join("");
+    }
+    function buildMinuteOptions(sel) {
+      const cur = String(sel || "30").padStart(2, "0");
+      return Array.from({ length: 60 }, (_, i) => {
+        const v = String(i).padStart(2, "0");
+        return `<option value="${v}" ${v === cur ? "selected" : ""}>${v} Min</option>`;
+      }).join("");
+    }
+    function buildAmPmOptions(sel) {
+      const ap = String(sel || "AM").toUpperCase() === "PM" ? "PM" : "AM";
+      return `<option value="AM" ${ap === "AM" ? "selected" : ""}>AM</option><option value="PM" ${ap === "PM" ? "selected" : ""}>PM</option>`;
+    }
+    function attachCityPicker(inputId, listId, metaId, latId, lonId, tzId, scopeId) {
+      const inp = $(inputId), dd = $(listId), meta = $(metaId);
+      const latEl = $(latId), lonEl = $(lonId), tzEl = $(tzId), scopeEl = scopeId ? $(scopeId) : null;
+      const C = window.AstrolabeCities;
+      if (!inp || !dd || !C) return;
+      if (tzEl && tzEl.tagName === "SELECT" && !tzEl.options.length && C.buildTimezoneOptions) {
+        tzEl.innerHTML = C.buildTimezoneOptions(330);
+      }
+      const syncMetaText = () => {
+        if (!meta) return;
+        const lv = latEl && latEl.value !== "" ? Number(latEl.value) : NaN;
+        const gv = lonEl && lonEl.value !== "" ? Number(lonEl.value) : NaN;
+        const tv = tzEl && tzEl.value !== "" ? Number(tzEl.value) : 330;
+        if (!isNaN(lv) && !isNaN(gv)) {
+          meta.textContent = `📍 Lat ${lv.toFixed(4)}°, Lon ${gv.toFixed(4)}° · ${C.formatTz(tv)} (optional override enabled)`;
+        } else {
+          meta.textContent = "Select any India/World city or optionally enter Latitude, Longitude & Timezone manually.";
+        }
+      };
+      const updateMeta = (c) => {
+        if (!c) { syncMetaText(); return; }
+        if (latEl) latEl.value = c.lat;
+        if (lonEl) lonEl.value = c.lon;
+        if (tzEl) {
+          if (tzEl.tagName === "SELECT" && C.buildTimezoneOptions) tzEl.innerHTML = C.buildTimezoneOptions(c.tz);
+          tzEl.value = String(c.tz);
+        }
+        syncMetaText();
+      };
+      const renderList = (query) => {
+        const sc = scopeEl ? scopeEl.value : "all";
+        const rows = C.search(query, 50, sc);
+        if (!rows.length) {
+          dd.innerHTML = `<div style="padding:10px 12px;font-size:0.8rem;color:var(--dim);">No match in list — keep your custom city name &amp; optionally enter Lat / Lon / UTC below.</div>`;
+        } else {
+          dd.innerHTML = rows.map((c) => `<button type="button" class="city-item" data-label="${esc(c.label)}" data-lat="${c.lat}" data-lon="${c.lon}" data-tz="${c.tz}"><span><strong>${esc(c.name)}</strong>, ${esc(c.country === "India" ? c.region : (c.region && c.region !== c.country ? `${c.region}, ${c.country}` : c.country))}</span><small>${esc(c.lat.toFixed(2))}°, ${esc(c.lon.toFixed(2))}° · ${esc(C.formatTz(c.tz))}</small></button>`).join("");
+          dd.querySelectorAll(".city-item").forEach((btn) => {
+            btn.onmousedown = (e) => {
+              e.preventDefault();
+              inp.value = btn.dataset.label;
+              updateMeta({ lat: Number(btn.dataset.lat), lon: Number(btn.dataset.lon), tz: Number(btn.dataset.tz) });
+              dd.classList.add("hidden");
+            };
+          });
+        }
+        dd.classList.remove("hidden");
+      };
+      const initialCity = C.findByLabel(inp.value);
+      if (initialCity && (!latEl || !latEl.value)) updateMeta(initialCity);
+      else syncMetaText();
+      inp.onfocus = () => renderList(inp.value.trim() && C.findByLabel(inp.value) ? "" : inp.value);
+      inp.onclick = () => renderList(inp.value.trim() && C.findByLabel(inp.value) ? "" : inp.value);
+      inp.oninput = () => {
+        renderList(inp.value);
+        const hit = C.findByLabel(inp.value);
+        if (hit) updateMeta(hit);
+      };
+      if (scopeEl) scopeEl.onchange = () => { inp.focus(); renderList(inp.value.trim() && C.findByLabel(inp.value) ? "" : inp.value); };
+      if (latEl) latEl.oninput = syncMetaText;
+      if (lonEl) lonEl.oninput = syncMetaText;
+      if (tzEl) tzEl.onchange = syncMetaText;
+      inp.onblur = () => setTimeout(() => dd.classList.add("hidden"), 180);
+    }
+    window.parseTime12Parts = parseTime12Parts;
+    window.formatTime12 = formatTime12;
+    window.buildHourOptions = buildHourOptions;
+    window.buildMinuteOptions = buildMinuteOptions;
+    window.buildAmPmOptions = buildAmPmOptions;
+    window.attachCityPicker = attachCityPicker;
+
+    // Initialize Report Studio Time, Timezone & City Pickers
+    if ($("rgHour")) $("rgHour").innerHTML = buildHourOptions("09");
+    if ($("rgMin")) $("rgMin").innerHTML = buildMinuteOptions("30");
+    if ($("rgAmPm")) $("rgAmPm").value = "AM";
+    if ($("rgTz") && window.AstrolabeCities) $("rgTz").innerHTML = window.AstrolabeCities.buildTimezoneOptions(330);
+    attachCityPicker("rgPlace", "rgPlaceList", "rgPlaceMeta", "rgLat", "rgLon", "rgTz", "rgScope");
+
     window.generateStudioReport = (silent) => {
-      const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19", time = $("rgTime").value || "09:30 AM", place = $("rgPlace").value || "Chandigarh", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male", entry = $("rgEntry").value || "East (E3)";
+      const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19";
+      const time = ($("rgHour") && $("rgMin") && $("rgAmPm")) ? formatTime12($("rgHour").value, $("rgMin").value, $("rgAmPm").value) : "09:30 AM";
+      const place = $("rgPlace").value.trim() || "Chandigarh, Chandigarh (UT), India", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male", entry = $("rgEntry").value || "East (E3)";
       const seed = name.split("").reduce((a, c) => a + c.charCodeAt(0), 29);
       const numOpts = {
         businessName: $("rgBizName") ? $("rgBizName").value.trim() : "",
@@ -2805,7 +2993,9 @@
     };
     window.openMyStrategyFromStudio = () => {
       if (!isAdmin) return toast("Owner access required for My Strategy.");
-      const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19", time = $("rgTime").value || "09:30 AM", place = $("rgPlace").value || "Chandigarh", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male";
+      const name = $("rgName").value.trim() || "Client", dob = $("rgDob").value || "1984-08-19";
+      const time = ($("rgHour") && $("rgMin") && $("rgAmPm")) ? formatTime12($("rgHour").value, $("rgMin").value, $("rgAmPm").value) : "09:30 AM";
+      const place = $("rgPlace").value.trim() || "Chandigarh, Chandigarh (UT), India", mobile = $("rgMobile").value || D.GPAY_NUMBER, gender = $("rgGender").value || "Male";
       const rt = String(reportType || "kundli").toUpperCase();
       if (window.AstrolabePipeline) {
         window.AstrolabePipeline.openMyStrategyModal(rt, { sourceSrNo: "STUDIO", fullName: name, dob, time, place, phone: mobile, gender, entryDegree: 90 });
@@ -3835,9 +4025,35 @@
           <div class="form-grid">
             <div class="field"><label>Full Name *</label><input id="wkName" class="input" required placeholder="e.g. Rajesh Kumar" value="${esc(activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || ""))}" /></div>
             <div class="field"><label>Gender *</label><select id="wkGender" class="input"><option>Male</option><option>Female</option></select></div>
-            <div class="field"><label>Accurate Birth Date *</label><input id="wkDob" type="date" class="input" required value="1990-05-14" /></div>
-            <div class="field"><label>Exact Birth Time *</label><input id="wkTime" class="input" required value="08:30 AM" placeholder="e.g. 08:30 AM" /></div>
-            <div class="field"><label>Birth Place (City, State) *</label><input id="wkPlace" class="input" required value="Chandigarh, India" /></div>
+            <div class="field"><label>Date of Birth (Accurate) *</label><input id="wkDob" type="date" class="input" required value="1990-05-14" /></div>
+            <div class="field">
+              <label>Exact Birth Time (Hour : Minute · AM/PM) *</label>
+              <div class="time-picker-row">
+                <select id="wkHour" class="input" required aria-label="Birth Hour">${buildHourOptions("08")}</select>
+                <select id="wkMin" class="input" required aria-label="Birth Minute">${buildMinuteOptions("30")}</select>
+                <select id="wkAmPm" class="input" required aria-label="AM or PM">${buildAmPmOptions("AM")}</select>
+              </div>
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>Birth Place — India &amp; World Cities (540+ Cities) · Optional Lat / Lon / Timezone *</label>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+                <select id="wkScope" class="input" aria-label="City Region Filter">
+                  <option value="all">🌍 All (540+)</option>
+                  <option value="india">🇮🇳 India (418)</option>
+                  <option value="world">🌐 World (122)</option>
+                </select>
+                <div class="city-picker">
+                  <input id="wkPlace" class="input" required autocomplete="off" value="Chandigarh, Chandigarh (UT), India" placeholder="Click or type city (Delhi, Mumbai, Dubai, Toronto, London, Sydney)..." />
+                  <div id="wkPlaceList" class="city-dropdown hidden"></div>
+                </div>
+              </div>
+              <div class="time-picker-row" style="margin-top:6px;">
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Latitude (Optional)</small><input id="wkLat" class="input" type="number" step="0.0001" min="-90" max="90" value="30.7333" placeholder="e.g. 51.5074" /></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Longitude (Optional)</small><input id="wkLon" class="input" type="number" step="0.0001" min="-180" max="180" value="76.7794" placeholder="e.g. -0.1278" /></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Timezone (UTC Offset)</small><select id="wkTz" class="input" aria-label="Timezone">${window.AstrolabeCities ? window.AstrolabeCities.buildTimezoneOptions(330) : `<option value="330">UTC+05:30 (IST)</option>`}</select></div>
+              </div>
+              <div id="wkPlaceMeta" class="city-meta">📍 Auto-filled from selected city — or enter custom World city &amp; optional Lat / Lon / UTC above.</div>
+            </div>
             <div class="field"><label>Birth Time Accuracy</label><select id="wkAcc" class="input"><option>Accurate (Hospital / Kundli)</option><option>Approximate (±15–30 min)</option><option>Estimated (No exact record)</option></select></div>
           </div>
           <div class="field">
@@ -3853,22 +4069,32 @@
             <button class="btn btn-red" type="submit">🪔 Reasons of Your Problem (Generate KP Report)</button>
           </div>
         </form>`;
-      $("modalTitle").textContent = "Your Kundli — Birth Data Form";
+      $("modalTitle").textContent = asMaster ? "Your Kundli — Master DB Birth Data Form" : "Your Kundli — Birth Data Form";
       $("modalBody").innerHTML = html;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
       window.setWkPrmMode(wkPrmMode);
+      attachCityPicker("wkPlace", "wkPlaceList", "wkPlaceMeta", "wkLat", "wkLon", "wkTz", "wkScope");
 
       $("wkForm").onsubmit = (ev) => {
         ev.preventDefault();
         const prmId = wkPrmMode === "PROMOTER_ID" ? ($("wkPrmId").value.trim().toUpperCase()) : "SELF";
         if (wkPrmMode === "PROMOTER_ID" && !prmId) return toast("Please enter Promoter ID or choose SELF.");
+        const formattedTime = formatTime12($("wkHour").value, $("wkMin").value, $("wkAmPm").value);
+        const placeVal = $("wkPlace").value.trim();
+        const latRaw = $("wkLat").value.trim(), lonRaw = $("wkLon").value.trim(), tzRaw = $("wkTz").value.trim();
+        const latVal = (latRaw !== "" && !isNaN(Number(latRaw))) ? Number(latRaw) : 30.7333;
+        const lonVal = (lonRaw !== "" && !isNaN(Number(lonRaw))) ? Number(lonRaw) : 76.7794;
+        const tzVal = (tzRaw !== "" && !isNaN(Number(tzRaw))) ? Number(tzRaw) : 330;
         const rpt = D.buildAndroidKundliReport({
           fullName: $("wkName").value.trim(),
           gender: $("wkGender").value,
           dob: $("wkDob").value,
-          time: $("wkTime").value.trim(),
-          place: $("wkPlace").value.trim(),
+          time: formattedTime,
+          place: placeVal,
+          latitude: latVal,
+          longitude: lonVal,
+          tzOffsetMin: tzVal,
           birthDateAccuracy: $("wkAcc").value,
           promoterMode: wkPrmMode,
           promoterId: prmId
@@ -3881,8 +4107,11 @@
             fullName: rpt.fullName || $("wkName").value.trim(),
             gender: $("wkGender").value,
             dob: $("wkDob").value,
-            time: $("wkTime").value.trim(),
-            place: $("wkPlace").value.trim(),
+            time: formattedTime,
+            place: placeVal,
+            latitude: latVal,
+            longitude: lonVal,
+            tzOffsetMin: tzVal,
             birthDateAccuracy: $("wkAcc").value,
             refName: prmId,
             refPhone: prmId,
