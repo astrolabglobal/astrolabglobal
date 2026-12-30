@@ -3875,9 +3875,13 @@
         window.AstrolabePipeline.openAdvKunModal({
           srNo: e.srNo || e.id,
           fullName: e.personName,
-          dob: (String(e.birthDetails || "").match(/\d{4}-\d{2}-\d{2}/) || ["1990-05-14"])[0],
-          time: "08:30 AM",
-          place: e.birthPlace || "Chandigarh, India"
+          dob: e.birthDate || (String(e.birthDetails || "").match(/\d{4}-\d{2}-\d{2}/) || ["1990-05-14"])[0],
+          time: e.birthTime || (String(e.birthDetails || "").match(/\d{1,2}:\d{2}\s*(?:AM|PM)?/i) || ["08:30 AM"])[0],
+          place: e.birthPlace || "Chandigarh, India",
+          gender: e.gender || "Male",
+          latitude: e.latitude,
+          longitude: e.longitude,
+          tzOffsetMin: e.tzOffsetMin
         });
       }
     };

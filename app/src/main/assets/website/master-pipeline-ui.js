@@ -394,7 +394,7 @@
     if (!titleEl || !bodyEl || !modal) return;
     titleEl.textContent = `📘 Advanced Kundli Dossier — ${inputObj.fullName || inputObj.name || "Client"} (${inputObj.srNo || "MAS"})`;
     bodyEl.innerHTML = `<div class="notice ok" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <span><strong>ClickAstro-Style Multi-Chapter Edition:</strong> North/South/Western, D9, D10, Placidus Bhavas, Lal Kitab Palmistry SVG, Mahadasha→Shukshma Remedies &amp; 120-Month KP Predictions (2/7/11, 2/6/10/11, 4/11/12, 5/11, 6/8/12).</span>
+      <span><strong>Real Astronomical Ephemeris (J2000.0 · Lahiri Ayanamsha · Zero Sample Data):</strong> Exact North/South/Western Charts, D9 Navamsha, D10 Dashamsha, Porphyry/KP Bhavas, Classical 337-Bindu Ashtakavarga, Real Vimshottari Mahadasha→Shukshma Dates, Live Sade Sati, Lal Kitab Palmistry SVG &amp; 120-Month KP Predictions.</span>
       <button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download / Print Full PDF</button>
     </div>` + html;
     if (printBtn) printBtn.classList.remove("hidden");
