@@ -271,7 +271,6 @@
     .about-stat-tile { background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,213,79,0.65); border-radius:14px; padding:10px 8px; text-align:center; }
     .about-stat-num { font-size:1.25rem; font-weight:900; color:#ffd54f; }
     .about-stat-lbl { font-size:0.74rem; font-weight:700; color:#fff8ee; margin-top:2px; }
-    .tabs { display:flex; flex-wrap:wrap; gap:6px; }
 
     @media print {
       body { background:#fff !important; }
@@ -328,15 +327,13 @@
     <div id="appWorkspace" class="hidden">
       <nav class="tabs no-print" id="mainTabs">
         <button class="tab-btn active" data-tab="home" type="button">△ Triangle of Life</button>
-        <button class="tab-btn master-only-tab admin-only-tab hidden" data-tab="ranks" type="button">🏆 Rank Achievers</button>
-        <button class="tab-btn client-only-tab" data-tab="about" type="button">ℹ About Us</button>
-        <button class="tab-btn client-only-tab" data-tab="adddata" type="button">➕ Add Data</button>
+        <button class="tab-btn" data-tab="about" type="button">ℹ About Us</button>
+        <button class="tab-btn" data-tab="adddata" type="button">➕ Add Data</button>
         <button class="tab-btn" data-tab="masterdb" type="button">📋 Records</button>
-        <button class="tab-btn master-only-tab admin-only-tab hidden" data-tab="reports" type="button">📄 Report Studio</button>
-        <button class="tab-btn master-only-tab admin-only-tab hidden" data-tab="video" type="button">🎬 Video &amp; 108 Jaap</button>
+        <button class="tab-btn admin-only-tab hidden" data-tab="reports" type="button">📄 Report Studio (Admin)</button>
         <button class="tab-btn" data-tab="utilities" type="button">📅 Panchang &amp; Tarot</button>
         <button class="tab-btn" data-tab="packages" type="button">💎 5 Packages</button>
-        <button class="tab-btn client-only-tab" data-tab="income" type="button">💰 Income</button>
+        <button class="tab-btn" data-tab="income" type="button">💰 Income</button>
       </nav>
 
       <!-- TAB 1: TRIANGLE OF LIFE (Starts with Triangle Box & 3 Points Inside Picture!) -->
@@ -1263,50 +1260,16 @@
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
-      // Show Master DB filter chips (All .. Promoter Referred, Ticket Tabs) & Report Studio & My Strategy strictly for Owner
+      // Show Master DB filter chips (All .. Promoter Referred) & Report Studio & My Strategy strictly for Owner
       const mdbF = $("mdbFilters"); if (mdbF) mdbF.classList.toggle("hidden", !effAdmin);
+      document.querySelectorAll(".admin-only-tab").forEach((b) => b.classList.toggle("hidden", !effAdmin));
       const stratBtn = $("studioMyStrategyBtn"); if (stratBtn) stratBtn.classList.toggle("hidden", !effAdmin);
-      // Restore original Master website tabs for Owner; keep streamlined client tabs strictly for Client mode
-      const tabsNav = $("mainTabs");
-      const masterOrder = ["home", "ranks", "masterdb", "reports", "video", "utilities", "packages", "about"];
-      const clientOrder = ["home", "about", "adddata", "masterdb", "utilities", "packages", "income"];
-      const masterLabels = {
-        home: "🏠 Home / Triangle",
-        ranks: "🏆 Rank Achievers",
-        masterdb: "📋 Master DB",
-        reports: "📄 Report Studio",
-        video: "🎬 Video & 108 Jaap",
-        utilities: "🧰 Utilities",
-        packages: "💎 5 Packages",
-        about: "🙏 About Us"
-      };
-      const clientLabels = {
-        home: "△ Triangle of Life",
-        about: "ℹ About Us",
-        adddata: "➕ Add Data",
-        masterdb: "📋 Records",
-        utilities: "📅 Panchang & Tarot",
-        packages: "💎 5 Packages",
-        income: "💰 Income"
-      };
-      const activeOrder = effAdmin ? masterOrder : clientOrder;
-      const activeLabels = effAdmin ? masterLabels : clientLabels;
-      if (tabsNav) {
-        tabsNav.querySelectorAll(".tab-btn").forEach((b) => {
-          const t = b.dataset.tab;
-          const idx = activeOrder.indexOf(t);
-          const show = idx >= 0;
-          b.classList.toggle("hidden", !show);
-          if (show) {
-            b.style.order = String(idx + 1);
-            b.textContent = activeLabels[t] || b.textContent;
-          }
-        });
+      const rht = $("recordsHeadingTitle"); if (rht) rht.textContent = effAdmin ? "📋 Records & Master DB" : "📋 Records";
+      if (!effAdmin) {
+        mdbFilter = "all";
+        const activeTabBtn = document.querySelector(".tab-btn.active");
+        if (activeTabBtn && activeTabBtn.classList.contains("admin-only-tab")) openTab("home");
       }
-      const rht = $("recordsHeadingTitle"); if (rht) rht.textContent = effAdmin ? "📋 Master DB" : "📋 Records";
-      if (!effAdmin) mdbFilter = "all";
-      const activeTabBtn = document.querySelector(".tab-btn.active");
-      if (activeTabBtn && activeTabBtn.classList.contains("hidden")) openTab("home");
     }
 
     onAuthStateChanged(auth, (user) => {
