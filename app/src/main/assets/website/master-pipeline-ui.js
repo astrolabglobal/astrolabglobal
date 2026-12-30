@@ -244,7 +244,7 @@
             <button class="btn btn-xs btn-green" type="button" onclick="window.AstrolabePipeline.openMasterRecPdf('${esc(r.id)}')">📄 PDF</button>
             ${r.recordType === "KUNDLI" ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunById('${esc(r.id)}')">📘 Advanced Kun</button>` : ""}
             <button class="btn btn-xs btn-blue" type="button" onclick="window.AstrolabePipeline.openStrategyForMasterRec('${esc(r.id)}')">🧠 My Strategy</button>
-            <button class="btn btn-xs btn-outline" type="button" onclick="window.AstrolabePipeline.openMasterRecModal('${esc(r.id)}')">✏ Edit</button>
+            <button class="btn btn-xs btn-outline" type="button" onclick="${r.recordType === "VASTU" ? `window.openVastuTreatmentForm ? window.openVastuTreatmentForm('', true, '${esc(r.id)}') : window.AstrolabePipeline.openMasterRecModal('${esc(r.id)}')` : `window.AstrolabePipeline.openMasterRecModal('${esc(r.id)}')`}">✏ Edit</button>
             <button class="btn btn-xs btn-red" type="button" onclick="window.AstrolabePipeline.deleteMasterRec('${esc(r.id)}')">Del</button>
           </div>
         </td>
@@ -394,8 +394,8 @@
     if (!titleEl || !bodyEl || !modal) return;
     titleEl.textContent = `📘 Advanced Kundli Dossier — ${inputObj.fullName || inputObj.name || "Client"} (${inputObj.srNo || "MAS"})`;
     bodyEl.innerHTML = `<div class="notice ok" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <span><strong>Real Astronomical Ephemeris (J2000.0 · Lahiri Ayanamsha · Zero Sample Data):</strong> Exact North/South/Western Charts, D9 Navamsha, D10 Dashamsha, Porphyry/KP Bhavas, Classical 337-Bindu Ashtakavarga, Real Vimshottari Mahadasha→Shukshma Dates, Live Sade Sati, Lal Kitab Palmistry SVG &amp; 120-Month KP Predictions.</span>
-      <button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download / Print Full PDF</button>
+      <span><strong>Default: Rashi Basis (Whole Sign) · Lahiri Ayanamsha:</strong> Lagna (D1), Chandra (Moon), South Indian, D9 Navamsha, D10 Dashamsha, Sarvashtakavarga (337 Bindus), Real Vimshottari Mahadasha→Shukshma Dates, Live Sade Sati, Lal Kitab Palmistry &amp; 120-Month KP Predictions.</span>
+      <button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download / Print PDF</button>
     </div>` + html;
     if (printBtn) printBtn.classList.remove("hidden");
     modal.classList.remove("hidden");
@@ -414,8 +414,9 @@
         ? rec.pickedItems
         : [{ typeId: "MAIN_ENTRY", degree: String(rec.entryDegree || 90), instanceNumber: 1 }];
       const rpt = rec.savedReport || D.buildAndroidVastuReport({
-        name: rec.fullName, houseNo: rec.houseNo || "", floor: rec.floor || "", roadColony: rec.roadColony || "",
-        city: rec.city || rec.place || "Chandigarh", state: rec.state || "", country: rec.country || "India", contactNumber: rec.phone || ""
+        name: rec.fullName, houseNo: rec.houseNo || "", floor: rec.floor || "Ground Floor", roadColony: rec.roadColony || "",
+        city: rec.city || rec.place || "Chandigarh", state: rec.state || "", country: rec.country || "India", contactNumber: rec.phone || "",
+        promoterId: rec.refName || "SELF"
       }, picked);
       html = R.renderAndroidVastuPdfHtml(rpt, Array.isArray(rec.tickedIds) ? rec.tickedIds : []);
     } else if (rec.recordType === "PALMISTRY") {
@@ -427,7 +428,7 @@
       html = R.renderNumerologyHtml(D.buildLoShuReport(rec.fullName, rec.dob || "1990-05-14", rec.phone || "9855892912", rec.gender || "Male", rec.numOpts || {}));
     }
     const extraBtn = rec.recordType === "KUNDLI"
-      ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunById('${esc(rec.id)}')">📘 Open Advanced Kun (300+ Pg Style)</button>`
+      ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunById('${esc(rec.id)}')">📘 Open Advanced Kun</button>`
       : "";
     document.getElementById("modalTitle").textContent = `${rec.srNo} — ${rec.fullName} (${rec.recordType} PDF)`;
     document.getElementById("modalBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
@@ -491,7 +492,8 @@
           </div>
           <div id="mrPlaceMeta" class="city-meta"></div>
         </div>
-        <div class="field"><label>Main Entry Deg (Vastu)</label><input id="mrDeg" class="input" type="number" min="0" max="359" value="${esc(ex ? (ex.entryDegree || 90) : 90)}" /></div>
+        <div class="field"><label>Main Entry Deg (Quick Fallback)</label><input id="mrDeg" class="input" type="number" min="0" max="359" value="${esc(ex ? (ex.entryDegree || 90) : 90)}" /></div>
+        <div class="field" style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="window.openVastuTreatmentForm && window.openVastuTreatmentForm('', true, '${esc(ex && ex.recordType === "VASTU" ? ex.id : "")}')">🏛 Open Full 27-Item Vastu Form</button></div>
         <div class="field"><label>Gender</label><select id="mrGender" class="input"><option ${ex?.gender==="Male"?"selected":""}>Male</option><option ${ex?.gender==="Female"?"selected":""}>Female</option></select></div>
         <div class="field"><label>Ref Name (SELF if Direct/Ad/Podcast) *</label><input id="mrRefName" class="input" required value="${esc(ex ? (ex.refName || "SELF") : "SELF")}" /></div>
         <div class="field"><label>Ref Number (SELF if Direct/Ad/Podcast) *</label><input id="mrRefPhone" class="input" required value="${esc(ex ? (ex.refPhone || "SELF") : "SELF")}" /></div>
@@ -544,12 +546,19 @@
     if (type === "KUNDLI") {
       baseReportHtml = R.renderAndroidKundliPdfHtml(D.buildAndroidKundliReport({
         fullName: rec.fullName, dob: rec.dob || "1990-05-14", time: rec.time || "09:30 AM",
-        place: rec.place || "Chandigarh, India", gender: rec.gender || "Male", promoterId: "STRATEGY"
+        place: rec.place || "Chandigarh, India", gender: rec.gender || "Male",
+        latitude: rec.latitude, longitude: rec.longitude, tzOffsetMin: rec.tzOffsetMin,
+        promoterId: "STRATEGY"
       }), []);
     } else if (type === "VASTU") {
+      const picked = Array.isArray(rec.pickedItems) && rec.pickedItems.length
+        ? rec.pickedItems
+        : [{ typeId: "MAIN_ENTRY", degree: String(rec.entryDegree || 90), instanceNumber: 1 }];
       baseReportHtml = R.renderAndroidVastuPdfHtml(D.buildAndroidVastuReport({
-        name: rec.fullName, city: rec.place || "Chandigarh, India", contactNumber: rec.phone || ""
-      }, [{ typeId: "MAIN_ENTRY", degree: String(rec.entryDegree || 90), instanceNumber: 1 }]), []);
+        name: rec.fullName, houseNo: rec.houseNo || "", floor: rec.floor || "Ground Floor", roadColony: rec.roadColony || "",
+        city: rec.city || rec.place || "Chandigarh, India", state: rec.state || "", country: rec.country || "India",
+        contactNumber: rec.phone || "", promoterId: "STRATEGY"
+      }, picked), []);
     } else if (type === "PALMISTRY") {
       baseReportHtml = R.renderPalmistryHtml(D.buildPalmistryReport(rec.fullName, rec.gender === "Female" ? "Left (Active)" : "Right (Active)", seed), "");
     } else {

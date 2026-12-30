@@ -14,7 +14,7 @@
 
   const DEG2RAD = Math.PI / 180.0;
   const RAD2DEG = 180.0 / Math.PI;
-  const YEAR_MS = 365.24219 * 24 * 3600 * 1000;
+  const YEAR_MS = 365.2425 * 24 * 3600 * 1000; // Matches Android VimshottariDashaEngine.DAYS_PER_YEAR
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -536,10 +536,11 @@
       const house = ((kp.signIdx - lagnaSignIdx + 12) % 12) + 1;
       const placidusHouse = findBhavaHouse(sidLon, cuspsSid);
       const dignity = getDignity(planet, kp.signIdx);
-      const isKendra = [1, 4, 7, 10].includes(placidusHouse);
-      const isTrikona = [1, 5, 9].includes(placidusHouse);
-      const isDusthana = [6, 8, 12].includes(placidusHouse);
-      const posScore = (isKendra ? 12 : 0) + (isTrikona ? 10 : 0) + (placidusHouse === 11 ? 8 : 0) + (isDusthana ? -12 : 0);
+      // Default calculation strictly on Rashi (Whole Sign) basis + Lahiri Ayanamsha
+      const isKendra = [1, 4, 7, 10].includes(house);
+      const isTrikona = [1, 5, 9].includes(house);
+      const isDusthana = [6, 8, 12].includes(house);
+      const posScore = (isKendra ? 12 : 0) + (isTrikona ? 10 : 0) + (house === 11 ? 8 : 0) + (isDusthana ? -12 : 0);
       const retroBonus = (planet !== "Rahu" && planet !== "Ketu" && speed < 0) ? 5 : 0;
       const strengthPct = Math.max(22, Math.min(96, Math.round(56 + dignity.bonus + posScore + retroBonus)));
       const shadbala = Math.max(220, Math.min(640, Math.round(360 + dignity.shadbala + posScore * 5 + (speed < 0 && planet !== "Rahu" && planet !== "Ketu" ? 28 : 0))));
@@ -560,27 +561,28 @@
       };
     });
 
-    // Compute Real 4-Level KP Significators (Houses owned by planet + occupant house + star lord's houses!)
+    // Compute Real 4-Level Significators on Rashi (Whole Sign) basis by default
     const housesOwnedBy = {};
     PLANETS.forEach((pl) => { housesOwnedBy[pl] = []; });
-    cuspsSid.forEach((cLon, idx) => {
-      const lord = SIGN_LORDS[Math.floor(normDeg(cLon) / 30.0)];
-      if (housesOwnedBy[lord]) housesOwnedBy[lord].push(idx + 1);
-    });
+    for (let h = 1; h <= 12; h++) {
+      const signIdx = (lagnaSignIdx + h - 1) % 12;
+      const lord = SIGN_LORDS[signIdx];
+      if (housesOwnedBy[lord]) housesOwnedBy[lord].push(h);
+    }
     const byName = {};
     rawPlanets.forEach((p) => { byName[p.planet] = p; });
     rawPlanets.forEach((p) => {
       const starObj = byName[p.starLord];
-      const set = new Set([p.placidusHouse, ...(housesOwnedBy[p.planet] || [])]);
+      const set = new Set([p.house, ...(housesOwnedBy[p.planet] || [])]);
       if (starObj) {
-        set.add(starObj.placidusHouse);
+        set.add(starObj.house);
         (housesOwnedBy[starObj.planet] || []).forEach((h) => set.add(h));
       }
-      // Nodes signify their sign dispositor & co-occupants
+      // Nodes signify their sign dispositor & owned houses
       if (p.planet === "Rahu" || p.planet === "Ketu") {
         const disp = SIGN_LORDS[p.signIdx];
         if (byName[disp]) {
-          set.add(byName[disp].placidusHouse);
+          set.add(byName[disp].house);
           (housesOwnedBy[disp] || []).forEach((h) => set.add(h));
         }
       }
@@ -796,7 +798,8 @@
       srNo, name, dob, time, place, coords,
       birthPanchang, ayanamsa, jd,
       ascSid, mcSid, lagnaSignIdx, lagnaSign: ZODIAC[lagnaSignIdx], lagnaDms: fmtDms(lagnaKp.degInSign),
-      moonSign: moonObj.sign, moonNakshatra: `${moonObj.nakshatra} (Pada ${moonObj.pada})`,
+      moonSignIdx: moonObj.signIdx, moonSign: moonObj.sign, moonNakshatra: `${moonObj.nakshatra} (Pada ${moonObj.pada})`,
+      calcBasis: "Rashi Basis (Whole Sign) · Lahiri Ayanamsha",
       dashaBalance: `${vim.firstLord} — ${vim.balanceYears.toFixed(2)} yrs left at birth`,
       mdLord: curChain.mdLord, adLord: curChain.adLord, pdLord: curChain.pdLord, sdLord: curChain.sdLord,
       placidusCusps, planets: rawPlanets, dashaHierarchy, years10,
@@ -983,7 +986,7 @@
   function svgLalKitabPalmPlacidus(planets) {
     const byName = {};
     planets.forEach((p) => { byName[p.planet] = p; });
-    const badge = (pl) => byName[pl] ? `${PL_ABBR[pl]}(H${byName[pl].placidusHouse})` : PL_ABBR[pl];
+    const badge = (pl) => byName[pl] ? `${PL_ABBR[pl]}(H${byName[pl].house})` : PL_ABBR[pl];
     return `<svg viewBox="0 0 280 285" style="width:100%;max-width:290px;display:block;margin:0 auto;background:#fffdf8;border:2px solid #5c3522;border-radius:12px;">
       <path d="M88,265 L86,210 C60,192 42,158 32,126 C27,111 45,104 54,120 L74,154 L76,66 C76,49 98,49 98,66 L100,122 L106,36 C106,18 130,18 130,36 L132,118 L142,40 C144,23 166,26 164,44 L158,124 L172,72 C176,56 196,62 192,78 L178,162 C180,206 168,236 162,265 Z" fill="#fbead7" stroke="#8d6e63" stroke-width="2.2"/>
       <path d="M174,132 Q132,128 96,112" fill="none" stroke="#ad1457" stroke-width="2.8" stroke-linecap="round"/>
@@ -1003,7 +1006,7 @@
       <circle cx="122" cy="166" r="9.5" fill="#c62828cc"/><text x="122" y="169" text-anchor="middle" font-size="6" font-weight="900" fill="#fff">${esc(badge("Mars"))}</text>
       <rect x="8" y="250" width="264" height="28" rx="6" fill="#faf4ea" stroke="#d7cfc7"/>
       <text x="140" y="262" text-anchor="middle" font-size="6.8" font-weight="800" fill="#4e342e">Red: Life · Blue: Head · Pink: Heart · Slate: Fate · Orange: Sun · Green: Health</text>
-      <text x="140" y="273" text-anchor="middle" font-size="6.6" font-weight="700" fill="#7d5a44">Mount tags show real Bhava placement (H1–H12) linked with Lal Kitab</text>
+      <text x="140" y="273" text-anchor="middle" font-size="6.6" font-weight="700" fill="#7d5a44">Mount tags show Rashi-basis placement (H1–H12) linked with Lal Kitab</text>
     </svg>`;
   }
 
@@ -1030,6 +1033,7 @@
   function renderAdvancedKundliHtml(input) {
     ensureAdvStyles();
     const d = buildAdvancedKundliData(input || {});
+    const moonPlanets = d.planets.map((p) => ({ ...p, house: ((p.signIdx - d.moonSignIdx + 12) % 12) + 1 }));
     const d9Planets = d.planets.map((p) => ({ ...p, signIdx: p.d9SignIdx, house: p.d9House }));
     const d10Planets = d.planets.map((p) => ({ ...p, signIdx: p.d10SignIdx, house: p.d10House }));
     const tzSign = d.coords.tz >= 0 ? "+" : "-";
@@ -1038,7 +1042,7 @@
 
     const yearChapters = d.years10.map((yrObj, idx) => `
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER ${10 + idx} · 10-YEAR KP EVENT PREDICTION — YEAR ${yrObj.year} (Mahadasha: ${esc(yrObj.md)})</span><span class="pg">Year ${idx + 1}/10 · Avg ${yrObj.avg}%</span></div>
+        <div class="adv-ch-hdr"><span>YEAR ${yrObj.year} · 10-YEAR KP EVENT PREDICTION (Mahadasha: ${esc(yrObj.md)} · Avg ${yrObj.avg}%)</span></div>
         <div class="adv-month-grid">
           ${yrObj.months.map((m) => `<div class="adv-mcell ${m.score>=65?"hi":m.score<48?"lo":""}">
             <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(m.label)}</strong><span style="font-weight:900;color:${m.color};">${m.score}%</span></div>
@@ -1052,9 +1056,9 @@
 
     return `<div class="adv-doc">
       <div class="adv-cover">
-        <div style="font-size:0.78rem;letter-spacing:0.14em;font-weight:900;color:#ffe082;">ASTROLAB△E · REAL ASTRONOMICAL EPHEMERIS · MASTER DOSSIER</div>
+        <div style="font-size:0.78rem;letter-spacing:0.14em;font-weight:900;color:#ffe082;">ASTROLAB△E · RASHI BASIS (WHOLE SIGN) · LAHIRI AYANAMSHA</div>
         <h1>ADVANCED KUNDLI &amp; 10-YEAR KP REPORT</h1>
-        <div style="font-size:0.86rem;color:#fcebd5;">Real J2000.0 Keplerian Positions · Lahiri Ayanamsha · True Bhava Cusps · D9 &amp; D10 · Classical Ashtakavarga (${d.savTotal} Bindus) · Exact Vimshottari Dates · 120-Month KP Predictions</div>
+        <div style="font-size:0.86rem;color:#fcebd5;">Default: Rashi Basis (Whole Sign) &amp; Lahiri Ayanamsha · Lagna D1 · Chandra (Moon) · D9 &amp; D10 · Sarvashtakavarga (${d.savTotal} Bindus) · Exact Vimshottari Dates</div>
         <div style="background:rgba(255,255,255,0.12);border:1.5px solid #ffd54f;border-radius:12px;padding:12px;max-width:560px;margin:8px auto 0;font-size:0.86rem;line-height:1.6;">
           <div><strong>Native:</strong> ${esc(d.name)} &nbsp;|&nbsp; <strong>Sr. No.:</strong> <span style="color:#ffd54f;font-weight:900;">${esc(d.srNo)}</span></div>
           <div><strong>DOB:</strong> ${esc(d.dob)} &nbsp;|&nbsp; <strong>Time:</strong> ${esc(d.time)} &nbsp;|&nbsp; <strong>Place:</strong> ${esc(d.place)}</div>
@@ -1062,19 +1066,19 @@
           <div><strong>Lagna:</strong> ${esc(d.lagnaSign)} (${esc(d.lagnaDms)}) &nbsp;|&nbsp; <strong>Moon:</strong> ${esc(d.moonSign)} · ${esc(d.moonNakshatra)}</div>
           <div><strong>Running Dasha:</strong> ${esc(d.mdLord)}→${esc(d.adLord)}→${esc(d.pdLord)}→${esc(d.sdLord)}</div>
         </div>
-        <div style="font-size:0.72rem;color:#ffd54f;margin-top:6px;">Generated: ${esc(d.generatedAt)} · Computed Live from Birth Coordinates &amp; Ephemeris · Downloadable A4 PDF</div>
+        <div style="font-size:0.72rem;color:#ffd54f;margin-top:6px;">Generated: ${esc(d.generatedAt)} · Rashi Basis · Lahiri Ayanamsha</div>
       </div>
 
-      <!-- CH 1: BIRTH PANCHANG & EXEC SUMMARY -->
+      <!-- BIRTH PANCHANG & EXEC SUMMARY -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 1 · BIRTH PANCHANG, COORDINATES &amp; LIFE BALANCE DASHBOARD</span><span class="pg">Real Ephemeris</span></div>
+        <div class="adv-ch-hdr"><span>BIRTH PANCHANG, COORDINATES &amp; LIFE BALANCE DASHBOARD</span></div>
         <div class="adv-grid4">
           <div class="adv-kpi"><small>Ascendant (Lagna)</small><strong>${esc(d.lagnaSign)}<br/><span style="font-size:0.72rem;">${esc(d.lagnaDms)}</span></strong></div>
           <div class="adv-kpi"><small>Moon Sign (Rashi)</small><strong>${esc(d.moonSign)}</strong></div>
           <div class="adv-kpi"><small>Janma Nakshatra</small><strong style="font-size:0.86rem;">${esc(d.moonNakshatra)}</strong></div>
           <div class="adv-kpi"><small>Planetary Balance</small><strong style="color:${d.balancePct>=60?"#1b8a4e":"#d97706"};">${d.balancePct}%</strong></div>
         </div>
-        <div class="adv-card"><h4>Authentic Birth Panchang &amp; Astronomical Details</h4>
+        <div class="adv-card"><h4>Authentic Birth Panchang &amp; Astronomical Details (Rashi Basis · Lahiri)</h4>
           <div class="adv-grid4" style="font-size:0.78rem;">
             <div><strong>Vara (Weekday):</strong> ${esc(d.birthPanchang.vara)}</div>
             <div><strong>Tithi:</strong> ${esc(d.birthPanchang.tithi)}</div>
@@ -1092,59 +1096,59 @@
           <div class="adv-card" style="text-align:center;"><h4>Triguna Planetary Balance</h4>${svgPieSegments(d.gunas, 128)}</div>
         </div>
         <div class="adv-grid2">
-          <div class="adv-card" style="text-align:center;"><h4>6-Domain Life Radar (From House Lords)</h4>${svgRadar(d.lifeRadar, "#5c3522", 190)}</div>
+          <div class="adv-card" style="text-align:center;"><h4>6-Domain Life Radar (From Rashi House Lords)</h4>${svgRadar(d.lifeRadar, "#5c3522", 190)}</div>
           <div class="adv-card"><h4>Key Domain Scores</h4>
             ${d.lifeRadar.map((x) => `<div class="adv-bar-row"><div class="adv-bar-top"><span>${esc(x.label)}</span><span>${x.val}%</span></div><div class="adv-bar-bg"><div class="adv-bar-fill" style="width:${x.val}%;background:${x.val>=65?"#1b8a4e":x.val<50?"#c62828":"#d97706"};"></div></div></div>`).join("")}
           </div>
         </div>
       </div>
 
-      <!-- CH 2: MULTI-STYLE CHARTS -->
+      <!-- BASIC KUNDLI CHARTS (RASHI BASIS · LAHIRI DEFAULT) -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 2 · REAL BIRTH CHARTS (NORTH INDIAN, SOUTH INDIAN &amp; WESTERN TROPICAL)</span><span class="pg">Sidereal + Tropical</span></div>
+        <div class="adv-ch-hdr"><span>BASIC KUNDLI CHARTS (RASHI BASIS · WHOLE SIGN · LAHIRI AYANAMSHA)</span></div>
         <div class="adv-grid3">
-          <div class="adv-card">${svgNorthIndian(d.planets, d.lagnaSignIdx, "North Indian Kundli (Lahiri)", 188)}</div>
-          <div class="adv-card">${svgSouthIndian(d.planets, d.lagnaSignIdx, "South Indian Rashi Chart", 188)}</div>
-          <div class="adv-card">${svgWesternWheel(d.planets, 188)}</div>
+          <div class="adv-card">${svgNorthIndian(d.planets, d.lagnaSignIdx, "Lagna Chart — D1 Rashi (North Indian)", 188)}</div>
+          <div class="adv-card">${svgNorthIndian(moonPlanets, d.moonSignIdx, "Chandra Kundli — Moon Rashi (North Indian)", 188)}</div>
+          <div class="adv-card">${svgSouthIndian(d.planets, d.lagnaSignIdx, "South Indian Rashi Chart (Lahiri)", 188)}</div>
+        </div>
+        <div class="adv-card" style="text-align:center;margin-top:8px;">
+          ${svgWesternWheel(d.planets, 180)}
         </div>
       </div>
 
-      <!-- CH 3: DIVISIONAL CHARTS -->
+      <!-- DIVISIONAL CHARTS -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 3 · SHODASHVARGA DIVISIONAL CHARTS (NAVAMSA D9 &amp; DASHAMSA D10)</span><span class="pg">True Varga Math</span></div>
+        <div class="adv-ch-hdr"><span>SHODASHVARGA DIVISIONAL CHARTS (NAVAMSA D9 &amp; DASHAMSA D10 · RASHI BASIS)</span></div>
         <div class="adv-grid2">
           <div class="adv-card">${svgNorthIndian(d9Planets, d.lagnaSignIdx, "Navamsa Chart (D9 — Marriage & Dharma)", 200)}<p style="font-size:0.72rem;color:#5c3522;margin-top:6px;">Exact Parashari Navamsa: Fire signs start from Aries, Earth from Capricorn, Air from Libra, Water from Cancer.</p></div>
           <div class="adv-card">${svgNorthIndian(d10Planets, d.lagnaSignIdx, "Dashamsa Chart (D10 — Career & Status)", 200)}<p style="font-size:0.72rem;color:#5c3522;margin-top:6px;">Exact Parashari Dashamsa: Odd signs count from the same sign; Even signs count from the 9th sign.</p></div>
         </div>
       </div>
 
-      <!-- CH 4: REAL PLANETARY POSITIONS & BHAVA CUSPS -->
+      <!-- PLANETARY POSITIONS (RASHI BASIS DEFAULT) -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 4 · EXACT PLANETARY LONGITUDES, NAKSHATRA, BHAVA CUSPS &amp; KP SUB-LORDS</span><span class="pg">True DMS</span></div>
+        <div class="adv-ch-hdr"><span>PLANETARY LONGITUDES, NAKSHATRA, RASHI HOUSES &amp; SUB-LORDS (LAHIRI)</span></div>
         <div class="adv-tbl-wrap"><table class="adv-tbl">
-          <thead><tr><th>Planet</th><th>Sign &amp; Exact Deg</th><th>Nakshatra (Pada)</th><th>Dignity</th><th>House / Bhava</th><th>Star / Sub-Lord</th><th>KP Significators</th><th>Shadbala / Str</th></tr></thead>
+          <thead><tr><th>Planet</th><th>Sign &amp; Exact Deg</th><th>Nakshatra (Pada)</th><th>Dignity</th><th>Rashi House</th><th>Star / Sub-Lord</th><th>Significators</th><th>Shadbala / Str</th></tr></thead>
           <tbody>
             ${d.planets.map((p) => `<tr class="${p.strengthPct>=66?"good":p.strengthPct<48?"bad":""}">
               <td><strong>${esc(p.planet)}${p.retro?" (R)":""}</strong></td>
               <td>${esc(p.sign)} ${esc(p.dms)}</td>
               <td>${esc(p.nakshatra)} (${p.pada})</td>
               <td>${esc(p.dignity)}</td>
-              <td>H${p.house} / <strong>B${p.placidusHouse}</strong></td>
+              <td><strong>H${p.house}</strong></td>
               <td>${esc(p.starLord)} / <strong>${esc(p.subLord)}</strong></td>
               <td>${p.kpSigs.join("/")}</td>
               <td>${p.shadbala} Vp · <strong>${p.strengthPct}%</strong></td>
             </tr>`).join("")}
           </tbody>
         </table></div>
-        <div class="adv-card"><h4>True Porphyry Bhava Cusps (I–XII · Sign / Lord / Star / KP Sub-Lord)</h4>
-          <div class="adv-grid4">${d.placidusCusps.map((c) => `<div style="border:1px solid #d7cfc7;border-radius:7px;padding:5px;font-size:0.68rem;background:#fff;"><strong>Cusp ${c.house}</strong> · ${esc(c.sign)} ${esc(c.dms)}<br/>L: ${esc(c.lord)} · St: ${esc(c.starLord)} · SL: <strong>${esc(c.subLord)}</strong></div>`).join("")}</div>
-        </div>
       </div>
 
-      <!-- CH 5: SHADBALA & CLASSICAL SARVASHTAKAVARGA (337 BINDUS) -->
+      <!-- SHADBALA & CLASSICAL SARVASHTAKAVARGA (337 BINDUS) -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 5 · PLANETARY STRENGTH &amp; CLASSICAL SARVASHTAKAVARGA (${d.savTotal} BINDUS)</span><span class="pg">BPHS Rules</span></div>
-        <div class="adv-card"><h4>Planetary Strength Percentage Bar Graph (Dignity + Bhava + Motion)</h4>
+        <div class="adv-ch-hdr"><span>PLANETARY STRENGTH &amp; CLASSICAL SARVASHTAKAVARGA (${d.savTotal} BINDUS)</span></div>
+        <div class="adv-card"><h4>Planetary Strength Percentage Bar Graph (Rashi Basis · Dignity + House + Motion)</h4>
           ${svgBarChart(d.planets.map((p) => ({ label: PL_ABBR[p.planet], val: p.strengthPct, color: PL_COLOR[p.planet] })), 100, 60, 128)}
         </div>
         <div class="adv-card"><h4>Classical Sarvashtakavarga Bindus (12 Signs · Total = ${d.savTotal} · Dashed Line = 28 Avg)</h4>
@@ -1152,16 +1156,16 @@
         </div>
       </div>
 
-      <!-- CH 6: LAL KITAB + PALMISTRY MAPPED TO REAL BHAVAS -->
+      <!-- LAL KITAB + PALMISTRY MAPPED TO RASHI HOUSES -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 6 · LAL KITAB &amp; PALMISTRY LINES MAPPED TO REAL BIRTH CHART</span><span class="pg">True Houses</span></div>
+        <div class="adv-ch-hdr"><span>LAL KITAB &amp; PALMISTRY LINES MAPPED TO RASHI BIRTH CHART</span></div>
         <div class="adv-grid2">
-          <div class="adv-card" style="text-align:center;"><h4>Interactive Reference Palm (Bhava Tags)</h4>${svgLalKitabPalmPlacidus(d.planets)}</div>
+          <div class="adv-card" style="text-align:center;"><h4>Interactive Reference Palm (Rashi House Tags)</h4>${svgLalKitabPalmPlacidus(d.planets)}</div>
           <div class="adv-card"><h4>Palmistry Lines Applied to Birth Chart (Lal Kitab)</h4>
             ${PALM_LINE_META.map((ln) => {
               const pl = d.planets.find((p) => p.planet === ln.planet);
               return `<div style="border-left:3.5px solid ${PL_COLOR[ln.planet] || "#5c3522"};padding:4px 8px;margin-bottom:6px;background:#fff;border-radius:0 7px 7px 0;font-size:0.71rem;">
-                <strong>${esc(ln.name)}</strong> → <b>${esc(ln.planet)}</b> in <b>Bhava H${pl ? pl.placidusHouse : ln.house}</b> (${pl ? `${esc(pl.sign)} ${esc(pl.dms)} · ${esc(pl.dignity)}` : ""})<br/>
+                <strong>${esc(ln.name)}</strong> → <b>${esc(ln.planet)}</b> in <b>Rashi H${pl ? pl.house : ln.house}</b> (${pl ? `${esc(pl.sign)} ${esc(pl.dms)} · ${esc(pl.dignity)}` : ""})<br/>
                 <span style="color:#4e342e;">${esc(ln.lalKitab)}</span>
               </div>`;
             }).join("")}
@@ -1169,17 +1173,17 @@
         </div>
       </div>
 
-      <!-- CH 7: REAL YOGAS, DOSHAS & LIVE SADE SATI -->
+      <!-- YOGAS, DOSHAS & LIVE SADE SATI -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 7 · REAL YOGAS, DOSHAS &amp; LIVE SADE SATI ANALYSIS</span><span class="pg">True Check</span></div>
+        <div class="adv-ch-hdr"><span>YOGAS, DOSHAS &amp; LIVE SADE SATI ANALYSIS (RASHI BASIS · LAHIRI)</span></div>
         <div class="adv-grid2">
           ${d.yogas.map((y) => `<div class="adv-card"><strong>${esc(y.name)}</strong> — <span style="color:${y.status.includes("Present (Benefic)") || y.status.includes("Absent") || y.status.includes("Not Active") || y.status.includes("Not Formed") || y.status.includes("Cancelled") ? "#1b8a4e" : "#c62828"};font-weight:900;font-size:0.74rem;">${esc(y.status)}</span><div style="font-size:0.72rem;color:#4e342e;margin-top:3px;">${esc(y.desc)}</div></div>`).join("")}
         </div>
       </div>
 
-      <!-- CH 8: REAL VIMSHOTTARI DASHA EXACT DATES -->
+      <!-- VIMSHOTTARI DASHA EXACT DATES (RASHI BASIS · LAHIRI) -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 8 · VIMSHOTTARI DASHA (EXACT CALENDAR DATES) &amp; LAL KITAB REMEDIES</span><span class="pg">From Moon Deg</span></div>
+        <div class="adv-ch-hdr"><span>VIMSHOTTARI DASHA (RASHI BASIS · LAHIRI) &amp; LAL KITAB REMEDIES</span></div>
         <div class="adv-note"><strong>Birth Balance:</strong> ${esc(d.dashaBalance)} &nbsp;|&nbsp; <strong>Current Active Chain (Today):</strong> Mahadasha <b>${esc(d.mdLord)}</b> → Antardasha <b>${esc(d.adLord)}</b> → Pratyantardasha <b>${esc(d.pdLord)}</b> → Shukshma <b>${esc(d.sdLord)}</b></div>
         ${d.dashaHierarchy.map((md) => `<div class="adv-card">
           <h4>Mahadasha: ${esc(md.mdLord)} (${esc(md.startYr)} → ${esc(md.endYr)} · ${md.fullYears}y cycle)</h4>
@@ -1195,9 +1199,9 @@
         </div>`).join("")}
       </div>
 
-      <!-- CH 9: 10-YEAR TRAJECTORY -->
+      <!-- 10-YEAR TRAJECTORY -->
       <div class="adv-chapter">
-        <div class="adv-ch-hdr"><span>CHAPTER 9 · 10-YEAR KP EVENT TRAJECTORY &amp; SIGNIFICATOR GUIDE</span><span class="pg">Real Dasha-Driven</span></div>
+        <div class="adv-ch-hdr"><span>10-YEAR KP EVENT TRAJECTORY &amp; SIGNIFICATOR GUIDE (RASHI BASIS)</span></div>
         ${svg10YrTrajectory(d.years10)}
         <div class="adv-grid3">
           ${KP_EVENT_RULES.map((r) => `<div style="border-left:4px solid ${r.favColor};background:#faf7f2;padding:7px;border-radius:0 8px 8px 0;font-size:0.7rem;">
@@ -1206,16 +1210,515 @@
         </div>
       </div>
 
-      <!-- CH 10-19: 120-MONTH PREDICTIONS -->
+      <!-- 120-MONTH PREDICTIONS -->
       ${yearChapters}
 
       <div class="adv-note" style="text-align:center;">
-        <strong>Astrolab△E — Triangle of Life · Real Astronomical Advanced Kundli Dossier</strong><br/>
-        Lahiri Ayanamsha (${esc(d.birthPanchang.ayanamsaStr)}) · J2000.0 Keplerian Ephemeris · 888healthcaresystems@gmail.com<br/>
-        <em>Use "Print / Save as PDF" to export all chapters with clean page breaks.</em>
+        <strong>Astrolab△E — Triangle of Life · Kundli Report (Rashi Basis · Lahiri Ayanamsha)</strong><br/>
+        Lahiri Ayanamsha (${esc(d.birthPanchang.ayanamsaStr)}) · 888healthcaresystems@gmail.com
       </div>
     </div>`;
   }
+
+  // ==================== ANDROID PARITY: WeakKundliReportEngine.kt ====================
+  const ANDROID_HOUSE_DOMAINS = [
+    "Self, Health & Personality",
+    "Wealth, Family & Speech",
+    "Courage, Siblings & Effort",
+    "Home, Mother, Peace & Property",
+    "Education, Children & Intelligence",
+    "Debts, Enemies, Disease & Job",
+    "Marriage, Spouse & Partnership",
+    "Obstacles, Longevity & Sudden Events",
+    "Luck, Dharma, Father & Grace",
+    "Career, Fame, Karma & Status",
+    "Income, Gains, Network & Wishes",
+    "Expenses, Sleep, Foreign & Loss"
+  ];
+  const ANDROID_PLANET_VEDIC = {
+    Sun:"Surya", Moon:"Chandra", Mars:"Mangal", Mercury:"Budha",
+    Jupiter:"Guru", Venus:"Shukra", Saturn:"Shani", Rahu:"Rahu", Ketu:"Ketu"
+  };
+  const ANDROID_REMEDIES = {
+    Sun: {
+      title: "Lal Kitab — Surya (Sun) Upay / लाल किताब — सूर्य उपाय",
+      mantra: "Eat a pinch of jaggery & drink water before starting any important work. / कोई भी शुभ कार्य करने से पहले थोड़ा गुड़ खाकर पानी पिएँ।",
+      daan: "Donate wheat & jaggery or copper coin on Sunday; flow a copper coin in running water (43 days if severe); keep ancestors/father happy & never accept anything free.",
+      bestDay: "Sunday / रविवार"
+    },
+    Moon: {
+      title: "Lal Kitab — Chandra (Moon) Upay / लाल किताब — चंद्र उपाय",
+      mantra: "Keep a square piece of pure silver or rice tied in white cloth in your pocket/home. / अपनी जेब या घर में चाँदी का चौकोर टुकड़ा या सफेद कपड़े में थोड़े चावल रखें।",
+      daan: "Touch mother's feet & take her blessings; drink water from a silver glass; offer milk/rice on Monday & keep rainwater/Ganga jal at home.",
+      bestDay: "Monday / सोमवार"
+    },
+    Mars: {
+      title: "Lal Kitab — Mangal (Mars) Upay / लाल किताब — मंगल उपाय",
+      mantra: "Keep a small red cloth pouch with fennel (saunf) or honey at home. / घर में लाल कपड़े में सौंफ या शहद रखें।",
+      daan: "Feed sweet roti/tandoori wheat bread (baked with jaggery) to dogs on Tuesday; donate masoor dal & serve brothers/friends without anger.",
+      bestDay: "Tuesday / मंगलवार"
+    },
+    Mercury: {
+      title: "Lal Kitab — Budha (Mercury) Upay / लाल किताब — बुध उपाय",
+      mantra: "Clean teeth with alum (fitkari) or keep a solid silver ball/green handkerchief with you. / फिटकरी से दाँत साफ करें या अपने पास हरा रूमाल/चाँदी की ठोस गोली रखें।",
+      daan: "Feed soaked green moong dal or spinach to birds/cows on Wednesday; respect sister, daughter & aunt (bua); avoid dead plants or broken electronics.",
+      bestDay: "Wednesday / बुधवार"
+    },
+    Jupiter: {
+      title: "Lal Kitab — Guru (Jupiter) Upay / लाल किताब — गुरु उपाय",
+      mantra: "Apply saffron (kesar) tilak on forehead, tongue & navel daily. / प्रतिदिन माथे, जीभ और नाभि पर केसर का तिलक लगाएँ।",
+      daan: "Donate chana dal, turmeric & yellow cloth at temple on Thursday; keep a small piece of gold tied in yellow cloth; respect teachers/elders.",
+      bestDay: "Thursday / गुरुवार"
+    },
+    Venus: {
+      title: "Lal Kitab — Shukra (Venus) Upay / लाल किताब — शुक्र उपाय",
+      mantra: "Always wear clean, neat clothes & use light natural perfume/ittar. / हमेशा साफ-सुथरे कपड़े पहनें और हल्के प्राकृतिक इत्र का प्रयोग करें।",
+      daan: "Feed white cow daily (first roti with ghee & sugar); donate curd, camphor or white sweets at temple on Friday; respect spouse.",
+      bestDay: "Friday / शुक्रवार"
+    },
+    Saturn: {
+      title: "Lal Kitab — Shani (Saturn) Upay / लाल किताब — शनि उपाय",
+      mantra: "Apply mustard oil drop or see your face in mustard oil bowl (chhaya daan) on Saturday. / शनिवार को सरसों के तेल में अपना चेहरा देखकर (छाया दान) दान करें।",
+      daan: "Offer mustard oil diya under Peepal tree on Saturday evening; feed crows/workers & donate black urad, almonds or iron items.",
+      bestDay: "Saturday / शनिवार"
+    },
+    Rahu: {
+      title: "Lal Kitab — Rahu Upay / लाल किताब — राहु उपाय",
+      mantra: "Keep a solid silver elephant or square silver piece in your wallet/kitchen. / अपने बटुए में चाँदी का चौकोर टुकड़ा या रसोई में ठोस चाँदी का हाथी रखें।",
+      daan: "Flow barley (jau) equal to milk weight OR coconut with 4 nails in running water on Saturday; keep stairs & roof clutter-free; feed birds bajra daily.",
+      bestDay: "Saturday / शनिवार"
+    },
+    Ketu: {
+      title: "Lal Kitab — Ketu Upay / लाल किताब — केतु उपाय",
+      mantra: "Keep a black-and-white dog happy or feed bread/milk to street dogs regularly. / चितकबरे (काले-सफेद) कुत्ते को नियमित रूप से रोटी या दूध खिलाएँ।",
+      daan: "Donate black-and-white blanket at a temple on Tuesday/Saturday; offer sesame/banana/lemon; take blessings of Ganesh Ji.",
+      bestDay: "Tuesday / Saturday · मंगल/शनि"
+    }
+  };
+
+  // Exact WeakKundliReportEngine.kt dignity rules (Rahu/Ketu neutral in Android WeakKundliReportEngine)
+  function isAndroidDebilitated(planet, signIdx) {
+    return ({ Sun:6, Moon:7, Mars:3, Mercury:11, Jupiter:9, Venus:5, Saturn:0 })[planet] === signIdx;
+  }
+  function isAndroidExalted(planet, signIdx) {
+    return ({ Sun:0, Moon:1, Mars:9, Mercury:5, Jupiter:3, Venus:11, Saturn:6 })[planet] === signIdx;
+  }
+  function androidDignityLabel(planet, signIdx, isRetro) {
+    const base = isAndroidExalted(planet, signIdx) ? "Exalted"
+      : isAndroidDebilitated(planet, signIdx) ? "Debilitated"
+      : SIGN_LORDS[signIdx] === planet ? "Own Sign" : "Placed";
+    return isRetro ? `${base} ℞` : base;
+  }
+  function isAndroidPlanetChallenging(planet, signIdx, house, isRetro, subHouse) {
+    const dusthana = house === 6 || house === 8 || house === 12;
+    const kendraTrikona = house === 1 || house === 4 || house === 5 || house === 7 || house === 9 || house === 10;
+    if (isAndroidDebilitated(planet, signIdx)) return true;
+    if (dusthana) return true;
+    if ((subHouse === 6 || subHouse === 8 || subHouse === 12) && !kendraTrikona) return true;
+    if ((planet === "Saturn" || planet === "Rahu" || planet === "Ketu") && [1, 2, 4, 7, 8, 12].includes(house)) return true;
+    return Boolean(isRetro && ![1, 5, 9, 10, 11].includes(house));
+  }
+
+  function calcWholeSignChartAt(jd, latDeg, lonDeg) {
+    const ayanamsa = lahiriAyanamsa(jd);
+    const tropAngles = calcAngles(jd, latDeg, lonDeg);
+    const ascSid = normDeg(tropAngles.asc - ayanamsa);
+    const mcSid = normDeg(tropAngles.mc - ayanamsa);
+    const ascKp = calcKpLordship(ascSid);
+    const lagnaSignIdx = ascKp.signIdx;
+    const dt = 0.25;
+    const planetPositions = {};
+    const planetSignMap = {};
+    PLANETS.forEach((planet) => {
+      const tropLon = planetTropLon(planet, jd);
+      const sidLon = normDeg(tropLon - ayanamsa);
+      const speed = (planet === "Rahu" || planet === "Ketu")
+        ? -0.053
+        : signedDelta(planetTropLon(planet, jd - dt), planetTropLon(planet, jd + dt)) / (2.0 * dt);
+      const kp = calcKpLordship(sidLon);
+      const house = ((kp.signIdx - lagnaSignIdx + 12) % 12) + 1;
+      const isRetro = (planet === "Rahu" || planet === "Ketu") ? true : (speed < 0);
+      planetPositions[planet] = { planet, tropLon, sidLon, speed, isRetro, house, ...kp };
+      planetSignMap[planet] = kp.signIdx;
+    });
+    return { jd, ayanamsa, ascSid, mcSid, ascKp, lagnaSignIdx, planetPositions, planetSignMap };
+  }
+
+  // Exact 3-iteration Solar Return finder (matches WeakKundliReportEngine.kt:618-642)
+  function computeSolarReturnJd(birthUtcMs, tzOffsetMin, targetYear, natalSunSidLon, lat, lon, dParts, tParts) {
+    let candMs = Date.UTC(targetYear, dParts.month - 1, Math.min(28, dParts.day), tParts.hour, tParts.minute, 0) - tzOffsetMin * 60000;
+    for (let i = 0; i < 3; i++) {
+      const candJd = candMs / 86400000.0 + 2440587.5;
+      const sunSid = normDeg(planetTropLon("Sun", candJd) - lahiriAyanamsa(candJd));
+      let diff = natalSunSidLon - sunSid;
+      while (diff > 180.0) diff -= 360.0;
+      while (diff < -180.0) diff += 360.0;
+      candMs += (diff / 0.985647) * 86400000.0;
+    }
+    return { utcMs: candMs, jd: candMs / 86400000.0 + 2440587.5 };
+  }
+
+  function buildAndroidKundliReport(params) {
+    const inp = params || {};
+    const fullName = String(inp.fullName || inp.name || "Client").trim();
+    const dob = String(inp.dob || "1990-05-14").trim();
+    const time = String(inp.time || "08:30 AM").trim();
+    const place = String(inp.place || inp.city || "Chandigarh, Chandigarh (UT), India").trim();
+    const gender = String(inp.gender || "Male");
+    const birthDateAccuracy = String(inp.birthDateAccuracy || "Accurate (Verified by Client)");
+    const coords = resolveCoords(inp);
+
+    const dParts = parseDob(dob);
+    const tParts = parseTime24(time);
+    const jdInfo = toJulianDay(dParts.year, dParts.month, dParts.day, tParts.hour, tParts.minute, tParts.second, coords.tz);
+    const natal = calcWholeSignChartAt(jdInfo.jd, coords.lat, coords.lon);
+    const ascInfo = natal.ascKp;
+    const lagnaSignIdx = natal.lagnaSignIdx;
+    const byName = natal.planetPositions;
+
+    // Exact 337-bindu Sarvashtakavarga
+    const ashtakavarga = calcAshtakavarga(natal.planetSignMap, lagnaSignIdx);
+    const savTotal = ashtakavarga.reduce((a, b) => a + b.val, 0);
+
+    const dusthanaSet = new Set([6, 8, 12]);
+    const ascLordPos = byName[ascInfo.lord];
+    const ascWeak = (ascLordPos && dusthanaSet.has(ascLordPos.house)) || (ascLordPos && isAndroidDebilitated(ascInfo.lord, ascLordPos.signIdx));
+
+    // 1. Natal 9 Planets (Exact Android Whole-Sign + KP Sub-Lord + isPlanetChallenging)
+    const planets = PLANETS.map((p, idx) => {
+      const pos = byName[p];
+      const subHouse = byName[pos.subLord] ? byName[pos.subLord].house : pos.house;
+      const isProblem = isAndroidPlanetChallenging(p, pos.signIdx, pos.house, pos.isRetro, subHouse);
+      const digLabel = androidDignityLabel(p, pos.signIdx, pos.isRetro);
+      const digBonus = isAndroidExalted(p, pos.signIdx) ? 24 : isAndroidDebilitated(p, pos.signIdx) ? -22 : (SIGN_LORDS[pos.signIdx] === p ? 18 : 4);
+      const houseBonus = [1, 4, 5, 7, 9, 10, 11].includes(pos.house) ? 12 : (dusthanaSet.has(pos.house) ? -14 : 2);
+      const subBonus = dusthanaSet.has(subHouse) ? -8 : 6;
+      const score = Math.max(22, Math.min(96, Math.round(58 + digBonus + houseBonus + subBonus + (isProblem ? -10 : 8))));
+      const domain = ANDROID_HOUSE_DOMAINS[pos.house - 1];
+      return {
+        id: `natal_${p.toLowerCase()}`,
+        planet: p,
+        vedicName: ANDROID_PLANET_VEDIC[p],
+        tropLon: Number(pos.tropLon.toFixed(4)),
+        sidLon: Number(pos.sidLon.toFixed(4)),
+        speed: Number(pos.speed.toFixed(4)),
+        retro: pos.isRetro,
+        house: pos.house,
+        houseDomain: domain,
+        signIdx: pos.signIdx,
+        sign: pos.sign,
+        degInSign: pos.degInSign.toFixed(2),
+        dms: fmtDms(pos.degInSign),
+        signLord: pos.lord,
+        nakshatra: pos.nakshatra,
+        pada: pos.pada,
+        starLord: pos.starLord,
+        subLord: pos.subLord,
+        dignity: digLabel,
+        score,
+        isProblem,
+        status: isProblem ? "Weak / Red" : (score >= 70 ? "Strong Support" : "Supportive"),
+        summary: isProblem
+          ? `${p} creates friction in ${domain} (H${pos.house}); Sub Lord ${pos.subLord} (H${subHouse}) amplifies delays, stress or sudden fluctuations.`
+          : `${p} supports ${domain} (H${pos.house}); Sub Lord ${pos.subLord} (H${subHouse}) channels constructive growth and stability.`
+      };
+    });
+
+    // 1b. 12 Bhavas (Exact Whole Sign cusps + occupants + Android bhavaProblem rule)
+    const bhavaItems = ANDROID_HOUSE_DOMAINS.map((label, i) => {
+      const hNum = i + 1;
+      const signIdx = (lagnaSignIdx + i) % 12;
+      const cuspLon = signIdx * 30.0 + (hNum === 1 ? ascInfo.degInSign : 0.0);
+      const kp = calcKpLordship(cuspLon);
+      const occList = planets.filter((pl) => pl.house === hNum);
+      const occupantLabels = occList.map((pl) => `${pl.planet}${pl.retro ? "℞" : ""}`);
+      const subPos = byName[kp.subLord];
+      const bhavaProblem = (dusthanaSet.has(hNum) && occList.length > 0) || (subPos && dusthanaSet.has(subPos.house) && !dusthanaSet.has(hNum));
+      const savVal = ashtakavarga[signIdx] ? ashtakavarga[signIdx].val : 28;
+      const score = Math.max(24, Math.min(96, Math.round(savVal * 2.15 + (bhavaProblem ? -10 : 8))));
+      return {
+        house: hNum, label, signIdx, sign: kp.sign, signLord: kp.lord,
+        nakshatra: kp.nakshatra, pada: kp.pada, starLord: kp.starLord, subLord: kp.subLord,
+        savBindus: savVal,
+        occupants: occupantLabels.length ? occupantLabels.join(", ") : `Empty (ruled by ${kp.lord})`,
+        score, isProblem: bhavaProblem,
+        status: bhavaProblem ? "Red / Weak" : (score >= 68 ? "Green / Strong" : "Moderate")
+      };
+    });
+
+    // 2. Real Vimshottari Dasha up to Pran (4 levels matching VimshottariDashaEngine.kt)
+    const nowMs = Date.now();
+    const vim = buildVimshottariTimeline(jdInfo.utcMs, byName.Moon.sidLon);
+    const cur = vim.findChainAt(nowMs);
+    const dashaPeriodSpecs = [
+      { id: "dasha_mahadasha", level: "Mahadasha", lord: cur.mdLord, startMs: cur.md.startMs, endMs: cur.md.endMs },
+      { id: "dasha_antardasha", level: "Antardasha", lord: cur.adLord, startMs: Math.max(cur.ad.startMs, cur.md.startMs), endMs: Math.min(cur.ad.endMs, cur.md.endMs) },
+      { id: "dasha_shukshma", level: "Shukshma Dasha", lord: cur.pdLord, startMs: cur.pd.startMs, endMs: cur.pd.endMs },
+      { id: "dasha_pran", level: "Pran Dasha", lord: cur.sdLord, startMs: cur.sd.startMs, endMs: cur.sd.endMs }
+    ];
+    const dashaFindings = dashaPeriodSpecs.map((spec) => {
+      const pos = byName[spec.lord] || byName.Sun;
+      const subHouse = byName[pos.subLord] ? byName[pos.subLord].house : pos.house;
+      const isProblem = isAndroidPlanetChallenging(spec.lord, pos.signIdx, pos.house, pos.isRetro, subHouse);
+      const plObj = planets.find((x) => x.planet === spec.lord);
+      const domain = ANDROID_HOUSE_DOMAINS[pos.house - 1];
+      const periodSpan = `${fmtDate(spec.startMs)} → ${fmtDate(spec.endMs)}`;
+      return {
+        id: spec.id,
+        level: spec.level,
+        lord: spec.lord,
+        vedicName: ANDROID_PLANET_VEDIC[spec.lord],
+        period: periodSpan,
+        house: pos.house,
+        score: plObj ? plObj.score : 55,
+        isProblem,
+        detail: isProblem
+          ? `${periodSpan} · Natal H${pos.house} (${pos.sign}, ${pos.nakshatra} P${pos.pada}, Sub ${pos.subLord} H${subHouse}). Tension in ${domain}.`
+          : `${periodSpan} · Natal H${pos.house} (${pos.sign}, ${pos.nakshatra} P${pos.pada}, Sub ${pos.subLord} H${subHouse}). Supportive timing for ${domain}.`
+      };
+    });
+
+    // 3. Real Solar Return Varshaphal + Muntha + Mudda Dasha (WeakKundliReportEngine.kt:406-506)
+    const nowDt = new Date(nowMs);
+    const curYr = nowDt.getUTCFullYear();
+    const bdayThisYrMs = Date.UTC(curYr, dParts.month - 1, Math.min(28, dParts.day), tParts.hour, tParts.minute, 0) - coords.tz * 60000;
+    const varshaphalYear = nowMs >= bdayThisYrMs ? curYr : curYr - 1;
+    const completedAge = Math.max(0, varshaphalYear - dParts.year);
+    const srInfo = computeSolarReturnJd(jdInfo.utcMs, coords.tz, varshaphalYear, byName.Sun.sidLon, coords.lat, coords.lon, dParts, tParts);
+    const varsha = calcWholeSignChartAt(srInfo.jd, coords.lat, coords.lon);
+    const munthaSignIdx = (lagnaSignIdx + completedAge) % 12;
+    const munthaHouse = ((munthaSignIdx - varsha.lagnaSignIdx + 12) % 12) + 1;
+    const munthaBad = dusthanaSet.has(munthaHouse) || munthaHouse === 4 || munthaHouse === 7;
+    const munthaLord = SIGN_LORDS[munthaSignIdx];
+
+    // Mudda Dasha (1-year proportional Vimshottari from Varsha Moon)
+    const vMoonKp = varsha.planetPositions.Moon;
+    const muddaStartIdx = vMoonKp.nakIdx % 9;
+    let muddaCur = srInfo.utcMs;
+    let activeMuddaLord = DASHA_ORDER[muddaStartIdx];
+    let activeMuddaSpan = `${fmtDate(srInfo.utcMs)} → ${fmtDate(srInfo.utcMs + YEAR_MS)}`;
+    for (let step = 0; step < 9; step++) {
+      const ml = DASHA_ORDER[(muddaStartIdx + step) % 9];
+      const dur = YEAR_MS * (DASHA_YEARS[ml] / 120.0);
+      const end = muddaCur + dur;
+      if ((nowMs >= muddaCur && nowMs < end) || (step === 0 && nowMs < muddaCur)) {
+        activeMuddaLord = ml;
+        activeMuddaSpan = `${fmtDate(muddaCur)} → ${fmtDate(end)}`;
+        break;
+      }
+      muddaCur = end;
+    }
+    const muddaPos = varsha.planetPositions[activeMuddaLord];
+    const muddaBad = isAndroidPlanetChallenging(activeMuddaLord, muddaPos.signIdx, muddaPos.house, muddaPos.isRetro, muddaPos.house);
+    const varshaphalFindings = [
+      {
+        id: "varsha_muntha",
+        title: `Varshaphal ${varshaphalYear}–${varshaphalYear + 1} · Muntha H${munthaHouse} (${ZODIAC[munthaSignIdx]})`,
+        lord: munthaLord,
+        score: munthaBad ? 38 : 78,
+        isProblem: munthaBad,
+        detail: `Annual Lagna: ${varsha.ascKp.sign} (${fmtDms(varsha.ascKp.degInSign)}) · Age ${completedAge}. ${munthaBad ? `Muntha in sensitive H${munthaHouse} — extra care for health, disputes & expenses.` : `Muntha in favorable H${munthaHouse} — steady progress & recognition.`}`
+      },
+      {
+        id: "varsha_mudda_active",
+        title: `Active Mudda Dasha: ${activeMuddaLord} (${ANDROID_PLANET_VEDIC[activeMuddaLord]})`,
+        lord: activeMuddaLord,
+        score: muddaBad ? 40 : 76,
+        isProblem: muddaBad,
+        detail: `${activeMuddaSpan} · Varsha H${muddaPos.house} (${muddaPos.sign}, Sub ${muddaPos.subLord}). ${muddaBad ? "Short-term pressure in " : "Productive energy in "}${ANDROID_HOUSE_DOMAINS[muddaPos.house - 1]}.`
+      }
+    ];
+    ["Sun", "Moon", "Jupiter", "Saturn"].forEach((pl) => {
+      const vp = varsha.planetPositions[pl];
+      const bad = isAndroidPlanetChallenging(pl, vp.signIdx, vp.house, vp.isRetro, vp.house);
+      varshaphalFindings.push({
+        id: `varsha_${pl.toLowerCase()}`,
+        title: `Varsha ${pl} · H${vp.house} (${vp.sign})`,
+        lord: pl,
+        score: bad ? 42 : 74,
+        isProblem: bad,
+        detail: `${androidDignityLabel(pl, vp.signIdx, vp.isRetro)} · ${ANDROID_HOUSE_DOMAINS[vp.house - 1]} · Sub Lord ${vp.subLord}.`
+      });
+    });
+
+    // 4. Live Transits (Gochar from Natal Lagna) — all 9 planets!
+    const nowJd = nowMs / 86400000.0 + 2440587.5;
+    const transit = calcWholeSignChartAt(nowJd, coords.lat, coords.lon);
+    const transitFindings = PLANETS.map((pl) => {
+      const tp = transit.planetPositions[pl];
+      const hFromLagna = ((tp.signIdx - lagnaSignIdx + 12) % 12) + 1;
+      const bad = dusthanaSet.has(hFromLagna) || isAndroidDebilitated(pl, tp.signIdx);
+      const domain = ANDROID_HOUSE_DOMAINS[hFromLagna - 1];
+      return {
+        id: `transit_${pl.toLowerCase()}`,
+        planet: `${pl} (${ANDROID_PLANET_VEDIC[pl]})`,
+        lord: pl,
+        fromLagna: `H${hFromLagna} · ${tp.sign} ${fmtDms(tp.degInSign)}${tp.isRetro ? " ℞" : ""}`,
+        score: bad ? 40 : 75,
+        isProblem: bad,
+        detail: `${tp.nakshatra} P${tp.pada} (Sub ${tp.subLord}) · ${bad ? "Caution in " : "Forward movement in "}${domain}.`
+      };
+    });
+
+    // Collect Red Problems & Green Supports exactly like Android WeakKundliReportEngine.kt
+    const redProblems = [];
+    if (ascWeak && ascLordPos) {
+      redProblems.push({
+        id: "natal_asc", source: "Lagna", lord: ascInfo.lord,
+        title: `Lagna (Ascendant): ${ascInfo.sign} — Lord ${ascInfo.lord} in H${ascLordPos.house}`,
+        detail: `Lagna lord ${ascInfo.lord} sits in challenging placement — vitality & self-direction face repeated delays unless strengthened.`,
+        remedy: (ANDROID_REMEDIES[ascInfo.lord] || {}).daan || LAL_KITAB_REMEDIES[ascInfo.lord]
+      });
+    }
+    planets.filter((p) => p.isProblem).forEach((p) => {
+      redProblems.push({
+        id: p.id, source: "Planet / KP", lord: p.planet,
+        title: `${p.planet} (${p.vedicName}) in H${p.house} · ${p.dignity} (${p.score}%)`,
+        detail: p.summary,
+        remedy: (ANDROID_REMEDIES[p.planet] || {}).daan || LAL_KITAB_REMEDIES[p.planet]
+      });
+    });
+    bhavaItems.filter((b) => b.isProblem).forEach((b) => {
+      redProblems.push({
+        id: `bhava_h${b.house}`, source: "Bhava / Natal", lord: b.subLord,
+        title: `House ${b.house}: ${b.label} (${b.sign}) — Weak (${b.score}%)`,
+        detail: `Sub Lord ${b.subLord} / ${b.occupants}. Obstacle house link noted.`,
+        remedy: (ANDROID_REMEDIES[b.signLord] || {}).daan || LAL_KITAB_REMEDIES[b.signLord]
+      });
+    });
+    dashaFindings.filter((d) => d.isProblem).forEach((d) => {
+      redProblems.push({
+        id: d.id, source: "Dasha", lord: d.lord,
+        title: `${d.level}: ${d.lord} (${d.period})`,
+        detail: d.detail,
+        remedy: (ANDROID_REMEDIES[d.lord] || {}).mantra || LAL_KITAB_REMEDIES[d.lord]
+      });
+    });
+    varshaphalFindings.filter((v) => v.isProblem).forEach((v) => {
+      redProblems.push({
+        id: v.id, source: "Varshaphal", lord: v.lord,
+        title: v.title,
+        detail: v.detail,
+        remedy: (ANDROID_REMEDIES[v.lord] || {}).daan || LAL_KITAB_REMEDIES[v.lord]
+      });
+    });
+    transitFindings.filter((t) => t.isProblem).forEach((t) => {
+      redProblems.push({
+        id: t.id, source: "Gochar", lord: t.lord,
+        title: `Transit ${t.planet} → ${t.fromLagna}`,
+        detail: t.detail,
+        remedy: (ANDROID_REMEDIES[t.lord] || {}).daan || LAL_KITAB_REMEDIES[t.lord]
+      });
+    });
+    if (!redProblems.length) {
+      redProblems.push({
+        id: "PROB-BAL", source: "Overall", lord: "Jupiter",
+        title: "Minor Karmic Fluctuations Only",
+        detail: "Chart is largely balanced; continue monthly transit awareness.",
+        remedy: "Continue daily 108 Naam Jaap & monthly Panchang alignment."
+      });
+    }
+
+    const greenSupports = [
+      ...bhavaItems.filter((b) => !b.isProblem).slice(0, 5).map((b) => ({
+        title: `House ${b.house}: ${b.label} — Strong (${b.score}% · ${b.savBindus} Bindu)`,
+        detail: `${b.sign} (Sub Lord ${b.subLord}) supports steady results.`
+      })),
+      ...planets.filter((p) => !p.isProblem).slice(0, 3).map((p) => ({
+        title: `${p.planet} in H${p.house} (${p.sign}) — ${p.dignity}`,
+        detail: p.summary
+      }))
+    ];
+
+    // Group top 5 remedies by most frequent problem lord (WeakKundliReportEngine.kt:558-570)
+    const lordCounts = {};
+    redProblems.forEach((p) => { if (p.lord) lordCounts[p.lord] = (lordCounts[p.lord] || 0) + 1; });
+    const topLords = Object.keys(lordCounts).sort((a, b) => lordCounts[b] - lordCounts[a]).slice(0, 5);
+    const remedies = topLords.map((lord) => {
+      const rem = ANDROID_REMEDIES[lord] || { title: lord, mantra: "", daan: LAL_KITAB_REMEDIES[lord] || "", bestDay: "" };
+      return `${rem.title} [${lordCounts[lord]} area(s) · ${rem.bestDay}]: ${rem.mantra} ${rem.daan}`;
+    });
+
+    const avg = (arr) => Math.round(arr.reduce((a, x) => a + x.score, 0) / Math.max(1, arr.length));
+    const sections = [
+      { name: "1. Natal / 12 Bhavas", pct: avg(bhavaItems) },
+      { name: "2. Mahadasha → Pran", pct: avg(dashaFindings) },
+      { name: "3. Varshaphal (Solar Return)", pct: avg(varshaphalFindings) },
+      { name: "4. Current Transits (Gochar)", pct: avg(transitFindings) }
+    ];
+    const balancePct = Math.round(sections.reduce((a, s) => a + s.pct, 0) / sections.length);
+    const tzHr = coords.tz / 60;
+    const tzSign = tzHr >= 0 ? "+" : "-";
+    const absM = Math.abs(coords.tz);
+    const tzLabel = `UTC${tzSign}${String(Math.floor(absM / 60)).padStart(2, "0")}:${String(absM % 60).padStart(2, "0")}`;
+
+    return {
+      reportType: "KUNDLI_ANDROID",
+      id: inp.id || `RPT-KND-${Date.now()}`,
+      createdAtMillis: Date.now(),
+      fullName, dob, time, place, gender, birthDateAccuracy,
+      latitude: coords.lat,
+      longitude: coords.lon,
+      tzOffsetMin: coords.tz,
+      coordinatesLabel: `${coords.lat.toFixed(4)}°, ${coords.lon.toFixed(4)}° (${tzLabel})`,
+      ayanamsaStr: `${natal.ayanamsa.toFixed(4)}° (${fmtDms(natal.ayanamsa)})`,
+      jdStr: natal.jd.toFixed(5),
+      lagnaSignIdx,
+      moonSignIdx: byName.Moon.signIdx,
+      calcBasis: "Rashi Basis (Whole Sign) · Lahiri Ayanamsha",
+      promoterMode: inp.promoterMode || "SELF",
+      promoterId: inp.promoterId || "SELF",
+      ascendant: `${ascInfo.sign} (${fmtDms(ascInfo.degInSign)} · Sub-Lord ${ascInfo.subLord})`,
+      moonSign: `${byName.Moon.sign} (${byName.Moon.nakshatra} P${byName.Moon.pada})`,
+      dashaSummary: `${cur.mdLord} MD → ${cur.adLord} AD → ${cur.pdLord} SD → ${cur.sdLord} Pr`,
+      balancePct, redPct: 100 - balancePct,
+      redCount: redProblems.length, greenCount: greenSupports.length,
+      ashtakavarga, savTotal,
+      sections, planets, bhavaItems, dashaFindings,
+      varshaphalYear, munthaSign: `${ZODIAC[munthaSignIdx]} (H${munthaHouse})`,
+      varshaphalFindings, transitFindings,
+      redProblems, greenSupports, remedies
+    };
+  }
+
+  function buildKundliReportCompat(fullName, dobStr, timeStr, placeStr, extra) {
+    const r = buildAndroidKundliReport({
+      ...(extra || {}),
+      fullName, dob: dobStr, time: timeStr || "08:30 AM", place: placeStr || "Chandigarh, India"
+    });
+    const bhavas = r.bhavaItems.map((b) => {
+      const firstOcc = r.planets.find((p) => p.house === b.house);
+      return {
+        house: b.house, label: b.label, sign: b.sign, score: b.score,
+        planet: firstOcc ? firstOcc.planet : b.signLord,
+        status: b.isProblem ? "Weak / Red" : (b.score >= 65 ? "Supportive" : "Moderate")
+      };
+    });
+    return {
+      fullName: r.fullName, dob: r.dob, time: r.time, place: r.place,
+      ascendant: r.ascendant, moonSign: r.moonSign, dasha: r.dashaSummary,
+      lagnaSignIdx: r.lagnaSignIdx, moonSignIdx: r.moonSignIdx,
+      planets: r.planets, ashtakavarga: r.ashtakavarga,
+      ayanamsaStr: r.ayanamsaStr, coordinatesLabel: r.coordinatesLabel,
+      calcBasis: r.calcBasis,
+      balancePct: r.balancePct,
+      supportiveCount: r.greenCount,
+      challengeCount: r.redCount,
+      sections: r.sections,
+      bhavas,
+      problems: r.redProblems.slice(0, 6).map((p) => ({ title: p.title, detail: p.detail })),
+      strengths: r.greenSupports.slice(0, 6).map((s) => ({ title: s.title, detail: s.detail })),
+      remedies: r.remedies
+    };
+  }
+
+  global.AstrolabeEphemeris = {
+    parseDob, parseTime24, resolveCoords, toJulianDay, lahiriAyanamsa,
+    calcAngles, calcBhavaCusps, calcKpLordship, planetTropLon,
+    calcWholeSignChartAt, calcAshtakavarga, buildVimshottariTimeline,
+    computeSolarReturnJd, buildAndroidKundliReport, buildKundliReportCompat,
+    ANDROID_REMEDIES, ANDROID_HOUSE_DOMAINS
+  };
 
   global.AstrolabeAdvancedKundli = {
     buildAdvancedKundliData,

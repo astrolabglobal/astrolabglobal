@@ -220,24 +220,83 @@
     return summaries.sort((a, b) => (b.isQualified - a.isQualified) || (b.qualifiedRefCount - a.qualifiedRefCount) || (b.purchasedCount - a.purchasedCount));
   }
 
+  // Exact 16 MahaVastu & Vedic Vastu directional zones (VastuKnowledgeData.kt parity, EN + HI)
   const VASTU_16_ZONES = [
-    { code: "N", name: "North", deg: 0, element: "Water", deity: "Kuber", focus: "Money & Opportunities" },
-    { code: "NNE", name: "North-North-East", deg: 22.5, element: "Water", deity: "Dhanvantri", focus: "Health & Immunity" },
-    { code: "NE", name: "North-East", deg: 45, element: "Water", deity: "Shikhi / Ishaan", focus: "Clarity & Wisdom" },
-    { code: "ENE", name: "East-North-East", deg: 67.5, element: "Air", deity: "Parjanya", focus: "Joy & Recreation" },
-    { code: "E", name: "East", deg: 90, element: "Air", deity: "Indra / Surya", focus: "Social Connections" },
-    { code: "ESE", name: "East-South-East", deg: 112.5, element: "Air", deity: "Bhrisha", focus: "Analysis & Anxiety" },
-    { code: "SE", name: "South-East", deg: 135, element: "Fire", deity: "Agni", focus: "Cash Flow & Energy" },
-    { code: "SSE", name: "South-South-East", deg: 157.5, element: "Fire", deity: "Pusha", focus: "Power & Confidence" },
-    { code: "S", name: "South", deg: 180, element: "Fire", deity: "Yama", focus: "Fame & Relaxation" },
-    { code: "SSW", name: "South-South-West", deg: 202.5, element: "Earth", deity: "Gandharva", focus: "Disposal & Expenditure" },
-    { code: "SW", name: "South-West", deg: 225, element: "Earth", deity: "Pitru / Nairuti", focus: "Relationships & Skills" },
-    { code: "WSW", name: "West-South-West", deg: 247.5, element: "Space", deity: "Pushpadant", focus: "Education & Savings" },
-    { code: "W", name: "West", deg: 270, element: "Space", deity: "Varuna", focus: "Gains & Profits" },
-    { code: "WNW", name: "West-North-West", deg: 292.5, element: "Space", deity: "Papyakshama", focus: "Detox & Depression" },
-    { code: "NW", name: "North-West", deg: 315, element: "Space", deity: "Vayu", focus: "Support & Banking" },
-    { code: "NNW", name: "North-North-West", deg: 337.5, element: "Water", deity: "Soma", focus: "Attraction & Harmony" }
+    { code: "N", deg: 0, degrees: "348.75° – 11.25°", name: "North", nameEn: "North", nameHi: "उत्तर", element: "Water (Jal)", elementEn: "Water (Jal)", elementHi: "जल तत्व", deity: "Kuber / Soma", focus: "Money & Opportunities", attributeEn: "Money & Opportunities", attributeHi: "धन और नए अवसर", colorsEn: "White, Green, Off-White", tipEn: "Keep light, clutter-free, and well-lit. Placing a money plant, fountain, or white/off-white vase boosts cash flow and new career/business opportunities.", tipHi: "इस दिशा को हल्का, साफ-सुथरा और रोशन रखें। यहाँ मनी प्लांट, छोटा फव्वारा या सफेद/ऑफ-व्हाइट फूलदान रखने से नए अवसर और धन प्रवाह बढ़ता है।", avoidEn: "Red/pink colors, kitchen stove, heavy storage, or toilet without white tape remedy.", avoidHi: "लाल/गुलाबी रंग, रसोई का चूल्हा, भारी सामान या बिना उपचार का शौचालय।" },
+    { code: "NNE", deg: 22.5, degrees: "11.25° – 33.75°", name: "North-North-East", nameEn: "North-North-East", nameHi: "उत्तर-उत्तर-पूर्व", element: "Water (Jal)", elementEn: "Water (Jal)", elementHi: "जल तत्व", deity: "Dhanvantri / Bhujanga", focus: "Health & Immunity", attributeEn: "Health & Immunity", attributeHi: "स्वास्थ्य और रोग-प्रतिरोधक क्षमता", colorsEn: "White, Soft Green, Off-White", tipEn: "Ideal zone for keeping medicines, drinking water, and daily health routines to speed recovery and boost immunity.", tipHi: "दवाइयाँ, पीने का पानी और स्वास्थ्य से जुड़ी चीजें रखने के लिए सर्वोत्तम दिशा — इससे जल्दी आराम और अच्छी रोग-प्रतिरोधक क्षमता मिलती है।", avoidEn: "Dustbins, red color, fire elements, or cluttered store.", avoidHi: "कूड़ेदान, लाल रंग, अग्नि तत्व या अनावश्यक कबाड़।" },
+    { code: "NE", deg: 45, degrees: "33.75° – 56.25°", name: "North-East (Ishanya)", nameEn: "North-East (Ishanya)", nameHi: "उत्तर-पूर्व (ईशान कोण)", element: "Water (Jal)", elementEn: "Water (Jal)", elementHi: "जल तत्व", deity: "Shikhi / Ishaan", focus: "Clarity, Wisdom & Mind", attributeEn: "Clarity, Wisdom & Mind", attributeHi: "मानसिक स्पष्टता, ज्ञान और आध्यात्म", colorsEn: "White, Pale Yellow, Cream", tipEn: "Best zone for puja room, meditation, and study. Keep it super clean, open, and filled with morning sunlight for calm decision-making.", tipHi: "पूजा घर, ध्यान और अध्ययन के लिए श्रेष्ठ दिशा। इसे अत्यंत स्वच्छ और खुला रखें — इससे मन शांत रहता है और सही निर्णय लेने की क्षमता बढ़ती है।", avoidEn: "Toilet, kitchen, heavy wardrobe, stairs, or red/black walls.", avoidHi: "शौचालय, रसोई, भारी अलमारी, सीढ़ियाँ या लाल/काला रंग।" },
+    { code: "ENE", deg: 67.5, degrees: "56.25° – 78.75°", name: "East-North-East", nameEn: "East-North-East", nameHi: "पूर्व-उत्तर-पूर्व", element: "Air (Vayu)", elementEn: "Air (Vayu)", elementHi: "वायु तत्व", deity: "Parjanya", focus: "Fun, Recreation & Freshness", attributeEn: "Fun, Recreation & Freshness", attributeHi: "आनंद, ताज़गी और मनोरंजन", colorsEn: "Light Green, Aqua, White", tipEn: "Ideal for drawing room seating, indoor plants, or family relaxation to keep the home joyful and lively.", tipHi: "बैठक कक्ष, हरे पौधों और परिवार के विश्राम/मनोरंजन के लिए शुभ दिशा — इससे घर में खुशी और ताज़गी बनी रहती है।", avoidEn: "Clutter, unused broken items, dark gray/yellow tones, or toilets.", avoidHi: "कबाड़, टूटी-फूटी चीजें, गहरा धूसर/पीला रंग या शौचालय।" },
+    { code: "E", deg: 90, degrees: "78.75° – 101.25°", name: "East", nameEn: "East", nameHi: "पूर्व", element: "Air (Vayu)", elementEn: "Air (Vayu)", elementHi: "वायु तत्व", deity: "Indra / Surya", focus: "Social Connections & Growth", attributeEn: "Social Connections & Growth", attributeHi: "सामाजिक संपर्क और उन्नति", colorsEn: "Green, Light Wood, Cream", tipEn: "Open windows in the morning for Surya rays. Placing a copper Sun (without rays if imbalanced) or green plants strengthens networking and recognition.", tipHi: "सुबह खिड़कियाँ खोलकर सूर्य की किरणें अंदर आने दें। ताँबे का सूर्य या हरे पौधे रखने से सामाजिक संपर्क, मान-सम्मान और सरकारी कार्यों में लाभ होता है।", avoidEn: "Toilet (weakens connections), yellow/metallic clutter, or blocked windows.", avoidHi: "शौचालय, पीला रंग, धातु का कबाड़ या बंद खिड़कियाँ।" },
+    { code: "ESE", deg: 112.5, degrees: "101.25° – 123.75°", name: "East-South-East", nameEn: "East-South-East", nameHi: "पूर्व-दक्षिण-पूर्व", element: "Air (Vayu)", elementEn: "Air (Vayu)", elementHi: "वायु तत्व", deity: "Bhrisha / Satya", focus: "Churning & Analysis", attributeEn: "Churning & Analysis", attributeHi: "मंथन, चिंतन और विश्लेषण", colorsEn: "Soft Green, Brown, White", tipEn: "Great for washing machine, mixer/grinder, or analytical work. Avoid bedrooms here as excess churning causes anxiety and overthinking.", tipHi: "वॉशिंग मशीन, मिक्सर और विश्लेषण के कार्यों के लिए उपयुक्त दिशा। यहाँ शयनकक्ष से बचें क्योंकि इससे अधिक चिंता और अनिर्णय की स्थिति बन सकती है।", avoidEn: "Couple bedroom, temple, or safe/locker (causes mental tension and disputes).", avoidHi: "दंपति शयनकक्ष, मंदिर या तिजोरी।" },
+    { code: "SE", deg: 135, degrees: "123.75° – 146.25°", name: "South-East (Agneya)", nameEn: "South-East (Agneya)", nameHi: "दक्षिण-पूर्व (आग्नेय कोण)", element: "Fire (Agni)", elementEn: "Fire (Agni)", elementHi: "अग्नि तत्व", deity: "Agni / Antariksha", focus: "Cash Liquidity & Fire Energy", attributeEn: "Cash Liquidity & Fire Energy", attributeHi: "नकदी प्रवाह और अग्नि ऊर्जा", colorsEn: "Red, Orange, Pink, Warm Beige", tipEn: "Best direction for kitchen stove, electrical panels, and inverter. A red bulb or warm lamp energizes cash liquidity and vitality.", tipHi: "रसोई का चूल्हा, बिजली के उपकरण और इन्वर्टर के लिए श्रेष्ठ दिशा। लाल बल्ब या गर्म रोशनी रखने से नकदी प्रवाह और ऊर्जा बनी रहती है।", avoidEn: "Blue/black colors, underground water tank, mirrors, or toilet.", avoidHi: "नीला/काला रंग, भूमिगत जल टंकी, बड़ा शीशा या शौचालय।" },
+    { code: "SSE", deg: 157.5, degrees: "146.25° – 168.75°", name: "South-South-East", nameEn: "South-South-East", nameHi: "दक्षिण-दक्षिण-पूर्व", element: "Fire (Agni)", elementEn: "Fire (Agni)", elementHi: "अग्नि तत्व", deity: "Pusha / Vitatha", focus: "Power & Confidence", attributeEn: "Power & Confidence", attributeHi: "शक्ति, साहस और आत्मविश्वास", colorsEn: "Red, Peach, Pink, Soft Orange", tipEn: "Great for workout area, gym equipment, or kitchen. Keep it energized to boost courage, stamina, and willpower.", tipHi: "व्यायाम कक्ष या रसोई के लिए उपयोगी दिशा। इसे सक्रिय और स्वच्छ रखने से आत्मविश्वास, साहस और कार्यशक्ति बढ़ती है।", avoidEn: "Water features, dark blue/black colors, or dampness.", avoidHi: "जल तत्व, गहरा नीला/काला रंग या सीलन।" },
+    { code: "S", deg: 180, degrees: "168.75° – 191.25°", name: "South", nameEn: "South", nameHi: "दक्षिण", element: "Fire (Agni)", elementEn: "Fire (Agni)", elementHi: "अग्नि तत्व", deity: "Yama / Grihakshata", focus: "Fame, Recognition & Relaxation", attributeEn: "Fame, Recognition & Relaxation", attributeHi: "यश, प्रसिद्धि और विश्राम", colorsEn: "Red, Terracotta, Warm Coral, Pink", tipEn: "Good for bedroom (head towards South) and displaying awards/certificates to earn fame, respect, and restful sleep.", tipHi: "दक्षिण की ओर सिर करके सोने से गहरी नींद और अच्छा स्वास्थ्य मिलता है। यहाँ पुरस्कार व प्रमाणपत्र लगाने से यश और प्रसिद्धि बढ़ती है।", avoidEn: "Blue mirrors, water fountains, or open underground tanks.", avoidHi: "नीला रंग, दर्पण, पानी का फव्वारा या भूमिगत जल टंकी।" },
+    { code: "SSW", deg: 202.5, degrees: "191.25° – 213.75°", name: "South-South-West", nameEn: "South-South-West", nameHi: "दक्षिण-दक्षिण-पश्चिम", element: "Earth (Prithvi)", elementEn: "Earth (Prithvi)", elementHi: "पृथ्वी तत्व", deity: "Gandharva / Bhringraja", focus: "Disposal & Expenditure", attributeEn: "Disposal & Expenditure", attributeHi: "विसर्जन और व्यय", colorsEn: "Yellow, Beige, Light Ochre", tipEn: "Ideal zone for toilet and dustbin in MahaVastu — it safely disposes waste and negative thoughts without harming wealth or health.", tipHi: "महावास्तु के अनुसार शौचालय और कूड़ेदान के लिए सबसे उपयुक्त दिशा — यहाँ से अनावश्यक विचार और अपव्यय सुरक्षित रूप से विसर्जित हो जाते हैं।", avoidEn: "Safe/locker, puja room, bedroom, or important office files (causes losses/wastage).", avoidHi: "तिजोरी, पूजा घर, शयनकक्ष या महत्वपूर्ण कागजात।" },
+    { code: "SW", deg: 225, degrees: "213.75° – 236.25°", name: "South-West (Nairutya)", nameEn: "South-West (Nairutya)", nameHi: "दक्षिण-पश्चिम (नैऋत्य कोण)", element: "Earth (Prithvi)", elementEn: "Earth (Prithvi)", elementHi: "पृथ्वी तत्व", deity: "Pitru / Nairuti", focus: "Stability, Skills & Relationships", attributeEn: "Stability, Skills & Relationships", attributeHi: "स्थिरता, कौशल और संबंध", colorsEn: "Yellow, Golden, Cream, Earthy Beige", tipEn: "Best for master bedroom, heavy furniture, and family portraits in golden frames to build strong relationships, skill mastery, and stability.", tipHi: "मुख्य शयनकक्ष, भारी फर्नीचर और सुनहरे फ्रेम में परिवार की तस्वीर के लिए सर्वोत्तम दिशा — इससे रिश्तों में मधुरता, स्थिरता और कौशल बढ़ता है।", avoidEn: "Toilets, green/red colors, plants, kitchens, or underground water pits.", avoidHi: "शौचालय, हरा/लाल रंग, पौधे, रसोई या पानी का गड्ढा।" },
+    { code: "WSW", deg: 247.5, degrees: "236.25° – 258.75°", name: "West-South-West", nameEn: "West-South-West", nameHi: "पश्चिम-दक्षिण-पश्चिम", element: "Space (Akasha)", elementEn: "Space (Akasha)", elementHi: "आकाश तत्व", deity: "Dauvarika", focus: "Education, Knowledge & Savings", attributeEn: "Education, Knowledge & Savings", attributeHi: "शिक्षा, विद्या और बचत", colorsEn: "White, Light Yellow, Ivory, Grey", tipEn: "Ideal zone for children's study desk, books, and savings/locker to improve academic concentration and steady savings.", tipHi: "बच्चों की पढ़ाई की मेज, किताबें और बचत/तिजोरी रखने के लिए उत्तम दिशा — इससे एकाग्रता, ज्ञान और संचित धन में वृद्धि होती है।", avoidEn: "Toilet, dustbin, dark red/green shades, or clutter.", avoidHi: "शौचालय, कूड़ेदान, गहरा लाल/हरा रंग या अव्यवस्था।" },
+    { code: "W", deg: 270, degrees: "258.75° – 281.25°", name: "West", nameEn: "West", nameHi: "पश्चिम", element: "Space (Akasha)", elementEn: "Space (Akasha)", elementHi: "आकाश तत्व", deity: "Varuna / Pushpadanta", focus: "Gains & Profits", attributeEn: "Gains & Profits", attributeHi: "लाभ, प्राप्तियाँ और सफलता", colorsEn: "White, Silver, Light Grey, Cream", tipEn: "Keep your safe, cash box, or business targets/wish list here to attract reliable profits and fulfillment of desires.", tipHi: "तिजोरी, गल्ला या अपने व्यापारिक लक्ष्य/इच्छा सूची यहाँ रखें — इससे स्थिर लाभ और इच्छाओं की पूर्ति होती है।", avoidEn: "Green color, plants, red fire elements, or cluttered toilet.", avoidHi: "हरा रंग, पौधे, लाल रंग/अग्नि तत्व या शौचालय।" },
+    { code: "WNW", deg: 292.5, degrees: "281.25° – 303.75°", name: "West-North-West", nameEn: "West-North-West", nameHi: "पश्चिम-उत्तर-पश्चिम", element: "Space (Akasha)", elementEn: "Space (Akasha)", elementHi: "आकाश तत्व", deity: "Asura / Shosha", focus: "Detox & Emotional Release", attributeEn: "Detox & Emotional Release", attributeHi: "तनाव मुक्ति और विषाक्तता निवारण", colorsEn: "White, Soft Grey, Pastel Cream", tipEn: "Good zone for toilet or washing machine to release emotional stress and negativity. Avoid spending long hours sleeping here.", tipHi: "शौचालय या वॉशिंग मशीन के लिए उपयुक्त दिशा, ताकि मानसिक तनाव व नकारात्मकता दूर हो सके। यहाँ अधिक समय सोने से उदासी बढ़ सकती है।", avoidEn: "Bedroom, study room, or locker (may lead to depression or low energy).", avoidHi: "शयनकक्ष, अध्ययन कक्ष या तिजोरी।" },
+    { code: "NW", deg: 315, degrees: "303.75° – 326.25°", name: "North-West (Vayavya)", nameEn: "North-West (Vayavya)", nameHi: "उत्तर-पश्चिम (वायव्य कोण)", element: "Space (Akasha)", elementEn: "Space (Akasha)", elementHi: "आकाश तत्व", deity: "Vayu / Papayakshma", focus: "Support & Banking", attributeEn: "Support & Banking", attributeHi: "सहयोग, बैंक कार्य और सहायता", colorsEn: "White, Silver, Metallic Grey", tipEn: "Place banking documents, loan papers, or guest room here. Keeping white/metallic décor brings timely help from banks, staff, and society.", tipHi: "बैंक के कागजात, अतिथि कक्ष और सफेद/सिल्वर सजावट के लिए उत्तम दिशा — इससे समाज, बैंक और सहयोगियों से समय पर मदद मिलती है।", avoidEn: "Green/red walls, stove/kitchen imbalance, or heavy clutter.", avoidHi: "हरा/लाल रंग, असंतुलित अग्नि या भारी कबाड़।" },
+    { code: "NNW", deg: 337.5, degrees: "326.25° – 348.75°", name: "North-North-West", nameEn: "North-North-West", nameHi: "उत्तर-उत्तर-पश्चिम", element: "Water (Jal)", elementEn: "Water (Jal)", elementHi: "जल तत्व", deity: "Naga / Soma", focus: "Attraction & Vitality", attributeEn: "Attraction & Vitality", attributeHi: "आकर्षण, प्रेम और उत्साह", colorsEn: "White, Light Grey, Cream", tipEn: "Ideal zone for married couple's intimacy and enhancing charm/brand attraction for businesses. Keep fresh flowers or pleasant fragrance here.", tipHi: "दंपति के प्रेम संबंध और व्यापार में ग्राहकों के आकर्षण के लिए शुभ दिशा। यहाँ ताज़े फूल या हल्की सुगंध रखने से सकारात्मक ऊर्जा बढ़ती है।", avoidEn: "Heavy red/yellow clutter, toilets without white remedy, or broken items.", avoidHi: "भारी लाल/पीला सामान, बिना उपचार का शौचालय या टूटी वस्तुएँ।" }
   ];
+
+  // All 45 Devtas of Vastu Purusha Mandala (VastuKnowledgeData.kt parity)
+  const VASTU_45_DEVTAS = [
+    { number: 1, nameEn: "Brahma", nameHi: "ब्रह्मा", ringEn: "Center (Brahmasthan)", ringHi: "केंद्र (ब्रह्मस्थान)", zoneCode: "Center", powerEn: "Creation & Pure Energy", powerHi: "सृजन एवं शुद्ध ऊर्जा", tipEn: "Keep the exact center open, bright, and pillar-free to let all 45 devtas receive balanced life force.", tipHi: "घर के ठीक केंद्र (ब्रह्मस्थान) को खुला, स्वच्छ और हल्का रखें ताकि सभी 45 देवताओं को संतुलित ऊर्जा मिले।" },
+    { number: 2, nameEn: "Bhudhar", nameHi: "भूधर", ringEn: "Inner Ring", ringHi: "आंतरिक घेरा", zoneCode: "N", powerEn: "Foundation & Manifestation", powerHi: "स्थिर आधार और कार्यसिद्धि", tipEn: "Supports turning plans into real outcomes. Keep North-center free from heavy junk or pits.", tipHi: "योजनाओं को साकार करने की शक्ति देता है। उत्तर मध्य भाग में भारी कबाड़ या गड्ढा न रखें।" },
+    { number: 3, nameEn: "Aryama", nameHi: "अर्यमा", ringEn: "Inner Ring", ringHi: "आंतरिक घेरा", zoneCode: "E", powerEn: "Social Links & Harmony", powerHi: "सामाजिक संबंध और सामंजस्य", tipEn: "Governs friendships, weddings, and alliances. Keep East-center bright and welcoming.", tipHi: "मित्रता, विवाह और साझेदारी को मजबूत करता है। पूर्व मध्य भाग को उज्ज्वल और खुला रखें।" },
+    { number: 4, nameEn: "Vivaswan", nameHi: "विवस्वान", ringEn: "Inner Ring", ringHi: "आंतरिक घेरा", zoneCode: "S", powerEn: "Fame & Administration", powerHi: "यश, नेतृत्व और प्रशासन", tipEn: "Radiates authority and control over life. Avoid dampness or clutter in South-center.", tipHi: "नेतृत्व क्षमता और नियंत्रण बढ़ाता है। दक्षिण मध्य भाग में सीलन और अव्यवस्था से बचें।" },
+    { number: 5, nameEn: "Mitra", nameHi: "मित्र", ringEn: "Inner Ring", ringHi: "आंतरिक घेरा", zoneCode: "W", powerEn: "Inspiration & Partnerships", powerHi: "प्रेरणा और सहयोग", tipEn: "Triggers helpful actions and trustworthy partnerships. Keep West-center balanced with white/ivory tones.", tipHi: "सकारात्मक प्रेरणा और विश्वसनीय सहयोग देता है। पश्चिम मध्य भाग को सफेद/क्रीम रंगों से संतुलित रखें।" },
+    { number: 6, nameEn: "Apaha", nameHi: "आपः", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "NE", powerEn: "Immunity & Healing", powerHi: "रोग-निवारण और शुद्धता", tipEn: "Provides pure healing energy. Place clean drinking water or gentle light in NE inner corner.", tipHi: "शुद्ध स्वास्थ्यवर्धक ऊर्जा देता है। ईशान आंतरिक भाग में स्वच्छ जल या हल्का प्रकाश रखें।" },
+    { number: 7, nameEn: "Apahavatsa", nameHi: "आपवत्स", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "NE", powerEn: "Carrying Nutrition & Flow", powerHi: "पोषण और प्रवाह", tipEn: "Helps nutrients, ideas, and medicines reach their goal. Never place garbage or red bulb here.", tipHi: "अच्छी ऊर्जा और औषधियों का सही प्रभाव बढ़ाता है। यहाँ कूड़ा या लाल बल्ब न रखें।" },
+    { number: 8, nameEn: "Savita", nameHi: "सविता", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "SE", powerEn: "Spark of Action", powerHi: "कार्य प्रारंभ करने की ऊर्जा", tipEn: "Gives motivation to start projects. Maintain warm, tidy fire-zone balance.", tipHi: "नए कार्यों को शुरू करने का उत्साह देता है। आग्नेय आंतरिक क्षेत्र को साफ और संतुलित रखें।" },
+    { number: 9, nameEn: "Savitra", nameHi: "सावित्र", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "SE", powerEn: "Cash Conversion & Yield", powerHi: "धन प्राप्ति और उत्पादन", tipEn: "Converts effort into liquid cash flow. Avoid blue/water seepage in inner SE.", tipHi: "मेहनत को धन प्रवाह में बदलता है। यहाँ नीला रंग या पानी का रिसाव न होने दें।" },
+    { number: 10, nameEn: "Indra", nameHi: "इंद्र", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "SW", powerEn: "Mastery & Resource Growth", powerHi: "विस्तार और समृद्धि", tipEn: "Strengthens business growth and protection. Yellow/golden tones balance Indra.", tipHi: "व्यवसाय विस्तार और सुरक्षा बढ़ाता है। पीला व सुनहरा रंग इंद्र ऊर्जा को मजबूत करता है।" },
+    { number: 11, nameEn: "Jaya", nameHi: "जय", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "SW", powerEn: "Victory & Tools", powerHi: "विजय और कौशल उपकरण", tipEn: "Grants success in competitions and legal matters. Keep office tools or skills items neatly placed.", tipHi: "प्रतियोगिता और कार्यों में विजय दिलाता है। अपने कार्य-उपकरण यहाँ व्यवस्थित रखें।" },
+    { number: 12, nameEn: "Rudra", nameHi: "रुद्र", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "NW", powerEn: "Support & Stability of Mind", powerHi: "मानसिक संतुलन और प्रवाह", tipEn: "Ensures emotional release and smooth flow of support. Avoid red paint or blocked corners.", tipHi: "भावनात्मक तनाव कम करता है और सहयोग का प्रवाह बनाए रखता है। लाल रंग से बचें।" },
+    { number: 13, nameEn: "Rajyakshma", nameHi: "राज्यक्ष्मा", ringEn: "Middle Ring", ringHi: "मध्यम घेरा", zoneCode: "NW", powerEn: "Retention & Strength", powerHi: "संचय और रक्षा शक्ति", tipEn: "Protects savings and inner strength when clean and balanced with light metallic shades.", tipHi: "बचत और आंतरिक शक्ति की रक्षा करता है। हल्के सफेद/सिल्वर रंग यहाँ शुभ होते हैं।" },
+    { number: 14, nameEn: "Roga", nameHi: "रोग", ringEn: "Outer Ring (N1)", ringHi: "बाहरी घेरा (N1)", zoneCode: "NW", powerEn: "Weakness if entry", powerHi: "दोष होने पर कमजोरी/रोग", tipEn: "Avoid main gate or bedroom stress here; balance with mild silver/white.", tipHi: "यहाँ मुख्य द्वार से बचें; हल्के सफेद या सिल्वर रंग से संतुलन रखें।" },
+    { number: 15, nameEn: "Naga", nameHi: "नाग", ringEn: "Outer Ring (N2)", ringHi: "बाहरी घेरा (N2)", zoneCode: "NNW", powerEn: "Desires & Fear", powerHi: "इच्छा और भय", tipEn: "Keep calm and clutter-free to prevent jealousy or hidden worries.", tipHi: "इसे स्वच्छ रखें ताकि ईर्ष्या या अनावश्यक भय दूर रहे।" },
+    { number: 16, nameEn: "Mukhya", nameHi: "मुख्य", ringEn: "Outer Ring (N3)", ringHi: "बाहरी घेरा (N3)", zoneCode: "N", powerEn: "Chief Prosperity", powerHi: "प्रमुख समृद्धि", tipEn: "Auspicious entry zone! Keep clean and brightly lit for wealth and leadership.", tipHi: "अत्यंत शुभ प्रवेश द्वार! धन और नेतृत्व शक्ति के लिए स्वच्छ व रोशन रखें।" },
+    { number: 17, nameEn: "Bhallat", nameHi: "भल्लाट", ringEn: "Outer Ring (N4)", ringHi: "बाहरी घेरा (N4)", zoneCode: "N", powerEn: "Abundance & Huge Wealth", powerHi: "प्रचुर धन और संपदा", tipEn: "Best North gate for inheritance, big wealth, and business expansion.", tipHi: "पैतृक लाभ, बड़े धन और व्यापार वृद्धि के लिए सर्वश्रेष्ठ उत्तर द्वार।" },
+    { number: 18, nameEn: "Soma", nameHi: "सोम", ringEn: "Outer Ring (N5)", ringHi: "बाहरी घेरा (N5)", zoneCode: "N", powerEn: "Divine Wealth & Calm", powerHi: "दिव्य धन और शांति", tipEn: "Brings spiritual growth, peaceful mind, and steady prosperity.", tipHi: "मानसिक शांति, आध्यात्मिक उन्नति और स्थिर समृद्धि देता है।" },
+    { number: 19, nameEn: "Bhujanga", nameHi: "भुजंग", ringEn: "Outer Ring (N6)", ringHi: "बाहरी घेरा (N6)", zoneCode: "NNE", powerEn: "Healing & Remedies", powerHi: "औषधि और रक्षा", tipEn: "Good for medicine storage when neat; avoid main entry to prevent misunderstandings.", tipHi: "दवाइयों हेतु अच्छा स्थान; मुख्य द्वार होने पर आपसी गलतफहमी से सावधान रहें।" },
+    { number: 20, nameEn: "Aditi", nameHi: "अदिति", ringEn: "Outer Ring (N7)", ringHi: "बाहरी घेरा (N7)", zoneCode: "NNE", powerEn: "Security & Protection", powerHi: "सुरक्षा और संरक्षण", tipEn: "Mother of Devas — strengthens family bonding and inner safety.", tipHi: "परिवार में एकता, सुरक्षा और मानसिक संतुलन बढ़ाती है।" },
+    { number: 21, nameEn: "Diti", nameHi: "दिति", ringEn: "Outer Ring (N8)", ringHi: "बाहरी घेरा (N8)", zoneCode: "NE", powerEn: "Vision & Foresight", powerHi: "दूरदृष्टि और स्पष्टता", tipEn: "Clear mind and future vision when open and clean; avoid heavy storage.", tipHi: "स्पष्ट सोच और दूरदृष्टि देता है; यहाँ भारी सामान न रखें।" },
+    { number: 22, nameEn: "Shikhi", nameHi: "शिखी", ringEn: "Outer Ring (E1)", ringHi: "बाहरी घेरा (E1)", zoneCode: "NE", powerEn: "Fire of Knowledge", powerHi: "ज्ञान की ज्योति", tipEn: "Good for deep meditation and spiritual flame; avoid entry gate here.", tipHi: "ध्यान और साधना हेतु शुभ; यहाँ मुख्य द्वार बनाने से बचें।" },
+    { number: 23, nameEn: "Parjanya", nameHi: "पर्जन्य", ringEn: "Outer Ring (E2)", ringHi: "बाहरी घेरा (E2)", zoneCode: "ENE", powerEn: "Rain of Prosperity", powerHi: "समृद्धि की वर्षा", tipEn: "Fosters nourishment and comfort; keep indoor plants fresh here.", tipHi: "सुख-सुविधा और ताज़गी लाता है; हरे पौधों के लिए उपयुक्त स्थान।" },
+    { number: 24, nameEn: "Jayanta", nameHi: "जयंत", ringEn: "Outer Ring (E3)", ringHi: "बाहरी घेरा (E3)", zoneCode: "E", powerEn: "Victory & Success", powerHi: "विजय और सफलता", tipEn: "Highly auspicious East gate bringing steady progress and victories.", tipHi: "अत्यंत शुभ पूर्व द्वार — निरंतर सफलता और उन्नति देता है।" },
+    { number: 25, nameEn: "Indra (Mahendra)", nameHi: "इंद्र (महेंद्र)", ringEn: "Outer Ring (E4)", ringHi: "बाहरी घेरा (E4)", zoneCode: "E", powerEn: "Authority & Government Favor", powerHi: "प्रतिष्ठा और राज-कृपा", tipEn: "Best East gate for networking with influential people and growth.", tipHi: "प्रभावशाली लोगों से संपर्क और उच्च पद प्राप्ति के लिए सर्वश्रेष्ठ पूर्व द्वार।" },
+    { number: 26, nameEn: "Surya", nameHi: "सूर्य", ringEn: "Outer Ring (E5)", ringHi: "बाहरी घेरा (E5)", zoneCode: "E", powerEn: "Health, Vision & Energy", powerHi: "तेज, स्वास्थ्य और ऊर्जा", tipEn: "Strong sunlight and vitality. Avoid clutter or dark curtains here.", tipHi: "स्वास्थ्य और आत्मतेज बढ़ाता है। भारी पर्दों या अंधेरे से बचें।" },
+    { number: 27, nameEn: "Satya", nameHi: "सत्य", ringEn: "Outer Ring (E6)", ringHi: "बाहरी घेरा (E6)", zoneCode: "ESE", powerEn: "Truth & Ethics", powerHi: "सत्य और विश्वास", tipEn: "Supports honesty; avoid main entry if it causes over-strict rigidity.", tipHi: "ईमानदारी और विश्वास को बल देता है; संतुलित रखें।" },
+    { number: 28, nameEn: "Bhrisha", nameHi: "भृश", ringEn: "Outer Ring (E7)", ringHi: "बाहरी घेरा (E7)", zoneCode: "ESE", powerEn: "Churning Energy", powerHi: "मंथन ऊर्जा", tipEn: "Avoid bedroom and main gate here to prevent restlessness.", tipHi: "शयनकक्ष और मुख्य द्वार से बचें ताकि अनावश्यक बेचैनी न हो।" },
+    { number: 29, nameEn: "Antariksha", nameHi: "अंतरिक्ष", ringEn: "Outer Ring (E8)", ringHi: "बाहरी घेरा (E8)", zoneCode: "SE", powerEn: "Space & Cosmic Link", powerHi: "अंतरिक्ष और विस्तार", tipEn: "Keep clean and uncluttered; avoid main door facing directly out here.", tipHi: "साफ और संतुलित रखें; यहाँ मुख्य द्वार टालें।" },
+    { number: 30, nameEn: "Anila (Vayu)", nameHi: "अनिल (वायु)", ringEn: "Outer Ring (S1)", ringHi: "बाहरी घेरा (S1)", zoneCode: "SE", powerEn: "Movement & Wind", powerHi: "गति और वायु ऊर्जा", tipEn: "Supports kitchen energy; not recommended for main entry.", tipHi: "रसोई हेतु सहायक; मुख्य द्वार के लिए उपयुक्त नहीं।" },
+    { number: 31, nameEn: "Pusha", nameHi: "पूषा", ringEn: "Outer Ring (S2)", ringHi: "बाहरी घेरा (S2)", zoneCode: "SSE", powerEn: "Nourishment & Growth", powerHi: "पोषण और प्रगति", tipEn: "Gives strength and helpful guidance for business tasks.", tipHi: "कार्य और व्यवसाय में पोषण व मार्गदर्शन देता है।" },
+    { number: 32, nameEn: "Vitatha", nameHi: "वितथ", ringEn: "Outer Ring (S3)", ringHi: "बाहरी घेरा (S3)", zoneCode: "SSE", powerEn: "Ambition & Wealth Drive", powerHi: "धन कमाने की महत्वाकांक्षा", tipEn: "Positive South entry when balanced — brings immense wealth and ambition.", tipHi: "संतुलित होने पर शुभ दक्षिण द्वार — प्रचुर धन और प्रगति दिलाता है।" },
+    { number: 33, nameEn: "Grihakshata", nameHi: "गृहक्षत", ringEn: "Outer Ring (S4)", ringHi: "बाहरी घेरा (S4)", zoneCode: "S", powerEn: "Prosperity & Home Strength", powerHi: "समृद्धि और गृह-शक्ति", tipEn: "Auspicious South entry supporting name, fame, and business stability.", tipHi: "शुभ दक्षिण द्वार — नाम, प्रसिद्धि और पारिवारिक स्थिरता बढ़ाता है।" },
+    { number: 34, nameEn: "Yama", nameHi: "यम", ringEn: "Outer Ring (S5)", ringHi: "बाहरी घेरा (S5)", zoneCode: "S", powerEn: "Discipline & Order", powerHi: "अनुशासन और नियम", tipEn: "Brings strict discipline; avoid main entry without brass/copper strip remedy.", tipHi: "अनुशासन सिखाता है; मुख्य द्वार होने पर विशेषज्ञ वास्तु उपचार आवश्यक।" },
+    { number: 35, nameEn: "Gandharva", nameHi: "गंधर्व", ringEn: "Outer Ring (S6)", ringHi: "बाहरी घेरा (S6)", zoneCode: "SSW", powerEn: "Arts & Performance", powerHi: "कला और संगीत", tipEn: "Supports creativity when calm, but avoid main gate to prevent drain of wealth.", tipHi: "कला के लिए अच्छा, पर मुख्य द्वार होने पर धन हानि से बचें।" },
+    { number: 36, nameEn: "Bhringraja", nameHi: "भृंगराज", ringEn: "Outer Ring (S7)", ringHi: "बाहरी घेरा (S7)", zoneCode: "SSW", powerEn: "Extraction & Detox", powerHi: "विसर्जन और शुद्धि", tipEn: "Best used for disposal/toilet zone rather than living or entrance.", tipHi: "विसर्जन व शौचालय हेतु उपयुक्त, मुख्य द्वार के लिए अशुभ।" },
+    { number: 37, nameEn: "Mriga", nameHi: "मृग", ringEn: "Outer Ring (S8)", ringHi: "बाहरी घेरा (S8)", zoneCode: "SW", powerEn: "Search & Curiosity", powerHi: "खोज और जिज्ञासा", tipEn: "Avoid main gate here so family energy stays stable and grounded.", tipHi: "यहाँ मुख्य द्वार से बचें ताकि परिवार में स्थिरता बनी रहे।" },
+    { number: 38, nameEn: "Pitru", nameHi: "पितृ", ringEn: "Outer Ring (W1)", ringHi: "बाहरी घेरा (W1)", zoneCode: "SW", powerEn: "Ancestors & Roots", powerHi: "पूर्वज और वंश शक्ति", tipEn: "Honor ancestors with warm yellow/gold frame photos; avoid main door here.", tipHi: "पितरों की तस्वीर सुनहरे फ्रेम में रखें; यहाँ मुख्य द्वार न बनाएं।" },
+    { number: 39, nameEn: "Dauvarika", nameHi: "दौवारिक", ringEn: "Outer Ring (W2)", ringHi: "बाहरी घेरा (W2)", zoneCode: "WSW", powerEn: "Guardian of Wisdom", powerHi: "विद्या का रक्षक", tipEn: "Supports learning and careful decisions; avoid unstable main gate.", tipHi: "शिक्षा और विवेक देता है; मुख्य द्वार से बचें।" },
+    { number: 40, nameEn: "Sugriva", nameHi: "सुग्रीव", ringEn: "Outer Ring (W3)", ringHi: "बाहरी घेरा (W3)", zoneCode: "W", powerEn: "Gains & Friendship", powerHi: "लाभ और मैत्री", tipEn: "Very auspicious West gate — attracts steady profits and helpful friends.", tipHi: "अत्यंत शुभ पश्चिम द्वार — निरंतर लाभ और अच्छे मित्र देता है।" },
+    { number: 41, nameEn: "Pushpadanta", nameHi: "पुष्पदंत", ringEn: "Outer Ring (W4)", ringHi: "बाहरी घेरा (W4)", zoneCode: "W", powerEn: "Fulfillment of Desires", powerHi: "मनोकामना पूर्ति", tipEn: "Best West entry for all-round wealth, profits, and success.", tipHi: "धन, लाभ और हर कार्य में सफलता के लिए सर्वश्रेष्ठ पश्चिम द्वार।" },
+    { number: 42, nameEn: "Varuna", nameHi: "वरुण", ringEn: "Outer Ring (W5)", ringHi: "बाहरी घेरा (W5)", zoneCode: "W", powerEn: "Cosmic Law & Flow", powerHi: "नियम और विशालता", tipEn: "Encourages global thinking and stability; good for study and business.", tipHi: "व्यापक सोच और कार्य स्थिरता देता है; व्यापार हेतु शुभ।" },
+    { number: 43, nameEn: "Asura", nameHi: "असुर", ringEn: "Outer Ring (W6)", ringHi: "बाहरी घेरा (W6)", zoneCode: "WNW", powerEn: "Release & Hidden Forces", powerHi: "मुक्ति और मानसिक शुद्धि", tipEn: "Keep clean and neutral; main entry here may raise anxiety.", tipHi: "स्वच्छ रखें; यहाँ मुख्य द्वार मानसिक तनाव बढ़ा सकता है।" },
+    { number: 44, nameEn: "Shosha", nameHi: "शोष", ringEn: "Outer Ring (W7)", ringHi: "बाहरी घेरा (W7)", zoneCode: "WNW", powerEn: "Drying / Detoxification", powerHi: "शोषण और विषाक्तता मुक्ति", tipEn: "Works well for toilet/wash area; avoid sleeping or placing locker here.", tipHi: "शौचालय या धुलाई क्षेत्र हेतु ठीक; सोने या तिजोरी के लिए अनुपयुक्त।" },
+    { number: 45, nameEn: "Papayakshma", nameHi: "पापयक्ष्मा", ringEn: "Outer Ring (W8)", ringHi: "बाहरी घेरा (W8)", zoneCode: "NW", powerEn: "Weakness if afflicted", powerHi: "दोष होने पर अवरोध", tipEn: "Keep clutter-free with bright white light so support flows freely.", tipHi: "साफ और रोशन रखें ताकि मानसिक और आर्थिक अवरोध न आएं।" }
+  ];
+
+  // Exact 4 corner presets (VastuCornerGuideDialog.kt parity)
+  const VASTU_CORNER_PRESETS = [
+    { code: "NE", labelEn: "North-East", labelHi: "ईशान कोण", centerDegree: 45 },
+    { code: "SE", labelEn: "South-East", labelHi: "आग्नेय कोण", centerDegree: 135 },
+    { code: "SW", labelEn: "South-West", labelHi: "नैऋत्य कोण", centerDegree: 225 },
+    { code: "NW", labelEn: "North-West", labelHi: "वायव्य कोण", centerDegree: 315 }
+  ];
+
 
   const DEFAULT_VASTU_CATALOGUE = [
     { cat: "1. Pyramids & Yantras", items: [
@@ -1430,7 +1489,10 @@
     };
   }
 
-  function buildKundliReport(fullName, dobStr, timeStr, placeStr, seedNum) {
+  function buildKundliReport(fullName, dobStr, timeStr, placeStr, seedNum, extra) {
+    if (global.AstrolabeEphemeris && global.AstrolabeEphemeris.buildKundliReportCompat) {
+      return global.AstrolabeEphemeris.buildKundliReportCompat(fullName, dobStr, timeStr, placeStr, extra);
+    }
     const rng = mulberry32(seedNum), ascIdx = Math.floor(rng() * 12), moonIdx = Math.floor(rng() * 12);
     const bhavas = BHAVAS.map((label, i) => {
       const score = Math.round(32 + rng() * 62);
@@ -2032,6 +2094,7 @@
       sharedCharts,
       lockedRefs: [...new Set(lockedRefs)],
       catalogue: JSON.parse(JSON.stringify(DEFAULT_VASTU_CATALOGUE)),
+      vastuProductsCatalogue: buildDefaultAndroidVastuCatalogue(),
       discountConfig: {
         isActive: false,
         fromDateMillis: now,
@@ -2202,41 +2265,151 @@
     { id: "OTHER", titleEn: "Others", titleHi: "अन्य (कृपया लिखें)", guideNoteEn: "Specify the custom item name before entering its degree.", guideNoteHi: "डिग्री दर्ज करने से पहले वस्तु/स्थान का नाम लिखें।", isEntryGate: false, isRepeatable: true, idealZones: ["N","NE","E","SW","W","NW"], avoidZones: ["SSW","WNW","ESE"] }
   ];
 
-  // Exact 32 MahaVastu / Vedic Entry Gates (11.25° each starting 348.75° / N1)
-  const VASTU_32_GATES = [
-    { code: "N1", deity: "Roga", auspicious: false, effect: "Harassment, legal tension, health drainage." },
-    { code: "N2", deity: "Naga", auspicious: false, effect: "Jealousy, enmity, hidden rivals." },
-    { code: "N3", deity: "Mukhya", auspicious: true, effect: "Wealth, money attraction & career growth." },
-    { code: "N4", deity: "Bhallat", auspicious: true, effect: "Huge abundance, inherited gains & fame." },
-    { code: "N5", deity: "Soma", auspicious: true, effect: "Peaceful mind, spiritual clarity & calm wealth." },
-    { code: "N6", deity: "Bhujaga", auspicious: false, effect: "Social conflict & misunderstanding with others." },
-    { code: "N7", deity: "Aditi", auspicious: false, effect: "Rebellious behavior & family disagreements." },
-    { code: "N8", deity: "Diti", auspicious: false, effect: "Financial tightness & low savings." },
-    { code: "E1", deity: "Shikhi", auspicious: false, effect: "Fire accidents, unexpected losses & restlessness." },
-    { code: "E2", deity: "Parjanya", auspicious: false, effect: "Excessive wasteful expenditure." },
-    { code: "E3", deity: "Jayanta", auspicious: true, effect: "Huge success, money flow & winning attitude." },
-    { code: "E4", deity: "Mahendra", auspicious: true, effect: "Government favors & influential contacts." },
-    { code: "E5", deity: "Surya", auspicious: false, effect: "Short temper, ego clashes & irritability." },
-    { code: "E6", deity: "Satya", auspicious: false, effect: "Unkept promises & trust issues." },
-    { code: "E7", deity: "Bhrisha", auspicious: false, effect: "Insensitive speech & harsh conflicts." },
-    { code: "E8", deity: "Akasha", auspicious: false, effect: "Theft risk, sudden losses & insecurity." },
-    { code: "S1", deity: "Anila", auspicious: false, effect: "Weak vitality & obstacles for male members." },
-    { code: "S2", deity: "Pusha", auspicious: false, effect: "Trouble in job/service & weak bonds." },
-    { code: "S3", deity: "Vitatha", auspicious: true, effect: "Immense prosperity, cash & goal fulfillment." },
-    { code: "S4", deity: "Grihakshat", auspicious: true, effect: "Name, fame, leadership & steady growth." },
-    { code: "S5", deity: "Yama", auspicious: false, effect: "Debts & sluggish business movement." },
-    { code: "S6", deity: "Gandharva", auspicious: false, effect: "Extreme poverty or blocked savings." },
-    { code: "S7", deity: "Bhringaraj", auspicious: false, effect: "Wasted efforts with poor outcomes." },
-    { code: "S8", deity: "Mriga", auspicious: false, effect: "Loss of family harmony & disconnection." },
-    { code: "W1", deity: "Pitri", auspicious: false, effect: "Poor finances & short lifespan worries." },
-    { code: "W2", deity: "Dauvarika", auspicious: false, effect: "Career instability & relationship doubts." },
-    { code: "W3", deity: "Sugriva", auspicious: true, effect: "High profits, growth & business expansion." },
-    { code: "W4", deity: "Pushpadanta", auspicious: true, effect: "Smooth prosperity, gains & fulfillment." },
-    { code: "W5", deity: "Varuna", auspicious: false, effect: "Over-ambition causing restlessness." },
-    { code: "W6", deity: "Asura", auspicious: false, effect: "Mental stress, depression & delays." },
-    { code: "W7", deity: "Shosha", auspicious: false, effect: "Unhealthy habits & unhappiness." },
-    { code: "W8", deity: "Papyakshama", auspicious: false, effect: "Chronic ailments & draining habits." }
+  // Exact 32 Pada Main Entry Gates (VastuEntryGatesData.kt parity, 11.25° each):
+  // North = 315°–45° (N1–N8), East = 45°–135° (E1–E8), South = 135°–225° (S1–S8), West = 225°–315° (W1–W8)
+  const _VASTU_32_RAW = [
+    // NORTH (N1–N8)
+    ["N1", "N", "Roga", "रोग", "INAUSPICIOUS", "May trigger health setbacks, fatigue, sudden obstacles, or legal/conflict stress for residents.", "स्वास्थ्य समस्याएँ, थकान, अचानक रुकावटें या अनावश्यक विवाद/मुकदमों का सामना करना पड़ सकता है।"],
+    ["N2", "N", "Naga", "नाग", "INAUSPICIOUS", "Creates jealousy from others, fear of enemies, and fluctuating mental peace.", "दूसरों से ईर्ष्या, शत्रु-भय और मानसिक शांति में उतार-चढ़ाव की संभावना बढ़ती है।"],
+    ["N3", "N", "Mukhya", "मुख्य", "AUSPICIOUS", "Brings abundant wealth, high status, leadership, and strong growth in career and business.", "प्रचुर धन, उच्च प्रतिष्ठा, नेतृत्व क्षमता और करियर/व्यापार में मजबूत वृद्धि प्रदान करता है।"],
+    ["N4", "N", "Bhallat", "भल्लाट", "AUSPICIOUS", "One of the best North gates — unlocks huge wealth, inherited gains, and lasting prosperity.", "सर्वश्रेष्ठ उत्तर द्वार — विशाल धन, पैतृक संपत्ति और दीर्घकालीन समृद्धि के द्वार खोलता है।"],
+    ["N5", "N", "Soma", "सोम", "AUSPICIOUS", "Blessed by Lord Kubera/Soma — gives calm mind, spiritual inclination, and steady financial inflow.", "अत्यंत शुभ — शांत मन, धार्मिक/आध्यात्मिक रुझान और निरंतर धन प्रवाह देता है।"],
+    ["N6", "N", "Bhujanga", "भुजंग", "INAUSPICIOUS", "May bring misunderstandings, family disputes, or lack of mutual trust over time.", "आपसी गलतफहमी, पारिवारिक मतभेद और विश्वास की कमी पैदा कर सकता है।"],
+    ["N7", "N", "Aditi", "अदिति", "MIXED", "Protects family elders, yet unmarried daughters or youngsters may face marriage/decision delays.", "परिवार के बुजुर्गों के लिए सुरक्षित, पर विवाह या महत्वपूर्ण निर्णयों में देरी हो सकती है।"],
+    ["N8", "N", "Diti", "दिति", "MIXED", "Can create high ambition and foresight, but if imbalanced may cause financial insecurity or rash spending.", "दूरदृष्टि और बड़ी सोच देता है, पर असंतुलित होने पर आर्थिक असुरक्षा या अधिक खर्च हो सकता है।"],
+    // EAST (E1–E8)
+    ["E1", "E", "Shikhi", "शिखी", "INAUSPICIOUS", "Associated with fire hazards, short tempers, sudden accidents, or loss of reputation.", "अग्नि भय, क्रोध में वृद्धि, अचानक दुर्घटना या मान-हानि की आशंका बढ़ाता है।"],
+    ["E2", "E", "Parjanya", "पर्जन्य", "INAUSPICIOUS", "May increase unnecessary expenses, emotional worry, and slow progress in savings.", "अनावश्यक खर्चे, मानसिक चिंता और बचत में धीमी प्रगति का कारण बन सकता है।"],
+    ["E3", "E", "Jayanta", "जयंत", "AUSPICIOUS", "Highly auspicious — attracts continuous victories, cash flow, recognition, and powerful networks.", "अत्यंत शुभ — निरंतर विजय, अच्छा धन प्रवाह, मान-सम्मान और लाभकारी संपर्क दिलाता है।"],
+    ["E4", "E", "Indra (Mahendra)", "इंद्र (महेंद्र)", "AUSPICIOUS", "Best East gate for businesspeople and leaders — grants government favor, fame, and expansion.", "व्यापारियों व नेतृत्व के लिए सर्वश्रेष्ठ पूर्व द्वार — सरकारी लाभ, प्रसिद्धि और विस्तार देता है।"],
+    ["E5", "E", "Surya", "सूर्य", "MIXED", "Strong energy and willpower, though excess aggression or ego clashes may disturb harmony.", "उच्च ऊर्जा व आत्मबल देता है, परंतु अधिक क्रोध या अहंकार से रिश्तों में तनाव हो सकता है।"],
+    ["E6", "E", "Satya", "सत्य", "INAUSPICIOUS", "People may struggle to keep promises; unreliability or wasted effort can appear.", "वादे पूरे करने में कठिनाई, भरोसे की कमी और मेहनत के अनुरूप परिणाम न मिलने की स्थिति।"],
+    ["E7", "E", "Bhrisha", "भृश", "INAUSPICIOUS", "Causes irritability, sharp speech, and frequent friction among family or colleagues.", "चिड़चिड़ापन, कड़वी वाणी और परिवार या सहकर्मियों से बार-बार अनबन होती है।"],
+    ["E8", "E", "Antariksha", "अंतरिक्ष", "INAUSPICIOUS", "Linked to unexpected financial losses, theft risk, or sudden disruptions in plans.", "अचानक आर्थिक नुकसान, चोरी की आशंका या बनते कामों में बाधा आने का डर रहता है।"],
+    // SOUTH (S1–S8)
+    ["S1", "S", "Anila", "अनिल", "INAUSPICIOUS", "Negative effects especially on children's focus, health stability, and household calm.", "विशेषकर बच्चों की एकाग्रता, स्वास्थ्य और घर की शांति पर नकारात्मक प्रभाव डाल सकता है।"],
+    ["S2", "S", "Pusha", "पूषा", "MIXED", "Helpful for employment/service growth, though may cause restlessness or family misunderstandings.", "नौकरीपेशा लोगों को सहयोग मिल सकता है, लेकिन पारिवारिक गलतफहमियों से सावधान रहें।"],
+    ["S3", "S", "Vitatha", "वितथ", "AUSPICIOUS", "Very auspicious South gate — generates immense wealth, confidence, and strong business profit.", "अत्यंत शुभ दक्षिण द्वार — प्रचुर धन, आत्मविश्वास और मजबूत व्यापारिक लाभ देता है।"],
+    ["S4", "S", "Grihakshata", "गृहक्षत", "AUSPICIOUS", "Blessed for prosperous living, fame, good children's progress, and lasting business stability.", "समृद्ध जीवन, प्रसिद्धि, संतान की उन्नति और व्यापारिक स्थिरता के लिए उत्तम दक्षिण द्वार।"],
+    ["S5", "S", "Yama", "यम", "INAUSPICIOUS", "Increases debt pressure, obstacles, health fatigue, and lack of mental peace.", "कर्ज़ का दबाव, कार्यों में रुकावट, थकान और मानसिक अशांति बढ़ा सकता है।"],
+    ["S6", "S", "Gandharva", "गंधर्व", "INAUSPICIOUS", "May cause heavy financial drain, poverty fear, and stalled income sources.", "भारी धन हानि, आय के स्रोतों में कमी और आर्थिक तंगी की स्थिति उत्पन्न कर सकता है।"],
+    ["S7", "S", "Bhringraja", "भृंगराज", "INAUSPICIOUS", "Wastes efforts and hard work — money slips away despite sincere striving.", "कड़ी मेहनत के बाद भी उचित फल नहीं मिलता और धन टिक नहीं पाता।"],
+    ["S8", "S", "Mriga", "मृग", "INAUSPICIOUS", "Disconnects family from social support and weakens stability and confidence.", "परिवार का सामाजिक सहयोग कम होता है और आत्मविश्वास व स्थिरता कमजोर पड़ती है।"],
+    // WEST (W1–W8)
+    ["W1", "W", "Pitru", "पितृ", "INAUSPICIOUS", "Associated with poor financial stability, weak longevity vibes, and lingering ancestral burdens.", "आर्थिक अस्थिरता, स्वास्थ्य चिंता और पुराने पारिवारिक/पैतृक तनाव का संकेत देता है।"],
+    ["W2", "W", "Dauvarika", "दौवारिक", "INAUSPICIOUS", "Brings career instability, insecure relationships, and frequent changes without progress.", "करियर में अस्थिरता, संबंधों में असुरक्षा और बार-बार बदलाव के बावजूद धीमी प्रगति।"],
+    ["W3", "W", "Sugriva", "सुग्रीव", "AUSPICIOUS", "Highly auspicious West gate — delivers strong profits, growth, and dependable friendships.", "अत्यंत शुभ पश्चिम द्वार — बढ़िया लाभ, तरक्की और विश्वसनीय मित्र/सहयोगी प्रदान करता है।"],
+    ["W4", "W", "Pushpadanta", "पुष्पदंत", "AUSPICIOUS", "Best West gate — brings all-round prosperity, fulfillment of desires, and financial gains.", "सर्वश्रेष्ठ पश्चिम द्वार — हर प्रकार की समृद्धि, मनोकामना पूर्ति और आर्थिक लाभ दिलाता है।"],
+    ["W5", "W", "Varuna", "वरुण", "MIXED", "Encourages deep thinking and ambition; over-expectation may bring stress if unchecked.", "बड़ी सोच और उच्च महत्वाकांक्षा देता है; अधिक अपेक्षाएँ तनाव का कारण बन सकती हैं।"],
+    ["W6", "W", "Asura", "असुर", "INAUSPICIOUS", "Triggers depression, negative thinking, and unexpected failure in critical tasks.", "निराशा, नकारात्मक विचार और महत्वपूर्ण कार्यों में अचानक असफलता आ सकती है।"],
+    ["W7", "W", "Shosha", "शोष", "INAUSPICIOUS", "Drains happiness and emotional energy, leaving residents feeling dissatisfied.", "सुख-संतोष और भावनात्मक ऊर्जा में कमी लाकर असंतोष पैदा कर सकता है।"],
+    ["W8", "W", "Papayakshma", "पापयक्ष्मा", "INAUSPICIOUS", "May invite chronic fatigue, low immunity, and risky addictions or poor habits.", "लगातार थकान, कमजोर रोग-प्रतिरोधक क्षमता और बुरी आदतों/व्यसनों का जोखिम बढ़ाता है।"]
   ];
+  const VASTU_32_GATES = _VASTU_32_RAW.map((row, idx) => {
+    const startDeg = (((idx * 11.25 - 45) % 360) + 360) % 360;
+    const endDeg = (((startDeg + 11.25) % 360) + 360) % 360;
+    const centerDeg = (((startDeg + 5.625) % 360) + 360) % 360;
+    const status = row[4];
+    return {
+      code: row[0], side: row[1], deity: row[2], deityEn: row[2], deityHi: row[3],
+      status,
+      statusLabelEn: status === "AUSPICIOUS" ? "Auspicious" : (status === "MIXED" ? "Mixed / Neutral" : "Inauspicious"),
+      statusLabelHi: status === "AUSPICIOUS" ? "शुभ" : (status === "MIXED" ? "मिश्रित" : "अशुभ"),
+      auspicious: status === "AUSPICIOUS",
+      effect: row[5], consequenceEn: row[5], consequenceHi: row[6],
+      startDeg, endDeg, centerDeg,
+      degreeRange: `${startDeg.toFixed(1)}° – ${endDeg.toFixed(1)}°`
+    };
+  });
+
+  // All 13 Android Vastu Product Categories (VastuProductCatalogue.kt parity)
+  const VASTU_ANDROID_PRODUCT_CATEGORIES = [
+    { id: "swastik_non_frame", titleEn: "Swastik (Non Frame)", titleHi: "स्वास्तिक (बिना फ्रेम)", specification: "Non-framed sacred energy symbol", varieties: ["Stainless Steel Swastik", "Brass Swastik", "Copper Swastik", "Aluminium Swastik"] },
+    { id: "swastik_framed", titleEn: "Swastik (Framed)", titleHi: "स्वास्तिक (फ्रेम सहित)", specification: "Framed sacred energy symbol", varieties: ["Stainless Steel Swastik", "Brass Swastik", "Copper Swastik", "Aluminium Swastik"] },
+    { id: "vastu_strips", titleEn: "Vastu Strips", titleHi: "वास्तु स्ट्रिप्स", specification: "Length 8 ft · Thickness 0.3 mm", varieties: ["Brass", "Copper", "Aluminium", "S.Steel", "Iron"] },
+    { id: "vastu_wire", titleEn: "Vastu Wire", titleHi: "वास्तु वायर", specification: "Length 20 feet · Thickness 0.3 mm", varieties: ["Brass", "Copper", "Aluminium", "S.Steel", "Iron"] },
+    { id: "energy_stud", titleEn: "Energy Stud", titleHi: "एनर्जी स्टड", specification: "16 mm · 1.5 inch", varieties: ["Brass", "Copper", "Aluminium", "S.Steel", "Iron"] },
+    { id: "triangle_plate_9", titleEn: "9 Triangle Plate", titleHi: "9 त्रिकोण प्लेट", specification: "3 × 3 inches", varieties: ["Yellow", "Red", "White", "Green"] },
+    { id: "triangle_pyramid_81_3x3", titleEn: "81 Triangle Pyramid (3×3)", titleHi: "81 त्रिकोण पिरामिड (3×3 इंच)", specification: "3 × 3 inches", varieties: ["Yellow", "Red", "White", "Green"] },
+    { id: "triangle_pyramid_81_1x1", titleEn: "81 Triangle Pyramid (1×1)", titleHi: "81 त्रिकोण पिरामिड (1×1 इंच)", specification: "1 × 1 inches", varieties: ["Yellow", "Red", "White", "Green"] },
+    { id: "metal_helix", titleEn: "Metal Helix", titleHi: "मेटल हेलिक्स", specification: "Directional metal energy balancer", varieties: ["Aluminium", "Brass", "Iron", "Copper", "Lead", "S.Steel"] },
+    { id: "virtual_entry_opener", titleEn: "Virtual Entry Opener", titleHi: "वर्चुअल एंट्री ओपनर", specification: "Directional virtual gate energy plate", varieties: ["East E3-E4", "South S3-S4", "North N3-N4", "West W3-W4"] },
+    { id: "metal_springs_3d", titleEn: "3D Energy Metal Springs", titleHi: "3D एनर्जी मेटल स्प्रिंग्स", specification: "Clockwise & Anticlockwise", varieties: ["Aluminium (Clockwise)", "Aluminium (Anticlockwise)", "Brass (Clockwise)", "Brass (Anticlockwise)", "Iron (Clockwise)", "Iron (Anticlockwise)", "Copper (Clockwise)", "Copper (Anticlockwise)", "Lead (Clockwise)", "Lead (Anticlockwise)", "S.Steel (Clockwise)", "S.Steel (Anticlockwise)"] },
+    { id: "door_protector", titleEn: "Door Protector", titleHi: "डोर प्रोटेक्टर", specification: "Entry shield remedy", varieties: ["Southwest Entry Protector"] },
+    { id: "digbandan_keelan", titleEn: "Digbandan Keelan", titleHi: "दिग्बंधन कीलन", specification: "1 Set of Four Pieces", varieties: ["1 Set of 4 Pieces"], description: "For nazar dosh, protection of area, removes black magic and outer vastu relief — to be installed at four corners of property." }
+  ];
+
+  function vastuProductSlug(input) {
+    return String(input || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  }
+
+  function buildDefaultAndroidVastuCatalogue() {
+    const out = [];
+    VASTU_ANDROID_PRODUCT_CATEGORIES.forEach((cat) => {
+      (cat.varieties || []).forEach((variety) => {
+        out.push({
+          id: `${cat.id}__${vastuProductSlug(variety)}`,
+          categoryId: cat.id,
+          categoryTitle: cat.titleEn,
+          categoryTitleHi: cat.titleHi,
+          specification: cat.specification || "",
+          varietyLabel: variety,
+          description: cat.description || "",
+          priceInr: 0,
+          quantity: 0,
+          imagePath: ""
+        });
+      });
+    });
+    return out;
+  }
+
+  function mergeVastuCatalogueWithDefaults(savedList) {
+    const defaults = buildDefaultAndroidVastuCatalogue();
+    if (!Array.isArray(savedList) || !savedList.length) return defaults;
+    const savedById = new Map();
+    savedList.forEach((obj) => {
+      if (!obj || typeof obj !== "object") return;
+      const id = String(obj.id || "").trim();
+      if (!id) return;
+      savedById.set(id, {
+        priceInr: Math.max(0, Math.round(Number(obj.priceInr) || 0)),
+        quantity: Math.max(0, Math.round(Number(obj.quantity) || 0)),
+        imagePath: typeof obj.imagePath === "string" ? obj.imagePath : ""
+      });
+    });
+    return defaults.map((base) => {
+      const saved = savedById.get(base.id);
+      return saved ? { ...base, priceInr: saved.priceInr, quantity: saved.quantity, imagePath: saved.imagePath } : base;
+    });
+  }
+
+  function vastuCatalogueStats(items) {
+    const list = Array.isArray(items) ? items : [];
+    const totalStock = list.reduce((s, it) => s + Math.max(0, Math.round(Number(it.quantity) || 0)), 0);
+    const totalValueInr = list.reduce((s, it) => s + Math.max(0, Math.round(Number(it.priceInr) || 0)) * Math.max(0, Math.round(Number(it.quantity) || 0)), 0);
+    const uploadedImages = list.filter((it) => it && typeof it.imagePath === "string" && it.imagePath.trim().length > 0).length;
+    return {
+      totalCategories: VASTU_ANDROID_PRODUCT_CATEGORIES.length,
+      totalItems: list.length,
+      totalStock,
+      uploadedImages,
+      totalValueInr
+    };
+  }
+
+  function lookupVastuCatalogueItem(product, catalogue) {
+    if (!product || !Array.isArray(catalogue) || !catalogue.length) return null;
+    const catId = String(product.categoryId || "");
+    const varLow = String(product.varietyLabel || "").trim().toLowerCase();
+    const exact = catalogue.find((it) => it && it.categoryId === catId && String(it.varietyLabel || "").trim().toLowerCase() === varLow);
+    if (exact && Number(exact.priceInr) > 0) return exact;
+    if (catId === "swastik_non_frame") {
+      const framed = catalogue.find((it) => it && it.categoryId === "swastik_framed" && String(it.varietyLabel || "").trim().toLowerCase() === varLow);
+      if (framed && Number(framed.priceInr) > 0) return framed;
+    }
+    return exact || null;
+  }
 
   const JAAP_18_PART_INFO = [
     { part: 1, en: "Index Base", hi: "तर्जनी निचला भाग", group: "FINGERS_12", color: "#0288D1", ruleEn: "Press with SAME hand's thumb", ruleHi: "उसी हाथ के अँगूठे से दबाएँ" },
@@ -2281,9 +2454,11 @@
   }
 
   function entryGateForDegree(deg) {
+    // Exact WeakVastuAuditEngine.kt formula:
+    // North = 315°–45° (N1–N8), East = 45°–135° (E1–E8), South = 135°–225° (S1–S8), West = 225°–315° (W1–W8)
     const d = normalizeDeg(deg);
-    // Shift so N1 starts near 337.5° -> index 0..31 (each 11.25°)
-    const idx = Math.floor(((d + 22.5) % 360) / 11.25) % 32;
+    const shifted = (d + 45) % 360;
+    const idx = Math.min(31, Math.max(0, Math.floor(shifted / 11.25)));
     return VASTU_32_GATES[idx] || VASTU_32_GATES[0];
   }
 
@@ -2315,8 +2490,11 @@
     return { signIdx, sign: SIGNS[signIdx], degInSign: degInSign.toFixed(1), signLord: SIGN_LORDS[signIdx], nakshatra: KP_NAKSHATRAS[nakIdx], pada, starLord, subLord };
   }
 
-  // Exact Android 4-Part KP Sub-Lord Predictive Report (WeakKundliReportEngine.kt parity)
+  // Exact Android 4-Part KP Sub-Lord Predictive Report (WeakKundliReportEngine.kt + EphemerisEngine.kt parity)
   function buildAndroidKundliReport(params) {
+    if (global.AstrolabeEphemeris && global.AstrolabeEphemeris.buildAndroidKundliReport) {
+      return global.AstrolabeEphemeris.buildAndroidKundliReport(params || {});
+    }
     const fullName = (params.fullName || "Client").trim();
     const dob = params.dob || "1990-05-14";
     const time = params.time || "08:30 AM";
@@ -2455,104 +2633,464 @@
     };
   }
 
+  // ---- Exact Android WeakVastuAuditEngine.kt Helpers ----
+  function vastuColorForZone(zoneCode) {
+    const z = String(zoneCode || "").toUpperCase();
+    if (["N", "NNE", "NNW", "NE"].includes(z)) return "White"; // NOT Blue (Android rule)
+    if (["ENE", "E", "ESE"].includes(z)) return "Green";
+    if (["SE", "SSE", "S"].includes(z)) return "Red";
+    if (["SSW", "SW", "WSW"].includes(z)) return "Yellow";
+    return "White"; // W, WNW, NW
+  }
+
+  function vastuMetalForZone(zoneCode) {
+    const z = String(zoneCode || "").toUpperCase();
+    if (["N", "NNE", "NNW", "NE"].includes(z)) return "Aluminium";
+    if (["ENE", "E", "ESE"].includes(z)) return "S.Steel";
+    if (["SE", "SSE", "S"].includes(z)) return "Copper";
+    if (["SSW", "SW", "WSW"].includes(z)) return "Brass";
+    return "Iron"; // W, WNW, NW
+  }
+
+  function vastuTapeForElement(elementEn) {
+    const el = String(elementEn || "");
+    if (el.startsWith("Water")) return "white (or aluminium)";
+    if (el.startsWith("Air")) return "green (or stainless steel)";
+    if (el.startsWith("Fire")) return "red (or copper)";
+    if (el.startsWith("Earth")) return "yellow (or brass)";
+    return "white (or iron)";
+  }
+
+  function vastuSwastikForSide(side) {
+    const s = String(side || "").toUpperCase();
+    if (s === "N") return "Aluminium Swastik";
+    if (s === "E") return "Stainless Steel Swastik";
+    if (s === "S") return "Copper Swastik";
+    return "Brass Swastik";
+  }
+
+  function vastuVirtualOpenerForSide(side) {
+    const s = String(side || "").toUpperCase();
+    if (s === "N") return "North N3-N4";
+    if (s === "E") return "East E3-E4";
+    if (s === "S") return "South S3-S4";
+    return "West W3-W4";
+  }
+
+  function vastuSideFromZone(zoneCode) {
+    const z = String(zoneCode || "").toUpperCase();
+    if (["NNW", "N", "NNE", "NE"].includes(z)) return "N";
+    if (["ENE", "E", "ESE"].includes(z)) return "E";
+    if (["SE", "SSE", "S", "SSW"].includes(z)) return "S";
+    return "W";
+  }
+
+  function isVastuNonGroundFloor(floor) {
+    const f = String(floor || "").trim().toLowerCase();
+    if (!f) return false;
+    return !["ground", "ground floor", "gf", "g", "0", "भूतल"].includes(f);
+  }
+
+  function isStrongVastuNegativity(f) {
+    if (!f || !f.isProblem) return false;
+    const z = String(f.zoneCode || "").toUpperCase();
+    const t = f.typeId;
+    if (t === "TOILET") return ["NE", "NNE", "N", "SW", "SE", "E"].includes(z);
+    if (t === "HEAVY_GOODS") return ["N", "NNE", "NE", "ENE", "E"].includes(z);
+    if (t === "KITCHEN_BURNER") return ["N", "NNE", "NE", "SW"].includes(z);
+    if (t === "CORNER_CUT") return ["NE", "SW", "N", "SE"].includes(z);
+    if (t === "MANDIR") return ["SSW", "SW", "WNW"].includes(z);
+    if (t === "MAIN_ENTRY" || t === "OTHER_ENTRY") {
+      return f.gateStatus === "INAUSPICIOUS" && ["S", "SSW", "SW", "SE", "WNW"].includes(z);
+    }
+    if (t === "STAIRS") {
+      const def = VASTU_ITEM_TYPES.find((x) => x.id === "STAIRS");
+      return ["NE", "NNE", "N"].includes(z) || (f.stairsDirection === "ANTICLOCKWISE" && def && def.avoidZones.includes(z));
+    }
+    return false;
+  }
+
+  function favorableOptionsForVastuType(typeId) {
+    const def = VASTU_ITEM_TYPES.find((t) => t.id === typeId);
+    if (!def) return [];
+    if (def.isEntryGate) {
+      return VASTU_32_GATES
+        .filter((g) => g.status === "AUSPICIOUS")
+        .map((g) => ({
+          labelEn: `${g.code} · ${g.deityEn} (${g.side})`,
+          labelHi: `${g.code} · ${g.deityHi} (${g.side})`,
+          degreeRangeText: g.degreeRange,
+          centerDegree: g.centerDeg,
+          priorityRank: ["N4", "E4", "S4", "W4"].includes(g.code) ? 1 : 2,
+          reasonEn: g.consequenceEn,
+          reasonHi: g.consequenceHi
+        }))
+        .sort((a, b) => a.priorityRank - b.priorityRank);
+    }
+    return (def.idealZones || []).map((code, idx) => {
+      const z = VASTU_16_ZONES.find((x) => x.code === code);
+      if (!z) return null;
+      return {
+        labelEn: `${z.code} · ${z.nameEn}`,
+        labelHi: `${z.code} · ${z.nameHi}`,
+        degreeRangeText: z.degrees,
+        centerDegree: z.deg,
+        priorityRank: idx + 1,
+        reasonEn: `${z.attributeEn} (${z.elementEn}) — ${z.tipEn}`,
+        reasonHi: `${z.attributeHi} (${z.elementHi}) — ${z.tipHi}`
+      };
+    }).filter(Boolean);
+  }
+
+  function buildRequiredVastuProductsList(findings) {
+    const items = [];
+    (findings || []).filter((f) => f.isProblem).forEach((f) => {
+      const zoneCode = f.zoneCode;
+      const color = vastuColorForZone(zoneCode);
+      const metal = vastuMetalForZone(zoneCode);
+      const side = f.gateSide || vastuSideFromZone(zoneCode);
+      const t = f.typeId;
+      const titleHi = f.titleHi || t;
+
+      if (t === "HEAVY_GOODS") {
+        items.push({
+          id: `heavy_${f.id}`, findingId: f.id, categoryId: "triangle_plate_9", categoryTitle: "9 Triangle Plate",
+          productName: "9 Triangle Plate (3×3 in)", varietyLabel: color, quantity: 2, directionCode: zoneCode,
+          reasonEn: `${f.itemLabel} in ${zoneCode} — first shift to SW (225°). If shifting is not possible, install 2 pcs of ${color} 9 Triangle Plate.`,
+          reasonHi: `${zoneCode} में भारी सामान — पहले दक्षिण-पश्चिम (SW · 225°) में शिफ्ट करें। संभव न हो तो 2 नग ${color} 9 त्रिकोण प्लेट लगाएँ।`,
+          optionNote: "Fallback if shifting is not possible", isFallbackIfCantShift: true, isUniversal: false, isStrongNegativity: false
+        });
+      } else if (["MIRROR", "INVERTER", "STUDY_TABLE", "PARKING"].includes(t)) {
+        items.push({
+          id: `plate1_${f.id}`, findingId: f.id, categoryId: "triangle_plate_9", categoryTitle: "9 Triangle Plate",
+          productName: "9 Triangle Plate (3×3 in)", varietyLabel: color, quantity: 1, directionCode: zoneCode,
+          reasonEn: `${f.itemLabel} in wrong zone ${zoneCode} — place 1 pc nearby in ${color} color.`,
+          reasonHi: `गलत दिशा ${zoneCode} में ${titleHi} — पास में 1 नग ${color} 9 त्रिकोण प्लेट लगाएँ।`,
+          optionNote: "", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+      } else if (["BATHROOM_TAPS", "KITCHEN_TAPS", "TOILET"].includes(t)) {
+        items.push({
+          id: `plate2_${f.id}`, findingId: f.id, categoryId: "triangle_plate_9", categoryTitle: "9 Triangle Plate",
+          productName: "9 Triangle Plate (3×3 in)", varietyLabel: color, quantity: 2, directionCode: zoneCode,
+          reasonEn: `${f.itemLabel} in wrong zone ${zoneCode} — install 2 pcs in ${color} color.`,
+          reasonHi: `गलत दिशा ${zoneCode} में ${titleHi} — 2 नग ${color} 9 त्रिकोण प्लेट लगाएँ।`,
+          optionNote: "", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+      } else if (["KITCHEN_BURNER", "BEDROOM"].includes(t)) {
+        items.push({
+          id: `plate4_${f.id}`, findingId: f.id, categoryId: "triangle_plate_9", categoryTitle: "9 Triangle Plate",
+          productName: "9 Triangle Plate (3×3 in)", varietyLabel: color, quantity: 4, directionCode: zoneCode,
+          reasonEn: `${f.itemLabel} in wrong zone ${zoneCode} — install 4 pcs in ${color} color.`,
+          reasonHi: `गलत दिशा ${zoneCode} में ${titleHi} — 4 नग ${color} 9 त्रिकोण प्लेट लगाएँ।`,
+          optionNote: "", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+      } else if (t === "MANDIR") {
+        items.push({
+          id: `pyr81_${f.id}`, findingId: f.id, categoryId: "triangle_pyramid_81_3x3", categoryTitle: "81 Triangle Pyramid (3×3)",
+          productName: "81 Triangle Pyramid (3×3 in)", varietyLabel: color, quantity: 2, directionCode: zoneCode,
+          reasonEn: `Wrong Puja / Mandir place in ${zoneCode} — place 2 pcs in ${color} color.`,
+          reasonHi: `गलत दिशा ${zoneCode} में पूजा स्थान/मंदिर — 2 नग ${color} 81 त्रिकोण पिरामिड (3×3) लगाएँ।`,
+          optionNote: "", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+      } else if (t === "MAIN_ENTRY" || t === "OTHER_ENTRY") {
+        const sideMetal = side === "N" ? "Aluminium" : (side === "E" ? "S.Steel" : (side === "S" ? "Copper" : "Iron"));
+        const openerVariety = vastuVirtualOpenerForSide(side);
+        const pairedSwastik = vastuSwastikForSide(side);
+        const gateRef = f.gateCode || zoneCode;
+        items.push({
+          id: `strip_${f.id}`, findingId: f.id, categoryId: "vastu_strips", categoryTitle: "Vastu Strips",
+          productName: "Vastu Strips (8 ft · 0.3 mm)", varietyLabel: sideMetal, quantity: 2, directionCode: gateRef,
+          reasonEn: `Defective ${f.itemLabel} (${gateRef}) — block using 2 pcs ${sideMetal} Vastu Strips.`,
+          reasonHi: `दोषपूर्ण ${titleHi} (${gateRef}) — 2 नग ${sideMetal} वास्तु स्ट्रिप से ब्लॉक करें।`,
+          optionNote: "", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+        items.push({
+          id: `opener_${f.id}`, findingId: f.id, categoryId: "virtual_entry_opener", categoryTitle: "Virtual Entry Opener",
+          productName: "Virtual Entry Opener", varietyLabel: openerVariety, quantity: 1, directionCode: openerVariety,
+          reasonEn: `Open auspicious energy for defective ${f.itemLabel} (${gateRef}) paired with ${pairedSwastik}.`,
+          reasonHi: `दोषपूर्ण द्वार (${gateRef}) हेतु ${openerVariety} वर्चुअल एंट्री ओपनर + ${pairedSwastik} लगाएँ।`,
+          optionNote: `Pair with ${pairedSwastik} (Non-Frame or Framed)`, isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+      } else if (t === "CORNER_CUT" || t === "CORNER_EXTENDED") {
+        const defectLabel = t === "CORNER_CUT" ? "Corner Cut" : "Corner Extended";
+        items.push({
+          id: `wire_${f.id}`, findingId: f.id, categoryId: "vastu_wire", categoryTitle: "Vastu Wire",
+          productName: "Vastu Wire (20 ft · 0.3 mm)", varietyLabel: metal, quantity: 1, directionCode: zoneCode,
+          reasonEn: `${defectLabel} in ${zoneCode} — install 1 pc ${metal} Vastu Wire to balance boundary energy.`,
+          reasonHi: `${zoneCode} में ${titleHi} — सीमा संतुलन के लिए 1 नग ${metal} वास्तु वायर लगाएँ।`,
+          optionNote: "", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: false
+        });
+      }
+
+      if (isStrongVastuNegativity(f)) {
+        items.push({
+          id: `helix_${f.id}`, findingId: f.id, categoryId: "metal_helix", categoryTitle: "Metal Helix",
+          productName: "Metal Helix", varietyLabel: metal, quantity: 1, directionCode: zoneCode,
+          reasonEn: `Strong negativity (${f.itemLabel} in ${zoneCode}) — install 1 pc ${metal} Metal Helix.`,
+          reasonHi: `गंभीर नकारात्मकता (${zoneCode} में ${titleHi}) — 1 नग ${metal} मेटल हेलिक्स लगाएँ।`,
+          optionNote: "Strong negativity remedy (Metal Helix)", isFallbackIfCantShift: false, isUniversal: false, isStrongNegativity: true
+        });
+      }
+    });
+
+    // Universal recommendation for EVERY client: 4 Swastik for the 4 auspicious entry gate directions
+    [
+      ["N", "North N3-N4", "Aluminium Swastik"],
+      ["E", "East E3-E4", "Stainless Steel Swastik"],
+      ["S", "South S3-S4", "Copper Swastik"],
+      ["W", "West W3-W4", "Brass Swastik"]
+    ].forEach(([side, gateDir, variety]) => {
+      items.push({
+        id: `universal_swastik_${side}`, categoryId: "swastik_non_frame",
+        categoryTitle: "Swastik (Non Frame / Framed)", productName: "Swastik — Auspicious Gate",
+        varietyLabel: variety, quantity: 1, directionCode: gateDir,
+        reasonEn: `Recommended for everyone at auspicious entry ${gateDir} (total 4 Swastiks for home).`,
+        reasonHi: `सभी घरों के लिए शुभ द्वार ${gateDir} पर 1 स्वास्तिक (कुल 4 स्वास्तिक)।`,
+        optionNote: "Both options available: Non-Frame & Framed",
+        isFallbackIfCantShift: false, isUniversal: true, isStrongNegativity: false
+      });
+    });
+
+    return items;
+  }
+
+  function _vastuGateRemedies(gate, zone) {
+    if (gate.status === "AUSPICIOUS") {
+      return [
+        "Keep threshold clean, well-lit, and decorate with fresh mango-leaf toran or brass Swastika.",
+        `Maintain open light energy in ${zone.code}; keep zone clutter-free for uninterrupted ${zone.attributeEn}.`,
+        `Place a healthy green plant or welcome mat matching ${zone.elementEn} colors (${zone.colorsEn}).`
+      ];
+    }
+    const stripColor = gate.side === "N" ? "white or aluminium" : (gate.side === "E" ? "green or stainless steel" : (gate.side === "S" ? "red/copper" : "white/iron"));
+    const pairedSwastik = vastuSwastikForSide(gate.side);
+    const openerVar = vastuVirtualOpenerForSide(gate.side);
+    return [
+      `Install 4 auspicious Swastiks (N3-N4 Aluminium, E3-E4 S.Steel, S3-S4 Copper, W3-W4 Brass — Non-Frame or Framed). For ${gate.code}, pair ${openerVar} Virtual Entry Opener with ${pairedSwastik}.`,
+      `Apply 2 pcs ${stripColor} Vastu Strips (8 ft · 0.3 mm) under the door frame to block ${gate.code} ${gate.deityEn} without breaking walls.`,
+      "Hang a small convex Bagua mirror outside or place a 6-rod metal wind chime / salt bowl by the doorway to deflect negative Chi."
+    ];
+  }
+
+  function _vastuItemRemedies(def, zone, isProblem, antiClockwiseStairs) {
+    if (!isProblem) {
+      return [
+        `Keep ${def.titleEn} neat, bright, and free of leakage or clutter to sustain Vedic harmony in ${zone.code}.`,
+        `Reinforce with ${vastuColorForZone(zone.code)} accents (${zone.colorsEn}) aligned to ${zone.elementEn}.`,
+        "Maintain smooth Chi circulation with fresh air, soft lighting, and balanced décor."
+      ];
+    }
+    const tape = vastuTapeForElement(zone.elementEn);
+    const plateColor = vastuColorForZone(zone.code);
+    const wireMetal = vastuMetalForZone(zone.code);
+    const t = def.id;
+    let vedic;
+    if (t === "TOILET") vedic = `Keep lid closed & door shut; install 2 pcs ${plateColor} 9 Triangle Plate (3×3) + rock salt bowl.`;
+    else if (t === "MANDIR") vedic = `Place 2 pcs ${plateColor} 81 Triangle Pyramid (3×3); ensure idols face East or West and burn camphor daily.`;
+    else if (t === "KITCHEN_BURNER") vedic = `Cook facing East; install 4 pcs ${plateColor} 9 Triangle Plate (3×3) to balance Fire in ${zone.code}.`;
+    else if (t === "BATHROOM_TAPS" || t === "KITCHEN_TAPS") vedic = `Stop any dripping immediately and install 2 pcs ${plateColor} 9 Triangle Plate (3×3).`;
+    else if (t === "BEDROOM") vedic = `Install 4 pcs ${plateColor} 9 Triangle Plate (3×3) under/near the Bed and avoid head toward North.`;
+    else if (t === "WATER_TANK") vedic = `Keep tank tightly covered and leak-free; paint outer rim in ${plateColor}.`;
+    else if (t === "MIRROR") vedic = `Install 1 pc ${plateColor} 9 Triangle Plate (3×3) nearby; cover mirror at night if facing bed.`;
+    else if (t === "INVERTER") vedic = `Install 1 pc ${plateColor} 9 Triangle Plate (3×3) nearby to balance electrical fire energy.`;
+    else if (t === "STUDY_TABLE" || t === "PARKING") vedic = `Install 1 pc ${plateColor} 9 Triangle Plate (3×3) in ${zone.code} to stabilize focus and movement.`;
+    else if (t === "STAIRS") vedic = antiClockwiseStairs ? "Install a pair of copper pyramids or bright warm lamps at every turn to lift descending Prana." : "Keep stairs clean, brightly lit, and free from storage underneath.";
+    else if (t === "HEAVY_GOODS") vedic = `Shift heavy goods to SW (225°) using the compass arrow guide. If not possible, install 2 pcs ${plateColor} 9 Triangle Plate (3×3).`;
+    else if (t === "STORE") vedic = "Shift heaviest items toward SW/S/W; declutter unused broken objects immediately.";
+    else if (t === "CORNER_EXTENDED") vedic = `Install 1 pc ${wireMetal} Vastu Wire (20 ft · 0.3 mm) along the ${zone.code} boundary line to square off excess corner.`;
+    else if (t === "CORNER_CUT") vedic = `Install 1 pc ${wireMetal} Vastu Wire (20 ft · 0.3 mm) along the cut edge and keep ${zone.code} bright to restore missing energy.`;
+    else vedic = `Keep ${def.titleEn} spotless and energized with a mild brass diya/lamp aligned to ${zone.code}.`;
+
+    const hasHelix = (
+      (t === "TOILET" && ["NE", "NNE", "N", "SW", "SE", "E"].includes(zone.code)) ||
+      (t === "HEAVY_GOODS" && ["N", "NNE", "NE", "ENE", "E"].includes(zone.code)) ||
+      (t === "KITCHEN_BURNER" && ["N", "NNE", "NE", "SW"].includes(zone.code)) ||
+      (t === "CORNER_CUT" && ["NE", "SW", "N", "SE"].includes(zone.code))
+    );
+    const helixExtra = hasHelix ? ` Strong negativity detected: also add 1 pc ${wireMetal} Metal Helix.` : "";
+
+    let maha;
+    if (t === "TOILET") maha = `Apply a 3-sided ${tape} tape strip around the toilet seat base plus 2 pcs ${plateColor} 9 Triangle Plate.${helixExtra}`;
+    else if (t === "KITCHEN_BURNER") maha = `Place 4 pcs ${plateColor} 9 Triangle Plate with a balancing stone slab beneath the burner.${helixExtra}`;
+    else if (t === "STAIRS") maha = `Place a ${tape} balancing strip along the first & last riser and balance ${zone.code} using ${plateColor} tones.${helixExtra}`;
+    else if (t === "BEDROOM") maha = `Balance Bed with 4 pcs ${plateColor} 9 Triangle Plate and accent wall in ${plateColor}/${wireMetal}.`;
+    else if (t === "CORNER_EXTENDED") maha = `Use 1 pc ${wireMetal} Vastu Wire across the inner line to virtually cut off extended ${zone.code}.`;
+    else if (t === "CORNER_CUT") maha = `Use 1 pc ${wireMetal} Vastu Wire along the cut edge and brighten ${zone.code} with ${plateColor} lighting.${helixExtra}`;
+    else if (t === "HEAVY_GOODS") maha = `Shift toward SW (225°); if fixed, apply 2 pcs ${plateColor} 9 Triangle Plate.${helixExtra}`;
+    else if (t === "MANDIR") maha = `Balance Mandir in ${zone.code} using 2 pcs ${plateColor} 81 Triangle Pyramid (3×3).`;
+    else maha = `Use MahaVastu ${plateColor} color balancing (${zone.colorsEn}) and remove anti-element items (${zone.avoidEn}).${helixExtra}`;
+
+    let fengShui;
+    if (t === "TOILET") fengShui = "Keep wooden/ceramic jar with salt & lucky bamboo; hang a small faceted crystal sphere on frame.";
+    else if (t === "MIRROR") fengShui = "Re-angle mirror to reflect light or plants; use Feng Shui oval wooden frame to soften sharp Chi.";
+    else if (t === "STAIRS") fengShui = "Place a small upward-growing plant or warm uplight at the base and hang a faceted crystal at top landing.";
+    else if (t === "KITCHEN_BURNER") fengShui = "Add a small wood element (herb pot) between sink and stove to harmonize Water & Fire.";
+    else if (t === "INVERTER" || t === "GENERATOR") fengShui = "Place a grounded ceramic pot or smooth river stones nearby to absorb excess electromagnetic Sha Chi.";
+    else if (t === "PARKING") fengShui = "Keep lighting strong and pathway clear; use earthy mats to stabilize incoming vehicle Chi.";
+    else if (t === "CORNER_EXTENDED") fengShui = `Add balancing ${plateColor} planters or a faceted crystal sphere along the inner boundary to harmonize extended Chi.`;
+    else if (t === "CORNER_CUT") fengShui = "Mount a mirror on the cut wall (virtually extending the space) with warm uplight and healthy greenery.";
+    else fengShui = `Apply Five-Element Feng Shui cycle using ${plateColor} accents, soft lighting, and decluttering.`;
+
+    return [vedic, maha, fengShui];
+  }
+
+  function _renumberVastuItems(rawItems) {
+    const totalByKey = {};
+    const keyOf = (it) => (it.typeId === "OTHER" ? `OTHER_${String(it.customLabel || "").trim().toLowerCase()}` : it.typeId);
+    rawItems.forEach((it) => { const k = keyOf(it); totalByKey[k] = (totalByKey[k] || 0) + 1; });
+    const seen = {};
+    return rawItems.map((it) => {
+      const k = keyOf(it);
+      seen[k] = (seen[k] || 0) + 1;
+      const finalNum = (totalByKey[k] || 0) > 1 ? seen[k] : 1;
+      return { ...it, instanceNumber: finalNum };
+    });
+  }
+
+  function _computeVastuCharts(findings) {
+    const eightRanges = [
+      { dir: "N", ranges: [[337.5, 360], [0, 22.5]], color: "#64B5F6" },
+      { dir: "NE", ranges: [[22.5, 67.5]], color: "#26A69A" },
+      { dir: "E", ranges: [[67.5, 112.5]], color: "#66BB6A" },
+      { dir: "SE", ranges: [[112.5, 157.5]], color: "#E55353" },
+      { dir: "S", ranges: [[157.5, 202.5]], color: "#EF5350" },
+      { dir: "SW", ranges: [[202.5, 247.5]], color: "#FFC107" },
+      { dir: "W", ranges: [[247.5, 292.5]], color: "#90A4AE" },
+      { dir: "NW", ranges: [[292.5, 337.5]], color: "#7E57C2" }
+    ];
+    const radar = eightRanges.map((ax) => {
+      const inDir = findings.filter((f) => {
+        const d = normalizeDeg(f.degree);
+        return ax.ranges.some(([lo, hi]) => d >= lo && d <= hi);
+      });
+      const good = inDir.filter((f) => !f.isProblem).length;
+      const bad = inDir.filter((f) => f.isProblem).length;
+      const pct = !inDir.length ? 72 : (bad > good ? 30 : (bad === good ? 56 : 92));
+      return { dir: ax.dir, score: pct, color: ax.color };
+    });
+    const elemDefs = [
+      { label: "Water (Jal / जल)", ranges: [[315, 360], [0, 33.75]], color: "#42A5F5" },
+      { label: "Air (Vayu / वायु)", ranges: [[33.75, 112.5]], color: "#66BB6A" },
+      { label: "Fire (Agni / अग्नि)", ranges: [[112.5, 168.75]], color: "#E55353" },
+      { label: "Earth (Prithvi / पृथ्वी)", ranges: [[168.75, 247.5]], color: "#FFC107" },
+      { label: "Space (Akash / आकाश)", ranges: [[247.5, 315]], color: "#B39DDB" }
+    ];
+    const panchtatvaBars = elemDefs.map((el) => {
+      const inElem = findings.filter((f) => {
+        const d = normalizeDeg(f.degree);
+        return el.ranges.some(([lo, hi]) => d >= lo && d <= hi);
+      });
+      const bad = inElem.filter((f) => f.isProblem).length;
+      const good = inElem.filter((f) => !f.isProblem).length;
+      const pct = !inElem.length ? 78 : (bad === 0 ? 94 : (good === 0 ? 32 : Math.max(28, Math.min(92, 52 + (good - bad) * 14))));
+      return { label: el.label, subtitle: !inElem.length ? "No defects logged" : `${good} balanced · ${bad} defect(s)`, scorePercent: pct, color: el.color };
+    });
+    return { radar, panchtatvaBars };
+  }
+
   // Exact Android 16-Direction & 32-Entry Vastu Audit Engine (WeakVastuAuditEngine.kt parity)
   function buildAndroidVastuReport(formData, checkedItems) {
+    const fd = formData || {};
     const cleanItems = (checkedItems || []).filter((it) => it && it.degree !== "" && it.degree !== null && !isNaN(Number(it.degree)));
-    const items = cleanItems.length ? cleanItems : [{ typeId: "MAIN_ENTRY", customLabel: "", degree: 90, instanceNumber: 1, stairsDirection: "CLOCKWISE" }];
+    const seeded = cleanItems.length ? cleanItems : [{ typeId: "MAIN_ENTRY", customLabel: "", degree: 90, instanceNumber: 1, stairsDirection: "CLOCKWISE", accuracyIsGreen: true, accuracyLabel: "Manual Physical Compass (0–359°)" }];
+    const items = _renumberVastuItems(seeded);
     const findings = [];
     const zoneStats = {};
     VASTU_16_ZONES.forEach((z) => { zoneStats[z.code] = { ...z, status: "Neutral", issues: [], balanced: [] }; });
-    const requiredProducts = new Set();
 
     items.forEach((it, idx) => {
       const def = VASTU_ITEM_TYPES.find((t) => t.id === it.typeId) || VASTU_ITEM_TYPES[VASTU_ITEM_TYPES.length - 1];
       const deg = normalizeDeg(it.degree);
       const zone = zoneForDegree(deg);
       const gate = def.isEntryGate ? entryGateForDegree(deg) : null;
-      const baseLabel = def.id === "OTHER" && it.customLabel ? it.customLabel.trim() : def.titleEn;
-      const label = it.instanceNumber > 1 ? `${baseLabel} #${it.instanceNumber}` : baseLabel;
+      const baseLabel = def.id === "OTHER" && it.customLabel ? String(it.customLabel).trim() : def.titleEn;
+      const label = (it.instanceNumber > 1 || (def.isRepeatable && baseLabel.toLowerCase() === "toilet seat")) ? `${baseLabel} ${it.instanceNumber}` : baseLabel;
+      const accIsGreen = it.accuracyIsGreen !== undefined ? Boolean(it.accuracyIsGreen) : true;
+      const accLabel = it.accuracyLabel || (accIsGreen ? "Manual Physical Compass (0–359°)" : "RED · Low Accuracy");
 
       let isProblem = false;
-      let statusTag = "Balanced (Green)";
+      let statusTag = "OPTIMAL ZONE";
       let vedic = "";
+      let vedicHi = "";
       let maha = "";
-      let fengShui = "";
-      let favDirs = [];
+      let remedies = ["", "", ""];
+      const favOptions = favorableOptionsForVastuType(def.id);
 
-      if (def.isEntryGate && gate) {
-        isProblem = !gate.auspicious;
-        statusTag = gate.auspicious ? `Auspicious Entry (${gate.code})` : `Entry Defect (${gate.code})`;
-        vedic = `${label} at ${deg.toFixed(1)}° falls in ${zone.name} (${gate.code} · Deity: ${gate.deity}). ${gate.effect}`;
-        if (isProblem) {
-          maha = `Seal ${gate.code} energy with matching elemental metal strip / color tape across threshold — zero demolition needed.`;
-          fengShui = "Keep entrance bright, clutter-free, and add Brass Gate Swastik pair on outer frame.";
-          requiredProducts.add(`Brass Gate Swastik Pair (${gate.code})`);
-          requiredProducts.add(`Elemental Threshold Strip for ${zone.element} (${zone.code})`);
-          favDirs = ["N3–N4 (337.5°–0°) Money", "E3–E4 (78°–101°) Social & Growth", "S3–S4 (168°–191°) Fame", "W3–W4 (258°–281°) Gains"];
-        } else {
-          maha = `Excellent entrance (${gate.code})! Keep clean, warmly lit, and welcome morning airflow.`;
-          fengShui = "Auspicious qi flow enters naturally through this door.";
-        }
-      } else if (def.id === "CORNER_CUT") {
-        isProblem = true;
-        statusTag = `Corner Cut Defect (${zone.code})`;
-        vedic = `Corner cut in ${zone.name} (${deg.toFixed(1)}°) weakens ${zone.focus}.`;
-        maha = `Virtual expansion remedy using 3×3 Copper/Brass Pyramid & ${zone.element} element color strip.`;
-        fengShui = `Place a clear mirror or bright uplight gently expanding the ${zone.code} boundary.`;
-        requiredProducts.add(`Copper Vastu Pyramid (3×3) for ${zone.code} Cut`);
-        requiredProducts.add(`${zone.element} Balancing Tape (${zone.code})`);
-      } else if (def.id === "CORNER_EXTENDED") {
-        isProblem = def.avoidZones.includes(zone.code);
-        statusTag = isProblem ? `Unfavorable Extension (${zone.code})` : `Beneficial Extension (${zone.code})`;
-        vedic = `${label} in ${zone.name} (${deg.toFixed(1)}°) ${isProblem ? "over-amplifies draining energy" : "enhances positive clarity & growth"}.`;
-        maha = isProblem ? `Cut off excess ${zone.code} projection virtually with appropriate metal strip.` : `Keep this extended ${zone.code} corner clean, light & airy.`;
-        fengShui = isProblem ? "Use subtle earth/metal grounding at the projection line." : "Ideal for plants, quiet seating or light.";
-        if (isProblem) requiredProducts.add(`Virtual Cut Metal Strip (${zone.code} Extension)`);
+      if (gate) {
+        const isBad = gate.status === "INAUSPICIOUS";
+        const isMixed = gate.status === "MIXED";
+        isProblem = isBad || isMixed;
+        statusTag = gate.status === "AUSPICIOUS" ? "AUSPICIOUS GATE" : (isMixed ? "MIXED GATE" : "DEFECTIVE GATE");
+        vedic = `${gate.code} ${gate.deityEn} (${gate.deityHi}): ${gate.consequenceEn}`;
+        vedicHi = `हिंदी: ${gate.consequenceHi}`;
+        maha = `Zone ${zone.code} (${zone.nameEn} / ${zone.nameHi} · ${zone.elementEn}): ${zone.attributeEn} / ${zone.attributeHi}. Gate: ${gate.code} (${gate.statusLabelEn} / ${gate.statusLabelHi}).`;
+        remedies = _vastuGateRemedies(gate, zone);
       } else if (def.id === "STAIRS") {
         const anti = it.stairsDirection === "ANTICLOCKWISE";
         const zoneBad = def.avoidZones.includes(zone.code);
         isProblem = anti || zoneBad;
-        statusTag = isProblem ? `Stairs Defect (${anti ? "Anticlockwise" : zone.code})` : `Balanced Stairs (${zone.code})`;
-        vedic = `Stairs in ${zone.name} (${deg.toFixed(1)}°) ascending ${it.stairsDirection || "CLOCKWISE"}. ${anti ? "Anticlockwise stairs disturb energy rise & stability." : (zoneBad ? `Stairs weigh down ${zone.code}.` : "Weight & turn direction support stability.")}`;
-        maha = isProblem ? `Place Copper/Brass Helix & color tape on bottom step to harmonize ${zone.code}.` : "Keep under-stair space clean (avoid toilet/mandir underneath).";
-        fengShui = isProblem ? "Use warm lighting along stairwell walls to lift downward chi." : "Smooth ascending flow maintained.";
-        if (isProblem) requiredProducts.add("Copper Helix Strip (Stairs Correction)");
-        favDirs = ["SW (214°–236°) Earth Stability", "S (169°–191°)", "W (259°–281°)"];
-      } else {
-        const avoid = def.avoidZones.includes(zone.code);
-        const ideal = def.idealZones.includes(zone.code);
-        isProblem = avoid;
-        statusTag = avoid ? `Defect (${zone.code} Avoid Zone)` : (ideal ? `Ideal (${zone.code})` : `Neutral (${zone.code})`);
-        vedic = `${label} at ${deg.toFixed(1)}° lies in ${zone.name} (${zone.element} · ${zone.deity}). ${avoid ? `Conflicts with ${zone.focus}.` : (ideal ? `Supports ${zone.focus}.` : "Manageable placement; keep tidy.")}`;
-        if (def.id === "TOILET" && isProblem) {
-          maha = `Cut off toilet energy drain in ${zone.code} using elemental metal strip around WC seat & sea-salt bowl (change weekly).`;
-          fengShui = "Keep toilet lid closed, exhaust on, and bathroom door shut at all times.";
-          requiredProducts.add(`WC Metal/Tape Seal Strip (${zone.code})`);
-          requiredProducts.add("Himalayan Rock Salt Cleansing Bowl");
-        } else if (isProblem) {
-          maha = `Balance ${zone.code} (${zone.element}) with non-demolition elemental tape or small pyramid remedy.`;
-          fengShui = `Declutter ${zone.code}; shift item toward ${def.idealZones.slice(0, 3).join(" / ")} when feasible.`;
-          requiredProducts.add(`${zone.element} Elemental Tape (${zone.code})`);
+        statusTag = anti && zoneBad ? "HIGH DEFECT (ZONE + TURN)" : (anti ? "ANTICLOCKWISE DEFECT" : (zoneBad ? "ZONE DEFECT" : "BALANCED STAIRS"));
+        const turnText = anti ? "Turn: Anticlockwise (Left Turn Ascending)." : "Turn: Clockwise (Right Turn Ascending).";
+        vedic = `${turnText} ${anti ? "Anticlockwise stairs disturb Prana flow, causing career delays, fatigue, and family stress." : "Clockwise stairs support smooth ascending energy and steady progress."}${zoneBad ? ` Placed in ${zone.code} (${zone.nameEn}) — heavy stairs block ${zone.attributeEn}.` : ""}`;
+        vedicHi = anti ? "वामावर्त (Anticlockwise) सीढ़ियाँ प्राण ऊर्जा में बाधा डालती हैं।" : "दक्षिणावर्त (Clockwise) सीढ़ियाँ शुभ प्रगति देती हैं।";
+        maha = `16-Zone ${zone.code} (${zone.elementEn}): ${isProblem ? `Creates imbalance in ${zone.attributeEn}.` : `Supports stability and grounding in ${zone.attributeEn}.`}`;
+        remedies = _vastuItemRemedies(def, zone, isProblem, anti);
+      } else if (def.id === "CORNER_EXTENDED" || def.id === "CORNER_CUT") {
+        const isExt = def.id === "CORNER_EXTENDED";
+        const isAuspExt = isExt && def.idealZones.includes(zone.code);
+        isProblem = !isAuspExt;
+        statusTag = isAuspExt ? "AUSPICIOUS EXTENSION" : (isExt ? "EXTENSION DEFECT" : "CORNER CUT DEFECT");
+        if (isAuspExt) {
+          vedic = `Extended ${zone.nameEn} (${zone.code}) is auspicious in Vedic Vastu — enhances wisdom, clarity, prosperity, and divine blessings.`;
+          vedicHi = `हिंदी: ${zone.nameHi} (${zone.code}) बढ़ा हुआ शुभ माना जाता है — ज्ञान, समृद्धि और सकारात्मक ऊर्जा बढ़ाता है।`;
+        } else if (isExt) {
+          vedic = `Extended ${zone.nameEn} (${zone.code}) creates excess ${zone.elementEn} energy and disturbs balance of ${zone.attributeEn}.`;
+          vedicHi = `हिंदी: ${zone.nameHi} (${zone.code}) बढ़ा होने से ${zone.elementHi} तत्व असंतुलित होता है और ${zone.attributeHi} प्रभावित होता है।`;
         } else {
-          maha = `Maintain cleanliness & good lighting in ${zone.code}.`;
-          fengShui = `Balanced ${zone.element} element supports smooth home energy.`;
+          vedic = `Cut/Missing ${zone.nameEn} (${zone.code}) weakens ${zone.elementEn} energy and creates deficiency in ${zone.attributeEn}.`;
+          vedicHi = `हिंदी: ${zone.nameHi} (${zone.code}) कटा या गायब होने से ${zone.attributeHi} में कमी और बाधाएँ आती हैं।`;
         }
-        if (isProblem && def.idealZones.length) {
-          favDirs = def.idealZones.slice(0, 4).map((zCode) => {
-            const z = VASTU_16_ZONES.find((x) => x.code === zCode);
-            return z ? `${z.code} (${z.deg}°) — ${z.focus}` : zCode;
-          });
+        maha = `MahaVastu Structural ${zone.code} (${zone.degrees}): ${zone.attributeEn} / ${zone.attributeHi} · Element: ${zone.elementEn} · Balancing colors: ${zone.colorsEn}.`;
+        remedies = _vastuItemRemedies(def, zone, isProblem, false);
+      } else {
+        const isAvoid = def.avoidZones.includes(zone.code);
+        const isIdeal = def.idealZones.includes(zone.code);
+        isProblem = isAvoid || (!isIdeal && def.id !== "OTHER");
+        statusTag = isAvoid ? "CRITICAL DEFECT" : (isIdeal ? "OPTIMAL ZONE" : "MILD IMBALANCE");
+        if (isAvoid) {
+          vedic = `${label} in ${zone.nameEn} (${zone.code}) clashes with ${zone.elementEn} and disturbs ${zone.attributeEn}.`;
+          vedicHi = `हिंदी: ${zone.nameHi} (${zone.code}) में ${def.titleHi} होने से ${zone.attributeHi} प्रभावित होता है।`;
+        } else if (isIdeal) {
+          vedic = `${label} in ${zone.nameEn} (${zone.code}) harmonizes well with ${zone.elementEn}, enhancing ${zone.attributeEn}.`;
+          vedicHi = `हिंदी: ${zone.nameHi} (${zone.code}) में ${def.titleHi} शुभ है और ${zone.attributeHi} बढ़ाता है।`;
+        } else {
+          vedic = `${label} in ${zone.nameEn} (${zone.code}) is neutral-to-weak; slight adjustment helps align ${zone.attributeEn}.`;
+          vedicHi = `हिंदी: ${zone.nameHi} (${zone.code}) में स्थिति मध्यम है; छोटा संतुलन ${zone.attributeHi} सुधारेगा।`;
         }
+        maha = `MahaVastu ${zone.code} (${zone.degrees}): ${zone.attributeEn} / ${zone.attributeHi} · Colors / रंग: ${zone.colorsEn}. ${isProblem ? `Avoid / बचें: ${zone.avoidEn} (${zone.avoidHi})` : `${zone.tipEn} | ${zone.tipHi}`}`;
+        remedies = _vastuItemRemedies(def, zone, isProblem, false);
       }
 
-      findings.push({
+      const fObj = {
         id: `VAF-${idx + 1}`, itemLabel: label, typeId: def.id, titleHi: def.titleHi,
-        degree: Number(deg.toFixed(1)), zoneCode: zone.code, zoneName: zone.name,
-        element: zone.element, deity: zone.deity, focus: zone.focus,
-        gateCode: gate ? gate.code : "", gateDeity: gate ? gate.deity : "", gateAuspicious: gate ? gate.auspicious : null,
-        stairsDirection: it.stairsDirection || "", isProblem, statusTag,
-        vedic, maha, fengShui, favDirs
-      });
+        degree: Number(deg.toFixed(1)), accuracyIsGreen: accIsGreen, accuracyLabel: accLabel,
+        zoneCode: zone.code, zoneName: zone.nameEn, zoneNameHi: zone.nameHi,
+        element: zone.elementEn, elementHi: zone.elementHi, deity: zone.deity,
+        focus: zone.attributeEn, focusHi: zone.attributeHi,
+        gateCode: gate ? gate.code : "", gateSide: gate ? gate.side : "",
+        gateDeity: gate ? gate.deityEn : "", gateDeityHi: gate ? gate.deityHi : "",
+        gateStatus: gate ? gate.status : "", gateStatusLabel: gate ? gate.statusLabelEn : "",
+        gateAuspicious: gate ? gate.status === "AUSPICIOUS" : null,
+        stairsDirection: def.id === "STAIRS" ? (it.stairsDirection || "CLOCKWISE") : "",
+        isProblem, statusTag,
+        vedic, vedicHi, vedicFull: vedicHi ? `${vedic}\n${vedicHi}` : vedic,
+        maha, fengShui: remedies[2],
+        remedyVedic: remedies[0], remedyMahaVastu: remedies[1], remedyFengShui: remedies[2],
+        favorableOptions: favOptions,
+        favDirs: favOptions.slice(0, 4).map((o) => `${o.labelEn} [${o.degreeRangeText}]`)
+      };
+      fObj.isStrongNegativity = isStrongVastuNegativity(fObj);
+      findings.push(fObj);
 
       if (zoneStats[zone.code]) {
         if (isProblem) { zoneStats[zone.code].status = "Defect"; zoneStats[zone.code].issues.push(label); }
@@ -2560,38 +3098,91 @@
       }
     });
 
+    const requiredProductsDetailed = buildRequiredVastuProductsList(findings);
+    findings.forEach((f) => {
+      f.recommendedProducts = requiredProductsDetailed.filter((p) => !p.isUniversal && (p.findingId === f.id || String(p.id || "").endsWith(`_${f.id}`)));
+    });
+    const requiredProducts = requiredProductsDetailed.map((p) => `${p.productName} · ${p.varietyLabel} × ${p.quantity} pc${p.quantity > 1 ? "s" : ""} (${p.directionCode})`);
+    const { radar, panchtatvaBars } = _computeVastuCharts(findings);
+
     const redCount = findings.filter((f) => f.isProblem).length;
     const greenCount = findings.filter((f) => !f.isProblem).length;
     const harmonyPct = Math.round((greenCount / Math.max(1, findings.length)) * 100);
     const mainEntry = findings.find((f) => f.typeId === "MAIN_ENTRY") || findings[0];
+    const heavyGoodsDefects = findings.filter((f) => f.isProblem && f.typeId === "HEAVY_GOODS");
 
     return {
       reportType: "VASTU_ANDROID",
       id: `RPT-VST-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
       createdAtMillis: Date.now(),
-      fullName: (formData.name || "Client").trim(),
-      houseNo: (formData.houseNo || "").trim(),
-      floor: (formData.floor || "Ground Floor").trim(),
-      roadColony: (formData.roadColony || "").trim(),
-      city: (formData.city || "India").trim(),
-      state: (formData.state || "").trim(),
-      country: (formData.country || "India").trim(),
-      contactNumber: (formData.contactNumber || "").trim(),
-      promoterMode: formData.promoterMode || "SELF",
-      promoterId: formData.promoterId || "SELF",
+      fullName: String(fd.name || "Client").trim(),
+      houseNo: String(fd.houseNo || "").trim(),
+      floor: String(fd.floor || "Ground Floor").trim(),
+      isNonGroundFloor: isVastuNonGroundFloor(fd.floor),
+      roadColony: String(fd.roadColony || "").trim(),
+      city: String(fd.city || "India").trim(),
+      state: String(fd.state || "").trim(),
+      country: String(fd.country || "India").trim(),
+      contactNumber: String(fd.contactNumber || "").trim(),
+      promoterMode: fd.promoterMode || "SELF",
+      promoterId: fd.promoterId || "SELF",
       entryCode: mainEntry?.gateCode || "—",
       entryDir: mainEntry?.zoneName || "—",
       entryDegree: mainEntry?.degree ?? 0,
+      entryGateStatus: mainEntry?.gateStatus || "",
       harmonyPct, redCount, greenCount,
+      radar, panchtatvaBars,
       findings,
+      pickedItems: items,
+      heavyGoodsDefects,
       zones16: Object.values(zoneStats),
       gates32: VASTU_32_GATES.map((g) => ({
         ...g,
         isSelected: findings.some((f) => f.gateCode === g.code)
       })),
-      requiredProducts: [...requiredProducts].length ? [...requiredProducts] : ["Pure Brass Shree Yantra / Pyramid (NE)", "Bhimseni Camphor Jar (Daily Space Cleansing)"]
+      requiredProductsDetailed,
+      requiredProducts
     };
   }
+
+  function buildFavorableDirectionsVastuReport(report) {
+    const r = report || {};
+    const lines = [
+      "VASTU FAVORABLE DIRECTIONS & COMPASS DEGREE GUIDE / शुभ दिशाएँ एवं कम्पास डिग्री गाइड",
+      `Client / ग्राहक: ${r.fullName || "Client"} | Promoter: ${r.promoterId || "SELF"}`,
+      `Total Items Covered / कुल वस्तुएँ: ${(r.findings || []).length}`,
+      ""
+    ];
+    (r.findings || []).forEach((f) => {
+      const opts = (f.favorableOptions && f.favorableOptions.length) ? f.favorableOptions : favorableOptionsForVastuType(f.typeId);
+      lines.push(`▶ ${f.itemLabel} (${f.titleHi || ""}) — Current / वर्तमान: ${Math.round(f.degree)}° (${f.zoneCode})`);
+      if (f.typeId === "STAIRS") lines.push("   ★ Turn / मोड़: Clockwise (दक्षिणावर्त) ascending is auspicious / शुभ है।");
+      opts.forEach((opt, i) => {
+        lines.push(`   ${i + 1}. ${opt.labelEn} / ${opt.labelHi}  [${opt.degreeRangeText}]`);
+        lines.push(`      • ${opt.reasonEn}`);
+        lines.push(`      • ${opt.reasonHi}`);
+      });
+      lines.push("");
+    });
+    return {
+      reportType: "VASTU_FAVORABLE",
+      id: `${r.id || "RPT-VST"}_favorable`,
+      createdAtMillis: Date.now(),
+      fullName: `${r.fullName || "Client"} (Favorable Directions)`,
+      city: r.city || "",
+      contactNumber: r.contactNumber || "",
+      promoterId: r.promoterId || "SELF",
+      entryCode: r.entryCode || "—",
+      entryDegree: r.entryDegree || 0,
+      entryDir: r.entryDir || "—",
+      harmonyPct: 100,
+      redCount: 0,
+      greenCount: (r.findings || []).reduce((acc, f) => acc + ((f.favorableOptions || []).length || favorableOptionsForVastuType(f.typeId).length), 0),
+      findings: r.findings || [],
+      fullSummaryText: lines.join("\n")
+    };
+  }
+
 
   /* =====================================================================
      PUBLIC WEBSITE SOLUTION TICKETS, DISCLAIMER & PAYMENT CONFIRMATION
@@ -2672,7 +3263,7 @@
       showCommission: isQualified,
       canDownloadPdf: isOneYear,
       allowFullKundliPdf: isQualified,
-      allowFullVastu27Items: isQualified,
+      allowFullVastu27Items: true,
       allowFullPalmistryNumerology: isQualified,
       sampleOnlyMsgEn: "Only available for Individual 3 Months+ and Family 1 Month+ packages.",
       sampleOnlyMsgHi: "यह सुविधा केवल इंडिविजुअल 3 माह+ और फैमिली 1 माह+ पैकेज के लिए उपलब्ध है।",
@@ -2693,6 +3284,7 @@
       sharedCharts: [],
       lockedRefs: [],
       catalogue: JSON.parse(JSON.stringify(DEFAULT_VASTU_CATALOGUE)),
+      vastuProductsCatalogue: buildDefaultAndroidVastuCatalogue(),
       discountConfig: {
         isActive: false,
         fromDateMillis: now,
@@ -2731,6 +3323,7 @@
     if (!Array.isArray(st.sharedCharts)) st.sharedCharts = [];
     if (!Array.isArray(st.lockedRefs)) st.lockedRefs = [];
     if (!Array.isArray(st.savedReports)) st.savedReports = [];
+    st.vastuProductsCatalogue = mergeVastuCatalogueWithDefaults(st.vastuProductsCatalogue);
     if (!st.jaapCommitment || typeof st.jaapCommitment !== "object") st.jaapCommitment = {};
     if (!Array.isArray(st.jaapRecords)) st.jaapRecords = [];
     if (!st.phoneAccounts || typeof st.phoneAccounts !== "object") st.phoneAccounts = {};
@@ -4077,7 +4670,7 @@
     OWNER_EMAIL, GPAY_NUMBER, UPI_ID, DAY_MS, HOUR_MS,
     DISCLAIMER_EN, DISCLAIMER_HI,
     PUBLIC_LEAD_SOURCES, REPEAT_BENEFITS_LIST, ANDROID_DISCLAIMER_OPENING, ANDROID_DISCLAIMER_FACTORS, ANDROID_DISCLAIMER_NOTE, ANDROID_DISCLAIMER_NO_REFUND,
-    SOLUTION_PACKAGES, VASTU_16_ZONES, VASTU_32_GATES, VASTU_ITEM_TYPES, VASTU_FLOOR_PRESETS,
+    SOLUTION_PACKAGES, VASTU_16_ZONES, VASTU_45_DEVTAS, VASTU_32_GATES, VASTU_ITEM_TYPES, VASTU_FLOOR_PRESETS, VASTU_CORNER_PRESETS, VASTU_ANDROID_PRODUCT_CATEGORIES,
     DEFAULT_VASTU_CATALOGUE, PALM_DOT_NAMES, PALM_DOT_COORDS,
     JAAP_18_PART_INFO, JAAP_FAITH_MANTRAS, JAAP_REAL_PERSON_MEDIA,
     TAROT_DECK, TAROT_SPREADS, getTarotCardMeta, DAILY_SUVICHAR, getSuvicharPage, PANCHANG_CITIES,
@@ -4092,6 +4685,8 @@
     evaluateFamily5x3m, computeAllGroupSummaries, computeClientDurationStatus, nextRankGoal,
     evaluatePackageFacilities,
     normalizeDeg, zoneForDegree, entryGateForDegree,
+    vastuColorForZone, vastuMetalForZone, vastuTapeForElement, vastuSwastikForSide, vastuVirtualOpenerForSide, isVastuNonGroundFloor, isStrongVastuNegativity, favorableOptionsForVastuType, buildRequiredVastuProductsList, buildFavorableDirectionsVastuReport,
+    buildDefaultAndroidVastuCatalogue, mergeVastuCatalogueWithDefaults, vastuCatalogueStats, lookupVastuCatalogueItem,
     getPanchangFor, getTodayPanchang, renderGocharChartSvg, buildLoShuReport, buildKundliReport, buildVastuReport, buildPalmistryReport,
     buildAndroidKundliReport, buildAndroidVastuReport,
     seed100FreshEntries, clearAllAndReseed100, loadAppState, saveAppState, ensureWebState, clearSeededEntriesOnly, formatCountdown,

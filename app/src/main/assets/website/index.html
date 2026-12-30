@@ -3552,20 +3552,20 @@
       const bodyEl = document.getElementById("pdfModalBody");
       if (type === "kundli") {
         const kundliPages = [
-          { img: "images/kundli-sample-1.jpg", caption: "Page 1 of 8 · Summary, Problems (Red) vs Supportive (Green) & Chart Balance" },
-          { img: "images/kundli-sample-2.jpg", caption: "Page 2 of 8 · 4-Section Kundli Energy Bars & 12-Bhava House Strength Graph" },
-          { img: "images/kundli-sample-3.jpg", caption: "Page 3 of 8 · Natal Problem Indicators (Moon, Mercury, Venus, Rahu, Ketu)" },
-          { img: "images/kundli-sample-4.jpg", caption: "Page 4 of 8 · Dasha, Varshaphal & Current Transit Indicators" },
-          { img: "images/kundli-sample-5.jpg", caption: "Page 5 of 8 · Supportive Factors (18 Green Placements)" },
-          { img: "images/kundli-sample-6.jpg", caption: "Page 6 of 8 · Suggested Lal Kitab Remedies — Chandra (Moon) & Shukra (Venus)" },
-          { img: "images/kundli-sample-7.jpg", caption: "Page 7 of 8 · Suggested Lal Kitab Remedies — Budha (Mercury) & Rahu" },
-          { img: "images/kundli-sample-8.jpg", caption: "Page 8 of 8 · Suggested Lal Kitab Remedies — Ketu & Report Export Actions" }
+          { img: "images/kundli-sample-1.jpg", caption: "Summary, Problems (Red) vs Supportive (Green) & Chart Balance" },
+          { img: "images/kundli-sample-2.jpg", caption: "4-Section Kundli Energy Bars & 12-Bhava House Strength Graph" },
+          { img: "images/kundli-sample-3.jpg", caption: "Natal Problem Indicators (Moon, Mercury, Venus, Rahu, Ketu)" },
+          { img: "images/kundli-sample-4.jpg", caption: "Dasha, Varshaphal & Current Transit Indicators" },
+          { img: "images/kundli-sample-5.jpg", caption: "Supportive Factors (18 Green Placements)" },
+          { img: "images/kundli-sample-6.jpg", caption: "Suggested Lal Kitab Remedies — Chandra (Moon) & Shukra (Venus)" },
+          { img: "images/kundli-sample-7.jpg", caption: "Suggested Lal Kitab Remedies — Budha (Mercury) & Rahu" },
+          { img: "images/kundli-sample-8.jpg", caption: "Suggested Lal Kitab Remedies — Ketu & Report Export Actions" }
         ];
-        titleEl.textContent = "Kundli Predictive Report — Sample Preview (8 Pages)";
+        titleEl.textContent = "Kundli Predictive Report — Sample Preview";
         bodyEl.innerHTML = `
           <div style="text-align:center;">
             <h3 style="color:var(--red);font-size:1.18rem;">Astrolab△E — Kundli Predictive Report</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">कुंडली विश्लेषण रिपोर्ट · Actual 8-page report sample shown in order below</p>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">कुंडली विश्लेषण रिपोर्ट · Sample report shown in order below</p>
           </div>
           <div class="pill-row no-print" style="justify-content:center;">
             ${kundliPages.map((_, i) => `<button type="button" class="filter-pill" style="min-height:36px;padding:4px 11px;" onclick="document.getElementById('ksPage${i+1}')?.scrollIntoView({behavior:'smooth',block:'start'})">${i+1}</button>`).join("")}

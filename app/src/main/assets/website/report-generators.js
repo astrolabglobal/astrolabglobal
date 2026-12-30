@@ -148,15 +148,36 @@
 
   function renderKundliHtml(r) {
     injectReportStyles();
+    const moonIdx = typeof r.moonSignIdx === "number" ? r.moonSignIdx : ((r.planets || []).find((p) => p.planet === "Moon") || {}).signIdx;
+    const hasCharts = Array.isArray(r.planets) && r.planets.length > 0 && typeof r.lagnaSignIdx === "number";
+    const moonPlanets = hasCharts && typeof moonIdx === "number"
+      ? r.planets.map((p) => ({ ...p, house: ((p.signIdx - moonIdx + 12) % 12) + 1 }))
+      : [];
+    const navSignIdx = (lon) => {
+      const n = ((lon % 360) + 360) % 360;
+      const s = Math.floor(n / 30);
+      return ([0, 9, 6, 3][s % 4] + Math.floor((n % 30) / (30 / 9))) % 12;
+    };
+    const d9Planets = hasCharts
+      ? r.planets.map((p) => {
+          const d9S = typeof p.sidLon === "number" ? navSignIdx(p.sidLon) : p.signIdx;
+          return { ...p, signIdx: d9S, house: ((d9S - r.lagnaSignIdx + 12) % 12) + 1 };
+        })
+      : [];
     return `<div class="rg-doc">
-      ${reportHeader("Kundli Predictive Report", "12-Bhava Energy Analysis · Lal Kitab Remedies", r.fullName, `${r.dob} · ${r.time} · ${r.place}`)}
+      ${reportHeader("Kundli Predictive Report", "Rashi Basis (Whole Sign) · Lahiri Ayanamsha · Lal Kitab Remedies", r.fullName, `${r.dob} · ${r.time} · ${r.place}`)}
       <div class="rg-grid4">
         <div class="rg-kpi"><small>Ascendant</small><strong>${esc(r.ascendant)}</strong></div>
         <div class="rg-kpi"><small>Moon Sign</small><strong>${esc(r.moonSign)}</strong></div>
-        <div class="rg-kpi"><small>Supportive</small><strong style="color:#1B8A4E;">${r.supportiveCount} / 12</strong></div>
-        <div class="rg-kpi"><small>Needs Focus</small><strong style="color:#C62828;">${r.challengeCount} / 12</strong></div>
+        <div class="rg-kpi"><small>Supportive</small><strong style="color:#1B8A4E;">${r.supportiveCount}</strong></div>
+        <div class="rg-kpi"><small>Needs Focus</small><strong style="color:#C62828;">${r.challengeCount}</strong></div>
       </div>
-      <div class="rg-box"><strong>Active Dasha:</strong> ${esc(r.dasha)}</div>
+      <div class="rg-box"><strong>Active Vimshottari Dasha (Rashi Basis · Lahiri):</strong> ${esc(r.dasha)}${r.ayanamsaStr ? ` · <strong>Ayanamsha:</strong> ${esc(r.ayanamsaStr)}` : ""}</div>
+      ${hasCharts ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:9px;margin:8px 0;">
+        <div class="rg-box" style="text-align:center;"><h4>Lagna Chart (D1 Rashi)</h4>${svgNorthIndianKundli(r.planets, 185, r.lagnaSignIdx)}</div>
+        ${typeof moonIdx === "number" ? `<div class="rg-box" style="text-align:center;"><h4>Chandra Kundli (Moon)</h4>${svgNorthIndianKundli(moonPlanets, 185, moonIdx)}</div>` : ""}
+        <div class="rg-box" style="text-align:center;"><h4>Navamsha Chart (D9)</h4>${svgNorthIndianKundli(d9Planets, 185, r.lagnaSignIdx)}</div>
+      </div>` : ""}
       <div class="rg-grid2">
         <div class="rg-box" style="text-align:center;">
           <h4>Overall Planetary Balance</h4>
@@ -554,12 +575,21 @@
       .rg-tbl tr.sel td { outline:2px solid #D97706; font-weight:800; }
       .rg-tag-red { display:inline-block; background:#C62828; color:#fff; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; }
       .rg-tag-green { display:inline-block; background:#1B8A4E; color:#fff; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; }
+      .rg-tag-amber { display:inline-block; background:#D97706; color:#fff; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; }
       .rg-gate-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:6px; }
       .rg-gate { border:1.2px solid #D7CFC7; border-radius:8px; padding:6px; font-size:0.7rem; background:#fff; }
       .rg-gate.ausp { border-color:#1B8A4E; background:#E8F5E9; }
+      .rg-gate.mixed { border-color:#D97706; background:#FFF8E1; }
       .rg-gate.def { border-color:#C62828; background:#FFEBEE; }
       .rg-gate.picked { box-shadow:0 0 0 2.5px #D97706; font-weight:800; }
       .rg-sec-hdr { background:#26160E; color:#FFD54F; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:900; letter-spacing:0.02em; }
+      .rg-prod-card { border:1.5px solid #5C3522; border-radius:10px; background:#FFFBF2; padding:10px; display:flex; flex-direction:column; gap:7px; }
+      .rg-prod-item { border:1px solid #E0D2C3; border-radius:8px; background:#fff; padding:7px 9px; font-size:0.75rem; display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+      .rg-prod-item.strong { background:#FFEBEE; border-color:#C62828; }
+      .rg-prod-item.fallback { background:#FFF8E1; border-color:#D97706; }
+      .rg-prod-item.universal { background:#E8F5E9; border-color:#1B8A4E; }
+      .rg-hg-card { border:1.5px solid #C62828; border-radius:10px; background:#FFF5F5; padding:10px; display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:center; }
+      @media (max-width:560px) { .rg-hg-card { grid-template-columns:1fr; } }
     `;
     document.head.appendChild(st);
   }
@@ -567,15 +597,17 @@
   const ZODIAC_SHORT = ["Ar","Ta","Ge","Cn","Le","Vi","Li","Sc","Sg","Cp","Aq","Pi"];
   const PLANET_ABBR = { Sun:"Su", Moon:"Mo", Mars:"Ma", Mercury:"Me", Jupiter:"Ju", Venus:"Ve", Saturn:"Sa", Rahu:"Ra", Ketu:"Ke" };
 
-  function svgNorthIndianKundli(planets, size) {
+  function svgNorthIndianKundli(planets, size, lagnaSignIdx) {
     const sz = size || 210;
     const m = sz / 2;
     const byHouse = {};
     for (let h = 1; h <= 12; h++) byHouse[h] = [];
     (planets || []).forEach((p) => {
       const h = Number(p.house) || 1;
-      if (byHouse[h]) byHouse[h].push(PLANET_ABBR[p.planet] || String(p.planet || "").slice(0, 2));
+      const retro = p.retro ? "℞" : "";
+      if (byHouse[h]) byHouse[h].push((PLANET_ABBR[p.planet] || String(p.planet || "").slice(0, 2)) + retro);
     });
+    const hasLagna = typeof lagnaSignIdx === "number" && !isNaN(lagnaSignIdx);
     const coords = {
       1: [m, sz * 0.24], 2: [sz * 0.25, sz * 0.12], 3: [sz * 0.12, sz * 0.25],
       4: [sz * 0.26, m], 5: [sz * 0.12, sz * 0.75], 6: [sz * 0.25, sz * 0.88],
@@ -583,10 +615,13 @@
       10: [sz * 0.74, m], 11: [sz * 0.88, sz * 0.25], 12: [sz * 0.75, sz * 0.12]
     };
     const labels = Object.keys(coords).map((hk) => {
+      const hNum = Number(hk);
       const [x, y] = coords[hk];
       const occ = byHouse[hk].join(" ");
-      return `<text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7D5A44">H${hk}</text>` +
-        (occ ? `<text x="${x.toFixed(1)}" y="${(y + 8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#8E0000">${esc(occ)}</text>` : "");
+      const signNum = hasLagna ? (((lagnaSignIdx + hNum - 1) % 12) + 1) : "";
+      const topLbl = hasLagna ? `${signNum} · H${hNum}` : `H${hNum}`;
+      return `<text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="800" fill="#7D5A44">${topLbl}</text>` +
+        (occ ? `<text x="${x.toFixed(1)}" y="${(y + 8).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#8E0000">${esc(occ)}</text>` : "");
     }).join("");
     return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="background:#FFFDF8;border:2px solid #5C3522;border-radius:8px;">
       <line x1="0" y1="0" x2="${sz}" y2="${sz}" stroke="#8D6E63" stroke-width="1.4" />
@@ -610,34 +645,36 @@
         `<text x="${tx.toFixed(1)}" y="${(ty + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5C3522">${z}</text>`;
     }).join("");
     const dots = (planets || []).map((p, idx) => {
-      const h = (Number(p.house) || 1) - 1;
-      const deg = (Number(p.degInSign) || 15);
-      const a = (((h * 30 + deg) - 90) + (idx % 2) * 3) * Math.PI / 180;
-      const rr = rMid - 12 - (idx % 3) * 9;
+      const lon = typeof p.tropLon === "number" ? p.tropLon : (((Number(p.signIdx ?? ((Number(p.house) || 1) - 1))) * 30) + (Number(p.degInSign) || 15));
+      const a = (lon - 90) * Math.PI / 180;
+      const rr = rMid - 11 - (idx % 3) * 9;
       const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
       const col = p.isProblem ? "#C62828" : "#1B8A4E";
       return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="${col}"/>` +
-        `<text x="${px.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="${col}">${esc(PLANET_ABBR[p.planet] || String(p.planet || "").slice(0, 2))}</text>`;
+        `<text x="${px.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="${col}">${esc(PLANET_ABBR[p.planet] || String(p.planet || "").slice(0, 2))}${p.retro ? "℞" : ""}</text>`;
     }).join("");
     return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="background:#FFFDF8;border-radius:50%;">
       <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#FAF4EA" stroke="#5C3522" stroke-width="1.8"/>
       <circle cx="${cx}" cy="${cy}" r="${rMid}" fill="#FFFFFF" stroke="#8D6E63" stroke-width="1.2"/>
       <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#FFF8E1" stroke="#D97706" stroke-width="1.2"/>
       ${wedges}${dots}
-      <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="8" font-weight="900" fill="#5C3522">NATAL</text>
+      <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#5C3522">TROPICAL</text>
     </svg>`;
   }
 
-  function svgAshtakavargaBindus(bhavaItems, planets) {
-    const vals = ZODIAC_SHORT.map((z, i) => {
-      const b = (bhavaItems || []).find((x) => Number(x.house) === i + 1);
-      const base = b ? Math.round(18 + (Number(b.score) || 50) * 0.2) : 28;
-      const pBonus = (planets || []).filter((p) => Number(p.house) === i + 1 && !p.isProblem).length * 2;
-      return { z, v: Math.max(18, Math.min(38, base + pBonus)) };
-    });
+  function svgAshtakavargaBindus(bhavaItems, planets, realSav) {
+    const vals = (Array.isArray(realSav) && realSav.length === 12)
+      ? realSav.map((x) => ({ z: x.label, v: x.val }))
+      : ZODIAC_SHORT.map((z, i) => {
+          const b = (bhavaItems || []).find((x) => Number(x.house) === i + 1);
+          const base = b ? Math.round(18 + (Number(b.score) || 50) * 0.2) : 28;
+          const pBonus = (planets || []).filter((p) => Number(p.house) === i + 1 && !p.isProblem).length * 2;
+          return { z, v: Math.max(18, Math.min(38, base + pBonus)) };
+        });
+    const total = vals.reduce((a, b) => a + b.v, 0);
     const w = 360, h = 115, bw = 24, gap = 5;
     const bars = vals.map((item, i) => {
-      const bh = Math.round((item.v / 40) * 74);
+      const bh = Math.round((item.v / 42) * 74);
       const x = 12 + i * (bw + gap);
       const y = 88 - bh;
       const col = item.v >= 28 ? "#1B8A4E" : "#C62828";
@@ -646,9 +683,9 @@
         `<text x="${x + bw / 2}" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#5C3522">${item.z}</text>`;
     }).join("");
     return `<svg viewBox="0 0 ${w} ${h}" class="rg-svg" style="width:100%;max-width:440px;">
-      <line x1="8" y1="${88 - Math.round((28 / 40) * 74)}" x2="${w - 8}" y2="${88 - Math.round((28 / 40) * 74)}" stroke="#D97706" stroke-dasharray="4 3" stroke-width="1"/>
+      <line x1="8" y1="${88 - Math.round((28 / 42) * 74)}" x2="${w - 8}" y2="${88 - Math.round((28 / 42) * 74)}" stroke="#D97706" stroke-dasharray="4 3" stroke-width="1"/>
       ${bars}
-    </svg><div style="text-align:center;font-size:0.7rem;color:#7D5A44;">Dashed line = 28 Bindu Average · Green (28+) = Strong · Red (&lt;28) = Support Needed</div>`;
+    </svg><div style="text-align:center;font-size:0.7rem;color:#7D5A44;">Total Bindus: <strong>${total}</strong> · Dashed line = 28 Bindu Average · Green (28+) = Strong · Red (&lt;28) = Support Needed</div>`;
   }
 
   function renderAndroidKundliPdfHtml(r, tickedIds) {
@@ -656,41 +693,63 @@
     const tickedSet = new Set(Array.isArray(tickedIds) ? tickedIds : []);
     const dt = r.createdAtMillis ? new Date(r.createdAtMillis).toLocaleString("en-IN") : new Date().toLocaleDateString("en-IN");
     const tickedProbs = (r.redProblems || []).filter((p) => tickedSet.has(p.id));
+    const moonIdx = typeof r.moonSignIdx === "number" ? r.moonSignIdx : (((r.planets || []).find((p) => p.planet === "Moon") || {}).signIdx);
+    const hasMoon = typeof moonIdx === "number" && Array.isArray(r.planets) && r.planets.length > 0;
+    const moonPlanets = hasMoon ? r.planets.map((p) => ({ ...p, house: ((p.signIdx - moonIdx + 12) % 12) + 1 })) : [];
+    const navSignIdx = (lon) => {
+      const n = ((lon % 360) + 360) % 360;
+      const s = Math.floor(n / 30);
+      return ([0, 9, 6, 3][s % 4] + Math.floor((n % 30) / (30 / 9))) % 12;
+    };
+    const d9Planets = (Array.isArray(r.planets) && typeof r.lagnaSignIdx === "number")
+      ? r.planets.map((p) => {
+          const d9S = typeof p.sidLon === "number" ? navSignIdx(p.sidLon) : (p.signIdx || 0);
+          return { ...p, signIdx: d9S, house: ((d9S - r.lagnaSignIdx + 12) % 12) + 1 };
+        })
+      : [];
     return `<div class="rg-doc">
-      ${reportHeader("Astrolab△E — Advanced Kundli & 10-Year KP Report", "Android-Parity Report · Reasons of Your Problem · Lahiri + Tropical + Ashtakavarga + 4-Part KP Sub-Lord", r.fullName, `${r.gender || ""} · DOB: ${r.dob} · ${r.time} · ${r.place}`)}
+      ${reportHeader("Astrolab△E — Kundli Report (Rashi Basis · Lahiri Default)", "Whole Sign Rashi Charts · D1 · Chandra · D9 · Ashtakavarga · 4-Part KP Sub-Lord", r.fullName, `${r.gender || ""} · DOB: ${r.dob} · ${r.time} · ${r.place}`)}
       <div class="notice" style="background:#FFF8E1;border:1.2px solid #D97706;padding:7px 10px;border-radius:8px;font-size:0.74rem;color:#4E342E;">
-        <strong>Birth Data Accuracy:</strong> ${esc(r.birthDateAccuracy || "Accurate")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Saved:</strong> ${esc(dt)}
+        <strong>Calculation Basis:</strong> Rashi Basis (Whole Sign) · Lahiri Ayanamsha &nbsp;|&nbsp; <strong>Birth Data Accuracy:</strong> ${esc(r.birthDateAccuracy || "Accurate")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Saved:</strong> ${esc(dt)}${r.coordinatesLabel ? ` · <strong>Coords:</strong> ${esc(r.coordinatesLabel)}` : ""}${r.ayanamsaStr ? ` · <strong>Lahiri Ayanamsha:</strong> ${esc(r.ayanamsaStr)}` : ""}
       </div>
       <div class="rg-grid4">
-        <div class="rg-kpi"><small>KP Lagna</small><strong style="font-size:0.9rem;">${esc(r.ascendant)}</strong></div>
+        <div class="rg-kpi"><small>Rashi Lagna</small><strong style="font-size:0.9rem;">${esc(r.ascendant)}</strong></div>
         <div class="rg-kpi"><small>Moon Sign</small><strong style="font-size:0.9rem;">${esc(r.moonSign)}</strong></div>
         <div class="rg-kpi"><small>Red Problems</small><strong style="color:#C62828;">${r.redCount ?? (r.redProblems || []).length}</strong></div>
         <div class="rg-kpi"><small>Green Supports</small><strong style="color:#1B8A4E;">${r.greenCount ?? (r.greenSupports || []).length}</strong></div>
       </div>
-      <div class="rg-box"><strong>Active Vimshottari Chain:</strong> ${esc(r.dashaSummary || "")} · <strong>Varshaphal Year:</strong> ${esc(r.varshaphalYear || "")} · <strong>Muntha:</strong> ${esc(r.munthaSign || "")}</div>
-      <div class="rg-grid2">
+      <div class="rg-box"><strong>Active Vimshottari Chain (Rashi · Lahiri):</strong> ${esc(r.dashaSummary || "")} · <strong>Varshaphal Year:</strong> ${esc(r.varshaphalYear || "")} · <strong>Muntha:</strong> ${esc(r.munthaSign || "")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;">
         <div class="rg-box" style="text-align:center;">
-          <h4>North Indian Kundli (Lahiri)</h4>
-          ${svgNorthIndianKundli(r.planets, 200)}
+          <h4>Lagna Chart (D1 Rashi · Lahiri)</h4>
+          ${svgNorthIndianKundli(r.planets, 190, r.lagnaSignIdx)}
         </div>
+        ${hasMoon ? `<div class="rg-box" style="text-align:center;">
+          <h4>Chandra Kundli (Moon Rashi)</h4>
+          ${svgNorthIndianKundli(moonPlanets, 190, moonIdx)}
+        </div>` : ""}
         <div class="rg-box" style="text-align:center;">
-          <h4>Western Natal Wheel (Tropical)</h4>
-          ${svgWesternNatalWheel(r.planets, 200)}
+          <h4>Navamsha Chart (D9 Rashi)</h4>
+          ${svgNorthIndianKundli(d9Planets, 190, r.lagnaSignIdx)}
         </div>
       </div>
       <div class="rg-grid2">
+        <div class="rg-box" style="text-align:center;">
+          <h4>Western Natal Wheel (Tropical Reference)</h4>
+          ${svgWesternNatalWheel(r.planets, 185)}
+        </div>
         <div class="rg-box" style="text-align:center;">
           <h4>Red vs Green Cosmic Balance</h4>
           ${svgDualDonut(r.balancePct, "#1B8A4E", "Green", "#C62828", "Red", 142)}
         </div>
-        <div class="rg-box">
-          <h4>4-Section Energy Bars</h4>
-          ${(r.sections || []).map((s) => barHtml(s.name, s.pct)).join("")}
-        </div>
       </div>
       <div class="rg-box">
-        <h4>Ashtakavarga Bindus (12 Signs)</h4>
-        ${svgAshtakavargaBindus(r.bhavaItems, r.planets)}
+        <h4>4-Section Energy Bars (Rashi Basis · Lahiri)</h4>
+        ${(r.sections || []).map((s) => barHtml(s.name, s.pct)).join("")}
+      </div>
+      <div class="rg-box">
+        <h4>Sarvashtakavarga Bindus (12 Signs · Classical BPHS 337)</h4>
+        ${svgAshtakavargaBindus(r.bhavaItems, r.planets, r.ashtakavarga)}
       </div>
 
       ${tickedProbs.length ? `<div class="rg-box" style="border:2px solid #C62828;background:#FFEBEE;">
@@ -704,9 +763,9 @@
           <thead><tr><th>Planet</th><th>House</th><th>Rashi &amp; Deg</th><th>Nakshatra (Pada)</th><th>Star / Sub-Lord</th><th>Score</th><th>Status</th></tr></thead>
           <tbody>
             ${(r.planets || []).map((p) => `<tr class="${p.isProblem ? "bad" : (p.score >= 68 ? "good" : "")}">
-              <td><strong>${esc(p.planet)}</strong></td>
+              <td><strong>${esc(p.planet)}${p.retro ? " ℞" : ""}</strong></td>
               <td>H${p.house} (${esc(p.houseDomain)})</td>
-              <td>${esc(p.sign)} ${esc(p.degInSign)}°</td>
+              <td>${esc(p.sign)} ${esc(p.dms || (p.degInSign + "°"))}</td>
               <td>${esc(p.nakshatra)} (P${p.pada})</td>
               <td>${esc(p.starLord)} / <strong>${esc(p.subLord)}</strong></td>
               <td><strong>${p.score}%</strong></td>
@@ -720,10 +779,10 @@
         <div class="rg-grid2">${(r.bhavaItems || []).map((b) => barHtml(`H${b.house} ${b.label} (${b.sign} · SL ${b.subLord})`, b.score, null, b.occupants)).join("")}</div>
       </div>
 
-      <div class="rg-sec-hdr">PART 2 · MAHADASHA → ANTARDASHA → SHUKSHMA</div>
+      <div class="rg-sec-hdr">PART 2 · VIMSHOTTARI DASHA (RASHI BASIS · LAHIRI · MAHADASHA → PRAN)</div>
       <div class="rg-grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;">
         ${(r.dashaFindings || []).map((d) => `<div class="${d.isProblem ? "rg-pill-red" : "rg-pill-green"}">
-          <strong>${esc(d.level)}: ${esc(d.lord)} (${d.score}%)</strong><br/><span>${esc(d.detail)}</span>
+          <strong>${esc(d.level)}: ${esc(d.lord)} (${d.score}%)</strong>${d.period ? `<br/><small><b>${esc(d.period)}</b></small>` : ""}<br/><span>${esc(d.detail)}</span>
         </div>`).join("")}
       </div>
 
@@ -762,22 +821,242 @@
     </div>`;
   }
 
+  function svgHeavyGoodsShiftCompass(finding) {
+    const f = finding || {};
+    const curDeg = ((Number(f.degree) || 0) % 360 + 360) % 360;
+    const sz = 144, cx = 72, cy = 72, r = 56;
+    const toXY = (deg, rad) => {
+      const a = ((deg - 90) * Math.PI) / 180;
+      return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad];
+    };
+    const [sx1, sy1] = toXY(202.5, r);
+    const [sx2, sy2] = toXY(247.5, r);
+    const [dotX, dotY] = toXY(curDeg, r * 0.72);
+    const [tgtX, tgtY] = toXY(225, r * 0.72);
+    const colorName = (global.AstrolabeData && typeof global.AstrolabeData.vastuColorForZone === "function")
+      ? global.AstrolabeData.vastuColorForZone(f.zoneCode || "N")
+      : "White";
+    return `<div class="rg-hg-card">
+      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="background:#fff;border:1.5px solid #D7CFC7;border-radius:99px;margin:auto;">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#FAF7F2" stroke="#5C3522" stroke-width="1.8" />
+        <path d="M ${cx} ${cy} L ${sx1.toFixed(1)} ${sy1.toFixed(1)} A ${r} ${r} 0 0 1 ${sx2.toFixed(1)} ${sy2.toFixed(1)} Z" fill="#1B8A4E33" stroke="#1B8A4E" stroke-width="1.5" />
+        <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="#E0D6CC" stroke-width="1" />
+        <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#E0D6CC" stroke-width="1" />
+        <text x="${cx}" y="12" text-anchor="middle" font-size="9" font-weight="900" fill="#2B1810">N</text>
+        <text x="${cx + r + 8}" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="#2B1810">E</text>
+        <text x="${cx}" y="${sz - 5}" text-anchor="middle" font-size="9" font-weight="900" fill="#2B1810">S</text>
+        <text x="8" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="#2B1810">W</text>
+        <text x="${tgtX.toFixed(1)}" y="${(tgtY + 12).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="900" fill="#1B8A4E">SW 225°</text>
+        <line x1="${dotX.toFixed(1)}" y1="${dotY.toFixed(1)}" x2="${tgtX.toFixed(1)}" y2="${tgtY.toFixed(1)}" stroke="#1B8A4E" stroke-width="2.4" stroke-dasharray="4 3" />
+        <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="6" fill="#C62828" stroke="#fff" stroke-width="1.5" />
+        <circle cx="${tgtX.toFixed(1)}" cy="${tgtY.toFixed(1)}" r="6" fill="#1B8A4E" stroke="#fff" stroke-width="1.5" />
+      </svg>
+      <div style="font-size:0.78rem;line-height:1.45;">
+        <div style="font-weight:900;color:#C62828;font-size:0.84rem;">🧭 Heavy Goods Shifting Guide · भारी सामान शिफ्टिंग गाइड</div>
+        <div style="margin-top:3px;"><strong>Current:</strong> ${esc(f.itemLabel || "Heavy Goods")} at <strong>${Math.round(curDeg)}° (${esc(f.zoneCode || "—")})</strong> <span style="color:#C62828;font-weight:800;">● Red</span> → <strong>Target:</strong> <strong>SW (202.5°–247.5°, Ideal 225°)</strong> <span style="color:#1B8A4E;font-weight:800;">● Green</span></div>
+        <div style="margin-top:4px;color:#4E342E;"><strong>Hindi:</strong> भारी सामान को <strong>दक्षिण-पश्चिम (SW · 225°)</strong> में स्थानांतरित करें ताकि स्थिरता और पृथ्वी तत्व मजबूत हो।</div>
+        <div style="margin-top:5px;padding:5px 7px;border-radius:7px;background:#FFF8E1;border:1px solid #D97706;font-size:0.74rem;color:#78350F;"><strong>If shifting is not possible (fallback):</strong> Install <strong>2 pcs of ${esc(colorName)} 9 Triangle Plate (3×3 in)</strong> beneath/beside the heavy goods in ${esc(f.zoneCode || "")}.</div>
+      </div>
+    </div>`;
+  }
+
+  function svgPanchtatvaBars(bars) {
+    const list = Array.isArray(bars) ? bars : [];
+    if (!list.length) return `<div style="font-size:0.76rem;color:#7D5A44;">No Panchtatva element data recorded.</div>`;
+    return `<div style="display:flex;flex-direction:column;gap:6px;">${list.map((b) => barHtml(b.label, b.scorePercent, b.color, b.subtitle)).join("")}</div>`;
+  }
+
+  function _activeAndroidCatalogue(catalogue) {
+    if (Array.isArray(catalogue) && catalogue.length && catalogue[0] && catalogue[0].categoryId) return catalogue;
+    const D = global.AstrolabeData;
+    if (D && typeof D.ensureWebState === "function") {
+      const st = D.ensureWebState();
+      if (Array.isArray(st.vastuProductsCatalogue) && st.vastuProductsCatalogue.length) return st.vastuProductsCatalogue;
+    }
+    if (D && typeof D.buildDefaultAndroidVastuCatalogue === "function") return D.buildDefaultAndroidVastuCatalogue();
+    return Array.isArray(catalogue) ? catalogue : [];
+  }
+
+  function _lookupCatalogueItem(catalogue, product) {
+    if (!product || !Array.isArray(catalogue) || !catalogue.length) return null;
+    const D = global.AstrolabeData;
+    if (D && typeof D.lookupVastuCatalogueItem === "function" && catalogue[0] && catalogue[0].categoryId) {
+      return D.lookupVastuCatalogueItem(product, catalogue);
+    }
+    const catId = String(product.categoryId || "");
+    const vl = String(product.varietyLabel || "").trim().toLowerCase();
+    const exact = catalogue.find((c) => c && c.categoryId === catId && String(c.varietyLabel || "").trim().toLowerCase() === vl);
+    if (exact && Number(exact.priceInr) > 0) return exact;
+    if (catId === "swastik_non_frame") {
+      const framed = catalogue.find((c) => c && c.categoryId === "swastik_framed" && String(c.varietyLabel || "").trim().toLowerCase() === vl);
+      if (framed && Number(framed.priceInr) > 0) return framed;
+    }
+    return exact || null;
+  }
+
+  function renderFindingProductsStripHtml(finding, allRequiredProducts, catalogue) {
+    if (!finding || !finding.isProblem) return "";
+    const cat = _activeAndroidCatalogue(catalogue);
+    let list = Array.isArray(finding.recommendedProducts) ? finding.recommendedProducts : [];
+    if (!list.length && Array.isArray(allRequiredProducts)) {
+      list = allRequiredProducts.filter((p) => p && !p.isUniversal && (p.findingId === finding.id || String(p.id || "").endsWith(`_${finding.id}`)));
+    }
+    if (!list.length) return "";
+    return `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#FFFBF0;border:1px solid #D97706;">
+      <div style="font-size:0.68rem;font-weight:900;color:#78350F;text-transform:uppercase;margin-bottom:4px;">🛒 Suggested Catalogue Items for This Defect (${list.length})</div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        ${list.map((p) => {
+          const hit = _lookupCatalogueItem(cat, p);
+          const qty = Number(p.quantity) || 1;
+          const unitPrice = hit && Number(hit.priceInr) > 0 ? Number(hit.priceInr) : 0;
+          const stockQty = hit ? Math.max(0, Math.round(Number(hit.quantity) || 0)) : 0;
+          const lineTotal = unitPrice ? unitPrice * qty : 0;
+          const img = hit && hit.imagePath ? `<img src="${esc(hit.imagePath)}" alt="${esc(p.productName)}" style="width:30px;height:30px;object-fit:cover;border-radius:5px;border:1px solid #D7CFC7;flex-shrink:0;" />` : "";
+          const badge = p.isStrongNegativity
+            ? `<span class="rg-tag-red" style="font-size:0.58rem;">STRONG · HELIX</span>`
+            : (p.isFallbackIfCantShift ? `<span class="rg-tag-amber" style="font-size:0.58rem;">IF CAN'T SHIFT</span>` : "");
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:0.71rem;background:${p.isStrongNegativity?"#FFEBEE":(p.isFallbackIfCantShift?"#FFF8E1":"#fff")};border:1px solid ${p.isStrongNegativity?"#EF9A9A":"#E6D5B8"};border-radius:6px;padding:4px 6px;">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+              ${img}
+              <div style="min-width:0;">
+                <strong>${esc(p.productName)}</strong> · <span style="color:#5C3522;font-weight:800;">${esc(p.varietyLabel)}</span> ${badge}
+                ${p.optionNote ? `<div style="font-size:0.65rem;color:#880E4F;">${esc(p.optionNote)}</div>` : ""}
+              </div>
+            </div>
+            <div style="text-align:right;white-space:nowrap;">
+              <strong style="color:#1B5E20;">× ${qty} pc${qty > 1 ? "s" : ""}</strong>
+              ${unitPrice ? `<div style="font-size:0.66rem;color:#1B8A4E;font-weight:800;">₹${unitPrice} ea · ₹${lineTotal.toLocaleString("en-IN")}</div>` : ""}
+              ${hit ? `<div style="font-size:0.62rem;color:${stockQty >= qty ? "#1B8A4E" : "#D97706"};font-weight:700;">Stock: ${stockQty}</div>` : ""}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }
+
+  function renderRequiredVastuProductsCardHtml(productsDetailed, catalogue, legacyStrings) {
+    const list = Array.isArray(productsDetailed) ? productsDetailed : [];
+    if (!list.length) {
+      const fb = Array.isArray(legacyStrings) ? legacyStrings : [];
+      return `<div class="rg-prod-card"><strong style="font-size:0.84rem;color:#5C3522;">🛒 Required Vastu Products List (${fb.length})</strong><ul class="rg-list">${fb.map((x) => `<li><strong>${esc(x)}</strong></li>`).join("")}</ul></div>`;
+    }
+    const cat = _activeAndroidCatalogue(catalogue);
+    const defectProds = list.filter((p) => !p.isUniversal);
+    const univProds = list.filter((p) => p.isUniversal);
+    const totalUnits = list.reduce((s, p) => s + (Number(p.quantity) || 1), 0);
+    let estTotal = 0;
+    const renderRow = (p) => {
+      const hit = _lookupCatalogueItem(cat, p);
+      const qty = Number(p.quantity) || 1;
+      const unitPrice = hit && Number(hit.priceInr) > 0 ? Number(hit.priceInr) : 0;
+      const stockQty = hit ? Math.max(0, Math.round(Number(hit.quantity) || 0)) : 0;
+      const lineTotal = unitPrice ? unitPrice * qty : 0;
+      if (lineTotal) estTotal += lineTotal;
+      const cls = p.isUniversal ? "universal" : (p.isStrongNegativity ? "strong" : (p.isFallbackIfCantShift ? "fallback" : ""));
+      const tag = p.isStrongNegativity
+        ? `<span class="rg-tag-red">STRONG NEGATIVITY</span>`
+        : (p.isFallbackIfCantShift ? `<span class="rg-tag-amber">FALLBACK ONLY</span>` : (p.isUniversal ? `<span class="rg-tag-green">UNIVERSAL</span>` : ""));
+      const thumb = hit && hit.imagePath
+        ? `<img src="${esc(hit.imagePath)}" alt="${esc(p.productName)}" style="width:42px;height:42px;object-fit:cover;border-radius:7px;border:1px solid #D7CFC7;flex-shrink:0;" />`
+        : "";
+      return `<div class="rg-prod-item ${cls}">
+        <div style="display:flex;gap:8px;align-items:flex-start;min-width:0;flex:1;">
+          ${thumb}
+          <div style="min-width:0;flex:1;">
+            <div><strong>${esc(p.productName)}</strong> · <span style="color:#5C3522;font-weight:800;">${esc(p.varietyLabel)}</span> ${tag}</div>
+            ${hit && hit.specification ? `<div style="font-size:0.67rem;color:#6D4C41;">Spec: ${esc(hit.specification)}</div>` : ""}
+            <div style="font-size:0.71rem;color:#4E342E;margin-top:2px;">Zone/Gate: <strong>${esc(p.directionCode)}</strong> · ${esc(p.reasonEn || "")}</div>
+            ${p.reasonHi ? `<div style="font-size:0.69rem;color:#78350F;margin-top:1px;">${esc(p.reasonHi)}</div>` : ""}
+            ${p.optionNote ? `<div style="font-size:0.69rem;color:#880E4F;font-weight:700;margin-top:2px;">★ ${esc(p.optionNote)}</div>` : ""}
+          </div>
+        </div>
+        <div style="text-align:right;white-space:nowrap;">
+          <span style="display:inline-block;background:#5C3522;color:#FFD54F;font-weight:900;font-size:0.72rem;padding:2px 8px;border-radius:99px;">× ${qty} pc${qty > 1 ? "s" : ""}</span>
+          ${unitPrice ? `<div style="font-size:0.7rem;color:#4E342E;margin-top:2px;">₹${unitPrice} / pc</div><div style="font-size:0.74rem;font-weight:900;color:#1B8A4E;">₹${lineTotal.toLocaleString("en-IN")}</div>` : ""}
+          ${hit ? `<div style="font-size:0.65rem;font-weight:800;color:${stockQty >= qty ? "#1B8A4E" : "#D97706"};margin-top:2px;">Stock: ${stockQty}</div>` : ""}
+        </div>
+      </div>`;
+    };
+    return `<div class="rg-prod-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid #E0D2C3;padding-bottom:6px;">
+        <div><strong style="font-size:0.86rem;color:#5C3522;">🛒 Required Vastu Items List / आवश्यक वास्तु सामग्री सूची</strong><br/><small style="color:#7D5A44;">Auto-matched from your 16-zone &amp; 32-entry audit &amp; Master DB Vastu Catalogue (13 Categories · 59 SKUs)</small></div>
+        <span style="background:#1B8A4E;color:#fff;font-size:0.72rem;font-weight:900;padding:3px 9px;border-radius:99px;">${totalUnits} Total Units${estTotal > 0 ? ` · Est. ₹${estTotal.toLocaleString("en-IN")}` : ""}</span>
+      </div>
+      ${defectProds.length ? `<div style="font-size:0.72rem;font-weight:900;color:#C62828;text-transform:uppercase;">Remedy Items for Audited Defects (${defectProds.length})</div>${defectProds.map(renderRow).join("")}` : `<div style="font-size:0.75rem;color:#1B5E20;font-weight:800;">✓ No extra defect items required! Only the 4 auspicious gate Swastiks below are recommended.</div>`}
+      ${univProds.length ? `<div style="font-size:0.72rem;font-weight:900;color:#1B8A4E;text-transform:uppercase;margin-top:3px;">Recommended for Everyone: 4 Auspicious Gate Swastiks (${univProds.length})</div>${univProds.map(renderRow).join("")}` : ""}
+      ${estTotal > 0
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid #D97706;padding-top:6px;font-size:0.82rem;"><strong>Estimated Catalogue Total (Master DB Prices)</strong><strong style="color:#1B8A4E;font-size:0.95rem;">₹${estTotal.toLocaleString("en-IN")}</strong></div>`
+        : `<div style="font-size:0.71rem;color:#5C3522;background:#FAF3E0;padding:6px 8px;border-radius:7px;border:1px solid #E6D5B8;"><strong>Tip:</strong> Prices &amp; stock auto-populate once set in <strong>Master DB → Vastu Products Catalogue (13 Categories)</strong>. Water/North zones (N, NNE, NNW, NE) always use <strong>White</strong> plates (never Blue) and <strong>Aluminium</strong> strips/wire/helix.</div>`}
+    </div>`;
+  }
+
+  function renderVastuFavorableReportHtml(r) {
+    ensureAndroidPdfStyles();
+    const findings = r.findings || [];
+    const D = global.AstrolabeData;
+    return `<div class="rg-doc">
+      ${reportHeader("Vastu Favorable Compass Directions & Degree Guide", "शुभ दिशाएँ एवं कम्पास डिग्री गाइड · Bilingual Reference for Every Audited Item", r.fullName || "Client", `Total Items: ${findings.length} · City: ${r.city || "—"} · Promoter: ${r.promoterId || "SELF"}`)}
+      <div class="rg-tbl-wrap">
+        <table class="rg-tbl">
+          <thead><tr><th>Item (EN / HI)</th><th>Current</th><th>Favorable Compass Directions &amp; Degree Ranges (EN / HI)</th></tr></thead>
+          <tbody>
+            ${findings.map((f) => {
+              const opts = (f.favorableOptions && f.favorableOptions.length)
+                ? f.favorableOptions
+                : (D && typeof D.favorableOptionsForVastuType === "function" ? D.favorableOptionsForVastuType(f.typeId) : []);
+              return `<tr class="${f.isProblem ? "bad" : "good"}">
+                <td><strong>${esc(f.itemLabel)}</strong><br/><small>${esc(f.titleHi || "")}</small></td>
+                <td><strong>${Math.round(Number(f.degree) || 0)}°</strong><br/><small>${esc(f.zoneCode)}${f.gateCode ? ` · ${esc(f.gateCode)}` : ""}</small></td>
+                <td>
+                  ${f.typeId === "STAIRS" ? `<div style="margin-bottom:4px;font-weight:800;color:#1B5E20;">★ Turn / मोड़: Clockwise (दक्षिणावर्त) ascending is auspicious / शुभ है।</div>` : ""}
+                  ${opts.map((o, i) => `<div style="margin-bottom:4px;"><strong>${i + 1}. ${esc(o.labelEn)} / ${esc(o.labelHi)}</strong> <span style="background:#5C3522;color:#FFD54F;padding:1px 5px;border-radius:4px;font-size:0.68rem;">${esc(o.degreeRangeText)}</span><br/><small>${esc(o.reasonEn)}<br/>${esc(o.reasonHi)}</small></div>`).join("")}
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="rg-foot"><span>Astrolab△E · Vastu Favorable Directions Guide</span><span>888healthcaresystems@gmail.com · GPay 9855892912</span></div>
+    </div>`;
+  }
+
   function renderAndroidVastuPdfHtml(r, tickedIds) {
     ensureAndroidPdfStyles();
     const tickedSet = new Set(Array.isArray(tickedIds) ? tickedIds : []);
     const dt = r.createdAtMillis ? new Date(r.createdAtMillis).toLocaleString("en-IN") : new Date().toLocaleDateString("en-IN");
     const addr = [r.houseNo, r.floor, r.roadColony, r.city, r.state, r.country].filter(Boolean).join(", ");
-    const defectFindings = (r.findings || []).filter((f) => f.isProblem);
+    const findings = r.findings || [];
+    const heavyDefects = Array.isArray(r.heavyGoodsDefects) && r.heavyGoodsDefects.length
+      ? r.heavyGoodsDefects
+      : findings.filter((f) => f.isProblem && f.typeId === "HEAVY_GOODS");
+    const radarPts = Array.isArray(r.radar) && r.radar.length
+      ? r.radar.map((p) => ({ label: p.dir || p.label || "", val: p.score != null ? p.score : (p.val || 0) }))
+      : [];
+    const D = global.AstrolabeData;
+    const isNonGround = Boolean(r.isNonGroundFloor || (D && typeof D.isVastuNonGroundFloor === "function" && D.isVastuNonGroundFloor(r.floor)));
+    const statusBadge = (f) => {
+      if (f.gateStatus === "MIXED") return `<span class="rg-tag-amber">${esc(f.statusTag || "MIXED GATE")}</span>`;
+      return f.isProblem ? `<span class="rg-tag-red">${esc(f.statusTag)}</span>` : `<span class="rg-tag-green">${esc(f.statusTag)}</span>`;
+    };
+    const gateCls = (g) => {
+      const st = g.status || (g.auspicious ? "AUSPICIOUS" : "INAUSPICIOUS");
+      return st === "AUSPICIOUS" ? "ausp" : (st === "MIXED" ? "mixed" : "def");
+    };
+    const gateLabel = (g) => {
+      const st = g.status || (g.auspicious ? "AUSPICIOUS" : "INAUSPICIOUS");
+      return st === "AUSPICIOUS" ? "✅ Auspicious / शुभ" : (st === "MIXED" ? "⚖ Mixed / मिश्रित" : "⚠ Inauspicious / अशुभ");
+    };
     return `<div class="rg-doc">
       ${reportHeader("Vastu Treatment Audit Report — 16 Zones & 32 Entries", "Android-Parity Report · Vedic + MahaVastu + Feng Shui Remedies (Zero Demolition)", r.fullName, `${addr || r.city} · Phone: ${r.contactNumber || "—"}`)}
       <div class="notice" style="background:#FFF8E1;border:1.2px solid #D97706;padding:7px 10px;border-radius:8px;font-size:0.74rem;color:#4E342E;">
-        <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Main Entry:</strong> ${esc(r.entryDegree)}° (${esc(r.entryDir)} · Gate ${esc(r.entryCode)}) · <strong>Saved:</strong> ${esc(dt)}
+        <strong>Report ID:</strong> ${esc(r.id || "—")} · <strong>Promoter Ref:</strong> ${esc(r.promoterId || "SELF")} · <strong>Primary Entry:</strong> ${esc(r.entryDegree)}° (${esc(r.entryDir)} · Gate ${esc(r.entryCode)}) · <strong>Items Audited:</strong> ${findings.length} · <strong>Saved:</strong> ${esc(dt)}
       </div>
+      ${isNonGround ? `<div style="background:#E3F2FD;border:1.2px solid #1565C0;padding:7px 10px;border-radius:8px;font-size:0.74rem;color:#0D47A1;"><strong>Multi-Floor Property Note (${esc(r.floor)}):</strong> For non-ground floors, measure Underground/Overhead Water Tank, Submersible/Borewell, Septic Tank &amp; Generator/Transformer relative to the building's Ground Floor Brahmasthan (center).<br/><small>गैर-भूतल प्रॉपर्टी हेतु भूमिगत/ओवरहेड पानी की टंकी, बोरवेल, सेप्टिक टैंक और जनरेटर की दिशा भूतल के ब्रह्मस्थान से नापें।</small></div>` : ""}
       <div class="rg-grid4">
         <div class="rg-kpi"><small>Harmony Score</small><strong style="color:${r.harmonyPct >= 60 ? "#1B8A4E" : "#C62828"};">${r.harmonyPct}%</strong></div>
-        <div class="rg-kpi"><small>Red Defects</small><strong style="color:#C62828;">${r.redCount}</strong></div>
+        <div class="rg-kpi"><small>Red / Mixed Issues</small><strong style="color:#C62828;">${r.redCount}</strong></div>
         <div class="rg-kpi"><small>Green Balanced</small><strong style="color:#1B8A4E;">${r.greenCount}</strong></div>
-        <div class="rg-kpi"><small>Main Gate</small><strong>${esc(r.entryCode)}</strong></div>
+        <div class="rg-kpi"><small>Primary Gate</small><strong>${esc(r.entryCode)}</strong></div>
       </div>
 
       <div class="rg-grid2">
@@ -785,23 +1064,32 @@
           <h4>Balanced vs Defects Donut</h4>
           ${svgDualDonut(r.harmonyPct, "#1B8A4E", "Balanced", "#C62828", "Defects", 142)}
         </div>
-        <div class="rg-box">
-          <h4>Required Vastu Products List</h4>
-          <ul class="rg-list">${(r.requiredProducts || []).map((x) => `<li><strong>${esc(x)}</strong></li>`).join("")}</ul>
+        <div class="rg-box" style="text-align:center;">
+          <h4>8-Direction Energy Radar</h4>
+          ${radarPts.length ? svgRadar(radarPts, "#5C3522", 185) : `<small>No radar data</small>`}
         </div>
       </div>
 
-      <div class="rg-sec-hdr">PART 1 · ITEM-BY-ITEM MANUAL DEGREE AUDIT (${(r.findings || []).length} ITEMS CHECKED)</div>
+      <div class="rg-box">
+        <h4>Panchtatva (5 Elements) Balance Bars · पंचतत्व संतुलन</h4>
+        ${svgPanchtatvaBars(r.panchtatvaBars)}
+      </div>
+
+      ${heavyDefects.map((hf) => svgHeavyGoodsShiftCompass(hf)).join("")}
+
+      ${renderRequiredVastuProductsCardHtml(r.requiredProductsDetailed, null, r.requiredProducts)}
+
+      <div class="rg-sec-hdr">PART 1 · ITEM-BY-ITEM MANUAL DEGREE AUDIT (${findings.length} ITEMS CHECKED)</div>
       <div class="rg-tbl-wrap">
         <table class="rg-tbl">
-          <thead><tr><th>Item</th><th>Deg</th><th>Zone / Element</th><th>Status</th><th>Vedic · MahaVastu · Feng Shui Remedies</th></tr></thead>
+          <thead><tr><th>Item</th><th>Deg &amp; Accuracy</th><th>Zone / Element</th><th>Status</th><th>Vedic · MahaVastu · Feng Shui Remedies</th></tr></thead>
           <tbody>
-            ${(r.findings || []).map((f) => `<tr class="${f.isProblem ? "bad" : "good"} ${tickedSet.has(f.id) ? "sel" : ""}">
-              <td><strong>${tickedSet.has(f.id) ? "☑ " : ""}${esc(f.itemLabel)}</strong><br/><small>${esc(f.titleHi || "")}${f.stairsDirection ? ` · ${esc(f.stairsDirection)}` : ""}</small></td>
-              <td><strong>${esc(f.degree)}°</strong></td>
-              <td><strong>${esc(f.zoneCode)}</strong> (${esc(f.zoneName)})<br/><small>${esc(f.element)} · ${esc(f.deity)}${f.gateCode ? ` · Gate ${esc(f.gateCode)}` : ""}</small></td>
-              <td>${f.isProblem ? `<span class="rg-tag-red">${esc(f.statusTag)}</span>` : `<span class="rg-tag-green">${esc(f.statusTag)}</span>`}</td>
-              <td><strong>Vedic:</strong> ${esc(f.vedic)}<br/><strong>MahaVastu:</strong> ${esc(f.maha)}<br/><strong>Feng Shui:</strong> ${esc(f.fengShui)}</td>
+            ${findings.map((f) => `<tr class="${f.isProblem ? "bad" : "good"} ${tickedSet.has(f.id) ? "sel" : ""}">
+              <td><strong>${tickedSet.has(f.id) ? "☑ " : ""}${esc(f.itemLabel)}</strong><br/><small>${esc(f.titleHi || "")}${f.stairsDirection ? ` · <strong>${esc(f.stairsDirection)}</strong>` : ""}${f.isStrongNegativity ? ` <span class="rg-tag-red" style="font-size:0.6rem;">HELIX</span>` : ""}</small></td>
+              <td><strong>${esc(f.degree)}°</strong><br/>${f.accuracyLabel ? `<span class="${f.accuracyIsGreen !== false ? "rg-tag-green" : "rg-tag-red"}" style="font-size:0.58rem;">${esc(f.accuracyLabel)}</span>` : ""}</td>
+              <td><strong>${esc(f.zoneCode)}</strong> (${esc(f.zoneName)})<br/><small>${esc(f.element)} · ${esc(f.deity)}${f.gateCode ? `<br/>Gate <strong>${esc(f.gateCode)}</strong> (${esc(f.gateDeity || "")}${f.gateStatus ? ` · ${esc(f.gateStatus)}` : ""})` : ""}</small></td>
+              <td>${statusBadge(f)}</td>
+              <td><strong>Vedic:</strong> ${esc(f.vedicFull || f.vedic)}<br/><strong>MahaVastu:</strong> ${esc(f.maha)}<br/><strong>Remedy (Vedic):</strong> ${esc(f.remedyVedic || f.vedic)}<br/><strong>Remedy (MahaVastu):</strong> ${esc(f.remedyMahaVastu || f.maha)}<br/><strong>Remedy (Feng Shui):</strong> ${esc(f.remedyFengShui || f.fengShui)}${renderFindingProductsStripHtml(f, r.requiredProductsDetailed)}</td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -810,29 +1098,47 @@
       <div class="rg-sec-hdr">PART 2 · 16-DIRECTION ZONE STATUS TABLE</div>
       <div class="rg-tbl-wrap">
         <table class="rg-tbl">
-          <thead><tr><th>Zone</th><th>Deg</th><th>Element</th><th>Deity</th><th>Focus</th><th>Status &amp; Items</th></tr></thead>
+          <thead><tr><th>Zone</th><th>Degrees</th><th>Element</th><th>Colors</th><th>Focus</th><th>Status &amp; Items</th></tr></thead>
           <tbody>
             ${(r.zones16 || []).map((z) => `<tr class="${z.status === "Defect" ? "bad" : (z.status === "Balanced" ? "good" : "")}">
-              <td><strong>${esc(z.code)}</strong></td><td>${esc(z.deg)}°</td><td>${esc(z.element)}</td><td>${esc(z.deity)}</td><td>${esc(z.focus)}</td>
+              <td><strong>${esc(z.code)}</strong><br/><small>${esc(z.nameEn || z.name || "")}</small></td>
+              <td>${esc(z.degrees || `${z.deg}°`)}</td>
+              <td>${esc(z.element)}</td>
+              <td><small>${esc(z.colorsEn || "—")}</small></td>
+              <td>${esc(z.focus)}</td>
               <td><strong>${esc(z.status)}</strong>${z.issues.length ? ` · Defects: ${esc(z.issues.join(", "))}` : ""}${z.balanced.length ? ` · OK: ${esc(z.balanced.join(", "))}` : ""}</td>
             </tr>`).join("")}
           </tbody>
         </table>
       </div>
 
-      <div class="rg-sec-hdr">PART 3 · 32-ENTRY GATE STATUS (HIGHLIGHTED = YOUR AUDITED DOOR)</div>
+      <div class="rg-sec-hdr">PART 3 · 32-ENTRY GATE STATUS (ALL AUDITED GATES HIGHLIGHTED)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.72rem;font-weight:800;">
+        <span class="rg-tag-green">9 Auspicious / शुभ</span>
+        <span class="rg-tag-amber">5 Mixed / मिश्रित</span>
+        <span class="rg-tag-red">18 Inauspicious / अशुभ</span>
+      </div>
       <div class="rg-gate-grid">
-        ${(r.gates32 || []).map((g) => `<div class="rg-gate ${g.auspicious ? "ausp" : "def"} ${g.isSelected ? "picked" : ""}">
-          <strong>${esc(g.code)} · ${esc(g.deity)}</strong> ${g.isSelected ? "◀ YOUR DOOR" : ""}<br/>
-          <span>${g.auspicious ? "✅ Auspicious" : "⚠ Defect"}</span><br/>
-          <small>${esc(g.effect)}</small>
+        ${(r.gates32 || []).map((g) => `<div class="rg-gate ${gateCls(g)} ${g.isSelected ? "picked" : ""}">
+          <strong>${esc(g.code)} · ${esc(g.deityEn || g.deity)}</strong> ${g.isSelected ? "◀ AUDITED" : ""}<br/>
+          <small style="color:#4E342E;">${esc(g.degreeRange || "")}</small><br/>
+          <span>${gateLabel(g)}</span><br/>
+          <small>${esc(g.consequenceEn || g.effect)}</small>
         </div>`).join("")}
       </div>
 
-      ${defectFindings.some((f) => (f.favDirs || []).length) ? `<div class="rg-sec-hdr">PART 4 · FAVORABLE DIRECTIONS FOR DEFECTIVE ITEMS</div>
+      <div class="rg-sec-hdr">PART 4 · FAVORABLE COMPASS DIRECTIONS &amp; DEGREE GUIDE (ALL ${findings.length} AUDITED ITEMS)</div>
       <div class="rg-box">
-        <ul class="rg-list">${defectFindings.filter((f) => (f.favDirs || []).length).map((f) => `<li><strong>${esc(f.itemLabel)}</strong> (currently ${esc(f.zoneCode)} ${esc(f.degree)}°): Shift/align toward <strong>${esc(f.favDirs.join(" · "))}</strong></li>`).join("")}</ul>
-      </div>` : ""}
+        ${findings.map((f) => {
+          const opts = (f.favorableOptions && f.favorableOptions.length)
+            ? f.favorableOptions
+            : (D && typeof D.favorableOptionsForVastuType === "function" ? D.favorableOptionsForVastuType(f.typeId) : []);
+          return `<div style="padding:5px 0;border-bottom:1px dashed #D7CFC7;font-size:0.75rem;">
+            <strong>${esc(f.itemLabel)}</strong> (${esc(f.titleHi || "")} · Current: <strong>${esc(f.zoneCode)} ${Math.round(Number(f.degree) || 0)}°</strong>)${f.typeId === "STAIRS" ? ` · <span style="color:#1B8A4E;font-weight:800;">Turn: Clockwise (दक्षिणावर्त) ascending</span>` : ""}
+            <ul class="rg-list" style="margin-top:2px;">${opts.map((o) => `<li><strong>${esc(o.labelEn)} / ${esc(o.labelHi)}</strong> [${esc(o.degreeRangeText)}] — ${esc(o.reasonEn)}</li>`).join("")}</ul>
+          </div>`;
+        }).join("")}
+      </div>
 
       <div class="rg-foot"><span>Astrolab△E · Android-Parity Vastu Treatment PDF</span><span>Zero-Demolition Remedies · GPay 9855892912</span></div>
     </div>`;
@@ -846,6 +1152,11 @@
     renderLabelSheet24,
     renderAndroidKundliPdfHtml,
     renderAndroidVastuPdfHtml,
+    svgHeavyGoodsShiftCompass,
+    svgPanchtatvaBars,
+    renderRequiredVastuProductsCardHtml,
+    renderFindingProductsStripHtml,
+    renderVastuFavorableReportHtml,
     svgDonut,
     svgRadar
   };
