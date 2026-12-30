@@ -263,6 +263,16 @@
     /* Suvichar List Items */
     .suv-list-item { background:#fff; border:1.5px solid #a5d6a7; border-left:5px solid #1b8a4e; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:6px; }
 
+    /* About Us reconciled styles matching public site */
+    .andr-teal { background:#00695c; }
+    .andr-dark-hero { background:linear-gradient(145deg,#26160e,#4e2614); border:2.5px solid var(--gold); border-radius:20px; padding:20px 18px; color:#fff; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 10px 28px rgba(43,24,16,0.28); }
+    .about-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; width:100%; margin-top:4px; }
+    @media (max-width:640px) { .about-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .about-stat-tile { background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,213,79,0.65); border-radius:14px; padding:10px 8px; text-align:center; }
+    .about-stat-num { font-size:1.25rem; font-weight:900; color:#ffd54f; }
+    .about-stat-lbl { font-size:0.74rem; font-weight:700; color:#fff8ee; margin-top:2px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+
     @media print {
       body { background:#fff !important; }
       .hdr,.top-panchang-bar,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
@@ -318,13 +328,15 @@
     <div id="appWorkspace" class="hidden">
       <nav class="tabs no-print" id="mainTabs">
         <button class="tab-btn active" data-tab="home" type="button">△ Triangle of Life</button>
-        <button class="tab-btn" data-tab="about" type="button">ℹ About Us</button>
-        <button class="tab-btn" data-tab="adddata" type="button">➕ Add Data</button>
+        <button class="tab-btn master-only-tab admin-only-tab hidden" data-tab="ranks" type="button">🏆 Rank Achievers</button>
+        <button class="tab-btn client-only-tab" data-tab="about" type="button">ℹ About Us</button>
+        <button class="tab-btn client-only-tab" data-tab="adddata" type="button">➕ Add Data</button>
         <button class="tab-btn" data-tab="masterdb" type="button">📋 Records</button>
-        <button class="tab-btn admin-only-tab hidden" data-tab="reports" type="button">📄 Report Studio (Admin)</button>
+        <button class="tab-btn master-only-tab admin-only-tab hidden" data-tab="reports" type="button">📄 Report Studio</button>
+        <button class="tab-btn master-only-tab admin-only-tab hidden" data-tab="video" type="button">🎬 Video &amp; 108 Jaap</button>
         <button class="tab-btn" data-tab="utilities" type="button">📅 Panchang &amp; Tarot</button>
         <button class="tab-btn" data-tab="packages" type="button">💎 5 Packages</button>
-        <button class="tab-btn" data-tab="income" type="button">💰 Income</button>
+        <button class="tab-btn client-only-tab" data-tab="income" type="button">💰 Income</button>
       </nav>
 
       <!-- TAB 1: TRIANGLE OF LIFE (Starts with Triangle Box & 3 Points Inside Picture!) -->
@@ -934,28 +946,86 @@
         </div>
       </section>
 
-      <!-- TAB: ABOUT US (RECONCILED WITH FULL ANDROID AboutMissionVisionSection.kt!) -->
+      <!-- TAB: ABOUT US (RECONCILED WITH PUBLIC WEBSITE #tab-about!) -->
       <section class="tab-panel" id="panel-about">
+        <!-- Brand Identity Hero -->
+        <article class="andr-dark-hero">
+          <div style="background:#26160e;border:2px solid #ff4b45;border-radius:16px;padding:12px 24px;display:inline-flex;flex-direction:column;align-items:center;">
+            <span style="font-size:1.5rem;font-weight:900;letter-spacing:0.06em;color:#fff;display:inline-flex;align-items:center;gap:2px;">ASTROLAB<span style="display:inline-flex;width:26px;height:22px;margin:0 1px;"><svg viewBox="0 0 28 24" style="width:100%;height:100%;"><polygon points="14,1 27,23 1,23" fill="#ff4b45"/></svg></span>E</span>
+            <span style="font-size:0.84rem;font-weight:800;color:#ffd54f;">Triangle of Life · जीवन का त्रिकोण</span>
+          </div>
+          <h2 style="font-size:1.45rem;color:#ffd54f;margin:2px 0 0;">Dr. Bhuvnesh Gupta</h2>
+          <p style="font-size:0.94rem;color:#fff8ee;max-width:640px;margin:0;">Gold Medalist in Astro &amp; Vastu Sciences · Over 15 Years of Practical Remedial Research · Modern Tech + Timeless Wisdom</p>
+          <div class="about-stats-grid">
+            <div class="about-stat-tile"><div class="about-stat-num">15+ Yrs</div><div class="about-stat-lbl">Experience</div></div>
+            <div class="about-stat-tile"><div class="about-stat-num">Gold</div><div class="about-stat-lbl">Astro &amp; Vastu Medalist</div></div>
+            <div class="about-stat-tile"><div class="about-stat-num">108</div><div class="about-stat-lbl">Step Analysis</div></div>
+            <div class="about-stat-tile"><div class="about-stat-num">All Faiths</div><div class="about-stat-lbl">Welcomed Equally</div></div>
+          </div>
+        </article>
+
+        <!-- 1. About Us -->
         <div class="andr-dark-card andr-indigo">
-          <div class="andr-rw-hdr"><div><h3>1. About Us</h3><small>हमारे बारे में</small></div></div>
+          <div class="andr-rw-hdr"><div><h3>👤 1. About Us</h3><small>हमारे बारे में</small></div></div>
           <div class="bi-en"><strong>English:</strong> Dr. Bhuvnesh Gupta (Gold Medalist in Astro and Vastu Sciences) has more than 15 years of experience in Astro and Vastu Sciences. He is forward-looking to adopt the latest tech world so everyone can be benefited from his experience.</div>
           <div class="bi-hi"><strong>हिन्दी:</strong> डॉ. भुवनेश गुप्ता (ज्योतिष एवं वास्तु विज्ञान में स्वर्ण पदक विजेता) को ज्योतिष और वास्तु विज्ञान का 15 वर्षों से अधिक का अनुभव है। वे आधुनिक तकनीक को अपनाने में सदैव अग्रणी रहते हैं ताकि हर कोई उनके अनुभव से लाभान्वित हो सके।</div>
         </div>
+
+        <!-- 2. Founder's Message (Full Authentic Rahu -> Jupiter Dasha Story) -->
         <div class="andr-dark-card andr-crimson">
-          <div class="andr-rw-hdr"><div><h3>2. Founder's Message</h3><small>संस्थापक का संदेश · ASTROLAB△E</small></div></div>
-          <div class="bi-en"><strong>English:</strong> Astro, Vastu and other occult sciences are very wide — just like medicine has cardiology, gastro, and ENT departments, you master one. With my experience, I found that the <em>remedial</em> part deserves deepest research. During my own 18-year Rahu Dasha (starting at age 19), I went from managing 100 employees to losing everything and starting over. In the final year of Rahu Dasha, I took occult sciences seriously, achieved Gold Medals in Vastu and Astro Sciences, and when Jupiter Dasha began, moved from a minus balance to three properties, name, fame, and success in 2–3 years. I then promised myself to build an effective remedial system so any Dasha, Sade Sati, or Dosha can be removed effectively. That's why I'm here with <strong>Astrolab△E</strong>.</div>
-          <div class="bi-hi"><strong>हिन्दी:</strong> ज्योतिष, वास्तु और अन्य गूढ़ विज्ञान अत्यंत व्यापक हैं — अपने अनुभव से मैंने पाया कि उपचार (उपाय) पक्ष पर गहन शोध सबसे आवश्यक है। 19 वर्ष की आयु में शुरू हुई मेरी 18 वर्ष की राहु दशा में मैं 100 कर्मचारियों से शून्य पर आ गया। अंतिम वर्ष मैंने गंभीर अध्ययन कर ज्योतिष व वास्तु में स्वर्ण पदक प्राप्त किए। गुरु दशा आने पर मात्र 2–3 वर्षों में माइनस बैलेंस से तीन संपत्तियाँ, नाम व सफलता मिली। तभी मैंने संकल्प लिया कि मानवता की सेवा के लिए प्रभावी उपाय पद्धति बनाऊँगा। इसीलिए मैं आज <strong>Astrolab△E</strong> के साथ आपके समक्ष हूँ।</div>
-        </div>
-        <div class="grid-2">
-          <div class="andr-dark-card andr-emerald">
-            <div class="andr-rw-hdr"><div><h3>3. Vision</h3><small>दृष्टिकोण</small></div></div>
-            <div class="bi-en"><strong>English:</strong> We are seeing mankind improving dramatically with unique, exclusive, effective life recharge package plans — spreading widely and positively.</div>
-            <div class="bi-hi"><strong>हिन्दी:</strong> हम मानवता को अनोखे, विशेष और अत्यंत प्रभावी 'लाइफ रिचार्ज पैकेज प्लान्स' के माध्यम से तेजी से उन्नति करते हुए देख रहे हैं।</div>
+          <div class="andr-rw-hdr"><div><h3>💬 2. Founder's Message</h3><small>संस्थापक का संदेश · ASTROLAB△E</small></div></div>
+          <div style="align-self:center;background:#26160e;border:1.5px solid rgba(255,255,255,0.82);border-radius:14px;padding:8px 18px;text-align:center;">
+            <span style="font-size:1.15rem;font-weight:900;color:#fff;letter-spacing:0.05em;">ASTROLAB<span style="color:#ff4b45;">△</span>E</span><br/>
+            <span style="font-size:0.76rem;font-weight:800;color:#ffd54f;">Triangle of Life</span>
           </div>
-          <div class="andr-dark-card andr-purple">
-            <div class="andr-rw-hdr"><div><h3>4. Mission</h3><small>मिशन</small></div></div>
-            <div class="bi-en"><strong>English:</strong> We are sons of GOD. He is King and kind and we are HIS princes and princesses — here for prosperity, abundance, happiness, spiritual awakening, and peace regardless of religion, caste, color, or background.</div>
-            <div class="bi-hi"><strong>हिन्दी:</strong> हम ईश्वर की संतान हैं। वे राजा और दयालु हैं — हम यहाँ समृद्धि, प्रचुरता, खुशियाँ और आध्यात्मिक जागृति के लिए हैं, चाहे आप किसी भी धर्म, जाति या पृष्ठभूमि से हों।</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="bi-en">Astro, Vastu and other occult sciences are very wide, and you can't say that I am master of all departments. For example, in the allopathic medicine world, there is a gastrointestinal department, cardiology department, ENT department, etc. You can't master all — you have to master one.</div>
+            <div class="bi-en">With my experience, I found that adopting the remedial part deserves deeper research because in predictive astrology, for example, you tell a client that your 18-year Rahu Dasha has started now, or your 7.5-year Shani Sade Sati, you are Manglik, you were born in Gandmool, etc. — and that you will face problems in the next 18 years of Rahu Dasha.</div>
+            <div class="bi-en">Here I am quoting my own case. My Rahu Dasha started at the age of 19 years for the next 18 years. At that time I was a non-believer in astrology and occult sciences, yet those were very important years of my life. I tried very hard to succeed in that phase — at one point I had 100 employees under me, and suddenly my business collapsed and everything was gone. Now I became an employee of someone. This happened many times during Rahu Dasha. After many defeats, I sought astro services and discussed my problems with many astrologers. They all gave me the same reason: Rahu Dasha.</div>
+            <div class="bi-en">In my last year of Rahu Dasha, all astrologers suggested I only concentrate on food for living. After heavy losses in the share market, everyone was gone. So in the last year of my Rahu Dasha, I worked as an employee. That year I took astro and occult sciences very seriously, self-studied, took professional coaching, and achieved Gold Medals in Vastu and Astro Sciences.</div>
+            <div class="bi-en">When my Jupiter Dasha came, my life dramatically changed in a positive way — from a minus balance (where I was unable to pay even my car installment) to three properties, and name, fame, and success all came in just 2–3 years. But my question to myself was: during Rahu Dasha, why did remedies work less effectively and why did I suffer so much? I then promised myself to research and create a very effective remedial system to serve mankind as widely as possible, so any Dashas, Sade Sati, or Doshas can be removed very effectively. That's why I'm here with <strong>Astrolab△E</strong>.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+            <div class="bi-hi">ज्योतिष, वास्तु और अन्य गूढ़ विज्ञान अत्यंत व्यापक हैं और कोई भी यह नहीं कह सकता कि वह सभी विभागों का ज्ञाता है। उदाहरण के लिए, एलोपैथिक चिकित्सा जगत में गैस्ट्रोइंटेस्टाइनल, कार्डियोलॉजी, ईएनटी आदि अलग-अलग विभाग होते हैं — आप सभी में महारत हासिल नहीं कर सकते, आपको किसी एक विभाग में विशेषज्ञ बनना पड़ता है।</div>
+            <div class="bi-hi">अपने अनुभव से मैंने पाया कि उपचार (उपाय / Remedial) पक्ष पर गहन शोध अधिक आवश्यक है, क्योंकि भविष्यवाणी में अक्सर ग्राहक से कह दिया जाता है कि आपकी 18 वर्ष की राहु दशा शुरू हो गई है, या 7.5 वर्ष की शनि साढ़े साती, आप मांगलिक हैं, या गंडमूल में जन्म है — और अगले 18 वर्ष कठिन रहेंगे।</div>
+            <div class="bi-hi">यहाँ मैं अपना स्वयं का अनुभव साझा कर रहा हूँ। 19 वर्ष की आयु में मेरी 18 वर्ष की राहु दशा शुरू हुई। मेरे अधीन 100 कर्मचारी थे, और अचानक व्यवसाय ढह गया। बार-बार की असफलताओं के बाद सभी ज्योतिषियों ने एक ही कारण बताया: राहु दशा। अंतिम वर्ष में मैंने ज्योतिष और वास्तु को गंभीरता से लिया, स्व-अध्ययन और पेशेवर प्रशिक्षण प्राप्त किया और दोनों में स्वर्ण पदक हासिल किए।</div>
+            <div class="bi-hi">जब मेरी गुरु (Jupiter) दशा आई, तो जीवन चमत्कारिक रूप से बदल गया — माइनस बैलेंस से मात्र 2–3 वर्षों में तीन संपत्तियाँ, नाम, प्रसिद्धि और सफलता सब मिल गई। तभी मैंने संकल्प लिया कि मानवता की सेवा हेतु अत्यंत प्रभावी उपचार पद्धति पर शोध करूँगा ताकि कोई भी दशा, साढ़े साती या दोष प्रभावी ढंग से दूर किया जा सके। इसीलिए मैं आज <strong>Astrolab△E</strong> के साथ आपके समक्ष हूँ।</div>
+          </div>
+        </div>
+
+        <!-- 3. Vision -->
+        <div class="andr-dark-card andr-teal">
+          <div class="andr-rw-hdr"><div><h3>👁️ 3. Vision</h3><small>दृष्टिकोण</small></div></div>
+          <div class="bi-en"><strong>English:</strong> We are seeing mankind improving dramatically with unique, exclusive, effective life recharge package plans — spreading widely and positively.</div>
+          <div class="bi-hi"><strong>हिन्दी:</strong> हम मानवता को अनोखे, विशेष और अत्यंत प्रभावी 'लाइफ रिचार्ज पैकेज प्लान्स' के माध्यम से तेजी से उन्नति करते हुए तथा सकारात्मक रूप से चारों ओर फैलते हुए देख रहे हैं।</div>
+        </div>
+
+        <!-- 4. Mission -->
+        <div class="andr-dark-card andr-purple">
+          <div class="andr-rw-hdr"><div><h3>🚩 4. Mission</h3><small>मिशन</small></div></div>
+          <img src="images/god-is-one.jpg" alt="All faith symbols united under One Light" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;border:1.8px solid #ffd54f;" />
+          <div class="bi-en"><strong>English:</strong> We are sons of GOD. He is King and kind and we are HIS princes and princesses — not here for sorrow, poverty, illness, depression, anxiety, and debts. We are here for prosperity, abundance, happiness, spiritual awakening, plenty of money, name, and fame with the help of His grace and light. May God bless you.<br/><strong>Our mission is to make you delighted in all aspects, whether you belong to any religion, caste, color, or background.</strong></div>
+          <div class="bi-hi"><strong>हिन्दी:</strong> हम ईश्वर की संतान हैं। वे राजा और दयालु हैं और हम उनके राजकुमार एवं राजकुमारियाँ हैं — हम यहाँ दुख, दरिद्रता, बीमारी, अवसाद, चिंता और कर्ज के लिए नहीं आए हैं। हम यहाँ उनकी कृपा और प्रकाश से समृद्धि, प्रचुरता, खुशियाँ, आध्यात्मिक जागृति, अपार धन, नाम और प्रसिद्धि के लिए आए हैं। हमारा मिशन आपको हर क्षेत्र में प्रसन्न और समृद्ध बनाना है — चाहे आप किसी भी धर्म, जाति, रंग या पृष्ठभूमि से हों।</div>
+        </div>
+
+        <!-- 5. Contact & Direct Consultation Inquiry -->
+        <div class="card" style="border:2px solid var(--gold);">
+          <div class="andr-rw-hdr" style="margin-bottom:10px;"><div><h3>📞 5. Contact &amp; Direct Consultation Inquiry</h3><small>संपर्क एवं परामर्श अनुरोध</small></div></div>
+          <div class="grid-3" style="gap:10px;">
+            <div class="field"><label for="admInqName">Your Name / आपका नाम</label><input id="admInqName" class="input" type="text" placeholder="Enter your name" /></div>
+            <div class="field"><label for="admInqPhone">WhatsApp / Phone</label><input id="admInqPhone" class="input" type="tel" placeholder="+91 ..." /></div>
+            <div class="field"><label for="admInqTopic">Topic / विषय</label><select id="admInqTopic" class="input"><option>Family 5-Pack (50% OFF)</option><option>Kundli Predictive Report</option><option>MahaVastu Home/Office Audit</option><option>Palmistry Both-Hands Reading</option><option>Numerology &amp; Lo Shu Grid</option><option>General Question</option></select></div>
+          </div>
+          <div class="field" style="margin-top:8px;"><label for="admInqMsg">Message / Birth Details / Vastu Question</label><textarea id="admInqMsg" class="input" rows="3" placeholder="Share your question or DOB, time, place..."></textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-green" onclick="sendAdminInquiryWhatsApp()">💬 Send on WhatsApp</button>
+            <button type="button" class="btn btn-brown" onclick="sendAdminInquiryEmail()">✉️ Send via Email</button>
+            <button type="button" class="btn btn-outline" onclick="copyAboutUpi()">📋 Copy UPI</button>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px;padding-top:10px;border-top:1px dashed var(--border-strong);margin-top:10px;">
+            <span><strong>WhatsApp / GPay:</strong> +91 98558 92912</span>
+            <span><strong>UPI:</strong> 888healthcaresystems@okicici</span>
+            <span><strong>Email:</strong> 888healthcaresystems@gmail.com</span>
           </div>
         </div>
       </section>
@@ -1193,16 +1263,50 @@
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
-      // Show Master DB filter chips (All .. Promoter Referred) & Report Studio & My Strategy strictly for Owner
+      // Show Master DB filter chips (All .. Promoter Referred, Ticket Tabs) & Report Studio & My Strategy strictly for Owner
       const mdbF = $("mdbFilters"); if (mdbF) mdbF.classList.toggle("hidden", !effAdmin);
-      document.querySelectorAll(".admin-only-tab").forEach((b) => b.classList.toggle("hidden", !effAdmin));
       const stratBtn = $("studioMyStrategyBtn"); if (stratBtn) stratBtn.classList.toggle("hidden", !effAdmin);
-      const rht = $("recordsHeadingTitle"); if (rht) rht.textContent = effAdmin ? "📋 Records & Master DB" : "📋 Records";
-      if (!effAdmin) {
-        mdbFilter = "all";
-        const activeTabBtn = document.querySelector(".tab-btn.active");
-        if (activeTabBtn && activeTabBtn.classList.contains("admin-only-tab")) openTab("home");
+      // Restore original Master website tabs for Owner; keep streamlined client tabs strictly for Client mode
+      const tabsNav = $("mainTabs");
+      const masterOrder = ["home", "ranks", "masterdb", "reports", "video", "utilities", "packages", "about"];
+      const clientOrder = ["home", "about", "adddata", "masterdb", "utilities", "packages", "income"];
+      const masterLabels = {
+        home: "🏠 Home / Triangle",
+        ranks: "🏆 Rank Achievers",
+        masterdb: "📋 Master DB",
+        reports: "📄 Report Studio",
+        video: "🎬 Video & 108 Jaap",
+        utilities: "🧰 Utilities",
+        packages: "💎 5 Packages",
+        about: "🙏 About Us"
+      };
+      const clientLabels = {
+        home: "△ Triangle of Life",
+        about: "ℹ About Us",
+        adddata: "➕ Add Data",
+        masterdb: "📋 Records",
+        utilities: "📅 Panchang & Tarot",
+        packages: "💎 5 Packages",
+        income: "💰 Income"
+      };
+      const activeOrder = effAdmin ? masterOrder : clientOrder;
+      const activeLabels = effAdmin ? masterLabels : clientLabels;
+      if (tabsNav) {
+        tabsNav.querySelectorAll(".tab-btn").forEach((b) => {
+          const t = b.dataset.tab;
+          const idx = activeOrder.indexOf(t);
+          const show = idx >= 0;
+          b.classList.toggle("hidden", !show);
+          if (show) {
+            b.style.order = String(idx + 1);
+            b.textContent = activeLabels[t] || b.textContent;
+          }
+        });
       }
+      const rht = $("recordsHeadingTitle"); if (rht) rht.textContent = effAdmin ? "📋 Master DB" : "📋 Records";
+      if (!effAdmin) mdbFilter = "all";
+      const activeTabBtn = document.querySelector(".tab-btn.active");
+      if (activeTabBtn && activeTabBtn.classList.contains("hidden")) openTab("home");
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -1253,7 +1357,55 @@
       renderJaapCommitmentAndRecords();
     }
 
+    window.stopAllMedia = (nextTabId = null, destroyModalVideo = false) => {
+      try {
+        if (nextTabId !== "video" && window._webVideo && typeof window._webVideo.stop === "function") {
+          window._webVideo.stop();
+        }
+        if (destroyModalVideo && window._hiwModalVideo) {
+          if (typeof window._hiwModalVideo.destroy === "function") window._hiwModalVideo.destroy();
+          else if (typeof window._hiwModalVideo.stop === "function") window._hiwModalVideo.stop();
+          window._hiwModalVideo = null;
+        }
+        document.querySelectorAll("video, audio").forEach((m) => { try { m.pause(); } catch (_) {} });
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        if (typeof jtTimer !== "undefined" && jtTimer && nextTabId !== "video") {
+          clearInterval(jtTimer); jtTimer = null; jtPlaying = false;
+          const b = $("jaapTutPlayBtn"); if (b) b.textContent = "▶ Play Tutorial";
+        }
+        if (typeof jTimer !== "undefined" && jTimer && nextTabId !== "video") {
+          clearInterval(jTimer); jTimer = null;
+          const b = $("webJaapAutoBtn"); if (b) b.textContent = "▶ Auto Guide";
+        }
+      } catch (_) {}
+    };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) window.stopAllMedia(null, false); });
+    window.addEventListener("pagehide", () => window.stopAllMedia(null, true));
+
+    window.sendAdminInquiryWhatsApp = () => {
+      const name = ($("admInqName")?.value || "").trim() || "Guest";
+      const phone = ($("admInqPhone")?.value || "").trim();
+      const topic = ($("admInqTopic")?.value || "General Question");
+      const msg = ($("admInqMsg")?.value || "").trim();
+      const txt = `Namaste Dr. Bhuvnesh Gupta (Astrolab△E),\nName: ${name}${phone ? `\nPhone: ${phone}` : ""}\nTopic: ${topic}${msg ? `\nDetails: ${msg}` : ""}`;
+      window.open(`https://wa.me/919855892912?text=${encodeURIComponent(txt)}`, "_blank");
+    };
+    window.sendAdminInquiryEmail = () => {
+      const name = ($("admInqName")?.value || "").trim() || "Guest";
+      const phone = ($("admInqPhone")?.value || "").trim();
+      const topic = ($("admInqTopic")?.value || "General Question");
+      const msg = ($("admInqMsg")?.value || "").trim();
+      const body = `Name: ${name}${phone ? `\nPhone: ${phone}` : ""}\nTopic: ${topic}${msg ? `\nDetails: ${msg}` : ""}`;
+      window.location.href = `mailto:888healthcaresystems@gmail.com?subject=${encodeURIComponent("Astrolab△E Inquiry: " + topic)}&body=${encodeURIComponent(body)}`;
+    };
+    window.copyAboutUpi = () => {
+      const upi = "888healthcaresystems@okicici";
+      if (navigator.clipboard) navigator.clipboard.writeText(upi).then(() => toast("UPI ID copied!")).catch(() => toast(upi));
+      else toast(upi);
+    };
+
     window.openTab = (tabId, cb) => {
+      window.stopAllMedia(tabId, true);
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tabId}`));
       if (cb) setTimeout(cb, 30);
@@ -2308,7 +2460,7 @@
     window.openModalWithPrint = (html, title) => { $("modalTitle").textContent = title; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.remove("hidden"); $("universalModal").classList.remove("hidden"); };
     window.closeModal = () => {
       $("universalModal").classList.add("hidden");
-      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      window.stopAllMedia(null, true);
       if (compassListener) { window.removeEventListener("deviceorientation", compassListener); compassListener = null; }
       if (compassTimer) { clearInterval(compassTimer); compassTimer = null; }
     };
@@ -2879,13 +3031,14 @@
 
     // ---- Blinking How It Works Video Modal, Any Problem DB, Add Data 24h Clock, Income Tab, Real-Person Jaap, Palmistry QR ----
     window.openHowItWorksVideoModal = () => {
+      window.stopAllMedia(null, true);
       $("modalTitle").textContent = "▶ How It Works — Official Tutorial Video (12 Languages)";
       $("modalBody").innerHTML = `<div id="hiwModalVideoMount"></div>
         <div class="bi-en" style="margin-top:8px;"><strong>Tip:</strong> Switch between 12 languages inside the player to hear the full Astrolab△E — Triangle of Life walkthrough.</div>
         <div class="bi-hi"><strong>सुझाव:</strong> पूरी प्रस्तुति सुनने के लिए प्लेयर में अपनी भाषा चुनें।</div>`;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
-      setTimeout(() => { V.mountPresentationPlayer("hiwModalVideoMount", { defaultLang: "hi", autoPlay: true }); }, 40);
+      setTimeout(() => { window._hiwModalVideo = V.mountPresentationPlayer("hiwModalVideoMount", { defaultLang: "hi", autoPlay: true }); }, 40);
     };
 
     window.openAnyProblemModal = () => {
