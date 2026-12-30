@@ -223,19 +223,20 @@
     // 7. OWNER UNLIMITED MASTER RECORDS (MAS-1001, MAS-1002...) + "ADVANCED KUN" BUTTON
     if (filter === "master_records") {
       const list = (st.masterRecordsDb || []).filter((r) => match([r.srNo, r.fullName, r.phone, r.recordType, r.refName, r.place]));
-      const hdr = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div><strong>Owner Master Records (Unlimited · Sr. No. MAS-1001, MAS-1002...)</strong><br/><small style="color:var(--muted);">All records are editable &amp; downloadable PDFs. Click <strong>📘 Advanced Kun</strong> on any Kundli record for the ClickAstro-style 300+-page dossier!</small></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openMasterRecModal('','KUNDLI')">➕ New Kundli (MAS)</button>
-          <button class="btn btn-xs btn-brown" type="button" onclick="window.AstrolabePipeline.openMasterRecModal('','VASTU')">➕ New Vastu (MAS)</button>
-          <button class="btn btn-xs btn-outline" type="button" onclick="window.AstrolabePipeline.openMasterRecModal('','PALMISTRY')">➕ Palmistry</button>
-          <button class="btn btn-xs btn-outline" type="button" onclick="window.AstrolabePipeline.openMasterRecModal('','NUMEROLOGY')">➕ Numerology</button>
+      const hideHdr = Boolean(ctx && ctx.hideHeader);
+      const hdr = hideHdr ? "" : `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><strong>Master DB Records (Auto Master Serial No. MAS-1001+)</strong><br/><small style="color:var(--muted);">Use the 4 buttons below to fill the full Kundli, Vastu, Palmistry, or Numerology forms. Every saved entry appears below with its Master DB Serial No.</small></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-brown" type="button" onclick="window.openWeakKundliForm ? window.openWeakKundliForm('', true) : window.AstrolabePipeline.openMasterRecModal('','KUNDLI')">🪔 Kundli</button>
+          <button class="btn btn-sm btn-blue" type="button" onclick="window.openVastuTreatmentForm ? window.openVastuTreatmentForm('', true) : window.AstrolabePipeline.openMasterRecModal('','VASTU')">🏛 Vastu</button>
+          <button class="btn btn-sm btn-green" type="button" onclick="window.openReconciledPalmistryModal ? window.openReconciledPalmistryModal('', true) : window.AstrolabePipeline.openMasterRecModal('','PALMISTRY')">✋ Palmistry</button>
+          <button class="btn btn-sm btn-gold" type="button" onclick="window.openNumerologySlotForm ? window.openNumerologySlotForm('', true) : window.AstrolabePipeline.openMasterRecModal('','NUMEROLOGY')">🔢 Numerology</button>
         </div>
       </div>`;
-      if (!list.length) return hdr + `<div class="card" style="text-align:center;">No MAS-1001+ records saved yet. Click any button above to save unlimited records with instant downloadable PDF pop-ups!</div>`;
+      if (!list.length) return hdr + `<div class="card" style="text-align:center;">No Master DB records saved yet. Click <strong>Kundli</strong>, <strong>Vastu</strong>, <strong>Palmistry</strong>, or <strong>Numerology</strong> above to fill and save a record with an auto Master DB Serial No.</div>`;
       const rows = list.map((r) => `<tr>
         <td><strong style="color:#5c3522;font-size:0.86rem;">${esc(r.srNo)}</strong></td>
-        <td><strong>${esc(r.fullName)}</strong><br/><small>📞 ${esc(r.phone || "—")} · ${esc(r.place || "")}</small></td>
+        <td><strong>${esc(r.fullName)}</strong><br/><small>📞 ${esc(r.phone || "—")} · ${esc(r.place || r.city || "")}</small></td>
         <td><span class="badge b-blue">${esc(r.recordType)}</span></td>
         <td><small>${esc(r.dob || "—")} ${esc(r.time || "")}<br/>Ref: ${esc(r.refName || "SELF")} (${esc(r.refPhone || "SELF")})</small></td>
         <td>
@@ -248,7 +249,7 @@
           </div>
         </td>
       </tr>`).join("");
-      return hdr + renderTableWrap(["Sr. No.", "Client / Place", "Type", "Birth / Ref", "Actions"], rows);
+      return hdr + renderTableWrap(["Master Sr. No.", "Client / Place", "Form Type", "Details / Ref", "Actions"], rows);
     }
 
     // 8. MY STRATEGY DEPLOYED DB (STR-1001, STR-1002... — OLD RECORDS ALWAYS REMAIN UNTOUCHED!)
@@ -406,20 +407,31 @@
     if (!rec) return;
     let html = "";
     if (rec.recordType === "KUNDLI") {
-      html = R.renderAndroidKundliPdfHtml(D.buildAndroidKundliReport({ ...rec, promoterId: rec.refName || "SELF" }), []);
+      const rpt = rec.savedReport || D.buildAndroidKundliReport({ ...rec, promoterId: rec.refName || "SELF" });
+      html = R.renderAndroidKundliPdfHtml(rpt, Array.isArray(rec.tickedIds) ? rec.tickedIds : []);
     } else if (rec.recordType === "VASTU") {
-      html = R.renderAndroidVastuPdfHtml(D.buildAndroidVastuReport({ name: rec.fullName, city: rec.place || "Chandigarh", contactNumber: rec.phone || "" }, [{ typeId: "MAIN_ENTRY", degree: String(rec.entryDegree || 90), instanceNumber: 1 }]), []);
+      const picked = Array.isArray(rec.pickedItems) && rec.pickedItems.length
+        ? rec.pickedItems
+        : [{ typeId: "MAIN_ENTRY", degree: String(rec.entryDegree || 90), instanceNumber: 1 }];
+      const rpt = rec.savedReport || D.buildAndroidVastuReport({
+        name: rec.fullName, houseNo: rec.houseNo || "", floor: rec.floor || "", roadColony: rec.roadColony || "",
+        city: rec.city || rec.place || "Chandigarh", state: rec.state || "", country: rec.country || "India", contactNumber: rec.phone || ""
+      }, picked);
+      html = R.renderAndroidVastuPdfHtml(rpt, Array.isArray(rec.tickedIds) ? rec.tickedIds : []);
     } else if (rec.recordType === "PALMISTRY") {
-      html = R.renderPalmistryHtml(D.buildPalmistryReport(rec.fullName, "Right (Active)", 42), "");
+      const dom = rec.dominantHand || "Right (Active)";
+      const label = rec.variety ? `${rec.fullName} (${rec.variety}${rec.focus ? ` · ${rec.focus}` : ""})` : rec.fullName;
+      const seed = String(rec.fullName || "A").split("").reduce((a, c) => a + c.charCodeAt(0), 41) + (rec.focus ? rec.focus.length * 7 : 0);
+      html = R.renderPalmistryHtml(D.buildPalmistryReport(label, dom, seed), rec.palmImageDataUrl || "");
     } else {
-      html = R.renderNumerologyHtml(D.buildLoShuReport(rec.fullName, rec.dob || "1990-05-14", rec.phone || "9855892912", rec.gender || "Male"));
+      html = R.renderNumerologyHtml(D.buildLoShuReport(rec.fullName, rec.dob || "1990-05-14", rec.phone || "9855892912", rec.gender || "Male", rec.numOpts || {}));
     }
     const extraBtn = rec.recordType === "KUNDLI"
       ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunById('${esc(rec.id)}')">📘 Open Advanced Kun (300+ Pg Style)</button>`
       : "";
     document.getElementById("modalTitle").textContent = `${rec.srNo} — ${rec.fullName} (${rec.recordType} PDF)`;
     document.getElementById("modalBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-      <span class="badge b-brown">Owner Master Record: ${esc(rec.srNo)}</span>
+      <span class="badge b-brown">Master DB Serial No.: ${esc(rec.srNo)}</span>
       <div style="display:flex;gap:6px;">${extraBtn}<button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download PDF</button></div>
     </div>` + html;
     document.getElementById("modalPrintBtn").classList.remove("hidden");
@@ -808,6 +820,7 @@
       st.masterRecordsDb = st.masterRecordsDb.filter((x) => x.id !== id);
       getD().saveAppState(st);
       if (typeof global.refreshMdbView === "function") global.refreshMdbView();
+      if (typeof global.renderAddDataTab === "function") global.renderAddDataTab();
     },
     toggleClientSuv: (key, active) => {
       const dharma = (document.getElementById("clSuvDharma")?.value) || "ALL";

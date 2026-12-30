@@ -660,29 +660,50 @@
         <div id="rankAchieversList" class="entry-list"></div>
       </section>
 
-      <!-- TAB: ADD DATA (Assigned Serial No. Buttons: Green = Saved, Red = Yet to Save + 24h Clock) -->
+      <!-- TAB: ADD DATA (Client: Assigned Sr. No. Buttons + 24h Clock | Owner Master DB: 4 Direct Client-Parity Forms + MAS-1001+ List) -->
       <section class="tab-panel" id="panel-adddata">
-        <div class="clock-banner" id="addDataClockBanner">
-          <div>
-            <div style="font-size:0.72rem;font-weight:900;color:#FFD54F;">⏱ 24-HOUR DATA SUBMISSION CLOCK</div>
-            <div style="font-size:0.95rem;font-weight:800;" id="addDataClockMsg">Clock starts automatically when you save your 1st record.</div>
-          </div>
-          <div class="clock-live" id="addDataClockTick">24:00:00</div>
-        </div>
-        <div class="notice err" style="border-width:2px;">
-          <div class="bi-en"><strong>Important Notice:</strong> Group remedy can only be started after <strong>total group data is saved</strong>. Please save all your data as early as possible to avoid delay in starting your remedy.</div>
-          <div class="bi-hi"><strong>महत्वपूर्ण सूचना:</strong> ग्रुप रेमेडी तभी शुरू की जा सकती है जब <strong>पूरे ग्रुप का संपूर्ण डेटा सेव</strong> हो जाए। उपाय शुरू होने में देरी से बचने के लिए कृपया अपना सारा डेटा जल्द से जल्द सेव करें।</div>
-        </div>
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div>
-              <h2 style="font-size:1.18rem;">➕ Add Data · Assigned Serial Numbers</h2>
-              <small style="color:var(--muted);">🟢 <strong>GREEN</strong> = Kundli or Vastu Saved (the other locks automatically) · 🔴 <strong>RED</strong> = Yet to Save — Tap any Serial No. button to open Kundli, Vastu, Palmistry or Numerology.</small>
+        <div id="addDataMasterView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;border:2px solid var(--brown);background:linear-gradient(135deg,#fffaf0,#fff);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 style="font-size:1.18rem;">👑 Master DB Record Entry · 4 Direct Forms</h2>
+                <small style="color:var(--muted);">No Sr. No. slot needed — select any form below to fill the full client form. Every saved record is stored in <strong>Master DB</strong> with an auto <strong>Master DB Serial No. (MAS-1001+)</strong> and listed below.</small>
+              </div>
+              <button class="btn btn-sm btn-outline" type="button" onclick="renderAddDataTab()">↻ Refresh List</button>
             </div>
-            <button class="btn btn-sm btn-outline" type="button" onclick="renderAddDataTab()">↻ Refresh Slots</button>
+            <div class="grid-4" style="gap:10px;">
+              <button type="button" class="btn btn-brown" style="min-height:56px;font-size:0.98rem;" onclick="openWeakKundliForm('', true)">🪔 Kundli</button>
+              <button type="button" class="btn btn-blue" style="min-height:56px;font-size:0.98rem;" onclick="openVastuTreatmentForm('', true)">🏛 Vastu</button>
+              <button type="button" class="btn btn-green" style="min-height:56px;font-size:0.98rem;" onclick="openReconciledPalmistryModal('', true)">✋ Palmistry</button>
+              <button type="button" class="btn btn-gold" style="min-height:56px;font-size:0.98rem;" onclick="openNumerologySlotForm('', true)">🔢 Numerology</button>
+            </div>
+            <input id="addDataMasterSearch" class="input" type="search" placeholder="Search saved Master DB records (MAS-1001+, name, phone, type, place)..." oninput="renderAddDataTab()" />
           </div>
-          <div id="addDataPdfConditionNote" class="notice"></div>
-          <div id="addDataSerialGrid" class="sr-grid"></div>
+          <div id="addDataMasterList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div id="addDataClientView" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="clock-banner" id="addDataClockBanner">
+            <div>
+              <div style="font-size:0.72rem;font-weight:900;color:#FFD54F;">⏱ 24-HOUR DATA SUBMISSION CLOCK</div>
+              <div style="font-size:0.95rem;font-weight:800;" id="addDataClockMsg">Clock starts automatically when you save your 1st record.</div>
+            </div>
+            <div class="clock-live" id="addDataClockTick">24:00:00</div>
+          </div>
+          <div class="notice err" style="border-width:2px;">
+            <div class="bi-en"><strong>Important Notice:</strong> Group remedy can only be started after <strong>total group data is saved</strong>. Please save all your data as early as possible to avoid delay in starting your remedy.</div>
+            <div class="bi-hi"><strong>महत्वपूर्ण सूचना:</strong> ग्रुप रेमेडी तभी शुरू की जा सकती है जब <strong>पूरे ग्रुप का संपूर्ण डेटा सेव</strong> हो जाए। उपाय शुरू होने में देरी से बचने के लिए कृपया अपना सारा डेटा जल्द से जल्द सेव करें।</div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 style="font-size:1.18rem;">➕ Add Data · Assigned Serial Numbers</h2>
+                <small style="color:var(--muted);">🟢 <strong>GREEN</strong> = Kundli or Vastu Saved (the other locks automatically) · 🔴 <strong>RED</strong> = Yet to Save — Tap any Serial No. button to open Kundli, Vastu, Palmistry or Numerology.</small>
+              </div>
+              <button class="btn btn-sm btn-outline" type="button" onclick="renderAddDataTab()">↻ Refresh Slots</button>
+            </div>
+            <div id="addDataPdfConditionNote" class="notice"></div>
+            <div id="addDataSerialGrid" class="sr-grid"></div>
+          </div>
         </div>
       </section>
 
@@ -1388,6 +1409,8 @@
       window.stopAllMedia(tabId, true);
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tabId}`));
+      if (tabId === "adddata" && typeof renderAddDataTab === "function") renderAddDataTab();
+      if (tabId === "masterdb" && typeof renderMasterDb === "function") renderMasterDb();
       if (cb) setTimeout(cb, 30);
     };
     document.querySelectorAll(".tab-btn").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -3109,17 +3132,35 @@
     }
     window.markSerialSlotSaved = markSerialSlotSaved;
 
+    function saveToMasterDbRecord(recObj) {
+      const saved = D.saveMasterDirectRecord(recObj);
+      appState = D.ensureWebState();
+      renderAddDataTab();
+      renderMasterDb();
+      return saved;
+    }
+
     function renderAddDataTab() {
+      const effAdmin = isEffectiveAdmin();
+      const masterWrap = $("addDataMasterView");
+      const clientWrap = $("addDataClientView");
+      if (masterWrap) masterWrap.classList.toggle("hidden", !effAdmin);
+      if (clientWrap) clientWrap.classList.toggle("hidden", effAdmin);
+      if (effAdmin) {
+        const listEl = $("addDataMasterList");
+        const q = ($("addDataMasterSearch")?.value || "").trim().toLowerCase();
+        if (listEl && window.AstrolabePipeline) {
+          listEl.innerHTML = window.AstrolabePipeline.renderPipelineDbView("master_records", q, { hideHeader: true }) || "";
+        }
+        return;
+      }
       const grid = $("addDataSerialGrid");
       if (!grid) return;
       const slots = getClientSerialSlots();
       const fac = getActiveClientPackageFacilities();
       const note = $("addDataPdfConditionNote");
       if (note) {
-        if (isEffectiveAdmin()) {
-          note.className = "notice ok";
-          note.innerHTML = `<div class="bi-en"><strong>Owner Full Access:</strong> All 4 services (Kundli, Vastu, Palmistry, Numerology) generate full downloadable PDFs.</div>`;
-        } else if (fac.canDownloadPdf) {
+        if (fac.canDownloadPdf) {
           note.className = "notice ok";
           note.innerHTML = `<div class="bi-en"><strong>PDF Access (1 Year Plan):</strong> Full personalized Kundli, Vastu, Palmistry &amp; Numerology PDFs unlocked &amp; <strong>downloadable</strong>.</div><div class="bi-hi"><strong>PDF सुविधा (1 वर्ष प्लान):</strong> सभी पूर्ण PDF अनलॉक और डाउनलोड योग्य हैं।</div>`;
         } else if (fac.allowFullKundliPdf) {
@@ -3159,6 +3200,7 @@
       }
       tickAddDataClock();
     }
+    window.renderAddDataTab = renderAddDataTab;
 
     function tickAddDataClock() {
       const tickEl = $("addDataClockTick");
@@ -3200,11 +3242,12 @@
       $("universalModal").classList.remove("hidden");
     };
 
-    window.openNumerologySlotForm = (slotSr) => {
+    window.openNumerologySlotForm = (slotSr, saveAsMaster) => {
+      const asMaster = Boolean(saveAsMaster);
       const fac = getActiveClientPackageFacilities();
-      const canFull = isEffectiveAdmin() || fac.allowFullPalmistryNumerology;
-      const defName = activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || "");
-      $("modalTitle").textContent = `🔢 Numerology Data Form${slotSr ? ` (${slotSr})` : ""}`;
+      const canFull = asMaster || isEffectiveAdmin() || fac.allowFullPalmistryNumerology;
+      const defName = (asMaster || activeClientEmail() === D.OWNER_EMAIL) ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || "");
+      $("modalTitle").textContent = `🔢 Numerology Data Form${asMaster ? " — Master DB Record (Auto MAS-Sr.No.)" : (slotSr ? ` (${slotSr})` : "")}`;
       $("modalBody").innerHTML = `
         <div class="bi-en">${canFull ? "Enter birth, name &amp; mobile details to generate your full Lo Shu Grid &amp; 10-Year Life Path PDF report." : esc(fac.sampleOnlyMsgEn || "Preview Sample Numerology PDF after entering details.")}</div>
         <div class="bi-hi">${canFull ? "अपनी पूर्ण लो-शु ग्रिड और 10 वर्षीय लाइफ पाथ PDF रिपोर्ट के लिए विवरण भरें।" : esc(fac.sampleOnlyMsgHi || "विवरण भरकर सैंपल PDF देखें।")}</div>
@@ -3260,14 +3303,30 @@
           customNames: $("nsNames").value,
           customMobiles: $("nsMobiles").value
         };
-        if (slotSr) markSerialSlotSaved(slotSr, "NUMEROLOGY", nm);
+        let masterRec = null;
+        if (asMaster) {
+          masterRec = saveToMasterDbRecord({
+            recordType: "NUMEROLOGY",
+            fullName: nm,
+            dob,
+            gender,
+            phone: mobile,
+            place: numOpts.businessName || "",
+            numOpts,
+            refName: "SELF",
+            refPhone: "SELF"
+          });
+        } else if (slotSr) {
+          markSerialSlotSaved(slotSr, "NUMEROLOGY", nm);
+        }
         const rpt = canFull
           ? D.buildLoShuReport(nm, dob, mobile, gender, numOpts)
           : D.buildLoShuReport("Sample Preview", "1990-05-15", "9855892912", "Male", {});
-        const html = (canFull ? "" : `<div class="notice" style="margin-bottom:8px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/><small>${esc(fac.sampleOnlyMsgHi)}</small></div>`) + R.renderNumerologyHtml(rpt);
-        if (canFull) openModalWithPrint(html, `Numerology Report — ${nm}`);
+        const masBadge = masterRec ? `<div class="notice ok" style="margin-bottom:8px;"><strong>✓ Saved to Master DB · Serial No.: ${esc(masterRec.srNo)}</strong></div>` : "";
+        const html = masBadge + (canFull ? "" : `<div class="notice" style="margin-bottom:8px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/><small>${esc(fac.sampleOnlyMsgHi)}</small></div>`) + R.renderNumerologyHtml(rpt);
+        if (canFull) openModalWithPrint(html, masterRec ? `${masterRec.srNo} — Numerology Report (${nm})` : `Numerology Report — ${nm}`);
         else { $("modalTitle").textContent = "Sample Numerology Report (Preview Only)"; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.add("hidden"); $("universalModal").classList.remove("hidden"); }
-        toast("✓ Numerology data saved! Save Kundli or Vastu to turn this Sr. No. green.");
+        toast(masterRec ? `✓ Saved to Master DB as ${masterRec.srNo}!` : "✓ Numerology data saved! Save Kundli or Vastu to turn this Sr. No. green.");
       };
     };
 
@@ -3437,10 +3496,11 @@
     window.speakModalDevta = (txt, lang) => speakActiveVoice(txt, lang);
 
     // ---- Reconciled Palmistry Form (Android PalmistryScreen.kt + Phone-to-Laptop QR Scanner Guide) ----
-    window.openReconciledPalmistryModal = (slotSr) => {
+    window.openReconciledPalmistryModal = (slotSr, saveAsMaster) => {
+      const asMaster = Boolean(saveAsMaster);
       const portalUrl = /^https?:$/i.test(location.protocol) ? location.href.split("#")[0] : "https://astrolabe.in/admin.html";
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(portalUrl)}`;
-      $("modalTitle").textContent = `✋ Palmistry Form ${slotSr ? `(${slotSr})` : ""} — Android Reconciled`;
+      $("modalTitle").textContent = `✋ Palmistry Form${asMaster ? " — Master DB Record (Auto MAS-Sr.No.)" : (slotSr ? ` (${slotSr})` : "")} — Android Reconciled`;
       $("modalBody").innerHTML = `
         <div class="bi-en">Upload clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> close-up for detailed Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
         <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए दिन के उजाले में <strong>बाएँ हाथ</strong>, <strong>दाएँ हाथ</strong> व कलाई की साफ़ फोटो अपलोड करें।</div>
@@ -3487,9 +3547,28 @@
         const seed = nm.split("").reduce((a, c) => a + c.charCodeAt(0), 41) + focus.length * 7;
         const fLeft = $("rpLeft").files?.[0];
         const finish = (imgUrl) => {
-          if (slotSr) markSerialSlotSaved(slotSr, "PALMISTRY", nm);
-          const html = R.renderPalmistryHtml(D.buildPalmistryReport(`${nm} (${variety} · ${focus})`, dom, seed), imgUrl || "");
-          openModalWithPrint(html, `Palmistry Report — ${nm}`);
+          const safeImg = (imgUrl && String(imgUrl).length <= 320000) ? imgUrl : "";
+          let masterRec = null;
+          if (asMaster) {
+            masterRec = saveToMasterDbRecord({
+              recordType: "PALMISTRY",
+              fullName: nm,
+              gender: dom.includes("Left") ? "Female" : "Male",
+              dominantHand: dom,
+              variety,
+              focus,
+              lang: $("rpLang")?.value || "both",
+              palmImageDataUrl: safeImg,
+              refName: "SELF",
+              refPhone: "SELF"
+            });
+          } else if (slotSr) {
+            markSerialSlotSaved(slotSr, "PALMISTRY", nm);
+          }
+          const masBadge = masterRec ? `<div class="notice ok" style="margin-bottom:8px;"><strong>✓ Saved to Master DB · Serial No.: ${esc(masterRec.srNo)}</strong></div>` : "";
+          const html = masBadge + R.renderPalmistryHtml(D.buildPalmistryReport(`${nm} (${variety} · ${focus})`, dom, seed), imgUrl || "");
+          openModalWithPrint(html, masterRec ? `${masterRec.srNo} — Palmistry Report (${nm})` : `Palmistry Report — ${nm}`);
+          if (masterRec) toast(`✓ Saved to Master DB as ${masterRec.srNo}!`);
         };
         if (fLeft) {
           const rd = new FileReader();
@@ -3555,7 +3634,7 @@
       ).sort((a, b) => (b.createdAtMillis || 0) - (a.createdAtMillis || 0));
     }
 
-    function saveReportToRecord(reportObj, tickedIds) {
+    function saveReportToRecord(reportObj, tickedIds, skipSlotAssign) {
       ensureTriState();
       const em = activeClientEmail() || currentUser?.email || "";
       const gid = D.groupIdFromEmail(em);
@@ -3570,26 +3649,28 @@
       if (existingIdx >= 0) appState.savedReports[existingIdx] = record;
       else appState.savedReports.unshift(record);
       persist();
-      // Auto-assign next reserved serial slot (using ?reg= param OR active Gmail's linked NEW_REGISTRY record!)
-      const activeRegCode = new URLSearchParams(location.search).get("reg") || "";
-      let regRec = activeRegCode ? D.lookupRegistrationCode(activeRegCode) : null;
-      if (!regRec && em) {
-        regRec = (appState.newRegistryDb || []).find((r) => String(r.linkedGmail || "").toLowerCase() === em.toLowerCase()) || null;
-      }
-      if (regRec && regRec.entryId) {
-        record.entryId = regRec.entryId;
-        const slotRes = D.assignNextReservedSlot(regRec.entryId, reportObj.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI", reportObj.fullName || "", record.id);
-        if (slotRes.ok) {
-          appState = D.ensureWebState();
-          const srRef = appState.savedReports.find((x) => x.id === record.id);
-          if (srRef) { srRef.srNo = slotRes.assignedSrNo; srRef.entryId = regRec.entryId; persist(); }
-          if (slotRes.shiftedToWaiting) {
-            toast(`✓ Final slot ${slotRes.assignedSrNo} saved! Shifted to Repeat Remedy Waiting (Owner can now activate package).`);
+      // Auto-assign next reserved serial slot ONLY for client slot submissions (skipped for direct Master DB records)
+      if (!skipSlotAssign) {
+        const activeRegCode = new URLSearchParams(location.search).get("reg") || "";
+        let regRec = activeRegCode ? D.lookupRegistrationCode(activeRegCode) : null;
+        if (!regRec && em) {
+          regRec = (appState.newRegistryDb || []).find((r) => String(r.linkedGmail || "").toLowerCase() === em.toLowerCase()) || null;
+        }
+        if (regRec && regRec.entryId) {
+          record.entryId = regRec.entryId;
+          const slotRes = D.assignNextReservedSlot(regRec.entryId, reportObj.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI", reportObj.fullName || "", record.id);
+          if (slotRes.ok) {
+            appState = D.ensureWebState();
+            const srRef = appState.savedReports.find((x) => x.id === record.id);
+            if (srRef) { srRef.srNo = slotRes.assignedSrNo; srRef.entryId = regRec.entryId; persist(); }
+            if (slotRes.shiftedToWaiting) {
+              toast(`✓ Final slot ${slotRes.assignedSrNo} saved! Shifted to Repeat Remedy Waiting (Owner can now activate package).`);
+            } else {
+              toast(`✓ Assigned Sr. No. ${slotRes.assignedSrNo}! Pending slots retained: ${slotRes.pendingSlots.join(", ")}`);
+            }
           } else {
-            toast(`✓ Assigned Sr. No. ${slotRes.assignedSrNo}! Pending slots retained: ${slotRes.pendingSlots.join(", ")}`);
+            persist();
           }
-        } else {
-          persist();
         }
       }
       renderSavedReportsLists();
@@ -3739,11 +3820,13 @@
       if (iw) iw.classList.toggle("hidden", m !== "PROMOTER_ID");
     };
 
-    window.openWeakKundliForm = (slotSr) => {
-      window._activeKundliSlotSr = typeof slotSr === "string" ? slotSr : "";
+    window.openWeakKundliForm = (slotSr, saveAsMaster) => {
+      const asMaster = Boolean(saveAsMaster);
+      window._activeKundliSlotSr = asMaster ? "" : (typeof slotSr === "string" ? slotSr : "");
+      window._activeKundliAsMaster = asMaster;
       wkPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
       const fac = getActiveClientPackageFacilities();
-      const isFullKundli = isEffectiveAdmin() || fac.allowFullKundliPdf;
+      const isFullKundli = asMaster || isEffectiveAdmin() || fac.allowFullKundliPdf;
       const tierBanner = isFullKundli
         ? `<div class="bi-en" style="margin-bottom:6px;"><strong>Android Professional Kundli Instructions:</strong> Use your <strong>exact hospital / birth record time</strong> (even 4 minutes shifts the KP Sub Lord!). Verify city &amp; DST before submitting. Generates 4-Part KP Report: Natal/Bhavas, Mahadasha→Shukshma, Varshaphal + Muntha, Gochar Transits.${!isEffectiveAdmin() && !fac.canDownloadPdf ? " (View-only PDF; download unlocks on 1 Year plan.)" : ""}</div><div class="bi-hi" style="margin-bottom:8px;"><strong>कुंडली प्रोफेशनल निर्देश:</strong> कृपया <strong>सटीक जन्म समय</strong> (अस्पताल रिकॉर्ड / पुरानी कुंडली) भरें — 4 मिनट के अंतर से के.पी. सब लॉर्ड बदल जाता है।</div>`
         : `<div class="bi-en" style="margin-bottom:6px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong> Save your Kundli details now and preview Sample PDF pages. Upgrade to Ind 3M+ or Family 1M+ to unlock your full personalized KP PDF &amp; Promoter ID.</div><div class="bi-hi" style="margin-bottom:8px;">${esc(fac.sampleOnlyMsgHi)}</div>`;
@@ -3792,6 +3875,26 @@
         });
         window._activeKundliRpt = rpt;
         window._activeKundliTicks = new Set(rpt.redProblems.slice(0, 2).map((p) => p.id));
+        if (window._activeKundliAsMaster) {
+          const masterRec = saveToMasterDbRecord({
+            recordType: "KUNDLI",
+            fullName: rpt.fullName || $("wkName").value.trim(),
+            gender: $("wkGender").value,
+            dob: $("wkDob").value,
+            time: $("wkTime").value.trim(),
+            place: $("wkPlace").value.trim(),
+            birthDateAccuracy: $("wkAcc").value,
+            refName: prmId,
+            refPhone: prmId,
+            savedReport: rpt,
+            tickedIds: [...window._activeKundliTicks]
+          });
+          saveReportToRecord(rpt, [...window._activeKundliTicks], true);
+          window._activeKundliAsMaster = false;
+          toast(`✓ Kundli saved to Master DB as ${masterRec.srNo}!`);
+          window.showAndroidKundliReportModal("summary");
+          return;
+        }
         saveReportToRecord(rpt, [...window._activeKundliTicks]);
         if (window._activeKundliSlotSr) {
           markSerialSlotSaved(window._activeKundliSlotSr, "KUNDLI", rpt.fullName || $("wkName").value.trim());
@@ -3936,12 +4039,14 @@
       if (iw) iw.classList.toggle("hidden", m !== "PROMOTER_ID");
     };
 
-    window.openVastuTreatmentForm = (slotSr) => {
-      window._activeVastuSlotSr = typeof slotSr === "string" ? slotSr : "";
+    window.openVastuTreatmentForm = (slotSr, saveAsMaster) => {
+      const asMaster = Boolean(saveAsMaster);
+      window._activeVastuSlotSr = asMaster ? "" : (typeof slotSr === "string" ? slotSr : "");
+      window._activeVastuAsMaster = asMaster;
       if (!vtItems.length) vtItems = defaultVastuItems();
       vtPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
       const fac = getActiveClientPackageFacilities();
-      const isFullVastu = isEffectiveAdmin() || fac.allowFullVastu27Items;
+      const isFullVastu = asMaster || isEffectiveAdmin() || fac.allowFullVastu27Items;
       const tierMsg = isFullVastu
         ? `<small style="color:#fce4ec;">Fill address, mark degrees on paper with mobile compass, then enter all 27 items' degrees manually.</small>`
         : `<small style="color:#ffd54f;"><strong>Starter / Individual 1M Mode:</strong> Save Main Door Entry Degree only &amp; preview Pt 2 Sample PDF. Upgrade to Individual 3M+ or Family 1M+ to unlock all 27 items.</small>`;
@@ -4010,6 +4115,32 @@
         }, picked);
         window._activeVastuRpt = rpt;
         window._activeVastuTicks = new Set(rpt.findings.filter((f) => f.isProblem).map((f) => f.id));
+        if (window._activeVastuAsMaster) {
+          const mainEntry = picked.find((x) => x.typeId === "MAIN_ENTRY");
+          const masterRec = saveToMasterDbRecord({
+            recordType: "VASTU",
+            fullName: $("vtName").value.trim(),
+            phone: $("vtPhone").value.trim(),
+            houseNo: $("vtHouse").value.trim(),
+            floor: $("vtFloor").value.trim(),
+            roadColony: $("vtRoad").value.trim(),
+            city: $("vtCity").value.trim(),
+            state: $("vtState").value.trim(),
+            country: $("vtCountry").value.trim(),
+            place: [$("vtHouse").value.trim(), $("vtCity").value.trim()].filter(Boolean).join(", "),
+            entryDegree: mainEntry ? (Number(mainEntry.degree) || 90) : (Number(picked[0]?.degree) || 90),
+            pickedItems: picked,
+            refName: prmId,
+            refPhone: prmId,
+            savedReport: rpt,
+            tickedIds: [...window._activeVastuTicks]
+          });
+          saveReportToRecord(rpt, [...window._activeVastuTicks], true);
+          window._activeVastuAsMaster = false;
+          toast(`✓ Vastu saved to Master DB as ${masterRec.srNo}!`);
+          window.showAndroidVastuReportModal("summary");
+          return;
+        }
         saveReportToRecord(rpt, [...window._activeVastuTicks]);
         if (window._activeVastuSlotSr) {
           markSerialSlotSaved(window._activeVastuSlotSr, "VASTU", $("vtName").value.trim());
