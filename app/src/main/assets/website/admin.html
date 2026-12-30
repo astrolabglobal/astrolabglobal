@@ -10,6 +10,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <link rel="manifest" href="manifest.webmanifest" />
   <script src="web-app-data.js"></script>
+  <script src="payment-pdf-matcher.js"></script>
   <script src="cities-data.js"></script>
   <script src="presentation-video.js"></script>
   <script src="report-generators.js"></script>
@@ -752,6 +753,7 @@
             <button class="btn btn-sm btn-orange" type="button" onclick="openMasterModal('completed')">⏰ Completed Duration</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('catalogue')">🛍 Vastu Catalogue (13 · 59 SKUs)</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('compass')">🧭 Test Energy (Compass)</button>
+            <button class="btn btn-sm btn-gold" type="button" onclick="openMasterModal('pdfVerify')">📄 Upload Bank / GPay PDF</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('upi')">📥 Manual UPI Records</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('charts')">📊 Shared Charts</button>
             <button class="btn btn-sm btn-green" id="waMasterToggleBtn" type="button" onclick="toggleWaMaster()">💬 WhatsApp: ACTIVE</button>
@@ -779,6 +781,7 @@
             <button class="chip" data-f="suvichar_jaap" type="button">Suvichar &amp; Jaap DB</button>
             <button class="chip" data-f="master_records" type="button">Master Records (MAS-1001+)</button>
             <button class="chip" data-f="vastu_catalogue" type="button">🛍 Vastu Products (13)</button>
+            <button class="chip" data-f="pdf_verify" type="button">📄 Bank / GPay PDF</button>
             <button class="chip" data-f="my_strategy" type="button">🧠 My Strategy DB (STR-1001+)</button>
             <button class="chip" data-f="whatsapp_logs" type="button">💬 WhatsApp Outbox</button>
             <button class="chip" data-f="new_query" type="button">❓ New Query DB</button>
@@ -2213,6 +2216,11 @@
         return;
       }
 
+      if (mdbFilter === "pdf_verify") {
+        $("mdbList").innerHTML = renderPaymentPdfCenterHtml("inline");
+        return;
+      }
+
       // Dedicated separate DB view: Repeat (Same Records DB)
       if (mdbFilter === "repeat_same") {
         const sameList = (appState?.repeatSameRecordsDb || []).filter((r) => !q || [r.personName, r.phone, r.groupId, r.ticketNumber, r.packageTitle, r.testimony].some((v) => String(v || "").toLowerCase().includes(q)));
@@ -2259,6 +2267,8 @@
             <div>
               <strong>${esc(e.personName)}</strong>
               ${e.srNo ? `<span class="badge b-brown">Sr: ${esc(e.srNo)}</span>` : ""}
+              ${Number(e.serialNumber) >= 1009 ? `<span class="badge b-green">#${esc(e.serialNumber)} · Green</span>` : ""}
+              ${e.isDuplicateRef && !e.paymentConfirmed ? `<span class="badge b-red">DUP REF · RED</span>` : ""}
               ${e.registryCode ? `<span class="badge b-blue" style="cursor:pointer;" title="Click to copy Registration Code" onclick="copyText('${esc(e.registryCode)}')">🔑 Reg Code: ${esc(e.registryCode)} 📋</span>` : ""}
               <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : (e.source === "PUBLIC_WEBSITE" ? "PUBLIC WEB" : "CLOUD")}</span>
               ${e.ticketNumber ? `<span class="badge b-blue">🎫 ${esc(e.ticketNumber)}</span>` : ""}
@@ -2583,6 +2593,8 @@
         const tabsBar = `<div class="filter-row" style="margin-bottom:10px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
           ${Object.keys(tabLabels).map((tk) => `<button class="chip ${activeTab===tk?"active":""}" onclick="setTicketFilter('${tk}','tickets')">${tabLabels[tk]} (${cnt[tk]})</button>`).join("")}
           <button class="btn btn-xs btn-brown" onclick="addTicket()">➕ New Ticket</button>
+          <button class="btn btn-xs btn-blue" onclick="reconcileAllTicketsUi('tickets')">⇄ Reconcile All</button>
+          <button class="btn btn-xs btn-gold" onclick="openMasterModal('pdfVerify')">📄 Verify via PDF</button>
         </div>`;
 
         const renderUpiTicketCard = (t) => {
@@ -2600,7 +2612,7 @@
           const linkedRec = (appState.entries || []).find((x) => (t.linkedEntryId && x.id === t.linkedEntryId) || (t.ticketNumber && x.ticketNumber === t.ticketNumber));
           const displayRegCode = t.registryCode || (linkedRec && linkedRec.registryCode) || "";
           return `<div class="entry-card ${t.status==="CONFIRMED"?"confirmed":((t.isJointPayment || t.status==="WAITING_PAID")?"paid":"pending")}">
-            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${typeBadge} ${displayRegCode?`<span class="badge b-blue" style="cursor:pointer;" title="Copy Registration Code" onclick="copyText('${esc(displayRegCode)}')">🔑 ${esc(displayRegCode)} 📋</span>`:""} ${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.note || "")}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(t.status)}</span></div>
+            <div class="entry-top"><div><strong>${esc(t.ticketNumber)} — ${esc(t.personName)}</strong> ${typeBadge} ${Array.isArray(t.linkedTicketNumbers) && t.linkedTicketNumbers.length ? `<span class="badge b-green">⇄ Reconciled (${esc(t.linkedTicketNumbers.join(", "))})</span>` : ""} ${displayRegCode?`<span class="badge b-blue" style="cursor:pointer;" title="Copy Registration Code" onclick="copyText('${esc(displayRegCode)}')">🔑 ${esc(displayRegCode)} 📋</span>`:""} ${t.discoverySourceLabel?`<span class="badge b-brown">${esc(t.discoverySourceLabel)}</span>`:""}<br/><small>${t.enteredUpiRef?`UTR: ${esc(t.enteredUpiRef)} · `:""}₹${t.receivedAmountInr} / ₹${t.expectedAmountInr} (${pct}%) · ${esc(t.lastReconciledSummary || t.note || "")}</small></div><span class="badge ${t.status==="CONFIRMED"?"b-green":(t.status==="WAITING_PAID"?"b-yellow":"b-red")}">${esc(t.status)}</span></div>
             <div style="height:8px;background:#efe8e0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${pct>=100?"var(--green)":"var(--gold)"};"></div></div>
             <div class="entry-btns">
               ${t.paymentScreenshotDataUrl?`<button class="btn btn-xs btn-blue" onclick="viewPaymentScreenshot('${encodeURIComponent(t.id)}')">🖼 Screenshot</button>`:""}
@@ -2669,10 +2681,12 @@
       } else if (kind === "catalogue") {
         title = "Vastu Products Catalogue (13 Categories · 59 SKUs — Android Parity)";
         html = renderAndroidVastuCatalogueHtml("modal");
+      } else if (kind === "pdfVerify") {
+        title = "Payment Statement PDF Verification (Bank & GPay)";
+        html = renderPaymentPdfCenterHtml("modal");
       } else if (kind === "upi") {
-        title = "Manual UPI Records & Statement Auto-Match";
-        html = `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-xs btn-brown" onclick="addUpiRecord()">➕ Add UPI Ref</button><button class="btn btn-xs btn-green" onclick="autoMatchAllUpi()">⚡ Auto-Match Against Master DB</button></div>` +
-          allUpi().map((u) => `<div class="entry-card ${u.matched?"confirmed":"paid"}"><div class="entry-top"><div><strong>${esc(u.referenceNumber)}</strong> — ${esc(u.payerName||"—")} · <b>${esc(u.amountText)}</b><br/><small>${esc(u.notes||"")}</small></div><div class="entry-btns"><span class="badge ${u.matched?"b-green":"b-yellow"}">${u.matched?"MATCHED":"PENDING"}</span>${!u.cloud?`<button class="btn btn-xs btn-outline" onclick="toggleUpiLock('${esc(u.id)}')">${u.locked?"🔒":"🔓"}</button><button class="btn btn-xs btn-red" onclick="deleteUpi('${esc(u.id)}')">Del</button>`:""}</div></div></div>`).join("");
+        title = "Fill UPI Reference Records (Manual Feed · Android Parity)";
+        html = renderManualUpiRecordsHtml("modal");
       } else if (kind === "charts") {
         title = "Shared Natal Charts";
         html = allCharts().map((c) => `<div class="entry-card ${c.seenByAdmin?"confirmed":"paid"}"><div class="entry-top"><div><strong>${esc(c.personName)}</strong> · ${esc(c.birthDetails||"")}<br/><small>Asc: ${esc(c.ascendant||"—")} · Moon: ${esc(c.moonSign||"—")}</small></div><div class="entry-btns"><button class="btn btn-xs btn-green" onclick="toggleChartSeen('${esc(c.id)}')">${c.seenByAdmin?"Mark New":"✓ Mark Seen"}</button><button class="btn btn-xs btn-red" onclick="deleteChart('${esc(c.id)}')">Del</button></div></div></div>`).join("");
@@ -2970,24 +2984,616 @@
       const st = D.vastuCatalogueStats(appState.vastuProductsCatalogue);
       toast(`✓ Saved Vastu Catalogue (${st.totalCategories} categories · ${st.totalItems} SKUs · ${st.totalStock} pcs · ₹${st.totalValueInr.toLocaleString("en-IN")})!`);
     };
-    window.addUpiRecord = () => {
-      const ref = prompt("UPI Reference Number:"); if (!ref) return;
-      const payer = prompt("Payer Name:") || "Unknown", amt = prompt("Amount (e.g. Rs 1000):") || "Rs 1000";
-      appState.upiRecords.unshift({ id: `UPI-${Date.now()}`, seeded: true, referenceNumber: ref.trim().toUpperCase(), payerName: payer, amountText: amt, sourceFile: "Manual Entry", notes: "Added manually", matched: false, locked: false, createdAtMillis: Date.now() });
-      persist(); openMasterModal("upi");
-    };
-    window.autoMatchAllUpi = () => {
-      let matchedCount = 0;
-      const entryRefs = new Map();
-      allEntries().forEach((e) => { if (e.paymentReference) entryRefs.set(e.paymentReference.replace(/\W/g, "").toUpperCase(), e); });
-      (appState.upiRecords || []).forEach((u) => {
-        const key = (u.referenceNumber || "").replace(/\W/g, "").toUpperCase();
-        if (entryRefs.has(key) && !u.matched) { u.matched = true; u.notes = `Auto-matched → ${entryRefs.get(key).personName}`; matchedCount++; }
+    // ---- ANDROID-PARITY BANK / GPAY PDF VERIFICATION, MANUAL UPI RECORDS & TICKET RECONCILIATION ----
+    const PM = () => window.AstrolabePdfMatcher;
+    let pdfStrictGpayOnly = false;
+    let pdfLastResult = null;
+    let pdfLastLabel = "";
+    let pdfManualQuery = "";
+    let pdfBusy = false;
+    let pdfTicketVerifyResults = null;
+    let manualUpiFeedback = null;
+    let manualUpiError = "";
+
+    function ensureLockedRefSet() {
+      if (!Array.isArray(appState.lockedRefs)) appState.lockedRefs = [];
+      const pm = PM();
+      const set = new Set();
+      appState.lockedRefs.forEach((r) => {
+        const n = pm ? pm.normalizeForSearch(pm.extractReferenceToken(r)) : String(r || "").toUpperCase().replace(/\W+/g, "");
+        if (n.length >= 4) set.add(n);
       });
-      persist(); openMasterModal("upi"); toast(`⚡ Auto-matched ${matchedCount} new UPI record(s)!`);
+      return set;
+    }
+
+    function addLockedRefNormalized(rawRef) {
+      const pm = PM();
+      const norm = pm ? pm.normalizeForSearch(pm.extractReferenceToken(rawRef)) : String(rawRef || "").toUpperCase().replace(/\W+/g, "");
+      if (norm.length < 4) return;
+      if (!Array.isArray(appState.lockedRefs)) appState.lockedRefs = [];
+      if (!ensureLockedRefSet().has(norm)) appState.lockedRefs.push(norm);
+    }
+
+    function formatPdfBytesSize(sz) {
+      const n = Number(sz) || 0;
+      if (n >= 1048576) return `${(n / 1048576).toFixed(1)} MB`;
+      if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+      return `${n} B`;
+    }
+
+    function refreshPdfUi(mode) {
+      if (mode === "inline") {
+        if ($("mdbList") && mdbFilter === "pdf_verify") $("mdbList").innerHTML = renderPaymentPdfCenterHtml("inline");
+      } else if ($("modalBody") && !$("universalModal").classList.contains("hidden")) {
+        const t = ($("modalTitle").textContent || "");
+        if (t.includes("Payment Statement PDF")) $("modalBody").innerHTML = renderPaymentPdfCenterHtml("modal");
+        else if (t.includes("Fill UPI Reference Records")) $("modalBody").innerHTML = renderManualUpiRecordsHtml("modal");
+      }
+      renderMasterDbKpisOnly();
+    }
+
+    function renderMasterDbKpisOnly() {
+      if (typeof renderMasterDb === "function" && mdbFilter !== "pdf_verify" && mdbFilter !== "vastu_catalogue") {
+        renderMasterDb();
+      }
+    }
+
+    function _applyFcfsConfirmToEntry(entry, assignedSerial, sourceKey, now) {
+      const pm = PM();
+      entry.paymentConfirmed = true;
+      entry.paymentConfirmedAtMillis = now;
+      entry.confirmedAtMillis = entry.confirmedAtMillis || now;
+      entry.serialNumber = assignedSerial;
+      entry.isDuplicateRef = false;
+      entry.paymentMatchSource = sourceKey;
+      if (entry.leadStage === "FRESHER" || entry.status === "FRESHER") {
+        entry.leadStage = "WAITING_PAID";
+        entry.status = "WAITING_PAID";
+      } else if (entry.leadStage === "REPEAT_PAYMENT_TO_CONFIRM" || entry.status === "REPEAT_PAYMENT_TO_CONFIRM") {
+        entry.leadStage = "REPEAT_CONFIRMED_PAYMENT";
+        entry.status = "REPEAT_CONFIRMED_PAYMENT";
+      }
+      const norm = pm ? pm.normalizeForSearch(pm.extractReferenceToken(entry.paymentReference)) : "";
+      if (norm.length >= 4) {
+        addLockedRefNormalized(norm);
+        (appState.upiRecords || []).forEach((u) => {
+          const un = pm.normalizeForSearch(pm.extractReferenceToken(u.referenceNumber || u.upiReference || ""));
+          if (un === norm) {
+            u.matched = true;
+            u.locked = true;
+            u.notes = `Matched #${assignedSerial} → ${entry.personName}`;
+          }
+        });
+      }
+      persist();
+      if (typeof D.issueRegistrationCode === "function") {
+        try {
+          D.issueRegistrationCode(entry.id);
+          appState = D.ensureWebState();
+        } catch (_) {}
+      }
+    }
+
+    function _renderPdfMatchResultsHtml() {
+      const pm = PM();
+      if (!pdfLastResult) return "";
+      if (!pdfLastResult.ok) {
+        return `<div class="notice" style="background:#fff6d6;border-color:#d97706;color:#78350f;"><strong>⚠ ${esc(pdfLastLabel || "Statement PDF")}</strong><br/>${esc(pdfLastResult.message || "Could not read text from this PDF.")}</div>`;
+      }
+      const res = pdfLastResult;
+      const items = res.items || [];
+      const matchedCount = items.filter((i) => i.matched).length;
+      const dupCount = items.filter((i) => i.isDuplicate).length;
+      const notFoundCount = items.filter((i) => !i.matched && !i.isDuplicate).length;
+      const qRaw = (pdfManualQuery || "").trim();
+      const qNorm = pm.normalizeForSearch(qRaw);
+      const qFound = qNorm.length >= 4 ? res.normalizedText.includes(qNorm) : null;
+      const qAmts = (qFound && qNorm.length >= 4) ? pm.extractAmountsNearRef(res.rawText || "", qNorm) : [];
+
+      return `<div class="card" style="background:#fffdf9;border:1.5px solid #d97706;display:flex;flex-direction:column;gap:9px;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="color:var(--brown);font-size:0.95rem;">UPI Reference Search Results</strong>
+          <span class="badge b-brown">File: ${esc(pdfLastLabel || "Payment PDF")} · ${res.extractedCharCount.toLocaleString("en-IN")} chars read</span>
+        </div>
+        <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div class="kpi" style="background:#e3f7ec;border:1px solid #1b8a4e;"><small>Green (Matched)</small><strong style="color:#1b8a4e;">${matchedCount}</strong></div>
+          <div class="kpi" style="background:#ffebee;border:1px solid #c62828;"><small>Red (Duplicate)</small><strong style="color:#c62828;">${dupCount}</strong></div>
+          <div class="kpi" style="background:#fff6d6;border:1px solid #d97706;"><small>Not Found</small><strong style="color:#92400e;">${notFoundCount}</strong></div>
+        </div>
+        ${res.newlyConfirmedCount > 0 ? `<div style="font-size:0.8rem;color:#1b8a4e;font-weight:800;">✓ ${res.newlyConfirmedCount} payment${res.newlyConfirmedCount === 1 ? "" : "s"} turned GREEN (first-come-first-served) and assigned serial number(s) starting from #1009, with UPI Ref locked &amp; Registration Code issued.</div>` : ""}
+        ${res.duplicateCount > 0 ? `<div style="font-size:0.8rem;color:#c62828;font-weight:800;">⛔ ${res.duplicateCount} duplicate UPI reference${res.duplicateCount === 1 ? "" : "s"} turned RED (already claimed first-come-first-served).</div>` : ""}
+        <div class="field">
+          <label>Search any UPI Reference in Uploaded PDF(s)</label>
+          <input id="pdfManualSearchInput" class="input" type="text" placeholder="Type UTR / Ref No (min 4 chars)..." value="${esc(pdfManualQuery)}" oninput="onPdfManualSearch(this.value)" />
+          <div id="pdfManualSearchOut" style="font-size:0.78rem;font-weight:800;margin-top:3px;color:${qFound === true ? "#1b8a4e" : (qFound === false ? "#c62828" : "var(--dim)")};">
+            ${qNorm.length >= 4 ? (qFound ? `✓ FOUND inside PDF: ${esc(qRaw)}${qAmts.length ? ` · Nearby amount(s): ₹${qAmts.join(", ₹")}` : ""}` : `✗ NOT FOUND inside PDF: ${esc(qRaw)}`) : ""}
+          </div>
+        </div>
+        ${items.length ? items.map((it) => {
+          const cardCls = it.matched ? "confirmed" : (it.isDuplicate ? "expired" : "paid");
+          const badgeTxt = it.matched && it.assignedSerialNumber ? `#${it.assignedSerialNumber} · Green` : (it.matched ? "Matched" : (it.isDuplicate ? "Duplicate · Red" : "Not Found"));
+          const badgeCls = it.matched ? "b-green" : (it.isDuplicate ? "b-red" : "b-yellow");
+          const srcKey = (it.matchSource && it.matchSource.key) || "NONE";
+          const srcLabel = srcKey === "BOTH" ? "Manual Feed & PDF Uploaded File"
+            : srcKey === "MANUAL_FEED" ? "Matched with Manual Feed Data"
+            : srcKey === "PDF_UPLOAD" ? "Matched from PDF Uploaded File"
+            : (it.alreadyConfirmed ? "Previously Confirmed" : "Not Matched (Manual / PDF)");
+          const srcCls = srcKey === "BOTH" ? "b-green" : (srcKey === "MANUAL_FEED" ? "b-blue" : (srcKey === "PDF_UPLOAD" ? "b-gold" : (it.alreadyConfirmed ? "b-brown" : "b-yellow")));
+          return `<div class="entry-card ${cardCls}" style="padding:8px 10px;">
+            <div class="entry-top">
+              <div>
+                <strong>${esc(it.personName)}</strong> · <small>${esc(it.packageTitle)} · ${esc(it.priceLabel)}</small>
+                <div style="font-family:ui-monospace,monospace;font-size:0.8rem;font-weight:800;color:${it.matched ? "#1b8a4e" : (it.isDuplicate ? "#c62828" : "#92400e")};">${esc(it.referenceToken)}${it.pdfAmounts && it.pdfAmounts.length ? ` <span style="font-family:inherit;color:var(--dim);font-weight:700;">(PDF ₹${it.pdfAmounts.join(", ₹")})</span>` : ""}</div>
+                <div style="margin-top:3px;"><span class="badge ${srcCls}" style="font-size:0.68rem;">${esc(srcLabel)}</span></div>
+              </div>
+              <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
+            </div>
+          </div>`;
+        }).join("") : `<div class="notice">No Master DB records have a saved UPI Reference Number yet. Add a UPI Reference Number on a client record or package purchase first, then search again.</div>`}
+        <div style="font-size:0.72rem;color:var(--dim);background:#f5efe8;padding:8px 10px;border-radius:8px;">
+          Verification matches text extracted locally from your uploaded PDF statement. Always cross-check credit amounts in your bank account.
+        </div>
+      </div>`;
+    }
+
+    function _renderTicketVerifyResultsHtml() {
+      if (!pdfTicketVerifyResults) return "";
+      const list = pdfTicketVerifyResults;
+      if (!list.length) return `<div class="notice" style="margin-top:6px;">No open pending tickets with a UPI Ref No found to verify.</div>`;
+      return `<div class="card" style="background:#f5fbff;border:1.5px solid #0288d1;display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="color:#01579b;">🎫 Pending Ticket Verification (${list.length} Checked)</strong>
+          <button class="btn btn-xs btn-outline" type="button" onclick="pdfTicketVerifyResults=null;refreshPdfUi('${mdbFilter === "pdf_verify" ? "inline" : "modal"}')">Hide</button>
+        </div>
+        ${list.map(({ ticket, result }) => {
+          const ok = result.refMatchedAny;
+          const bCls = result.isFivePackageBundle ? "b-yellow" : (ok && result.singleAmountMatched ? "b-green" : (ok ? "b-blue" : "b-red"));
+          return `<div class="entry-card ${ok ? (result.isFivePackageBundle ? "paid" : "confirmed") : "expired"}" style="padding:8px 10px;">
+            <div class="entry-top">
+              <div>
+                <strong>${esc(ticket.ticketNumber)} — ${esc(ticket.personName)}</strong> <span class="badge ${bCls}">${esc(result.matchSourceLabel)}</span>
+                <div style="font-size:0.76rem;color:var(--brown);font-family:ui-monospace,monospace;">UTR: ${esc(ticket.enteredUpiRef || "—")} · Ticket ₹${esc(ticket.expectedAmountInr || 0)}${result.detectedAmountInr ? ` · Detected ₹${esc(result.detectedAmountInr)}` : ""}</div>
+                <div style="font-size:0.74rem;color:${result.isFivePackageBundle ? "#92400e" : (ok ? "#1b8a4e" : "#c62828")};font-weight:700;margin-top:2px;">${esc(result.summaryMessage)}</div>
+              </div>
+              <div class="entry-btns">
+                ${ok && result.isFivePackageBundle ? `<button class="btn btn-xs btn-gold" type="button" onclick="linkTicketJointBundle('${esc(ticket.id)}',${Number(result.detectedAmountInr) || 500},'${esc(result.matchSourceLabel)}')">💳 Link / +1 Slot (5×₹100)</button>` : ""}
+                ${ok && !result.isFivePackageBundle && ticket.status !== "CONFIRMED" ? `<button class="btn btn-xs btn-green" type="button" onclick="confirmTicket('${esc(ticket.id)}')">✓ Confirm</button>` : ""}
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }
+
+    function renderPaymentPdfCenterHtml(mode) {
+      const pm = PM();
+      if (!pm) return `<div class="notice">PDF matcher module failed to load. Please refresh the page.</div>`;
+      const pdfs = Array.isArray(appState.uploadedPdfs) ? appState.uploadedPdfs : [];
+      const manualCount = (appState.upiRecords || []).length;
+      const lockedCount = ensureLockedRefSet().size;
+      const gpayCount = pdfs.filter((p) => pm.isGpayStatementFileName(p.displayName)).length;
+      const inputId = mode === "inline" ? "pdfUploadInputInline" : "pdfUploadInputModal";
+      return `<div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="notice" style="background:#fffaf0;border-color:#d97706;">
+          <strong>📄 Payment Statement PDF Verification (Bank &amp; GPay — Android Parity)</strong><br/>
+          <small>Offline FlateDecode PDF extraction · First-Come-First-Served confirmation starting <strong>#1009</strong> · Auto-locks 100%-matched UPI Refs · Duplicate refs marked <strong>RED</strong> · Supports <strong>₹500 (5×₹100)</strong> joint bundle detection. Supports <code>.pdf</code>, <code>.csv</code> &amp; <code>.txt</code> statements.</small>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+          <div class="kpi"><small>Uploaded PDFs</small><strong style="color:var(--brown);">${pdfs.length}</strong><small style="color:var(--dim);">${gpayCount} GPay · ${pdfs.length - gpayCount} Bank/Other</small></div>
+          <div class="kpi"><small>Manual UPI Records</small><strong style="color:var(--blue);">${manualCount}</strong></div>
+          <div class="kpi"><small>Locked UPI Refs</small><strong style="color:var(--green);">${lockedCount}</strong></div>
+          <div class="kpi"><small>Next Green Serial</small><strong style="color:#1b8a4e;">#${pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(appState.entries || []))}</strong></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label class="btn btn-sm btn-gold" style="cursor:pointer;">
+            📤 1. Upload Bank / GPay PDF
+            <input id="${inputId}" type="file" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple class="hidden" onchange="handlePaymentPdfUpload(this,'${mode}')" />
+          </label>
+          <button class="btn btn-sm btn-brown" type="button" ${pdfBusy ? "disabled" : ""} onclick="runPaymentPdfSearch(null,'${mode}')">
+            ${pdfBusy ? "⏳ Scanning..." : "🔍 2. Search UPI Reference"}
+          </button>
+          <button class="btn btn-sm btn-blue" type="button" onclick="openMasterModal('upi')">✍ Fill UPI Reference Records (${manualCount})</button>
+          <button class="btn btn-sm btn-green" type="button" ${pdfBusy ? "disabled" : ""} onclick="verifyTicketsAgainstPdfsUi('${mode}')">🎫 Verify Pending Tickets</button>
+          <button class="btn btn-sm btn-outline" type="button" onclick="reconcileAllTicketsUi('${mode}')">⇄ Reconcile All Tickets</button>
+        </div>
+
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" ${pdfStrictGpayOnly ? "checked" : ""} onchange="pdfStrictGpayOnly=this.checked;refreshPdfUi('${mode}')" />
+          Strict Android filter: scan only <code>gpay_statement_*</code> files (unchecked = scan all uploaded Bank &amp; GPay statements)
+        </label>
+
+        ${pdfs.length ? `<div style="display:flex;flex-direction:column;gap:6px;">
+          <strong style="font-size:0.84rem;color:var(--brown);">Saved Statement Files in Master DB (${pdfs.length})</strong>
+          ${pdfs.map((pdf, idx) => {
+            const isLatest = idx === 0;
+            const kind = pm.detectStatementKind(pdf.displayName);
+            return `<div class="entry-card ${isLatest ? "paid" : ""}" style="padding:8px 10px;">
+              <div class="entry-top">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="badge ${isLatest ? "b-blue" : "b-brown"}">#${esc(pdf.serialNumber)}</span>
+                  <div style="min-width:0;">
+                    <strong style="word-break:break-word;">${esc(pdf.displayName)}</strong>
+                    <div style="font-size:0.72rem;color:var(--dim);">Uploaded: ${new Date(pdf.uploadedAtMillis).toLocaleString("en-IN")} · ${formatPdfBytesSize(pdf.sizeBytes)}</div>
+                  </div>
+                </div>
+                <div class="entry-btns">
+                  ${isLatest ? `<span class="badge b-gold">LATEST</span>` : ""}
+                  <span class="badge ${kind.isGpay ? "b-green" : "b-blue"}">${esc(kind.label)}</span>
+                  <button class="btn btn-xs btn-outline" type="button" onclick="runPaymentPdfSearch('${esc(pdf.id)}','${mode}')">Scan</button>
+                  <button class="btn btn-xs btn-red" type="button" onclick="deleteUploadedPaymentPdf('${esc(pdf.id)}','${mode}')">Delete</button>
+                </div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>` : `<div class="notice">No Bank or GPay PDF uploaded yet. Click <strong>1. Upload Bank / GPay PDF</strong> above to select one or more statement files from your laptop or phone.</div>`}
+
+        ${_renderTicketVerifyResultsHtml()}
+        ${_renderPdfMatchResultsHtml()}
+      </div>`;
+    }
+
+    window.onPdfManualSearch = (val) => {
+      pdfManualQuery = String(val || "");
+      const out = $("pdfManualSearchOut");
+      const pm = PM();
+      if (!out || !pm || !pdfLastResult || !pdfLastResult.ok) return;
+      const qRaw = pdfManualQuery.trim();
+      const qNorm = pm.normalizeForSearch(qRaw);
+      if (qNorm.length < 4) { out.textContent = ""; return; }
+      const found = pdfLastResult.normalizedText.includes(qNorm);
+      const amts = found ? pm.extractAmountsNearRef(pdfLastResult.rawText || "", qNorm) : [];
+      out.style.color = found ? "#1b8a4e" : "#c62828";
+      out.textContent = found
+        ? `✓ FOUND inside PDF: ${qRaw}${amts.length ? ` · Nearby amount(s): ₹${amts.join(", ₹")}` : ""}`
+        : `✗ NOT FOUND inside PDF: ${qRaw}`;
     };
-    window.toggleUpiLock = (id) => { const u = appState.upiRecords.find((x) => x.id === id); if (u) { u.locked = !u.locked; persist(); openMasterModal("upi"); } };
-    window.deleteUpi = (id) => { appState.upiRecords = appState.upiRecords.filter((x) => x.id !== id); persist(); openMasterModal("upi"); };
+
+    window.handlePaymentPdfUpload = async (inputEl, mode) => {
+      const pm = PM();
+      const files = Array.from((inputEl && inputEl.files) || []);
+      if (!files.length || !pm) return;
+      if (!Array.isArray(appState.uploadedPdfs)) appState.uploadedPdfs = [];
+      let nextSerial = appState.uploadedPdfs.reduce((m, p) => Math.max(m, Number(p.serialNumber) || 0), 0) + 1;
+      let added = 0;
+      for (const file of files) {
+        const ab = await file.arrayBuffer();
+        const bytes = new Uint8Array(ab);
+        const id = `PDF-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`;
+        await pm.savePdfBytes(id, bytes);
+        appState.uploadedPdfs.unshift({
+          id,
+          serialNumber: nextSerial++,
+          displayName: file.name || "payment_statement.pdf",
+          sizeBytes: bytes.length,
+          uploadedAtMillis: Date.now()
+        });
+        added++;
+      }
+      if (inputEl) inputEl.value = "";
+      persist();
+      toast(`✓ Uploaded ${added} statement PDF${added === 1 ? "" : "s"} to Master DB! Scanning now...`);
+      refreshPdfUi(mode);
+      // Auto-scan immediately just like Android workflow convenience
+      await window.runPaymentPdfSearch(null, mode);
+    };
+
+    window.deleteUploadedPaymentPdf = async (id, mode) => {
+      const pm = PM();
+      const target = (appState.uploadedPdfs || []).find((p) => p.id === id);
+      if (pm) await pm.deletePdfBytes(id);
+      appState.uploadedPdfs = (appState.uploadedPdfs || []).filter((p) => p.id !== id);
+      persist();
+      toast(`Deleted ${target ? `#${target.serialNumber}: ${target.displayName}` : "PDF"}.`);
+      refreshPdfUi(mode);
+    };
+
+    async function _collectStatementTexts(targetPdfId) {
+      const pm = PM();
+      const allPdfs = Array.isArray(appState.uploadedPdfs) ? appState.uploadedPdfs : [];
+      let targets = [];
+      if (targetPdfId) {
+        targets = allPdfs.filter((p) => p.id === targetPdfId);
+      } else if (pdfStrictGpayOnly) {
+        const exact = allPdfs.filter((p) => pm.isGpayStatementExactPattern(p.displayName));
+        targets = exact.length ? exact : allPdfs.filter((p) => pm.isGpayStatementFileName(p.displayName));
+      } else {
+        targets = allPdfs.slice();
+      }
+      const texts = [];
+      const names = [];
+      for (const pdf of targets) {
+        const bytes = await pm.loadPdfBytes(pdf.id);
+        if (!bytes || !bytes.length) continue;
+        const txt = await pm.extractTextFromPdfBytesAsync(bytes);
+        if (txt && txt.trim()) {
+          texts.push(txt);
+          names.push(pdf.displayName);
+        }
+      }
+      return { targets, texts, names };
+    }
+
+    window.runPaymentPdfSearch = async (targetPdfId, mode) => {
+      const pm = PM();
+      if (!pm) return;
+      const allPdfs = Array.isArray(appState.uploadedPdfs) ? appState.uploadedPdfs : [];
+      if (!allPdfs.length) {
+        toast("Please upload a Bank or GPay statement PDF first.");
+        return;
+      }
+      pdfBusy = true;
+      refreshPdfUi(mode);
+      try {
+        const { targets, texts, names } = await _collectStatementTexts(targetPdfId);
+        if (!targets.length && pdfStrictGpayOnly) {
+          pdfLastLabel = "gpay_statement_*.*_*.*";
+          pdfLastResult = { ok: false, message: "No uploaded PDF matches gpay_statement_*.*_*.*. Uncheck Strict Android filter to scan Bank/UPI PDFs or upload a Google Pay statement named gpay_statement_*.*_*.*." };
+        } else if (!texts.length) {
+          pdfLastLabel = targetPdfId ? "Selected PDF" : "Uploaded PDFs";
+          pdfLastResult = { ok: false, message: "No readable text found or browser storage expired for this PDF. Re-upload a text-based Bank or GPay PDF statement." };
+        } else {
+          const mergedText = texts.join("\n");
+          const manualNorms = (appState.upiRecords || []).map((u) => pm.normalizeForSearch(pm.extractReferenceToken(u.referenceNumber || u.upiReference || ""))).filter((x) => x.length >= 4);
+          const lockedNorms = Array.from(ensureLockedRefSet());
+          const res = pm.matchEntriesFromText(mergedText, appState.entries || [], manualNorms, lockedNorms);
+          pdfLastLabel = names.length === 1 ? names[0] : `${names.length} statement PDFs`;
+          pdfLastResult = res;
+          if (res.ok) {
+            const now = Date.now();
+            (res.items || []).forEach((it) => {
+              const entry = (appState.entries || []).find((e) => e.id === it.entryId);
+              if (!entry) return;
+              if (it.matched && !it.alreadyConfirmed && !it.isDuplicate) {
+                _applyFcfsConfirmToEntry(entry, it.assignedSerialNumber, (it.matchSource && it.matchSource.key) || "PDF_UPLOAD", now);
+              } else if (it.isDuplicate && !it.alreadyConfirmed) {
+                entry.isDuplicateRef = true;
+              }
+            });
+            persist();
+            toast(`Scan complete: ${res.newlyConfirmedCount} newly GREEN (#1009+), ${res.duplicateCount} duplicate RED.`);
+          }
+        }
+      } catch (err) {
+        pdfLastLabel = "Scan Error";
+        pdfLastResult = { ok: false, message: err && err.message ? err.message : "Failed to parse PDF." };
+      } finally {
+        pdfBusy = false;
+        refreshPdfUi(mode);
+      }
+    };
+
+    window.verifyTicketsAgainstPdfsUi = async (mode) => {
+      const pm = PM();
+      if (!pm) return;
+      pdfBusy = true;
+      refreshPdfUi(mode);
+      try {
+        const { texts } = await _collectStatementTexts(null);
+        const manualPairs = (appState.upiRecords || []).map((u) => ({
+          ref: u.referenceNumber || u.upiReference || "",
+          amount: u.amountText || u.amountLabel || ""
+        }));
+        const openTickets = (appState.tickets || []).filter((t) => t.status !== "CONFIRMED" && String(t.enteredUpiRef || "").trim().length >= 4);
+        pdfTicketVerifyResults = openTickets.map((ticket) => {
+          const singleAmt = Number(ticket.packageAmountInr) || (ticket.isJointPayment ? 100 : Number(ticket.expectedAmountInr) || 0);
+          return {
+            ticket,
+            result: pm.verifyTicketAgainstSources(texts, manualPairs, ticket.enteredUpiRef, Number(ticket.expectedAmountInr) || 0, singleAmt)
+          };
+        });
+        const matched = pdfTicketVerifyResults.filter((x) => x.result.refMatchedAny).length;
+        toast(`Verified ${openTickets.length} pending ticket(s): ${matched} matched in PDF/Manual UPI.`);
+      } finally {
+        pdfBusy = false;
+        refreshPdfUi(mode);
+      }
+    };
+
+    window.linkTicketJointBundle = (ticketId, detectedAmt, sourceLabel) => {
+      const pm = PM();
+      const ticket = (appState.tickets || []).find((t) => t.id === ticketId);
+      if (!ticket || !pm) return;
+      const out = pm.upsertJointPaymentMatch(appState.tickets || [], {
+        upiRefNumber: ticket.enteredUpiRef,
+        packageAmountInr: Number(ticket.packageAmountInr) || 100,
+        receivedAmountInr: Number(detectedAmt) || 500,
+        packageTitle: ticket.packageTitle || "5×₹100 Joint Bundle",
+        clientName: ticket.personName,
+        clientPhone: ticket.phone || "",
+        clientEmail: ticket.clientEmail || "",
+        groupId: ticket.groupId || "",
+        clientCategory: ticket.clientCategory || "Astro",
+        sourceLabel: sourceLabel || "Uploaded Statement PDF",
+        advanceSlotIfExisting: true
+      });
+      appState.tickets = out.tickets;
+      persist();
+      renderClientStatusBox();
+      toast(`✓ Joint bundle synced: ${out.ticket.ticketNumber} (${out.ticket.matchedSlotsCount}/${out.ticket.requiredSlotsCount} slots)!`);
+      refreshPdfUi(mdbFilter === "pdf_verify" ? "inline" : "modal");
+    };
+
+    window.reconcileAllTicketsUi = (returnView) => {
+      const pm = PM();
+      if (!pm) return;
+      const out = pm.reconcileAllTickets(appState.tickets || []);
+      appState.tickets = out.tickets;
+      persist();
+      renderClientStatusBox();
+      toast(`⇄ Reconciled ${out.reconciledGroups} linked UPI reference group(s)!`);
+      if (returnView === "tickets") openMasterModal("tickets");
+      else refreshPdfUi(returnView || (mdbFilter === "pdf_verify" ? "inline" : "modal"));
+    };
+
+    // ---- Upgraded Inline Manual UPI Records (ManualUpiRecordsDialog.kt parity) ----
+    function renderManualUpiRecordsHtml(mode) {
+      const pm = PM();
+      const records = allUpi();
+      const lockedSet = ensureLockedRefSet();
+      const latestPdf = (appState.uploadedPdfs || [])[0];
+      return `<div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="notice">Enter UPI reference numbers manually from your Bank or GPay payment PDF. Any matching purchaser UPI reference is confirmed <strong>GREEN (#1009+)</strong> on a first-come-first-served basis and permanently locked; duplicates are marked <strong>RED</strong>.</div>
+        ${latestPdf ? `<div style="font-size:0.76rem;color:var(--brown);font-weight:800;background:#fffaf0;padding:6px 10px;border-radius:8px;border:1px solid #ecd9c4;">📄 Latest PDF: ${esc(latestPdf.displayName)}</div>` : ""}
+        <div class="card" style="background:#fdfbf8;display:flex;flex-direction:column;gap:8px;padding:12px;">
+          <strong style="font-size:0.86rem;color:var(--brown);">Add Record From GPay / Bank Payment PDF</strong>
+          <div class="form-grid">
+            <div class="field"><label>UPI Reference Number *</label><input id="mUpiRef" class="input" placeholder="e.g. 435612345678" /></div>
+            <div class="field"><label>Amount (Rs)</label><input id="mUpiAmt" class="input" type="number" placeholder="e.g. 500 or 1000" /></div>
+            <div class="field"><label>Payer Name</label><input id="mUpiPayer" class="input" placeholder="Payer name from PDF" /></div>
+            <div class="field"><label>Payment Date / Note</label><input id="mUpiDate" class="input" placeholder="Optional date / note" /></div>
+          </div>
+          ${manualUpiError ? `<div style="font-size:0.78rem;color:#c62828;font-weight:800;">${esc(manualUpiError)}</div>` : ""}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-gold" type="button" onclick="saveManualUpiFromForm()">➕ Save UPI Record</button>
+            <button class="btn btn-sm btn-green" type="button" onclick="autoMatchAllUpi()">⚡ Match All With Purchasers</button>
+            <button class="btn btn-sm btn-brown" type="button" onclick="openMasterModal('pdfVerify')">📄 Upload / Scan Bank or GPay PDF</button>
+          </div>
+        </div>
+        ${manualUpiFeedback ? `<div class="notice" style="background:${manualUpiFeedback.ok ? "#e3f7ec" : "#fff6d6"};border-color:${manualUpiFeedback.ok ? "#1b8a4e" : "#d97706"};color:${manualUpiFeedback.ok ? "#14532d" : "#78350f"};font-weight:700;">${esc(manualUpiFeedback.text)}</div>` : ""}
+        <strong style="font-size:0.86rem;color:var(--brown);">Saved Manual Records (${records.length})</strong>
+        ${records.map((u) => {
+          const norm = pm ? pm.normalizeForSearch(pm.extractReferenceToken(u.referenceNumber || "")) : "";
+          const isLocked = Boolean(u.locked || (norm && lockedSet.has(norm)));
+          return `<div class="entry-card ${u.matched ? "confirmed" : "paid"}"><div class="entry-top">
+            <div><strong>${esc(u.referenceNumber)}</strong> — ${esc(u.payerName || "—")} · <b>${esc(u.amountText)}</b>${u.sourceFile ? ` · <small>${esc(u.sourceFile)}</small>` : ""}<br/><small>${esc(u.notes || "")}</small></div>
+            <div class="entry-btns">
+              ${isLocked ? `<span class="badge b-green">🔒 LOCKED</span>` : ""}
+              <span class="badge ${u.matched ? "b-green" : "b-yellow"}">${u.matched ? "MATCHED" : "PENDING"}</span>
+              ${!u.cloud ? `<button class="btn btn-xs btn-outline" onclick="toggleUpiLock('${esc(u.id)}')">${u.locked ? "🔒" : "🔓"}</button><button class="btn btn-xs btn-red" onclick="deleteUpi('${esc(u.id)}')">Del</button>` : ""}
+            </div>
+          </div></div>`;
+        }).join("") || `<div class="notice">No manual UPI records saved yet.</div>`}
+      </div>`;
+    }
+
+    window.saveManualUpiFromForm = () => {
+      const pm = PM();
+      const rawRef = ($("mUpiRef") && $("mUpiRef").value || "").trim();
+      const amt = ($("mUpiAmt") && $("mUpiAmt").value || "").trim();
+      const payer = ($("mUpiPayer") && $("mUpiPayer").value || "").trim();
+      const noteDate = ($("mUpiDate") && $("mUpiDate").value || "").trim();
+      const token = pm ? pm.extractReferenceToken(rawRef) : rawRef;
+      const norm = pm ? pm.normalizeForSearch(token) : token.toUpperCase().replace(/\W+/g, "");
+      if (norm.length < 4) {
+        manualUpiError = "Please enter a valid UPI Reference Number (at least 4 characters).";
+        openMasterModal("upi");
+        return;
+      }
+      if ((appState.upiRecords || []).some((r) => pm && pm.normalizeForSearch(pm.extractReferenceToken(r.referenceNumber || "")) === norm)) {
+        manualUpiError = "This UPI Reference Number is already saved in manual records.";
+        openMasterModal("upi");
+        return;
+      }
+      manualUpiError = "";
+      const latestPdf = (appState.uploadedPdfs || [])[0];
+      const rec = {
+        id: `UPI-${Date.now()}`,
+        seeded: false,
+        referenceNumber: token,
+        normalizedRef: norm,
+        payerName: payer || "Unknown",
+        amountText: amt ? (amt.toLowerCase().includes("rs") || amt.includes("₹") ? amt : `Rs ${amt}`) : "—",
+        sourceFile: latestPdf ? latestPdf.displayName : "Manual Entry",
+        notes: noteDate || "Added manually",
+        matched: false,
+        locked: false,
+        createdAtMillis: Date.now()
+      };
+      if (!Array.isArray(appState.upiRecords)) appState.upiRecords = [];
+      appState.upiRecords.unshift(rec);
+
+      // Immediate FCFS match against Master DB (AstroViewModel.addManualUpiRecord parity)
+      const now = Date.now();
+      const fcfs = (appState.entries || []).slice().sort((a, b) => {
+        const ta = Number(a.registeredAtMillis || a.createdAtMillis || 0);
+        const tb = Number(b.registeredAtMillis || b.createdAtMillis || 0);
+        return ta !== tb ? ta - tb : String(a.id || "").localeCompare(String(b.id || ""));
+      });
+      const lockedSet = ensureLockedRefSet();
+      let alreadyClaimed = lockedSet.has(norm) || fcfs.some((e) => e.paymentConfirmed && pm.matchesReference(e.paymentReference, token));
+      let nextSerial = pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(appState.entries || []));
+      const matchedNames = [];
+      for (const e of fcfs) {
+        if (!e.paymentConfirmed && pm.matchesReference(e.paymentReference, token)) {
+          if (alreadyClaimed) {
+            e.isDuplicateRef = true;
+          } else {
+            alreadyClaimed = true;
+            const assigned = nextSerial++;
+            _applyFcfsConfirmToEntry(e, assigned, "MANUAL_FEED", now);
+            rec.matched = true;
+            rec.locked = true;
+            rec.notes = `Matched #${assigned} → ${e.personName}`;
+            matchedNames.push(`${e.personName} (#${assigned})`);
+          }
+        }
+      }
+      persist();
+      renderMasterDb();
+      manualUpiFeedback = matchedNames.length
+        ? { ok: true, text: `Match Found! Turned GREEN & locked ref for: ${matchedNames.join(", ")}` }
+        : { ok: false, text: `Saved record ${token}. It will automatically match when a purchaser enters this UPI reference.` };
+      openMasterModal("upi");
+    };
+
+    window.addUpiRecord = () => { openMasterModal("upi"); };
+
+    window.autoMatchAllUpi = () => {
+      const pm = PM();
+      if (!pm) return;
+      const lockedSet = ensureLockedRefSet();
+      const manualNorms = (appState.upiRecords || [])
+        .map((u) => pm.normalizeForSearch(pm.extractReferenceToken(u.referenceNumber || "")))
+        .filter((n) => n.length >= 4 && !lockedSet.has(n));
+      const claimedNorms = new Set(lockedSet);
+      const fcfs = (appState.entries || []).slice().sort((a, b) => {
+        const ta = Number(a.registeredAtMillis || a.createdAtMillis || 0);
+        const tb = Number(b.registeredAtMillis || b.createdAtMillis || 0);
+        return ta !== tb ? ta - tb : String(a.id || "").localeCompare(String(b.id || ""));
+      });
+      fcfs.forEach((e) => {
+        if (e.paymentConfirmed) {
+          const n = pm.normalizeForSearch(pm.extractReferenceToken(e.paymentReference));
+          if (n.length >= 4) claimedNorms.add(n);
+        }
+      });
+      let nextSerial = pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(appState.entries || []));
+      const now = Date.now();
+      const matchedNames = [];
+      let dupMarked = 0;
+      for (const e of fcfs) {
+        if (e.paymentConfirmed) continue;
+        const matchedNorm = pm.findMatchingNormalizedRef(e.paymentReference, manualNorms);
+        if (!matchedNorm) continue;
+        if (claimedNorms.has(matchedNorm)) {
+          e.isDuplicateRef = true;
+          dupMarked++;
+        } else {
+          claimedNorms.add(matchedNorm);
+          const assigned = nextSerial++;
+          _applyFcfsConfirmToEntry(e, assigned, "MANUAL_FEED", now);
+          matchedNames.push(`${e.personName} (#${assigned})`);
+        }
+      }
+      persist();
+      renderMasterDb();
+      manualUpiFeedback = matchedNames.length
+        ? { ok: true, text: `Match Found! Confirmed GREEN (#1009+) for: ${matchedNames.join(", ")}${dupMarked ? ` · ${dupMarked} duplicate(s) marked RED` : ""}` }
+        : { ok: false, text: dupMarked ? `${dupMarked} duplicate UPI reference(s) marked RED. No new pending matches found.` : "Checked all saved records — no new pending purchaser matches found." };
+      openMasterModal("upi");
+      toast(manualUpiFeedback.text);
+    };
+
+    window.toggleUpiLock = (id) => {
+      const u = (appState.upiRecords || []).find((x) => x.id === id);
+      if (!u) return;
+      u.locked = !u.locked;
+      if (u.locked) addLockedRefNormalized(u.referenceNumber);
+      persist();
+      openMasterModal("upi");
+    };
+    window.deleteUpi = (id) => { appState.upiRecords = (appState.upiRecords || []).filter((x) => x.id !== id); persist(); openMasterModal("upi"); };
     window.toggleChartSeen = (id) => { const c = appState.sharedCharts.find((x) => x.id === id); if (c) { c.seenByAdmin = !c.seenByAdmin; persist(); openMasterModal("charts"); } };
     window.deleteChart = (id) => { appState.sharedCharts = appState.sharedCharts.filter((x) => x.id !== id); persist(); openMasterModal("charts"); };
 

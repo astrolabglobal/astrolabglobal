@@ -2091,6 +2091,7 @@
       tickets,
       giftTickets,
       upiRecords,
+      uploadedPdfs: [],
       sharedCharts,
       lockedRefs: [...new Set(lockedRefs)],
       catalogue: JSON.parse(JSON.stringify(DEFAULT_VASTU_CATALOGUE)),
@@ -3281,6 +3282,7 @@
       tickets: [],
       giftTickets: [],
       upiRecords: [],
+      uploadedPdfs: [],
       sharedCharts: [],
       lockedRefs: [],
       catalogue: JSON.parse(JSON.stringify(DEFAULT_VASTU_CATALOGUE)),
@@ -3320,6 +3322,7 @@
     if (!Array.isArray(st.tickets)) st.tickets = [];
     if (!Array.isArray(st.giftTickets)) st.giftTickets = [];
     if (!Array.isArray(st.upiRecords)) st.upiRecords = [];
+    if (!Array.isArray(st.uploadedPdfs)) st.uploadedPdfs = [];
     if (!Array.isArray(st.sharedCharts)) st.sharedCharts = [];
     if (!Array.isArray(st.lockedRefs)) st.lockedRefs = [];
     if (!Array.isArray(st.savedReports)) st.savedReports = [];
