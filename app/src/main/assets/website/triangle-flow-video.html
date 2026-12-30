@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Astrolab△E — Complete Triangle of Life Flowchart Tutorial (49s)</title>
+  <style>
+    :root { --gold:#f5c76b; --gold-dark:#c49030; --cream:#fff6e0; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh;
+      background:radial-gradient(circle at top,#3b0c16 0%,#120306 78%);
+      color:var(--cream);
+      font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+      display:flex; flex-direction:column; align-items:center;
+      padding:12px 10px 28px; gap:10px;
+    }
+    body.embed { padding:8px; min-height:auto; background:#1c050a; }
+    .toolbar {
+      width:100%; max-width:780px;
+      background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.45);
+      border-radius:14px; padding:8px 10px;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px;
+    }
+    .brand { font-weight:800; color:var(--gold); font-size:0.88rem; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button, a.btn {
+      min-height:38px; padding:0 12px; border-radius:10px;
+      border:1px solid var(--gold-dark); background:#2c0810; color:var(--cream);
+      font-weight:700; font-size:0.8rem; cursor:pointer; text-decoration:none;
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    }
+    button.primary { background:linear-gradient(135deg,#f5c76b,#d89b2d); color:#2b090f; border-color:#ffe39e; }
+    button.green { background:linear-gradient(135deg,#27b971,#147a49); color:#fff; border-color:#6ce8a7; }
+    button:disabled { opacity:0.55; cursor:wait; }
+    .stage-wrap {
+      width:100%; max-width:680px; border-radius:16px; overflow:hidden;
+      box-shadow:0 18px 46px rgba(0,0,0,0.65),0 0 0 2px rgba(245,199,107,0.55);
+      background:#26060d;
+    }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:16 / 10; }
+    .controls { width:100%; max-width:680px; display:flex; flex-direction:column; gap:8px; }
+    .prog-track { width:100%; height:7px; border-radius:99px; background:rgba(255,246,224,0.16); overflow:hidden; }
+    .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#f5c76b,#ff8f2c,#27b971); }
+    .slide-pills { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .pill { min-height:34px; padding:0 3px; font-size:0.7rem; border-radius:8px; background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.35); color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pill.active { background:linear-gradient(135deg,#f5c76b,#d89b2d); color:#2b090f; border-color:#ffe39e; }
+    .status { font-size:0.76rem; text-align:center; color:rgba(255,246,224,0.82); }
+    @media (max-width:560px) { .slide-pills { grid-template-columns:repeat(4,1fr); } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">ASTROLAB△E · Complete Flow Tutorial (49 sec)</div>
+    <div class="btn-row">
+      <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
+      <button type="button" class="primary" id="exportBtn">⬇ Download Video</button>
+      <a class="btn green" href="positive-rays-video.html" target="_blank" rel="noopener">5-Slide Rituals</a>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="960" height="600"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="btn-row" style="justify-content:center;">
+      <button type="button" class="primary" id="playBtn">▶ Play 49s Tutorial + Hindi Voice</button>
+      <button type="button" id="restartBtn">↻ Replay</button>
+    </div>
+    <div class="slide-pills">
+      <button type="button" class="pill active" data-slide="0">1. Luck</button>
+      <button type="button" class="pill" data-slide="1">2. Journey</button>
+      <button type="button" class="pill" data-slide="2">3. Problems</button>
+      <button type="button" class="pill" data-slide="3">4. Rituals</button>
+      <button type="button" class="pill" data-slide="4">5. Jaap</button>
+      <button type="button" class="pill" data-slide="5">6. Result</button>
+      <button type="button" class="pill" data-slide="6">7. Offer+Tower</button>
+    </div>
+    <div class="status" id="statusTxt">Complete Triangle of Life flowchart in 49 seconds · Click Play for brisk clear Hindi female voice</div>
+  </div>
+
+  <script>
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) document.body.classList.add("embed");
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const W = 960, H = 600;
+    const SLIDE_MS = 7000; // 7 slides × 7s = 49 seconds (< 1 minute!)
+    const SLIDES = [
+      {
+        title: "1. Luck & Planets Transform Hard Work Into Success",
+        hi: "भाग्य और ग्रह मेहनत को सफलता में बदलते हैं",
+        sub: "Right timing, right opportunities, right people + your effort = Success",
+        voice: "भाग्य और ग्रह जीवन में महत्वपूर्ण हैं। कड़ी मेहनत हमारा प्रयास है, और ग्रहों का आशीर्वाद उसे सफलता में बदलता है।",
+        imgs: ["images/succ-hardwork.jpg"],
+        mode: "single"
+      },
+      {
+        title: "2. Your Life Journey Success (Triangle of Life)",
+        hi: "आपकी जीवन यात्रा: कुंडली (ड्राइवर) · वास्तु (वाहन) · कर्म (रास्ता)",
+        sub: "Success depends on Kundli, Vastu & karmas of this or past life",
+        voice: "आपकी जीवन यात्रा की सफलता आपकी कुंडली, वास्तु और इस या पूर्व जन्म के कर्मों पर निर्भर करती है।",
+        imgs: ["images/car-journey.jpg"],
+        mode: "single-contain"
+      },
+      {
+        title: "3. Reason of Your Problem: Weak Kundli & Weak Vastu",
+        hi: "समस्या के कारण: १. कमजोर कुंडली  |  २. कमजोर वास्तु",
+        sub: "Check both reports to spot obstacles in finance, career, relations & health",
+        voice: "कमजोर कुंडली और कमजोर वास्तु धन, करियर, रिश्तों और स्वास्थ्य में बार-बार रुकावटें पैदा करते हैं।",
+        imgs: ["images/weak-kundli.jpg", "images/weak-vastu.jpg"],
+        mode: "pair"
+      },
+      {
+        title: "4. Printed Kundli, 16-Dir Vastu, Daily Jaap & Weekly Havan",
+        hi: "12 राशि कुंडली · 16 दिशा वास्तु · दैनिक जाप · साप्ताहिक हवन",
+        sub: "Planetary & Vastu print remedies + weekly Havan with Samgri & precious metals",
+        voice: "प्रिंटेड कुंडली व सोलह दिशात्मक वास्तु पर उपाय, दैनिक जाप और सामग्री व धातुओं सहित साप्ताहिक हवन किया जाता है।",
+        imgs: [],
+        mode: "rituals"
+      },
+      {
+        title: "5. Karma Bandhan → Nanak Dukhiya → Scientific Jaap",
+        hi: "कर्म बंधन → समाधान: नाम आधार → 3 देवता, सुबह 4 + शाम 4 माला जाप",
+        sub: "Daily Rashi/Nakshatra/Sub-Lord & religion-wise Jaap — recorded & counted",
+        voice: "कर्म बंधन का समाधान नाम जाप है। हम आपके लिए राशि, नक्षत्र, सब लॉर्ड व धर्म अनुसार रोज़ सुबह-शाम चार-चार माला जाप करवाकर गिनती रखते हैं।",
+        imgs: ["images/karma-luggage.jpg", "images/natural-palm-jaap.jpg"],
+        mode: "trio"
+      },
+      {
+        title: "6. Result: Umbrella Protection & Vastu Energy Gun",
+        hi: "परिणाम: ग्रह सुरक्षा छाता + लाल वास्तु दोषों का हरा संतुलन",
+        sub: "Same 50°C challenges feel protected · Red Vastu defects turn Green",
+        voice: "परिणामस्वरूप ग्रहों की तेज़ ऊर्जा से सुरक्षा कवच मिलता है और वास्तु के लाल दोष हरे होकर संतुलित होते हैं।",
+        imgs: ["images/sunlight-umbrella.jpg", "images/astrolabe-vastu-gun.jpg"],
+        mode: "pair-result"
+      },
+      {
+        title: "7. What We Offer & Cosmic Satellite Tower Signal",
+        hi: "हम क्या देते हैं · ईमानदारी ही सर्वोत्तम नीति · दिव्य सिग्नल टावर",
+        sub: "Rechargeable honest remedy packages blessed by cosmic positive signals",
+        voice: "हम ईमानदार रिचार्जेबल समाधान पैकेज देते हैं जो दिव्य सकारात्मक किरणों को आपके घर और परिवार तक पहुँचाने का प्रयास करते हैं।",
+        imgs: ["images/god-signal.jpg"],
+        mode: "offer-tower"
+      }
+    ];
+    const TOTAL_MS = SLIDE_MS * SLIDES.length;
+
+    const imgCache = {};
+    function loadImg(src) {
+      if (imgCache[src]) return imgCache[src];
+      const im = new Image();
+      im.src = src;
+      imgCache[src] = im;
+      return im;
+    }
+    SLIDES.forEach((s) => s.imgs.forEach(loadImg));
+
+    let elapsed = 0, playing = false, exporting = false, voiceOn = true, lastSpoken = -1, lastTs = 0;
+    const progFill = document.getElementById("progFill");
+    const playBtn = document.getElementById("playBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const statusTxt = document.getElementById("statusTxt");
+    const pills = Array.from(document.querySelectorAll(".pill"));
+
+    function pickHindiFemaleVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const vs = window.speechSynthesis.getVoices() || [];
+      const hi = vs.filter((v) => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      return hi.find((v) => /female|swara|lekha|kalpana|heera|aditi|neerja|woman|google/i.test(v.name)) || hi[0] || null;
+    }
+    function speak(idx) {
+      if (!voiceOn || exporting || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(SLIDES[idx].voice);
+        u.lang = "hi-IN"; u.rate = 1.12; u.pitch = 1.06;
+        const v = pickHindiFemaleVoice();
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = pickHindiFemaleVoice;
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function drawImgFit(src, x, y, w, h, contain) {
+      const im = loadImg(src);
+      ctx.save();
+      ctx.fillStyle = "#19060b";
+      rr(x, y, w, h, 12); ctx.fill(); ctx.clip();
+      if (im.complete && im.naturalWidth > 0) {
+        const ir = im.naturalWidth / im.naturalHeight;
+        const br = w / h;
+        let dw, dh, dx, dy;
+        if (contain ? (ir > br) : (ir < br)) {
+          dw = w; dh = w / ir; dx = x; dy = y + (h - dh) / 2;
+        } else {
+          dh = h; dw = h * ir; dx = x + (w - dw) / 2; dy = y;
+        }
+        ctx.drawImage(im, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#ffe6a8"; ctx.font = "700 16px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center"; ctx.fillText("Loading...", x + w / 2, y + h / 2);
+      }
+      ctx.restore();
+      ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2.2;
+      rr(x, y, w, h, 12); ctx.stroke();
+    }
+
+    function render(ms) {
+      const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
+      const idx = Math.floor(clamped / SLIDE_MS);
+      const localP = (clamped % SLIDE_MS) / SLIDE_MS;
+      const s = SLIDES[idx];
+      const t = ms / 1000;
+
+      const bg = ctx.createRadialGradient(W / 2, H * 0.35, 30, W / 2, H * 0.5, 620);
+      bg.addColorStop(0, "#661426"); bg.addColorStop(0.55, "#2f0912"); bg.addColorStop(1, "#120307");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 3.5; ctx.strokeRect(12, 12, W - 24, H - 24);
+
+      // Header bar
+      ctx.fillStyle = "#f5c76b"; rr(W / 2 - 120, 22, 240, 32, 16); ctx.fill();
+      ctx.fillStyle = "#320811"; ctx.font = "900 17px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("ASTROLAB△E · FLOW", W / 2, 38);
+
+      const alpha = localP < 0.08 ? localP / 0.08 : (localP > 0.93 ? (1 - localP) / 0.07 : 1);
+      ctx.save(); ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
+
+      if (s.mode === "single") {
+        drawImgFit(s.imgs[0], 110, 66, 740, 392, false);
+      } else if (s.mode === "single-contain") {
+        drawImgFit(s.imgs[0], 140, 66, 680, 392, true);
+      } else if (s.mode === "pair" || s.mode === "pair-result") {
+        drawImgFit(s.imgs[0], 36, 72, 434, 380, true);
+        drawImgFit(s.imgs[1], 490, 72, 434, 380, true);
+        if (s.mode === "pair-result") {
+          const bx = 560 + ((t * 140) % 240);
+          ctx.fillStyle = "rgba(0,230,118,0.65)";
+          ctx.beginPath(); ctx.arc(bx, 250 + Math.sin(t * 5) * 20, 14, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (s.mode === "rituals") {
+        const cards = [
+          ["12 RASHIS", "Printed Kundli", "#fbbf24"],
+          ["16 ZONES", "Printed Vastu", "#34d399"],
+          ["DAILY JAAP", "Before Prints", "#f9a8d4"],
+          ["HAVAN", "Samgri & Metals", "#fb923c"]
+        ];
+        cards.forEach(([h, sub, col], i) => {
+          const cx = 42 + i * 224;
+          ctx.fillStyle = "rgba(35,6,12,0.85)"; ctx.strokeStyle = col; ctx.lineWidth = 3;
+          rr(cx, 125, 206, 260, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + 103, 215, 42 + Math.sin(t * 3 + i) * 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1c050a"; ctx.font = "900 15px 'Segoe UI', sans-serif";
+          ctx.fillText(h, cx + 103, 215);
+          ctx.fillStyle = "#fff6e0"; ctx.font = "800 18px 'Segoe UI', sans-serif";
+          ctx.fillText(sub, cx + 103, 305);
+          ctx.fillStyle = "#ffe6a8"; ctx.font = "700 14px 'Segoe UI', sans-serif";
+          ctx.fillText("Step " + (i + 1), cx + 103, 336);
+        });
+      } else if (s.mode === "trio") {
+        drawImgFit(s.imgs[0], 34, 78, 286, 366, true);
+        // Center Gurbani box
+        ctx.fillStyle = "#4a148c"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 3;
+        rr(338, 78, 284, 366, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffd54f"; ctx.font = "900 18px 'Segoe UI', sans-serif";
+        ctx.fillText("SOLUTION · समाधान", 480, 130);
+        ctx.fillStyle = "#fff"; ctx.font = "800 17px 'Segoe UI', sans-serif";
+        ctx.fillText("ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥", 480, 218);
+        ctx.fillText("ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥", 480, 250);
+        ctx.fillStyle = "#ffe6a8"; ctx.font = "600 13px 'Segoe UI', sans-serif";
+        ctx.fillText("Supported by God's Naam", 480, 305);
+        ctx.fillText("is truly peaceful & happy", 480, 328);
+        // Right Animated Hand Jaap
+        drawImgFit(s.imgs[1], 640, 78, 286, 366, true);
+        const dotX = 783 + Math.cos(t * 2.6) * 58;
+        const dotY = 250 + Math.sin(t * 2.6) * 65;
+        ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(dotX, dotY, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#c62828"; ctx.lineWidth = 3; ctx.stroke();
+      } else if (s.mode === "offer-tower") {
+        // Left What We Offer card
+        ctx.fillStyle = "#1b2852"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 3;
+        rr(36, 70, 444, 386, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffe28a"; ctx.font = "900 22px 'Segoe UI', sans-serif";
+        ctx.fillText("WHAT WE OFFER", 258, 128);
+        ctx.fillStyle = "#fff"; ctx.font = "800 17px 'Segoe UI', sans-serif";
+        ctx.fillText("HONESTY IS THE BEST POLICY", 258, 190);
+        ctx.fillStyle = "#d9ecff"; ctx.font = "600 15px 'Segoe UI', sans-serif";
+        ctx.fillText("Rechargeable Remedy Packages:", 258, 245);
+        ctx.fillText("1. Astro (Kundli) · 2. Vastu (16 Zones)", 258, 274);
+        ctx.fillText("3. Scientific 2× Daily Naam Jaap", 258, 303);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "800 18px 'Segoe UI', sans-serif";
+        ctx.fillText("MAY GOD BLESS YOU", 258, 378);
+        // Right FULL UNCROPPED Satellite Tower pic
+        drawImgFit(s.imgs[0], 500, 70, 424, 386, true);
+      }
+      ctx.restore();
+
+      // Caption strip
+      ctx.fillStyle = "rgba(18,3,7,0.9)"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2;
+      rr(32, 468, W - 64, 108, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffe399"; ctx.font = "800 20px 'Segoe UI', sans-serif"; ctx.fillText(s.title, W / 2, 496);
+      ctx.fillStyle = "#ffd580"; ctx.font = "700 17px 'Segoe UI', sans-serif"; ctx.fillText(s.hi, W / 2, 526);
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "600 14px 'Segoe UI', sans-serif"; ctx.fillText(s.sub, W / 2, 554);
+
+      progFill.style.width = `${(clamped / TOTAL_MS) * 100}%`;
+      pills.forEach((p, i) => p.classList.toggle("active", i === idx));
+
+      if (idx !== lastSpoken && playing && !exporting) {
+        lastSpoken = idx;
+        speak(idx);
+      }
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(80, ts - lastTs);
+      lastTs = ts;
+      if (playing && !exporting) elapsed = (elapsed + dt) % TOTAL_MS;
+      render(elapsed);
+      requestAnimationFrame(loop);
+    }
+
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play 49s Tutorial + Hindi Voice";
+      if (playing) lastSpoken = -1;
+      else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      elapsed = 0; lastSpoken = -1; playing = true; playBtn.textContent = "⏸ Pause";
+    });
+    pills.forEach((b) => b.addEventListener("click", () => {
+      elapsed = Number(b.dataset.slide) * SLIDE_MS + 10;
+      lastSpoken = -1; playing = true; playBtn.textContent = "⏸ Pause";
+      render(elapsed);
+    }));
+    voiceBtn.addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      voiceBtn.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
+      lastSpoken = -1;
+      if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      if (exporting) return;
+      if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+        statusTxt.textContent = "Video download not supported in this browser — please use Screen Record.";
+        return;
+      }
+      exporting = true; exportBtn.disabled = true; exportBtn.textContent = "⏳ Recording...";
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : (MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "");
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+        const a = document.createElement("a"); a.href = url; a.download = "astrolabe-triangle-of-life-flow-49s.webm";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        exporting = false; exportBtn.disabled = false; exportBtn.textContent = "⬇ Download Video";
+        statusTxt.textContent = "✓ 49-second complete flowchart video downloaded!";
+      };
+      const st = performance.now();
+      rec.start();
+      (function step() {
+        const cur = performance.now() - st;
+        if (cur >= TOTAL_MS) { render(TOTAL_MS - 10); rec.stop(); return; }
+        render(cur);
+        statusTxt.textContent = `Recording 49s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
+        requestAnimationFrame(step);
+      })();
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

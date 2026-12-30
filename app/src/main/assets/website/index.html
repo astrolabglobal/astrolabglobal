@@ -1155,8 +1155,8 @@
     .pair-col-stack { display: flex; flex-direction: column; gap: 14px; height: 100%; }
     .offer-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
     .offer-row > .jewel-card { height: 100%; }
-    .offer-sat-card { border-radius: 20px; overflow: hidden; border: 2px solid var(--gold); box-shadow: var(--shadow-md); background: #0c1430; display: flex; align-items: stretch; height: 100%; }
-    .offer-sat-card img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; display: block; }
+    .offer-sat-card { border-radius: 20px; overflow: hidden; border: 2px solid var(--gold); box-shadow: var(--shadow-md); background: #0c1430; display: flex; align-items: center; justify-content: center; height: 100%; }
+    .offer-sat-card img { width: 100%; height: auto; max-height: 620px; object-fit: contain; display: block; }
     .offer-pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 4px; }
     .offer-pillar-chip { background: rgba(255,255,255,0.95); color: #26160e; border: 1.8px solid #ffd54f; border-radius: 13px; padding: 10px 9px; text-align: center; font-weight: 900; font-size: 0.8rem; }
     .offer-pillar-chip small { display: block; font-size: 0.72rem; font-weight: 700; color: #5c3522; margin-top: 2px; }
@@ -1360,6 +1360,64 @@
       .tol-pair-grid { grid-template-columns: 1fr; }
       .tol-video-frame { height: 520px; }
     }
+    .tol-trio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+    @media (max-width: 860px) { .tol-trio-grid { grid-template-columns: 1fr; } }
+    .tol-gurbani-stage {
+      flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      padding: 18px 14px; background: radial-gradient(circle at top, #6a1b9a, #310954 78%); gap: 8px; min-height: 220px;
+    }
+    .tol-gurbani-stage .gur-line { font-size: 1.08rem; font-weight: 900; color: #ffe28a; line-height: 1.45; }
+    .tol-gurbani-stage .tr-line { font-size: 0.84rem; font-weight: 800; color: #fff; }
+    .tol-gurbani-stage .mn-line { font-size: 0.78rem; color: #f3e5f5; line-height: 1.4; }
+    @keyframes tolJaapOrbit {
+      0% { left: 48%; top: 72%; }
+      20% { left: 32%; top: 44%; }
+      40% { left: 46%; top: 28%; }
+      60% { left: 60%; top: 32%; }
+      80% { left: 68%; top: 52%; }
+      100% { left: 48%; top: 72%; }
+    }
+    .tol-jaap-dot {
+      position: absolute; width: 22px; height: 22px; border-radius: 50%; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #fff59d, #ff6f00); border: 2.5px solid #fff;
+      box-shadow: 0 0 18px #ffd54f, 0 0 32px rgba(255, 111, 0, 0.85);
+      animation: tolJaapOrbit 4.2s ease-in-out infinite; pointer-events: none; z-index: 3;
+    }
+    @keyframes tolGunSweep {
+      0%, 100% { left: 18%; background: #ff1744; box-shadow: 0 0 18px #ff1744; }
+      55% { left: 74%; background: #00e676; box-shadow: 0 0 22px #00e676; }
+    }
+    .tol-gun-beam {
+      position: absolute; top: 48%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%);
+      border: 2.5px solid #fff; animation: tolGunSweep 2.6s ease-in-out infinite; pointer-events: none; z-index: 3;
+    }
+    .tol-offer-box {
+      position: relative; padding: 16px 15px 62px; display: flex; flex-direction: column; gap: 8px;
+      background: linear-gradient(160deg, #1b2852, #0d1633); flex: 1 0 auto; color: #eef5ff; font-size: 0.84rem; line-height: 1.5;
+    }
+    .tol-offer-motto {
+      background: #fff; color: #1b2852; text-align: center; font-weight: 900; padding: 7px 10px;
+      border-radius: 10px; font-size: 0.9rem; letter-spacing: 0.03em; border: 1.5px solid #ffd54f;
+    }
+    .tol-offer-play {
+      position: relative; align-self: center; transform: none; animation: none;
+      margin-top: 4px; min-height: 48px; padding: 0 18px; border-radius: 999px;
+      border: 2.5px solid #fff8dc; background: linear-gradient(135deg, #ff7043, #c62828);
+      color: #fff; font-weight: 900; font-size: 0.84rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 0 0 0 rgba(255, 213, 79, 0.85);
+      animation: tolOfferBlink 1.3s ease-in-out infinite;
+    }
+    .tol-offer-play.is-playing { background: linear-gradient(135deg, #34d399, #065f46); border-color: #d1fae5; }
+    @keyframes tolOfferBlink {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 213, 79, 0.85); transform: scale(1); }
+      50% { box-shadow: 0 0 0 12px rgba(255, 213, 79, 0); transform: scale(1.04); }
+    }
+    .tol-sat-full {
+      flex: 1 0 auto; display: flex; align-items: center; justify-content: center;
+      background: #0c1430; padding: 6px;
+    }
+    .tol-sat-full img { width: 100%; height: auto; max-height: 540px; object-fit: contain; display: block; border-radius: 10px; }
   </style>
 </head>
 <body class="lang-both">
@@ -1547,6 +1605,136 @@
             </div>
           </div>
           <iframe class="tol-video-frame" src="positive-rays-video.html?embed=1" title="Astrolab 5-Slide Kundli, 16-Directional Vastu, Daily Jaap and Weekly Havan Video" loading="lazy"></iframe>
+        </article>
+
+        <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
+        <div class="tol-trio-grid">
+          <article class="tol-flow-card" style="border-color:#c084fc;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>1. Karma Bandhan</h3>
+                <small>इस जन्म व पूर्व जन्म के कर्म बंधन</small>
+              </div>
+            </div>
+            <div class="tol-img-stage contain">
+              <img src="images/karma-luggage.jpg" alt="Person carrying heavy luggage bundle symbolizing Karma Bandhan" />
+            </div>
+            <div class="tol-card-foot">
+              <span style="font-size:0.76rem;color:#f3e8ff;font-weight:700;">Heavy luggage of this life &amp; past life karmas</span>
+            </div>
+          </article>
+
+          <article class="tol-flow-card" style="border-color:#ffd54f;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>Solution</h3>
+                <small>समाधान — नाम का आधार</small>
+              </div>
+            </div>
+            <div class="tol-gurbani-stage">
+              <div class="gur-line">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥<br/>ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
+              <div class="tr-line">Nanak Dukhiya Sabh Sansaar,<br/>So Sukhiya Jis Naam Aadhaar</div>
+              <div class="mn-line">All the world is in suffering; only the one supported by God's Naam is truly happy.</div>
+            </div>
+            <div class="tol-card-foot">
+              <span style="font-size:0.76rem;color:#ffe6a8;font-weight:700;">True peace &amp; Karma cleansing through Naam Jaap</span>
+            </div>
+          </article>
+
+          <article class="tol-flow-card" style="border-color:#34d399;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>Astrolabe Role Here</h3>
+                <small>एस्ट्रोलेब की भूमिका — वैज्ञानिक जाप</small>
+              </div>
+            </div>
+            <div class="tol-img-stage contain">
+              <img src="images/natural-palm-jaap.jpg" alt="Animated 18-point Naam Jaap hand guide" />
+              <span class="tol-jaap-dot" aria-hidden="true"></span>
+              <span class="tol-play-hint">🙏 Live Animated Jaap · 4 Mala Morning + 4 Mala Evening</span>
+            </div>
+            <div class="tol-card-foot" style="font-size:0.76rem;color:#dcfce7;line-height:1.4;font-weight:700;">
+              We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise — 4 mala morning &amp; 4 mala evening. We will record &amp; count your each jaap.
+            </div>
+          </article>
+        </div>
+
+        <!-- Heading: And Result You Will Get -->
+        <div class="tol-reason-banner" style="background:linear-gradient(135deg,#0b5d32,#063b1f);border-color:#6ee7b7;">
+          <h2 style="color:#ffe28a;">And Result You Will Get</h2>
+          <p>और आपको क्या परिणाम मिलेगा</p>
+        </div>
+
+        <!-- Row 5: Sun & Umbrella (Left) | Animated Vastu Gun Video (Right) -->
+        <div class="tol-pair-grid">
+          <article class="tol-flow-card" style="border-color:#60a5fa;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>Astrolabe Umbrella Protection</h3>
+                <small>ग्रहों की तेज़ ऊर्जा से सुरक्षा कवच (छाता)</small>
+              </div>
+            </div>
+            <div class="tol-img-stage contain">
+              <img src="images/sunlight-umbrella.jpg" alt="Sun and Umbrella protection representing Astrolabe shield" />
+              <span class="tol-play-hint">Same 50°C Sun · Comfortable Under Umbrella</span>
+            </div>
+          </article>
+
+          <article class="tol-flow-card" style="border-color:#34d399;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>Animated Vastu Gun Correction</h3>
+                <small>बिना तोड़फोड़ लाल वास्तु दोष → हरा संतुलन</small>
+              </div>
+            </div>
+            <div class="tol-img-stage contain">
+              <img src="images/astrolabe-vastu-gun.jpg" alt="Animated Astrolabe energy beam turning red Vastu defects green" />
+              <span class="tol-gun-beam" aria-hidden="true"></span>
+              <span class="tol-play-hint">🔴 Red Vastu Defect → 🟢 Green Balanced</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Row 6: What We Offer (Blinking Hindi Play) | Full Uncropped Satellite Tower -->
+        <div class="tol-pair-grid">
+          <article class="tol-flow-card" style="border-color:#f5c76b;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>What We Offer</h3>
+                <small>हम क्या प्रदान करते हैं (रिचार्जेबल समाधान पैकेज)</small>
+              </div>
+            </div>
+            <div class="tol-offer-box">
+              <p>Like you pay your electricity bill, loan instalments, mobile / TV recharge, and monthly school fees — we introduced time-based rechargeable remedy packages: <strong>Astrolab△E — Triangle of Life</strong> (<strong>1. Astro</strong>, <strong>2. Vastu</strong>, <strong>3. Unique Scientific Naam Jaap</strong>) for growth in money, spiritual life, family relations, debt-free life, and removing stress &amp; negativity honestly.</p>
+              <div class="tol-offer-motto">HONESTY IS THE BEST POLICY · ईमानदारी ही सर्वोत्तम नीति है</div>
+              <p>Astrolab△E is not God, but created with the blessing of the Ultimate. With sincere effort we guide families toward whom God shows the right path. <strong>May God Bless You.</strong></p>
+              <button type="button" class="tol-offer-play tol-blink-play" data-voice-id="offer" onclick="playTolHindiVoice('offer', this)" aria-label="Play Hindi audio explaining What We Offer">▶ Listen in Hindi (हिन्दी में सुनें)</button>
+            </div>
+          </article>
+
+          <article class="tol-flow-card" style="border-color:#60a5fa;">
+            <div class="tol-card-hdr">
+              <div>
+                <h3>Divine Satellite Tower Signal</h3>
+                <small>दिव्य सकारात्मक सिग्नल टावर (पूर्ण चित्र)</small>
+              </div>
+            </div>
+            <div class="tol-sat-full">
+              <img src="images/god-signal.jpg" alt="Full uncropped GOD cosmic satellite and Astrolab tower sending protective rays to your family home" />
+            </div>
+          </article>
+        </div>
+
+        <!-- Complete 49-Second Flowchart Tutorial Video (< 1 Minute!) -->
+        <article class="tol-video-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (49 Seconds)</h3>
+              <small style="color:#f5e6c8;">भाग्य व ग्रह → जीवन यात्रा → कमजोर कुंडली/वास्तु → अनुष्ठान → जाप → परिणाम → व्हाट वी ऑफ़र + सैटेलाइट टावर</small>
+            </div>
+            <a class="btn btn-gold" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 49s Video</a>
+          </div>
+          <iframe class="tol-video-frame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (49 seconds)" loading="lazy"></iframe>
         </article>
       </div>
 
@@ -4859,7 +5047,8 @@
       luck: "जीवन में भाग्य और ग्रह बहुत महत्वपूर्ण भूमिका निभाते हैं, क्योंकि केवल कड़ी मेहनत ही हमेशा सफलता की गारंटी नहीं देती। ग्रह अनुकूल परिस्थितियाँ, सही समय और अवसर बनाते हैं, जबकि भाग्य हमें सही लोगों से मिलाने और सही समय पर सही जगह पहुँचने में मदद करता है। कड़ी मेहनत हमारा प्रयास है, लेकिन भाग्य और ग्रहों का आशीर्वाद वह निर्णायक मोड़ बन सकता है जो हमारी मेहनत को सफलता में बदल देता है।",
       journey: "आपकी जीवन यात्रा की सफलता मुख्य रूप से आपकी कुंडली, आपके वास्तु और आपके इस जन्म या पूर्व जन्म के कर्मों पर निर्भर करती है।",
       kundli: "वैदिक ज्योतिष के अनुसार, एक कमजोर कुंडली उन ग्रह संबंधी चुनौतियों का संकेत देती है जो करियर, आर्थिक स्थिति, रिश्तों, स्वास्थ्य और मानसिक शांति में बार-बार बाधाएँ उत्पन्न करती हैं। कड़ी मेहनत के बावजूद, प्रतिकूल ग्रह दशाओं के कारण सफलता में देरी हो सकती है और संघर्ष अधिक महसूस हो सकते हैं।",
-      vastu: "पारंपरिक मान्यताओं के अनुसार, कमजोर वास्तु आपके घर या कार्यस्थल की ऊर्जा में असंतुलन पैदा कर सकता है, जिससे धन, करियर, रिश्तों और मानसिक शांति में रुकावटें आ सकती हैं। एक संतुलित वास्तु वातावरण सद्भाव, सकारात्मकता, प्रगति और समृद्धि को बढ़ावा देता है।"
+      vastu: "पारंपरिक मान्यताओं के अनुसार, कमजोर वास्तु आपके घर या कार्यस्थल की ऊर्जा में असंतुलन पैदा कर सकता है, जिससे धन, करियर, रिश्तों और मानसिक शांति में रुकावटें आ सकती हैं। एक संतुलित वास्तु वातावरण सद्भाव, सकारात्मकता, प्रगति और समृद्धि को बढ़ावा देता है।",
+      offer: "हम क्या प्रदान करते हैं: जिस प्रकार आप अपना बिजली का बिल, लोन की किस्त, मोबाइल और टीवी रिचार्ज तथा मासिक स्कूल फीस भरते हैं, उसी प्रकार हमने एस्ट्रोलेब ट्रायंगल ऑफ लाइफ के समय-आधारित रिचार्जेबल उपाय पैकेज प्रस्तुत किए हैं — पहला ज्योतिष, दूसरा वास्तु, और तीसरा अद्वितीय वैज्ञानिक नाम जाप तकनीक। इनका उद्देश्य धन, आध्यात्मिक जीवन, पारिवारिक संबंधों में उन्नति, कर्ज से मुक्ति और तनाव व नकारात्मकता को दूर करने में ईमानदार सहयोग देना है। ईमानदारी ही सर्वोत्तम नीति है। एस्ट्रोलेब ईश्वर नहीं है, बल्कि परम शक्ति की कृपा से बनाया गया एक प्रयास है। ईश्वर आपको आशीर्वाद दें।"
     };
     let _tolSpeakingId = null;
     function _pickHindiFemaleVoice() {

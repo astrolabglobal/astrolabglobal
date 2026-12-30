@@ -398,22 +398,79 @@
 
       ${addLines.length ? `
       <div class="rg-box" style="margin-top:8px;">
-        <h4>Additional &amp; Secondary Lines · सहायक व उप-रेखाएँ</h4>
+        <h4>Additional &amp; Secondary Lines Graph &amp; Reading · सहायक व उप-रेखाएँ (%)</h4>
         <div class="rg-grid2">
-          ${addLines.map((l) => `
-            <div style="border:1px solid #ebe3d9;border-radius:9px;padding:7px 9px;background:#fdfbf8;">
-              <strong style="font-size:0.75rem;color:#5C3522;">${esc(l.name)}${showHi && l.nameHi ? ` · ${esc(l.nameHi)}` : ""}</strong>
+          ${addLines.map((l) => {
+            const lp = typeof l.pct === "number" ? l.pct : 60;
+            const lc = lp >= 70 ? "#1B8A4E" : (lp >= 52 ? "#C67C23" : "#B83254");
+            return `<div style="border:1px solid #ebe3d9;border-radius:9px;padding:7px 9px;background:#fdfbf8;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:0.75rem;color:#5C3522;">${esc(l.name)}${showHi && l.nameHi ? ` · ${esc(l.nameHi)}` : ""}</strong>
+                <span style="font-size:0.72rem;font-weight:900;color:${lc};">${esc(lp)}%</span>
+              </div>
+              ${barHtml("", lp, lc)}
               ${biBlock(l.observationEn, l.observationHi, "margin-top:2px;")}
               <div style="margin-top:2px;border-top:1px dashed #e2d8ce;padding-top:2px;">${biBlock(l.meaningEn, l.meaningHi)}</div>
-            </div>`).join("")}
+            </div>`;
+          }).join("")}
         </div>
       </div>` : ""}
 
       <div class="rg-box" style="margin-top:8px;">
-        <h4>9 Planetary Mounts Graph &amp; Reading · नवग्रह पर्वत विश्लेषण</h4>
+        <h4>9 Planetary Mounts Graphs (Radar + Bar % + Explanation) · नवग्रह पर्वत ग्राफ व विश्लेषण</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:0.69rem;font-weight:800;">
+          <span style="background:#e8f5e9;color:#1b5e20;border:1px solid #81c784;border-radius:99px;padding:2px 9px;">🟢 75–100% Strong · प्रबल शुभ</span>
+          <span style="background:#fff8e1;color:#8a4f00;border:1px solid #ffd54f;border-radius:99px;padding:2px 9px;">🟠 55–74% Balanced · संतुलित</span>
+          <span style="background:#ffebee;color:#8e0000;border:1px solid #ef9a9a;border-radius:99px;padding:2px 9px;">🔴 Below 55% Needs Upay · उपाय आवश्यक</span>
+        </div>
+        ${(() => {
+          const avgLine = majorLines.length ? Math.round(majorLines.reduce((a, x) => a + (Number(x.pct) || 0), 0) / majorLines.length) : 0;
+          const avgAdd = addLines.length ? Math.round(addLines.reduce((a, x) => a + (Number(x.pct) || 60), 0) / addLines.length) : 0;
+          const avgMnt = mounts.length ? Math.round(mounts.reduce((a, x) => a + (Number(x.pct) || 0), 0) / mounts.length) : 0;
+          const overall = Math.round((avgLine + avgMnt) / 2);
+          const cx = 135, cy = 126, rad = 84;
+          const rings = [0.25, 0.5, 0.75, 1].map((f) => {
+            const pts = mounts.map((_, i) => {
+              const ang = (-90 + (i * 360) / Math.max(1, mounts.length)) * Math.PI / 180;
+              return `${(cx + rad * f * Math.cos(ang)).toFixed(1)},${(cy + rad * f * Math.sin(ang)).toFixed(1)}`;
+            }).join(" ");
+            return `<polygon points="${pts}" fill="none" stroke="#d8cfc6" stroke-width="1"/>`;
+          }).join("");
+          const axes = mounts.map((m, i) => {
+            const ang = (-90 + (i * 360) / Math.max(1, mounts.length)) * Math.PI / 180;
+            const x2 = cx + rad * Math.cos(ang), y2 = cy + rad * Math.sin(ang);
+            const lx = cx + (rad + 20) * Math.cos(ang), ly = cy + (rad + 20) * Math.sin(ang);
+            const shortNm = String(m.name || "").split(" ")[0].slice(0, 7);
+            return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e3dbd2" stroke-width="1"/>
+              <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#4E2C1B" font-size="8.5" font-weight="800">${esc(shortNm)}</text>`;
+          }).join("");
+          const dataPts = mounts.map((m, i) => {
+            const ang = (-90 + (i * 360) / Math.max(1, mounts.length)) * Math.PI / 180;
+            const f = Math.max(0.1, Math.min(1, (Number(m.pct) || 0) / 100));
+            return `${(cx + rad * f * Math.cos(ang)).toFixed(1)},${(cy + rad * f * Math.sin(ang)).toFixed(1)}`;
+          }).join(" ");
+          const radarSvg = mounts.length >= 3
+            ? `<svg viewBox="0 0 270 250" style="width:100%;max-width:270px;height:auto;display:block;margin:0 auto;">${rings}${axes}<polygon points="${dataPts}" fill="rgba(27,138,78,0.28)" stroke="#1B8A4E" stroke-width="2.2"/></svg>`
+            : "";
+          return `<div class="rg-grid2" style="margin-bottom:8px;">
+            <div style="border:1px solid #ebe3d9;border-radius:10px;padding:8px;background:#fffdfa;text-align:center;">
+              <strong style="font-size:0.74rem;color:#5C3522;display:block;margin-bottom:4px;">9-Mount Energy Radar Graph · पर्वत रडार ग्राफ</strong>
+              ${radarSvg}
+            </div>
+            <div style="border:1px solid #ebe3d9;border-radius:10px;padding:8px;background:#fffdfa;">
+              <strong style="font-size:0.74rem;color:#5C3522;display:block;margin-bottom:6px;">Overall Palm Score Comparison · समग्र प्रतिशत</strong>
+              ${barHtml("Overall Palm Harmony / समग्र संतुलन", overall, "#1B8A4E")}
+              ${barHtml("6 Major Lines Avg / प्रमुख रेखा औसत", avgLine, "#01579B")}
+              ${barHtml("9 Planetary Mounts Avg / पर्वत औसत", avgMnt, "#5C3522")}
+              ${addLines.length ? barHtml("5 Additional Lines Avg / सहायक रेखा औसत", avgAdd, "#B45309") : ""}
+              ${barHtml("Business Score / व्यापार योग", bvj.businessScore, "#0B5D32")}
+              ${barHtml("Job Score / नौकरी योग", bvj.jobScore, "#01579B")}
+            </div>
+          </div>`;
+        })()}
         <div class="rg-grid2">
           <div>
-            ${mounts.map((m) => barHtml(`${m.name}${showHi && m.nameHi ? ` · ${m.nameHi}` : ""}`, m.pct, "#5C3522")).join("")}
+            ${mounts.map((m) => barHtml(`${m.name}${showHi && m.nameHi ? ` · ${m.nameHi}` : ""}`, m.pct, Number(m.pct) >= 75 ? "#1B8A4E" : (Number(m.pct) >= 55 ? "#C67C23" : "#C62828"))).join("")}
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;">
             ${mounts.map((m) => `

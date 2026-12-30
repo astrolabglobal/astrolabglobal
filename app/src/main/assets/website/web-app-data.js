@@ -1723,35 +1723,35 @@
       ],
       additionalLines: [
         {
-          name: "Travel Lines", nameHi: "यात्रा रेखाएँ",
+          name: "Travel Lines", nameHi: "यात्रा रेखाएँ", pct: pct(46, 46),
           observationEn: "2–3 fine horizontal lines on outer Moon percussion edge.",
           observationHi: "चंद्र पर्वत के बाहरी किनारे पर 2–3 सूक्ष्म आड़ी रेखाएँ।",
           meaningEn: "Indicates fruitful long-distance journeys, interstate relocation, or overseas business ties.",
           meaningHi: "लाभदायक लंबी यात्राओं, स्थान परिवर्तन या विदेशी/अंतरराज्यीय संपर्कों का संकेत।"
         },
         {
-          name: "Intuition Line", nameHi: "अंतर्ज्ञान रेखा",
+          name: "Intuition Line", nameHi: "अंतर्ज्ञान रेखा", pct: pct(44, 46),
           observationEn: "Faint curved arc along lower Moon-to-Mercury contour.",
           observationHi: "चंद्र से बुध की ओर हल्की अर्धचंद्राकार सूक्ष्म रेखा।",
           meaningEn: "Heightens gut instinct, foresight in people reading, and spiritual receptivity.",
           meaningHi: "पूर्वानुमान क्षमता, लोगों को समझने की शक्ति और आध्यात्मिक संवेदनशीलता।"
         },
         {
-          name: "Mars / Guardian Line", nameHi: "मंगल / रक्षा रेखा",
+          name: "Mars / Guardian Line", nameHi: "मंगल / रक्षा रेखा", pct: pct(52, 42),
           observationEn: "Short inner parallel support running alongside the Life Line.",
           observationHi: "जीवन रेखा के समानांतर चलती सहायक मंगल/रक्षा रेखा।",
           meaningEn: "Acts as an energetic shield during stress, setbacks, and recovery periods.",
           meaningHi: "कठिन समय, तनाव और स्वास्थ्य सुधार के दौरान सुरक्षा कवच का कार्य करती है।"
         },
         {
-          name: "Girdle of Venus", nameHi: "शुक्र वलय",
+          name: "Girdle of Venus", nameHi: "शुक्र वलय", pct: pct(40, 44),
           observationEn: "Partial broken arc between index/middle and ring/little fingers.",
           observationHi: "तर्जनी-मध्यमा व अनामिका-कनिष्ठिका के बीच आंशिक वलय।",
           meaningEn: "Adds artistic sensitivity and passion; channel energy through routine & meditation.",
           meaningHi: "कलात्मक संवेदनशीलता और रचनात्मक जोश; ध्यान व दिनचर्या से संतुलित रखें।"
         },
         {
-          name: "Rahu / Stress Lines", nameHi: "राहु / चिंता रेखाएँ",
+          name: "Rahu / Stress Lines", nameHi: "राहु / चिंता रेखाएँ", pct: pct(35, 42),
           observationEn: "Fine diagonal cross-threads near the lower thumb plain.",
           observationHi: "अंगूठे के निचले भाग से निकलती हल्की आड़ी रेखाएँ।",
           meaningEn: "Marks temporary domestic worries or hurried decisions — calm significantly with regular Jaap.",
