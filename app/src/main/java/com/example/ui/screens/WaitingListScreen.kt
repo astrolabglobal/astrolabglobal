@@ -59,6 +59,7 @@ import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -474,6 +475,28 @@ fun WaitingListScreen(
                 Spacer(modifier = Modifier.size(6.dp))
                 Text("Restore DB", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
               }
+            }
+            OutlinedButton(
+              onClick = {
+                val (syncedList, count) = UpiTicketStore.reconcileAll(context)
+                supportTickets = syncedList
+                Toast.makeText(
+                  context,
+                  "Reconciled $count UPI Ref group${if (count == 1) "" else "s"} both ways!",
+                  Toast.LENGTH_LONG,
+                ).show()
+              },
+              border = BorderStroke(1.2.dp, TrineTeal.copy(alpha = 0.85f)),
+              shape = RoundedCornerShape(12.dp),
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+              modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("master_db_reconcile_all_button"),
+            ) {
+              Icon(Icons.Default.Sync, contentDescription = null, tint = TrineTeal, modifier = Modifier.size(16.dp))
+              Spacer(modifier = Modifier.size(6.dp))
+              Text("Reconcile All Tickets & Joint Payments", style = MaterialTheme.typography.labelMedium, color = TrineTeal, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(
               modifier = Modifier.fillMaxWidth(),

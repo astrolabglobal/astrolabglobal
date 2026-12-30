@@ -263,44 +263,259 @@
     </div>`;
   }
 
-  function renderPalmistryHtml(r, photoDataUrl) {
+  function renderPalmistryHtml(r, photoInput) {
     injectReportStyles();
+    const lang = String(r.lang || "both").toLowerCase();
+    const showEn = lang !== "hi";
+    const showHi = lang !== "en";
+    const biBlock = (en, hi, style = "") => {
+      let out = "";
+      if (showHi && hi) out += `<div style="font-size:0.78rem;color:#2B1810;${style}">${esc(hi)}</div>`;
+      if (showEn && en) out += `<div style="font-size:0.76rem;color:#5D3E2E;${showHi && hi ? "margin-top:2px;" : ""}${style}">${esc(en)}</div>`;
+      return out;
+    };
+    const photos = typeof photoInput === "string"
+      ? { left: photoInput, right: "", side: "" }
+      : (photoInput && typeof photoInput === "object" ? photoInput : { left: r.palmLeft || "", right: r.palmRight || "", side: r.palmSide || "" });
+    const hasAnyPhoto = Boolean(photos.left || photos.right || photos.side);
+
+    const photoCard = (label, src) => `<div style="text-align:center;flex:1;min-width:110px;">
+      <img src="${esc(src)}" alt="${esc(label)}" style="width:100%;max-height:175px;object-fit:contain;border-radius:10px;border:1.5px solid #C4BDB6;background:#faf7f3;" />
+      <div style="font-size:0.7rem;font-weight:800;color:#5D3E2E;margin-top:3px;">${esc(label)}</div>
+    </div>`;
+
+    const bvj = r.businessVsJob || {
+      recommendation: r.bizPct >= 55 ? "BUSINESS" : (r.jobPct >= 55 ? "JOB" : "HYBRID"),
+      businessScore: r.bizPct || 50,
+      jobScore: r.jobPct || 50,
+      headlineEn: r.careerVerdict || "",
+      headlineHi: "",
+      reasoningEn: "",
+      reasoningHi: "",
+      bestSectorsEn: [],
+      bestSectorsHi: []
+    };
+    const bvjColor = bvj.recommendation === "BUSINESS" ? "#0B5D32" : (bvj.recommendation === "JOB" ? "#01579B" : "#6A1B9A");
+    const bvjBadge = bvj.recommendation === "BUSINESS"
+      ? "BUSINESS RECOMMENDED · व्यापार श्रेष्ठ"
+      : (bvj.recommendation === "JOB" ? "JOB RECOMMENDED · नौकरी श्रेष्ठ" : "JOB + BUSINESS / HYBRID · दोनों अनुकूल");
+
+    const majorLines = Array.isArray(r.majorLines) ? r.majorLines : (r.lines || []).map((l) => ({
+      name: l.name, nameHi: "", pct: l.pct, observationEn: "", observationHi: "", meaningEn: "", meaningHi: ""
+    }));
+    const addLines = Array.isArray(r.additionalLines) ? r.additionalLines : [];
+    const mounts = Array.isArray(r.mounts) ? r.mounts : [];
+    const mar = r.marriageLines && typeof r.marriageLines === "object"
+      ? r.marriageLines
+      : { lineCountNoteEn: String(r.marriageLines || ""), lineCountNoteHi: "", timingEstimateEn: "", timingEstimateHi: "", qualityAndHarmonyEn: "", qualityAndHarmonyHi: "" };
+    const chd = r.childrenLines && typeof r.childrenLines === "object"
+      ? r.childrenLines
+      : { countAndVisibilityEn: String(r.childrenLines || ""), countAndVisibilityHi: "", vitalityAndBondEn: "", vitalityAndBondHi: "" };
+    const br = r.braceletLines && typeof r.braceletLines === "object"
+      ? r.braceletLines
+      : { visibleRingsNoteEn: String(r.wristBracelets || ""), visibleRingsNoteHi: "", firstRingHealthEn: "", firstRingHealthHi: "", secondRingWealthEn: "", secondRingWealthHi: "", thirdRingFameEn: "", thirdRingFameHi: "", fourthRingBlessingEn: "", fourthRingBlessingHi: "" };
+    const lk = r.lalKitab && typeof r.lalKitab === "object"
+      ? r.lalKitab
+      : { overviewEn: r.lalKitabNote || "", overviewHi: "", houseHighlightsEn: [], houseHighlightsHi: [], karmicRinEn: "", karmicRinHi: "", remediesEn: r.remedies || [], remediesHi: [] };
+
+    const ringCard = (title, col, en, hi) => (!en && !hi) ? "" : `
+      <div style="border:1px solid ${col}44;background:${col}0F;border-radius:10px;padding:7px 9px;margin-top:6px;">
+        <div style="font-size:0.73rem;font-weight:900;color:${col};margin-bottom:2px;">${esc(title)}</div>
+        ${biBlock(en, hi)}
+      </div>`;
+
+    const modeBadge = r.modeUsed ? ` · Mode: ${String(r.modeUsed).replace(/_/g, " ")}` : "";
+    const focusBadge = r.focus ? ` · Focus: ${r.focus}` : "";
+
     return `<div class="rg-doc">
-      ${reportHeader("Palmistry Reading Report", "Major Lines · Mounts · Career Balance · Lal Kitab Map", r.fullName, `Hand: ${r.handSide}`)}
+      ${reportHeader("Palmistry & Lal Kitab Hasta Shastra Report", "Vedic Hastasamudrika · Cheiro · Business vs Job · Vivah, Santan, Manibandh & Lal Kitab", r.fullName, `Hand: ${r.handSide || "Right (Active)"}${modeBadge}${focusBadge}`)}
+
+      ${(r.photoClarityNoteEn || r.photoClarityNoteHi) ? `
+      <div style="border:1.4px solid #d97706;background:#fff8e1;border-radius:10px;padding:8px 11px;margin:8px 0;">
+        <div style="font-size:0.73rem;font-weight:900;color:#8a4f00;margin-bottom:2px;">📷 Photo Clarity &amp; Verification Note · फ़ोटो स्पष्टता जाँच</div>
+        ${biBlock(r.photoClarityNoteEn, r.photoClarityNoteHi)}
+      </div>` : ""}
+
       <div class="rg-grid2">
-        ${photoDataUrl ? `<div class="rg-box" style="text-align:center;"><h4>Uploaded Palm Photo</h4><img src="${esc(photoDataUrl)}" alt="Uploaded palm" style="max-height:180px;border-radius:10px;border:1.5px solid #C4BDB6;" /></div>` : `<div class="rg-box" style="text-align:center;"><h4>Reference Palm Guide</h4><img src="images/palmistry-hand.jpg" alt="Palm reference" style="max-height:180px;border-radius:10px;border:1.5px solid #C4BDB6;" /></div>`}
         <div class="rg-box" style="text-align:center;">
-          <h4>Job vs Business Affinity</h4>
-          ${svgDualDonut(r.jobPct, "#5C3522", "Job", "#D97706", "Business", 142)}
-          <div style="font-size:0.8rem;font-weight:800;color:#1B8A4E;margin-top:6px;">${esc(r.careerVerdict)}</div>
+          <h4>${hasAnyPhoto ? "Submitted Palm Photos · संलग्न फ़ोटो" : "Reference Samudrika Guide · संदर्भ चित्र"}</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">
+            ${photos.left ? photoCard("Left Hand (बायाँ)", photos.left) : ""}
+            ${photos.right ? photoCard("Right Hand (दायाँ)", photos.right) : ""}
+            ${photos.side ? photoCard("Side Edge / Wrist", photos.side) : ""}
+            ${!hasAnyPhoto ? photoCard("Reference Palm Guide", "images/palmistry-hand.jpg") : ""}
+          </div>
+        </div>
+        <div class="rg-box" style="border:1.8px solid ${bvjColor};">
+          <h4 style="color:${bvjColor};">Business vs Job Verdict · व्यापार या नौकरी निर्णय</h4>
+          <div style="text-align:center;margin-bottom:6px;">
+            <span style="display:inline-block;background:${bvjColor};color:#fff;font-size:0.7rem;font-weight:900;padding:3px 10px;border-radius:99px;">${esc(bvjBadge)}</span>
+          </div>
+          <div style="text-align:center;">${svgDualDonut(bvj.jobScore, "#01579B", "Job", "#0B5D32", "Business", 128)}</div>
+          <div style="margin-top:6px;">
+            ${barHtml("Business / व्यापार अनुकूलता", bvj.businessScore, "#0B5D32")}
+            ${barHtml("Job / नौकरी अनुकूलता", bvj.jobScore, "#01579B")}
+          </div>
+          <div style="margin-top:6px;">${biBlock(bvj.headlineEn, bvj.headlineHi, "font-weight:800;")}</div>
+          <div style="margin-top:4px;border-top:1px solid #eadfd2;padding-top:4px;">${biBlock(bvj.reasoningEn, bvj.reasoningHi)}</div>
+          ${(bvj.bestSectorsEn && bvj.bestSectorsEn.length) ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
+            ${bvj.bestSectorsEn.map((s, i) => {
+              const hiS = (bvj.bestSectorsHi || [])[i] || "";
+              const lbl = (showEn && showHi && hiS) ? `${s} (${hiS})` : (showHi && hiS ? hiS : s);
+              return `<span style="background:${bvjColor}14;border:1px solid ${bvjColor}55;color:${bvjColor};border-radius:99px;padding:2px 8px;font-size:0.68rem;font-weight:800;">${esc(lbl)}</span>`;
+            }).join("")}
+          </div>` : ""}
         </div>
       </div>
+
+      ${(r.handElementAndShapeEn || r.dominantHandComparisonEn) ? `
       <div class="rg-grid2">
         <div class="rg-box">
-          <h4>Major Lines Vitality</h4>
-          ${r.lines.map((l) => barHtml(l.name, l.pct)).join("")}
+          <h4>Hand Element &amp; Shape · तत्व व हथेली आकार</h4>
+          ${biBlock(r.handElementAndShapeEn, r.handElementAndShapeHi)}
         </div>
         <div class="rg-box">
-          <h4>Planetary Mounts Graph</h4>
-          ${r.mounts.map((m) => barHtml(m.name, m.pct, "#5C3522")).join("")}
+          <h4>Dominant vs Non-Dominant Hand · दोनों हाथों की तुलना</h4>
+          ${biBlock(r.dominantHandComparisonEn, r.dominantHandComparisonHi)}
+        </div>
+      </div>` : ""}
+
+      <div class="rg-box" style="margin-top:8px;">
+        <h4>6 Major Lines Detailed Analysis · प्रमुख 6 रेखाओं का विस्तृत विश्लेषण</h4>
+        <div class="rg-grid2">
+          ${majorLines.map((l) => `
+            <div style="border:1px solid #e6ddd2;border-radius:10px;padding:8px 10px;background:#fffdfa;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                <strong style="font-size:0.78rem;color:#3E1B08;">${esc(l.name)}${showHi && l.nameHi ? ` · ${esc(l.nameHi)}` : ""}</strong>
+                <span style="font-size:0.72rem;font-weight:900;color:#1B8A4E;">${esc(l.pct)}%</span>
+              </div>
+              ${barHtml("", l.pct, l.pct >= 70 ? "#1B8A4E" : "#C67C23")}
+              ${(l.observationEn || l.observationHi) ? `<div style="margin-top:4px;"><strong style="font-size:0.68rem;color:#5c3522;">Observation · निरीक्षण:</strong>${biBlock(l.observationEn, l.observationHi)}</div>` : ""}
+              ${(l.meaningEn || l.meaningHi) ? `<div style="margin-top:3px;"><strong style="font-size:0.68rem;color:#1B5E20;">Meaning · फलित:</strong>${biBlock(l.meaningEn, l.meaningHi)}</div>` : ""}
+            </div>`).join("")}
         </div>
       </div>
-      <div class="rg-grid2">
-        <div class="rg-box">
-          <h4>Marriage · Children · Bracelets</h4>
+
+      ${addLines.length ? `
+      <div class="rg-box" style="margin-top:8px;">
+        <h4>Additional &amp; Secondary Lines · सहायक व उप-रेखाएँ</h4>
+        <div class="rg-grid2">
+          ${addLines.map((l) => `
+            <div style="border:1px solid #ebe3d9;border-radius:9px;padding:7px 9px;background:#fdfbf8;">
+              <strong style="font-size:0.75rem;color:#5C3522;">${esc(l.name)}${showHi && l.nameHi ? ` · ${esc(l.nameHi)}` : ""}</strong>
+              ${biBlock(l.observationEn, l.observationHi, "margin-top:2px;")}
+              <div style="margin-top:2px;border-top:1px dashed #e2d8ce;padding-top:2px;">${biBlock(l.meaningEn, l.meaningHi)}</div>
+            </div>`).join("")}
+        </div>
+      </div>` : ""}
+
+      <div class="rg-box" style="margin-top:8px;">
+        <h4>9 Planetary Mounts Graph &amp; Reading · नवग्रह पर्वत विश्लेषण</h4>
+        <div class="rg-grid2">
+          <div>
+            ${mounts.map((m) => barHtml(`${m.name}${showHi && m.nameHi ? ` · ${m.nameHi}` : ""}`, m.pct, "#5C3522")).join("")}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${mounts.map((m) => `
+              <div style="border:1px solid #ebe3d9;border-radius:8px;padding:5px 8px;background:#fffdfa;">
+                <strong style="font-size:0.72rem;color:#4E2C1B;">${esc(m.name)} (${esc(m.pct)}%)</strong>
+                ${(m.meaningEn || m.meaningHi) ? biBlock(m.meaningEn, m.meaningHi) : ""}
+              </div>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="rg-grid2" style="margin-top:8px;">
+        <div class="rg-box" style="border:1.5px solid #B83254;">
+          <h4 style="color:#B83254;">💍 Marriage Lines (Vivah Rekha) · विवाह रेखा</h4>
+          <strong style="font-size:0.7rem;color:#B83254;">Lines Seen · रेखा संख्या</strong>
+          ${biBlock(mar.lineCountNoteEn, mar.lineCountNoteHi)}
+          ${(mar.timingEstimateEn || mar.timingEstimateHi) ? `<div style="border-top:1px solid #f0dde2;margin-top:5px;padding-top:4px;"><strong style="font-size:0.7rem;color:#B83254;">Timing · संभावित समय</strong>${biBlock(mar.timingEstimateEn, mar.timingEstimateHi)}</div>` : ""}
+          ${(mar.qualityAndHarmonyEn || mar.qualityAndHarmonyHi) ? `<div style="border-top:1px solid #f0dde2;margin-top:5px;padding-top:4px;"><strong style="font-size:0.7rem;color:#B83254;">Harmony &amp; Quality · गुण व सामंजस्य</strong>${biBlock(mar.qualityAndHarmonyEn, mar.qualityAndHarmonyHi)}</div>` : ""}
+        </div>
+        <div class="rg-box" style="border:1.5px solid #00796B;">
+          <h4 style="color:#00796B;">👶 Children Lines (Santan Rekha) · संतान रेखा</h4>
+          <strong style="font-size:0.7rem;color:#00796B;">Visibility &amp; Lines · स्पष्टता व संकेत</strong>
+          ${biBlock(chd.countAndVisibilityEn, chd.countAndVisibilityHi)}
+          ${(chd.vitalityAndBondEn || chd.vitalityAndBondHi) ? `<div style="border-top:1px solid #d9ebe8;margin-top:5px;padding-top:4px;"><strong style="font-size:0.7rem;color:#00796B;">Vitality &amp; Bond · ऊर्जा व संबंध</strong>${biBlock(chd.vitalityAndBondEn, chd.vitalityAndBondHi)}</div>` : ""}
+        </div>
+      </div>
+
+      <div class="rg-box" style="margin-top:8px;border:1.5px solid #D97706;">
+        <h4 style="color:#B45309;">✨ Wrist Bracelets (Manibandh / Rascettes 1–4) · मणिबंध रेखाएँ</h4>
+        ${biBlock(br.visibleRingsNoteEn, br.visibleRingsNoteHi)}
+        <div class="rg-grid2">
+          ${ringCard("1st Ring · स्वास्थ्य व ऊर्जा (Health)", "#0B5D32", br.firstRingHealthEn, br.firstRingHealthHi)}
+          ${ringCard("2nd Ring · धन व समृद्धि (Wealth)", "#B45309", br.secondRingWealthEn, br.secondRingWealthHi)}
+          ${ringCard("3rd Ring · यश व प्रभाव (Fame)", "#1A237E", br.thirdRingFameEn, br.thirdRingFameHi)}
+          ${ringCard("4th Ring · विशेष आयु व कृपा (Blessing)", "#6A1B9A", br.fourthRingBlessingEn, br.fourthRingBlessingHi)}
+        </div>
+      </div>
+
+      <div style="margin-top:8px;border:2px solid #FFD86B;border-radius:14px;background:linear-gradient(180deg,#7D1119 0%,#4F090E 100%);color:#fff;padding:12px;">
+        <div style="background:#fff;border:1.5px solid #C62828;border-radius:10px;padding:7px 11px;margin-bottom:8px;">
+          <div style="font-size:0.88rem;font-weight:900;color:#C62828;">📕 Lal Kitab Palmistry · लाल किताब हस्तरेखा</div>
+          <div style="font-size:0.7rem;font-weight:700;color:#7D1119;">हथेली में कुंडली के खाने (1–12), ऋण संकेत एवं सरल सात्विक लाल किताब उपाय</div>
+        </div>
+        ${showHi && lk.overviewHi ? `<p style="font-size:0.78rem;color:#fff;margin-bottom:4px;">${esc(lk.overviewHi)}</p>` : ""}
+        ${showEn && lk.overviewEn ? `<p style="font-size:0.76rem;color:#FDECEC;margin-bottom:6px;">${esc(lk.overviewEn)}</p>` : ""}
+        ${((lk.houseHighlightsEn && lk.houseHighlightsEn.length) || (lk.houseHighlightsHi && lk.houseHighlightsHi.length)) ? `
+        <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,216,107,0.45);border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+          <div style="font-size:0.75rem;font-weight:900;color:#FFD86B;margin-bottom:4px;">Palm House Map (Khane 1–12) · हथेली पर ग्रह व खाने</div>
+          <ul style="margin:0;padding-left:16px;font-size:0.74rem;line-height:1.45;">
+            ${showHi ? (lk.houseHighlightsHi || []).map((x) => `<li style="color:#fff;">${esc(x)}</li>`).join("") : ""}
+            ${showEn ? (lk.houseHighlightsEn || []).map((x) => `<li style="color:#FFF3E0;">${esc(x)}</li>`).join("") : ""}
+          </ul>
+        </div>` : ""}
+        ${(lk.karmicRinEn || lk.karmicRinHi) ? `
+        <div style="margin-bottom:8px;">
+          <div style="font-size:0.74rem;font-weight:900;color:#FFD86B;margin-bottom:2px;">Karmic / Ancestral Rin Hints · कर्म / पितृ ऋण संकेत</div>
+          ${showHi && lk.karmicRinHi ? `<div style="font-size:0.75rem;color:#fff;">${esc(lk.karmicRinHi)}</div>` : ""}
+          ${showEn && lk.karmicRinEn ? `<div style="font-size:0.73rem;color:#FDECEC;">${esc(lk.karmicRinEn)}</div>` : ""}
+        </div>` : ""}
+        <div style="background:rgba(11,93,50,0.92);border:1px solid rgba(255,216,107,0.6);border-radius:10px;padding:8px 10px;">
+          <div style="font-size:0.75rem;font-weight:900;color:#FFE7A3;margin-bottom:4px;">Traditional Lal Kitab Upay · सरल लाल किताब उपाय (टोटके)</div>
+          <ol style="margin:0;padding-left:18px;font-size:0.74rem;line-height:1.45;">
+            ${showHi ? (lk.remediesHi || []).map((x) => `<li style="color:#fff;">${esc(x)}</li>`).join("") : ""}
+            ${showEn ? (lk.remediesEn || []).map((x) => `<li style="color:#EAFBF0;">${esc(x)}</li>`).join("") : ""}
+          </ol>
+        </div>
+      </div>
+
+      ${((r.specialMarksEn && r.specialMarksEn.length) || (r.specialMarksHi && r.specialMarksHi.length)) ? `
+      <div class="rg-box" style="margin-top:8px;">
+        <h4>Auspicious &amp; Special Marks · शुभ व विशेष चिह्न</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${(showEn ? (r.specialMarksEn || []) : []).map((m, i) => {
+            const hi = showHi && (r.specialMarksHi || [])[i] ? ` (${r.specialMarksHi[i]})` : "";
+            return `<span style="background:#fff7e0;border:1px solid #d97706;color:#5c3522;border-radius:99px;padding:3px 9px;font-size:0.71rem;font-weight:800;">★ ${esc(m + hi)}</span>`;
+          }).join("")}
+          ${(!showEn && showHi ? (r.specialMarksHi || []) : []).map((m) => `<span style="background:#fff7e0;border:1px solid #d97706;color:#5c3522;border-radius:99px;padding:3px 9px;font-size:0.71rem;font-weight:800;">★ ${esc(m)}</span>`).join("")}
+        </div>
+      </div>` : ""}
+
+      <div class="rg-grid2" style="margin-top:8px;">
+        <div class="rg-box"><h4>Career &amp; Wealth · करियर व धन</h4>${biBlock(r.careerAndWealthEn, r.careerAndWealthHi)}</div>
+        <div class="rg-box"><h4>Relationships &amp; Family · रिश्ते व परिवार</h4>${biBlock(r.relationshipsAndFamilyEn, r.relationshipsAndFamilyHi)}</div>
+        <div class="rg-box"><h4>Health &amp; Vitality · स्वास्थ्य व ऊर्जा</h4>${biBlock(r.healthAndVitalityEn, r.healthAndVitalityHi)}</div>
+        <div class="rg-box"><h4>Timing Milestones · प्रमुख आयु पड़ाव</h4>${biBlock(r.timingMilestonesEn, r.timingMilestonesHi)}</div>
+      </div>
+
+      <div class="rg-grid2" style="margin-top:8px;">
+        <div class="rg-box" style="background:#f2fbf5;border-color:#1B8A4E;">
+          <h4 style="color:#0B5D32;">Unified Remedies &amp; 18-Point Hand Jaap · उपाय व जाप</h4>
           <ul class="rg-list">
-            <li><strong>Marriage:</strong> ${esc(r.marriageLines)}</li>
-            <li><strong>Children:</strong> ${esc(r.childrenLines)}</li>
-            <li><strong>Wrist Bracelets:</strong> ${esc(r.wristBracelets)}</li>
+            ${showHi ? (r.remediesHi || []).map((x) => `<li>${esc(x)}</li>`).join("") : ""}
+            ${showEn ? (r.remediesEn || r.remedies || []).map((x) => `<li>${esc(x)}</li>`).join("") : ""}
           </ul>
         </div>
-        <div class="rg-box">
-          <h4>Lal Kitab House Link &amp; Remedies</h4>
-          <p style="font-size:0.78rem;margin-bottom:6px;">${esc(r.lalKitabNote)}</p>
-          <ul class="rg-list">${r.remedies.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div class="rg-box" style="background:#fffbf0;border-color:#c49b45;">
+          <h4 style="color:#5c3522;">Master Summary · मुख्य निष्कर्ष</h4>
+          ${biBlock(r.englishSummary, r.hindiSummary, "font-weight:700;")}
         </div>
       </div>
-      <div class="rg-foot"><span>Astrolab△E Palmistry</span><span>Combined with Kundli &amp; 18-Point Hand Jaap</span></div>
+
+      <div class="rg-foot"><span>Astrolab△E Palmistry · Android-Matched A4 Report</span><span>Combined with KP Kundli, 16-Zone Vastu &amp; 18-Point Hand Jaap</span></div>
     </div>`;
   }
 

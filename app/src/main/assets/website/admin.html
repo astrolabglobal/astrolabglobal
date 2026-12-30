@@ -894,7 +894,8 @@
           </div>
           <div class="mdb-actions">
             <button class="btn btn-sm btn-gold" id="backupDbTopBtn" type="button" onclick="exportBackupJson()">💾 Backup DB</button>
-            <label class="btn btn-sm btn-blue" style="cursor:pointer;">📂 Restore DB<input type="file" id="restoreJsonInput" accept=".json" class="hidden" /></label>
+            <label class="btn btn-sm btn-blue" style="cursor:pointer;">📂 Restore DB<input type="file" id="restoreJsonInput" accept="application/json,.json,text/plain" class="hidden" /></label>
+            <button class="btn btn-sm btn-outline" id="reconcileTopBtn" type="button" onclick="reconcileAllTicketsUi('masterdb')">⇄ Reconcile All</button>
             <button class="btn btn-sm btn-red" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Clear All Local &amp; IDs</button>
             <button class="btn btn-sm btn-red" id="clearCloudDbBtn" type="button" onclick="handleClearCloudDb()">☁ Clear Cloud DB</button>
           </div>
@@ -1848,8 +1849,15 @@
           const mySaved = getSavedReportsForEmail(em, s.groupId);
           return `<div style="background:var(--paper);border:1.3px solid var(--brown);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
             <strong style="font-size:0.84rem;color:var(--brown);">📄 My Saved Android PDF Reports (${mySaved.length})</strong>
-            ${mySaved.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${mySaved.map((sr) => `<button type="button" class="saved-rpt-link" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🪔":"🏛"} ${esc(sr.fullName)} · ${esc(sr.reportType==="KUNDLI_ANDROID"?"Kundli KP PDF":"Vastu 16Z PDF")} (${new Date(sr.createdAtMillis).toLocaleDateString("en-IN")})</button>`).join("")}</div>`
-              : `<div style="font-size:0.76rem;color:var(--dim);">No saved Kundli or Vastu reports yet — use the Triangle of Life tabs above to check &amp; save PDF links to your record.</div>`}
+            ${mySaved.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${mySaved.map((sr) => {
+              const meta = sr.reportType === "KUNDLI_ANDROID" ? ["🪔", "Kundli KP PDF"]
+                : sr.reportType === "VASTU_ANDROID" ? ["🏛", "Vastu 16Z PDF"]
+                : sr.reportType === "PALMISTRY_ANDROID" ? ["✋", "Palmistry PDF"]
+                : sr.reportType === "NUMEROLOGY_ANDROID" ? ["🔢", "Numerology PDF"]
+                : ["📄", "Report PDF"];
+              return `<button type="button" class="saved-rpt-link" onclick="openSavedReportById('${esc(sr.id)}')">${meta[0]} ${esc(sr.fullName || "Client")} · ${esc(meta[1])} (${new Date(sr.createdAtMillis || Date.now()).toLocaleDateString("en-IN")})</button>`;
+            }).join("")}</div>`
+              : `<div style="font-size:0.76rem;color:var(--dim);">No saved Kundli, Vastu, Palmistry, or Numerology reports yet — save any report to keep its PDF link here.</div>`}
           </div>`;
         })()}
         ${suvJaapHtml}
@@ -2561,7 +2569,14 @@
             ${isAdmin ? `<button class="btn btn-xs btn-blue" type="button" onclick="openMyStrategyForEntry('${enc}','NUMEROLOGY')">🧠 Strategy:N</button>` : ""}
             ${(() => {
               const linked = (appState?.savedReports || []).filter((sr) => (e.emailAddress && sr.ownerEmail && sr.ownerEmail.toLowerCase() === e.emailAddress.toLowerCase()) || (e.personName && sr.fullName && sr.fullName.toLowerCase() === e.personName.toLowerCase()));
-              return linked.length ? linked.slice(0, 3).map((sr) => `<button class="btn btn-xs btn-gold" type="button" onclick="openSavedReportById('${esc(sr.id)}')">${sr.reportType==="KUNDLI_ANDROID"?"🔗 Kundli PDF":"🔗 Vastu PDF"}</button>`).join("") : "";
+              return linked.length ? linked.slice(0, 4).map((sr) => {
+                const lbl = sr.reportType === "KUNDLI_ANDROID" ? "🔗 Kundli PDF"
+                  : sr.reportType === "VASTU_ANDROID" ? "🔗 Vastu PDF"
+                  : sr.reportType === "PALMISTRY_ANDROID" ? "🔗 Palm PDF"
+                  : sr.reportType === "NUMEROLOGY_ANDROID" ? "🔗 Num PDF"
+                  : "🔗 PDF";
+                return `<button class="btn btn-xs btn-gold" type="button" onclick="openSavedReportById('${esc(sr.id)}')">${lbl}</button>`;
+              }).join("") : "";
             })()}
             ${e.phoneNumber || e.whatsappNumber ? `<button class="btn btn-xs btn-green" type="button" onclick="openEntryWhatsApp('${enc}')">📲 WA</button>` : ""}
             ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
@@ -3660,6 +3675,7 @@
       renderClientStatusBox();
       toast(`⇄ Reconciled ${out.reconciledGroups} linked UPI reference group(s)!`);
       if (returnView === "tickets") openMasterModal("tickets");
+      else if (returnView === "masterdb") renderMasterDb();
       else refreshPdfUi(returnView || (mdbFilter === "pdf_verify" ? "inline" : "modal"));
     };
 
@@ -3862,17 +3878,219 @@
       } catch (_) { toast("Compass unavailable on this browser/device."); }
     };
 
-    // ---- Backup / Restore / CSV ----
+    // ---- Backup / Restore (100% Two-Way Compatible with Android MasterDbBackupHelper.kt) ----
+    function _normalizeRefToken(raw) {
+      const pm = PM();
+      if (pm && typeof pm.normalizeForSearch === "function") {
+        return pm.normalizeForSearch(pm.extractReferenceToken(String(raw || "")));
+      }
+      return String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+    }
     window.exportBackupJson = () => {
+      const nowMs = Date.now();
+      const entries = allEntriesFull();
+      const upiList = allUpi();
+      const waitingListEntries = entries.map((e, idx) => ({
+        id: Number(e.numericId) || (idx + 1),
+        chartId: Number(e.chartId) || -1,
+        personName: String(e.personName || ""),
+        birthDetails: String(e.birthDetails || ""),
+        packageId: String(e.packageId || ""),
+        packageTitle: String(e.packageTitle || ""),
+        priceLabel: String(e.priceLabel || ""),
+        durationDays: Number(e.durationDays) || 0,
+        phoneNumber: String(e.phoneNumber || ""),
+        whatsappNumber: String(e.whatsappNumber || e.phoneNumber || ""),
+        emailAddress: String(e.emailAddress || e.ownerEmail || ""),
+        registeredAtMillis: Number(e.registeredAtMillis) || nowMs,
+        isConfirmed: Boolean(e.confirmed || e.isConfirmed),
+        confirmedAtMillis: e.confirmedAtMillis ? Number(e.confirmedAtMillis) : null,
+        concernsSummary: String(e.concernsSummary || ""),
+        notes: String(e.notes || ""),
+        paymentConfirmed: Boolean(e.paymentConfirmed),
+        paymentConfirmedAtMillis: e.paymentConfirmedAtMillis ? Number(e.paymentConfirmedAtMillis) : null,
+        paymentReference: String(e.paymentReference || ""),
+        gpayNumber: String(e.gpayNumber || D.GPAY_NUMBER || "9855892912"),
+        isDuplicateRef: Boolean(e.isDuplicateRef),
+        serialNumber: e.serialNumber != null && e.serialNumber !== "" ? Number(e.serialNumber) : null,
+        vastuRecordId: Number(e.vastuRecordId) || -1
+      }));
+      const manualUpiRecords = upiList.map((r, idx) => ({
+        id: Number(r.numericId) || (idx + 1),
+        upiReference: String(r.upiReference || ""),
+        normalizedRef: String(r.normalizedRef || _normalizeRefToken(r.upiReference)),
+        payerName: String(r.payerName || ""),
+        amountLabel: String(r.amountLabel || ""),
+        paymentDate: String(r.paymentDate || ""),
+        notes: String(r.notes || ""),
+        sourcePdfName: String(r.sourcePdfName || ""),
+        createdAtMillis: Number(r.createdAtMillis) || nowMs
+      })).filter((r) => r.upiReference);
+      const giftBonusTickets = (appState.giftTickets || []).map((g) => ({
+        id: String(g.id || `GFT-${nowMs}`),
+        ticketNumber: String(g.ticketNumber || ""),
+        clientName: String(g.clientName || ""),
+        groupId: String(g.groupId || ""),
+        promoterId: String(g.promoterId || ""),
+        clientEmail: String(g.clientEmail || ""),
+        whatsappNumber: String(g.whatsappNumber || ""),
+        requestedAmountInr: Number(g.requestedAmountInr) || 0,
+        couponCodesSummary: String(g.couponCodesSummary || ""),
+        clientUpiId: String(g.clientUpiId || ""),
+        clientNote: String(g.clientNote || ""),
+        status: String(g.status || "PENDING"),
+        paymentUpiRefNo: String(g.paymentUpiRefNo || ""),
+        createdAtMillis: Number(g.createdAtMillis) || nowMs,
+        resolvedAtMillis: g.resolvedAtMillis ? Number(g.resolvedAtMillis) : null
+      }));
+      const lockedUpiRefs = [...new Set((appState.lockedRefs || []).map(_normalizeRefToken).filter((s) => s.length >= 4))].sort();
+      const savedPredictiveReports = (appState.savedReports || []).map((rep) => ({
+        id: String(rep.id || `RPT-${nowMs}`),
+        chartId: Number(rep.chartId) || -1,
+        clientName: String(rep.clientName || ""),
+        groupId: String(rep.groupId || ""),
+        promoterId: String(rep.promoterId || ""),
+        birthSummary: String(rep.birthSummary || ""),
+        generatedAtMillis: Number(rep.generatedAtMillis) || nowMs,
+        savedAtMillis: Number(rep.savedAtMillis) || nowMs,
+        redProblemsCount: Number(rep.redProblemsCount) || 0,
+        greenSupportCount: Number(rep.greenSupportCount) || 0,
+        tickedProblemIds: Array.isArray(rep.tickedProblemIds) ? rep.tickedProblemIds : [],
+        tickedProblemTitles: Array.isArray(rep.tickedProblemTitles) ? rep.tickedProblemTitles : [],
+        remediesSummary: Array.isArray(rep.remediesSummary) ? rep.remediesSummary : [],
+        fullSummaryText: String(rep.fullSummaryText || "")
+      }));
+      const payload = {
+        format: "astrolabe_master_db_backup",
+        version: 1,
+        exportedAtMillis: nowMs,
+        exportedAt: new Date(nowMs).toISOString(),
+        waitingListEntries,
+        manualUpiRecords,
+        giftBonusTickets,
+        lockedUpiRefs,
+        savedPredictiveReports,
+        cloudEntries,
+        appState
+      };
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), cloudEntries, appState }, null, 2)], { type: "application/json" }));
-      a.download = `astrolabe-full-backup-${Date.now()}.json`; a.click(); toast("💾 Full backup downloaded.");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = `Astrolabe_MasterDB_Backup_${nowMs}.json`;
+      a.click();
+      toast(`💾 Backup saved (${waitingListEntries.length} entries, ${manualUpiRecords.length} UPI, ${giftBonusTickets.length} gifts, ${lockedUpiRefs.length} locked refs) — Android & Web compatible!`);
     };
     $("restoreJsonInput").onchange = async (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
+      const f = ev.target.files[0];
+      ev.target.value = "";
+      if (!f) return;
       try {
         const parsed = JSON.parse(await f.text());
-        if (parsed.appState) { appState = parsed.appState; persist(); renderAll(); toast("✓ Full state restored!"); }
+        let addedEntries = 0, addedUpi = 0, addedGifts = 0, addedReports = 0;
+        const isAndroidBackup = parsed && (parsed.format === "astrolabe_master_db_backup" || Array.isArray(parsed.waitingListEntries));
+        if (parsed && parsed.appState && typeof parsed.appState === "object") {
+          appState = parsed.appState;
+          persist();
+          appState = D.ensureWebState();
+          addedEntries = (appState.entries || []).length;
+          addedUpi = (appState.upiRecords || []).length;
+          addedGifts = (appState.giftTickets || []).length;
+          addedReports = (appState.savedReports || []).length;
+        } else if (isAndroidBackup) {
+          appState = D.ensureWebState();
+          const existingEntryKeys = new Set((appState.entries || []).map((e) =>
+            `${String(e.personName || "").trim().toLowerCase()}|${String(e.phoneNumber || "").replace(/\D/g, "")}|${Number(e.registeredAtMillis) || 0}`
+          ));
+          (parsed.waitingListEntries || []).forEach((e, idx) => {
+            const key = `${String(e.personName || "").trim().toLowerCase()}|${String(e.phoneNumber || "").replace(/\D/g, "")}|${Number(e.registeredAtMillis) || 0}`;
+            if (existingEntryKeys.has(key)) return;
+            existingEntryKeys.add(key);
+            const email = String(e.emailAddress || "").trim().toLowerCase();
+            const gid = e.groupId || (email ? D.groupIdFromEmail(email) : "");
+            appState.entries.push({
+              id: `AND-${e.id || idx + 1}-${Date.now()}`,
+              seeded: false,
+              source: "ANDROID_BACKUP",
+              chartId: e.chartId != null ? e.chartId : -1,
+              vastuRecordId: e.vastuRecordId != null ? e.vastuRecordId : -1,
+              personName: String(e.personName || ""),
+              birthDetails: String(e.birthDetails || ""),
+              packageId: String(e.packageId || ""),
+              packageTitle: String(e.packageTitle || ""),
+              priceLabel: String(e.priceLabel || ""),
+              durationDays: Number(e.durationDays) || 0,
+              phoneNumber: String(e.phoneNumber || ""),
+              whatsappNumber: String(e.whatsappNumber || e.phoneNumber || ""),
+              emailAddress: email,
+              ownerEmail: email,
+              groupEmail: email,
+              groupId: gid,
+              promoterId: gid ? D.promoterIdForGroup(gid) : "",
+              registeredAtMillis: Number(e.registeredAtMillis) || Date.now(),
+              confirmed: Boolean(e.isConfirmed || e.confirmed),
+              isConfirmed: Boolean(e.isConfirmed || e.confirmed),
+              confirmedAtMillis: e.confirmedAtMillis || null,
+              concernsSummary: String(e.concernsSummary || ""),
+              notes: String(e.notes || ""),
+              paymentConfirmed: Boolean(e.paymentConfirmed),
+              paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || null,
+              paymentReference: String(e.paymentReference || ""),
+              gpayNumber: String(e.gpayNumber || D.GPAY_NUMBER || "9855892912"),
+              isDuplicateRef: Boolean(e.isDuplicateRef),
+              serialNumber: e.serialNumber != null ? Number(e.serialNumber) : null
+            });
+            addedEntries++;
+          });
+          const existingUpi = new Set((appState.upiRecords || []).map((r) => _normalizeRefToken(r.normalizedRef || r.upiReference)));
+          (parsed.manualUpiRecords || []).forEach((r, idx) => {
+            const norm = _normalizeRefToken(r.normalizedRef || r.upiReference);
+            if (!norm || existingUpi.has(norm)) return;
+            existingUpi.add(norm);
+            appState.upiRecords.push({
+              id: `UPI-AND-${r.id || idx + 1}-${Date.now()}`,
+              upiReference: String(r.upiReference || ""),
+              normalizedRef: norm,
+              payerName: String(r.payerName || ""),
+              amountLabel: String(r.amountLabel || ""),
+              paymentDate: String(r.paymentDate || ""),
+              notes: String(r.notes || ""),
+              sourcePdfName: String(r.sourcePdfName || ""),
+              createdAtMillis: Number(r.createdAtMillis) || Date.now()
+            });
+            addedUpi++;
+          });
+          const existingGifts = new Set((appState.giftTickets || []).map((g) => String(g.id || g.ticketNumber)));
+          (parsed.giftBonusTickets || []).forEach((g) => {
+            const k = String(g.id || g.ticketNumber || "");
+            if (!k || existingGifts.has(k)) return;
+            existingGifts.add(k);
+            appState.giftTickets.push(g);
+            addedGifts++;
+          });
+          const lockedSet = new Set((appState.lockedRefs || []).map(_normalizeRefToken));
+          (parsed.lockedUpiRefs || []).forEach((ref) => {
+            const norm = _normalizeRefToken(ref);
+            if (norm.length >= 4) lockedSet.add(norm);
+          });
+          appState.lockedRefs = [...lockedSet];
+          const existingReports = new Set((appState.savedReports || []).map((rep) => String(rep.id || "")));
+          (parsed.savedPredictiveReports || []).forEach((rep) => {
+            const k = String(rep.id || "");
+            if (!k || existingReports.has(k)) return;
+            existingReports.add(k);
+            appState.savedReports.push(rep);
+            addedReports++;
+          });
+          persist();
+        } else {
+          return toast("Unrecognized backup JSON format (expected Android or Web Astrolabe backup).");
+        }
+        const pm = PM();
+        if (pm && typeof pm.reconcileAllTickets === "function") {
+          appState.tickets = pm.reconcileAllTickets(appState.tickets || []).tickets;
+          persist();
+        }
+        renderAll();
+        toast(`✓ Restored ${addedEntries} entries, ${addedUpi} UPI records, ${addedGifts} gift tickets, ${(appState.lockedRefs || []).length} locked refs, ${addedReports} reports!`);
       } catch (_) { toast("Invalid JSON file."); }
     };
     window.exportCsv = () => {
@@ -4552,13 +4770,22 @@
           markSerialSlotSaved(slotSr, "NUMEROLOGY", nm);
         }
         const rpt = canFull
-          ? D.buildLoShuReport(nm, dob, mobile, gender, numOpts)
+          ? Object.assign({}, D.buildLoShuReport(nm, dob, mobile, gender, numOpts), {
+              id: "NUM-" + Date.now(),
+              reportType: "NUMEROLOGY_ANDROID",
+              createdAtMillis: Date.now(),
+              fullName: nm,
+              dob,
+              mobile,
+              gender
+            })
           : D.buildLoShuReport("Sample Preview", "1990-05-15", "9855892912", "Male", {});
+        if (canFull) saveReportToRecord(rpt, [], asMaster);
         const masBadge = masterRec ? `<div class="notice ok" style="margin-bottom:8px;"><strong>✓ Saved to Master DB · Serial No.: ${esc(masterRec.srNo)}</strong></div>` : "";
         const html = masBadge + (canFull ? "" : `<div class="notice" style="margin-bottom:8px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/><small>${esc(fac.sampleOnlyMsgHi)}</small></div>`) + R.renderNumerologyHtml(rpt);
         if (canFull) openModalWithPrint(html, masterRec ? `${masterRec.srNo} — Numerology Report (${nm})` : `Numerology Report — ${nm}`);
         else { $("modalTitle").textContent = "Sample Numerology Report (Preview Only)"; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.add("hidden"); $("universalModal").classList.remove("hidden"); }
-        toast(masterRec ? `✓ Saved to Master DB as ${masterRec.srNo}!` : "✓ Numerology data saved! Save Kundli or Vastu to turn this Sr. No. green.");
+        toast(masterRec ? `✓ Saved to Master DB as ${masterRec.srNo} & opened PDF!` : (canFull ? "✓ Numerology PDF saved & opened!" : "Preview shown (upgrade package for personal Numerology PDF)."));
       };
     };
 
@@ -4756,7 +4983,7 @@
           <div class="form-grid">
             <div class="field"><label>Full Name *</label><input id="rpName" class="input" required value="${esc(getClientSummaryForEmail(activeClientEmail()).selfName || "Client")}" /></div>
             <div class="field"><label>Dominant Hand</label><select id="rpDom" class="input"><option value="Right (Active)">Right Hand (Active)</option><option value="Left (Active)">Left Hand (Active)</option></select></div>
-            <div class="field"><label>Report Variety</label><select id="rpVariety" class="input"><option value="ALL">All-in-One (Vedic + Cheiro + Lal Kitab)</option><option value="LAL_KITAB">Lal Kitab Special Remedies</option><option value="VEDIC">Vedic Samudrika Shastra</option><option value="CHEIRO">Cheiro Classical Lines</option></select></div>
+            <div class="field"><label>Report Variety (Android Modes)</label><select id="rpVariety" class="input"><option value="ALL_IN_ONE">All-in-One (Vedic + Cheiro + Lal Kitab + Family)</option><option value="LAL_KITAB">Lal Kitab Special (Khane 1–12 &amp; Upay)</option><option value="FAMILY_LINES">Marriage, Children &amp; Bracelets Focus</option><option value="CAREER_VERDICT">Career: Business vs Job Verdict</option><option value="VEDIC_CLASSIC">Vedic Samudrika Shastra</option></select></div>
             <div class="field"><label>Language</label><select id="rpLang" class="input"><option value="both">Bilingual (EN + हिन्दी)</option><option value="hi">हिन्दी (Hindi)</option><option value="en">English</option></select></div>
             <div class="field"><label>Quick Focus</label><select id="rpFocus" class="input"><option>Career &amp; Wealth</option><option>Marriage &amp; Family</option><option>Health &amp; Longevity</option><option>Foreign Travel &amp; Success</option></select></div>
             <div class="field"><label>Left Hand Photo *</label><input id="rpLeft" type="file" accept="image/*" capture="environment" class="input" /></div>
@@ -4777,9 +5004,34 @@
         const variety = $("rpVariety").value;
         const focus = $("rpFocus").value;
         const seed = nm.split("").reduce((a, c) => a + c.charCodeAt(0), 41) + focus.length * 7;
-        const fLeft = $("rpLeft").files?.[0];
-        const finish = (imgUrl) => {
-          const safeImg = (imgUrl && String(imgUrl).length <= 320000) ? imgUrl : "";
+        const lang = $("rpLang")?.value || "both";
+        const fLeft = $("rpLeft").files?.[0] || null;
+        const fRight = $("rpRight").files?.[0] || null;
+        const fSide = $("rpSide").files?.[0] || null;
+        const readFileDataUrl = (file) => new Promise((resolve) => {
+          if (!file) return resolve("");
+          const rd = new FileReader();
+          rd.onload = () => resolve(String(rd.result || ""));
+          rd.onerror = () => resolve("");
+          rd.readAsDataURL(file);
+        });
+        Promise.all([readFileDataUrl(fLeft), readFileDataUrl(fRight), readFileDataUrl(fSide)]).then(([leftUrl, rightUrl, sideUrl]) => {
+          const capImg = (u, maxLen) => (u && u.length <= maxLen) ? u : "";
+          const safeLeft = capImg(leftUrl, 130000);
+          const safeRight = capImg(rightUrl, 130000);
+          const safeSide = capImg(sideUrl, 80000);
+          const palmRpt = D.buildPalmistryReport(nm, dom, seed, {
+            modeUsed: variety,
+            focus,
+            lang,
+            hasLeft: Boolean(leftUrl),
+            hasRight: Boolean(rightUrl),
+            hasSide: Boolean(sideUrl)
+          });
+          palmRpt.palmLeft = safeLeft;
+          palmRpt.palmRight = safeRight;
+          palmRpt.palmSide = safeSide;
+          palmRpt.createdAtMillis = palmRpt.createdAtMillis || Date.now();
           let masterRec = null;
           if (asMaster) {
             masterRec = saveToMasterDbRecord({
@@ -4789,26 +5041,21 @@
               dominantHand: dom,
               variety,
               focus,
-              lang: $("rpLang")?.value || "both",
-              palmImageDataUrl: safeImg,
+              lang,
+              palmImageDataUrl: safeLeft || safeRight || "",
+              savedReport: palmRpt,
               refName: "SELF",
               refPhone: "SELF"
             });
           } else if (slotSr) {
             markSerialSlotSaved(slotSr, "PALMISTRY", nm);
           }
+          saveReportToRecord(palmRpt, [], asMaster);
           const masBadge = masterRec ? `<div class="notice ok" style="margin-bottom:8px;"><strong>✓ Saved to Master DB · Serial No.: ${esc(masterRec.srNo)}</strong></div>` : "";
-          const html = masBadge + R.renderPalmistryHtml(D.buildPalmistryReport(`${nm} (${variety} · ${focus})`, dom, seed), imgUrl || "");
-          openModalWithPrint(html, masterRec ? `${masterRec.srNo} — Palmistry Report (${nm})` : `Palmistry Report — ${nm}`);
-          if (masterRec) toast(`✓ Saved to Master DB as ${masterRec.srNo}!`);
-        };
-        if (fLeft) {
-          const rd = new FileReader();
-          rd.onload = () => finish(rd.result);
-          rd.readAsDataURL(fLeft);
-        } else {
-          finish("");
-        }
+          const html = masBadge + R.renderPalmistryHtml(palmRpt, { left: leftUrl, right: rightUrl, side: sideUrl });
+          openModalWithPrint(html, masterRec ? `${masterRec.srNo} — Detailed Palmistry Report (${nm})` : `Detailed Palmistry Report — ${nm}`);
+          toast(masterRec ? `✓ Detailed Palmistry saved to Master DB as ${masterRec.srNo} & opened PDF!` : "✓ Detailed Palmistry PDF saved & opened!");
+        });
       };
     };
 
@@ -4890,7 +5137,11 @@
         }
         if (regRec && regRec.entryId) {
           record.entryId = regRec.entryId;
-          const slotRes = D.assignNextReservedSlot(regRec.entryId, reportObj.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI", reportObj.fullName || "", record.id);
+          const slotType = reportObj.reportType === "VASTU_ANDROID" ? "VASTU"
+            : reportObj.reportType === "PALMISTRY_ANDROID" ? "PALMISTRY"
+            : reportObj.reportType === "NUMEROLOGY_ANDROID" ? "NUMEROLOGY"
+            : "KUNDLI";
+          const slotRes = D.assignNextReservedSlot(regRec.entryId, slotType, reportObj.fullName || "", record.id);
           if (slotRes.ok) {
             appState = D.ensureWebState();
             const srRef = appState.savedReports.find((x) => x.id === record.id);
@@ -4978,8 +5229,29 @@
         </div>`).join("")}</div>`;
       };
       const lockWarn = isEffectiveAdmin() ? "" : `<div class="notice" style="font-size:0.75rem;margin-bottom:6px;">⚠ <strong>Important:</strong> Once saved, client records cannot be edited or deleted directly. Please fill carefully! Need a change before remedy ends? Click <strong>🎫 Request Edit</strong>.</div>`;
+      const extraReports = list.filter((x) => x.reportType === "PALMISTRY_ANDROID" || x.reportType === "NUMEROLOGY_ANDROID");
+      const extraHtml = extraReports.length ? `<div style="margin-top:12px;">
+        <h4 style="color:var(--brown);margin-bottom:6px;font-size:0.86rem;">✋🔢 Saved Palmistry &amp; Numerology PDFs (${extraReports.length})</h4>
+        <div class="entry-list">${extraReports.map((sr) => {
+          const isPalm = sr.reportType === "PALMISTRY_ANDROID";
+          return `<div class="entry-card confirmed">
+            <div class="entry-top">
+              <div>
+                <strong>${isPalm ? "✋" : "🔢"} ${esc(sr.fullName || "Client")}</strong>
+                <span class="badge b-brown">${esc(sr.id)}</span>
+                <span class="badge b-green">${isPalm ? `${esc(sr.modeUsed || "ALL_IN_ONE")} · ${esc(sr.handSide || "Hand")}` : `Lo Shu · Driver ${esc(sr.driver ?? "—")} / Cond. ${esc(sr.conductor ?? "—")}`}</span>
+                <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">Saved ${new Date(sr.createdAtMillis || Date.now()).toLocaleString("en-IN")}</div>
+              </div>
+              <div class="entry-btns">
+                <button class="btn btn-xs btn-brown" type="button" onclick="openSavedReportById('${esc(sr.id)}')">📄 Open Printable PDF</button>
+                ${isEffectiveAdmin() ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteSavedReport('${esc(sr.id)}')">Del</button>` : ""}
+              </div>
+            </div>
+          </div>`;
+        }).join("")}</div>
+      </div>` : "";
       kEl.innerHTML = lockWarn + renderList("KUNDLI_ANDROID", "No saved Kundli problem reports yet. Click \"Click here to check\" above to open the Your Kundli form and save your PDF link.");
-      vEl.innerHTML = lockWarn + renderList("VASTU_ANDROID", "No saved Vastu audit reports yet. Click \"Click here to check\" above to fill the manual Vastu Treatment Form and save your PDF link.");
+      vEl.innerHTML = lockWarn + renderList("VASTU_ANDROID", "No saved Vastu audit reports yet. Click \"Click here to check\" above to fill the manual Vastu Treatment Form and save your PDF link.") + extraHtml;
     }
 
     window.openAdvancedKundliFromSaved = (id) => {
@@ -4991,7 +5263,10 @@
       if (!isAdmin) return toast("Owner access required for My Strategy.");
       const sr = (appState?.savedReports || []).find((x) => x.id === id);
       if (!sr) return toast("Saved report not found.");
-      const type = sr.reportType === "VASTU_ANDROID" ? "VASTU" : "KUNDLI";
+      const type = sr.reportType === "VASTU_ANDROID" ? "VASTU"
+        : sr.reportType === "PALMISTRY_ANDROID" ? "PALMISTRY"
+        : sr.reportType === "NUMEROLOGY_ANDROID" ? "NUMEROLOGY"
+        : "KUNDLI";
       if (window.AstrolabePipeline) {
         window.AstrolabePipeline.openMyStrategyModal(type, {
           sourceId: sr.id,
@@ -5024,11 +5299,17 @@
       if (sr.reportType === "KUNDLI_ANDROID") {
         window._activeKundliRpt = sr;
         window._activeKundliTicks = new Set(sr.tickedIds || []);
-        window.showAndroidKundliReportModal("summary");
+        window.showAndroidKundliReportModal("pdf");
+      } else if (sr.reportType === "PALMISTRY_ANDROID") {
+        const html = R.renderPalmistryHtml(sr, { left: sr.palmLeft || sr.palmImageDataUrl || "", right: sr.palmRight || "", side: sr.palmSide || "" });
+        openModalWithPrint(html, `Detailed Palmistry Report — ${sr.fullName || "Client"}`);
+      } else if (sr.reportType === "NUMEROLOGY_ANDROID") {
+        const html = R.renderNumerologyHtml(sr);
+        openModalWithPrint(html, `Numerology Report — ${sr.fullName || "Client"}`);
       } else {
         window._activeVastuRpt = sr;
         window._activeVastuTicks = new Set(sr.tickedIds || []);
-        window.showAndroidVastuReportModal("summary");
+        window.showAndroidVastuReportModal("pdf");
       }
     };
 
@@ -5166,8 +5447,8 @@
           });
           saveReportToRecord(rpt, [...window._activeKundliTicks], true);
           window._activeKundliAsMaster = false;
-          toast(`✓ Kundli saved to Master DB as ${masterRec.srNo}!`);
-          window.showAndroidKundliReportModal("summary");
+          toast(`✓ Kundli saved to Master DB as ${masterRec.srNo} & opened PDF!`);
+          window.showAndroidKundliReportModal("pdf");
           return;
         }
         saveReportToRecord(rpt, [...window._activeKundliTicks]);
@@ -5175,8 +5456,8 @@
           markSerialSlotSaved(window._activeKundliSlotSr, "KUNDLI", rpt.fullName || $("wkName").value.trim());
           window._activeKundliSlotSr = "";
         }
-        toast("✓ KP 4-Part Kundli Report generated & saved! Vastu locked for this Sr. No.");
-        window.showAndroidKundliReportModal("summary");
+        toast("✓ KP 4-Part Kundli Report saved & opened PDF! Vastu locked for this Sr. No.");
+        window.showAndroidKundliReportModal("pdf");
       };
     };
 
@@ -5190,7 +5471,8 @@
     window.saveActiveKundliPdf = () => {
       if (!window._activeKundliRpt) return;
       saveReportToRecord(window._activeKundliRpt, [...(window._activeKundliTicks || [])]);
-      toast("💾 Kundli PDF link saved to your record!");
+      toast("💾 Kundli PDF saved & opened!");
+      window.showAndroidKundliReportModal("pdf");
     };
 
     window.showAndroidKundliReportModal = (tab) => {
@@ -5529,8 +5811,8 @@
           const wasEdit = Boolean(window._activeVastuEditMasterId);
           window._activeVastuAsMaster = false;
           window._activeVastuEditMasterId = "";
-          toast(`✓ Vastu ${wasEdit ? "updated" : "saved"} in Master DB as ${masterRec.srNo} (${picked.length} items)!`);
-          window.showAndroidVastuReportModal("summary");
+          toast(`✓ Vastu ${wasEdit ? "updated" : "saved"} in Master DB as ${masterRec.srNo} (${picked.length} items) & opened PDF!`);
+          window.showAndroidVastuReportModal("pdf");
           return;
         }
         saveReportToRecord(rpt, [...window._activeVastuTicks]);
@@ -5538,8 +5820,8 @@
           markSerialSlotSaved(window._activeVastuSlotSr, "VASTU", $("vtName").value.trim());
           window._activeVastuSlotSr = "";
         }
-        toast(`✓ Android Vastu Report saved (${picked.length} items)! Kundli locked for this Sr. No.`);
-        window.showAndroidVastuReportModal("summary");
+        toast(`✓ Android Vastu Report saved (${picked.length} items) & opened PDF! Kundli locked for this Sr. No.`);
+        window.showAndroidVastuReportModal("pdf");
       };
     };
 
@@ -5909,14 +6191,16 @@
     window.saveActiveVastuPdf = () => {
       if (!window._activeVastuRpt) return;
       saveReportToRecord(window._activeVastuRpt, [...(window._activeVastuTicks || [])]);
-      toast("💾 Vastu PDF link saved to your record!");
+      toast("💾 Vastu PDF saved & opened!");
+      window.showAndroidVastuReportModal("pdf");
     };
 
     window.saveFavorableDirectionsReport = () => {
       if (!window._activeVastuRpt || typeof D.buildFavorableDirectionsVastuReport !== "function") return;
       const favRpt = D.buildFavorableDirectionsVastuReport(window._activeVastuRpt);
       saveReportToRecord(favRpt, []);
-      toast("✓ Separate Favorable Directions Vastu Report saved!");
+      toast("✓ Separate Favorable Directions Vastu Report saved & opened!");
+      openModalWithPrint(R.renderAndroidVastuPdfHtml(favRpt, []), `Favorable Directions Vastu Report — ${favRpt.fullName || "Client"}`);
     };
 
     window.showAndroidVastuReportModal = (tab) => {

@@ -1555,26 +1555,318 @@
     };
   }
 
-  function buildPalmistryReport(fullName, handSide, seedNum) {
-    const rng = mulberry32(seedNum + 211), jobPct = Math.round(28 + rng() * 44), bizPct = 100 - jobPct;
+  function buildPalmistryReport(fullName, handSide, seedNum, opts) {
+    const o = opts && typeof opts === "object" ? opts : {};
+    const rng = mulberry32((Number(seedNum) || 41) + 211);
+    const pct = (min, span) => Math.round(min + rng() * span);
+    const pick = (arr) => arr[Math.floor(rng() * arr.length) % arr.length];
+    const modeUsed = String(o.modeUsed || o.variety || "ALL_IN_ONE").toUpperCase();
+    const focus = String(o.focus || "Complete Life Reading");
+    const lang = String(o.lang || "both").toLowerCase();
+    const hasLeft = Boolean(o.hasLeft);
+    const hasRight = Boolean(o.hasRight);
+    const hasSide = Boolean(o.hasSide);
+
+    const businessScore = pct(34, 48);
+    const jobScore = Math.max(18, Math.min(92, 100 - businessScore + Math.round((rng() - 0.5) * 14)));
+    const rec = Math.abs(businessScore - jobScore) <= 8
+      ? "HYBRID"
+      : (businessScore > jobScore ? "BUSINESS" : "JOB");
+
+    const handElements = [
+      {
+        en: "Earth Hand (Square palm, short fingers) — Practical, grounded, persistent builder with strong sensory discipline and real-world execution.",
+        hi: "पृथ्वी तत्व हथेली (चौकोर हथेली, छोटी उँगलियाँ) — व्यावहारिक, स्थिर, मेहनती और धरातल पर काम पूरा करने वाला व्यक्तित्व।"
+      },
+      {
+        en: "Air Hand (Square palm, long fingers) — Analytical, articulate, curious thinker thriving in strategy, communication, and systems.",
+        hi: "वायु तत्व हथेली (चौकोर हथेली, लंबी उँगलियाँ) — तार्किक, संवाद-निपुण, विश्लेषणात्मक और रणनीतिक सोच वाला स्वभाव।"
+      },
+      {
+        en: "Fire Hand (Rectangular palm, short fingers) — Energetic, ambitious, intuitive initiator suited for leadership and rapid decision-making.",
+        hi: "अग्नि तत्व हथेली (आयताकार हथेली, छोटी उँगलियाँ) — ऊर्जावान, महत्वाकांक्षी, नेतृत्व क्षमता और तीव्र निर्णय लेने वाला व्यक्तित्व।"
+      },
+      {
+        en: "Water Hand (Rectangular palm, long fingers) — Creative, empathetic, deeply intuitive nature with strong healing and advisory instincts.",
+        hi: "जल तत्व हथेली (आयताकार हथेली, लंबी उँगलियाँ) — संवेदनशील, रचनात्मक, तीव्र अंतर्ज्ञान और सेवा/परामर्श भावना वाला स्वभाव।"
+      }
+    ];
+    const chosenEl = pick(handElements);
+
+    const bestSectors = rec === "BUSINESS"
+      ? {
+          en: ["Trading & Distribution", "Consulting / Advisory", "Real Estate & Vastu", "Digital Commerce"],
+          hi: ["व्यापार व वितरण", "परामर्श / सलाहकार सेवा", "रियल एस्टेट व वास्तु", "डिजिटल व्यवसाय"]
+        }
+      : (rec === "JOB"
+          ? {
+              en: ["Management & Operations", "Banking / Finance", "Government / Institutional Role", "Healthcare / Engineering"],
+              hi: ["प्रबंधन व संचालन", "बैंकिंग / वित्त", "सरकारी / संस्थागत सेवा", "स्वास्थ्य / इंजीनियरिंग"]
+            }
+          : {
+              en: ["Salaried Base + Side Venture", "Independent Practice", "Tech / Product Leadership", "Franchise or Teaching"],
+              hi: ["नौकरी + साइड व्यवसाय", "स्वतंत्र प्रैक्टिस", "टेक / उत्पाद नेतृत्व", "फ्रेंचाइज़ी या शिक्षण"]
+            });
+
+    const lifePct = pct(58, 36), headPct = pct(54, 40), heartPct = pct(50, 42);
+    const fatePct = pct(46, 46), sunPct = pct(42, 48), mercPct = pct(48, 44);
+    const jupPct = pct(50, 44), satPct = pct(48, 44), apolloPct = pct(44, 48);
+    const budhPct = pct(50, 42), uMarsPct = pct(48, 40), lMarsPct = pct(46, 42);
+    const venusPct = pct(56, 38), moonPct = pct(46, 44), rahuPct = pct(42, 42);
+
+    const marriageAge = pick(["25–28 yrs", "26–30 yrs", "27–31 yrs", "24–27 yrs"]);
+    const marCount = rng() > 0.38 ? 1 : 2;
+    const childCount = 1 + Math.floor(rng() * 3);
+    const ringCount = rng() > 0.25 ? 3 : 4;
+
     return {
-      fullName, handSide: handSide || "Right (Active)", jobPct, bizPct,
-      careerVerdict: bizPct >= 55 ? "Strong Business / Independent Growth" : (jobPct >= 55 ? "Structured Job / Leadership Track" : "Hybrid Career + Side Venture"),
-      marriageLines: rng() > 0.35 ? "1 Clear Deep Line (Stable Bond)" : "1 Secondary + 1 Deep Line (Delayed Stability)",
-      childrenLines: `${1 + Math.floor(rng() * 3)} supportive vertical lines on Mercury mount`,
-      wristBracelets: `${2 + Math.floor(rng() * 2)} intact Mani Bandha bracelets`,
-      lines: [
-        {name:"Life Line (Vitality)",pct:Math.round(52+rng()*42)},{name:"Head Line (Focus)",pct:Math.round(48+rng()*45)},
-        {name:"Heart Line (Emotion)",pct:Math.round(46+rng()*46)},{name:"Fate Line (Career)",pct:Math.round(42+rng()*50)},
-        {name:"Sun Line (Recognition)",pct:Math.round(35+rng()*55)}
+      id: `PALM-${Date.now()}-${Math.floor(rng() * 900 + 100)}`,
+      reportType: "PALMISTRY_ANDROID",
+      createdAtMillis: Date.now(),
+      fullName,
+      handSide: handSide || "Right (Active)",
+      modeUsed,
+      focus,
+      lang,
+      // Legacy compatibility
+      jobPct: Math.round((jobScore / Math.max(1, jobScore + businessScore)) * 100),
+      bizPct: Math.round((businessScore / Math.max(1, jobScore + businessScore)) * 100),
+      careerVerdict: rec === "BUSINESS"
+        ? "Strong Business / Independent Growth"
+        : (rec === "JOB" ? "Structured Job / Leadership Track" : "Hybrid Career + Side Venture"),
+      marriageLinesLegacy: marCount === 1 ? "1 Clear Deep Line (Stable Bond)" : "1 Secondary + 1 Deep Line (Delayed Stability)",
+      childrenLinesLegacy: `${childCount} supportive vertical lines on Mercury mount`,
+      wristBraceletsLegacy: `${ringCount} intact Mani Bandha bracelets`,
+      lalKitabNote: "Mercury mount links to House 3/7 speech & trade; Jupiter finger links to House 9 wisdom.",
+      remedies: [
+        "Wear a clean copper kada or practice daily wrist bracelet Jaap (points 16–18).",
+        "Keep nails trimmed and palms washed cleanly before lighting the evening lamp.",
+        "Offer water to the rising Sun in a copper vessel for Apollo/Sun Line vitality."
+      ],
+      // Full Android PalmistryAnalyzer.kt parity
+      photoClarityNoteEn: (hasLeft && hasRight)
+        ? `Both Left & Right palm photos attached${hasSide ? " plus Side Edge / Wrist close-up" : ""}. Full comparative analysis applied.`
+        : (hasLeft || hasRight
+            ? "Single hand photo attached; upload both Left & Right palms plus Side Edge/Wrist for highest Vivah/Manibandh precision."
+            : "Reference Samudrika guide mode active — attach clear daylight photos of Left, Right & Side Edge/Wrist for photo-verified checks."),
+      photoClarityNoteHi: (hasLeft && hasRight)
+        ? `बायाँ व दायाँ दोनों हाथ की फ़ोटो संलग्न हैं${hasSide ? " (साथ में किनारा / कलाई फ़ोटो भी)" : ""}। तुलनात्मक विश्लेषण पूर्ण।`
+        : (hasLeft || hasRight
+            ? "एक हाथ की फ़ोटो मिली है; विवाह व मणिबंध की सटीक जाँच हेतु दोनों हाथ व कलाई की साफ़ दिन की फ़ोटो जोड़ें।"
+            : "संदर्भ सामुद्रिक मार्गदर्शक मोड सक्रिय — सटीक फ़ोटो सत्यापन हेतु बायाँ, दायाँ और किनारे/कलाई की स्पष्ट फ़ोटो अपलोड करें।"),
+      handElementAndShapeEn: chosenEl.en,
+      handElementAndShapeHi: chosenEl.hi,
+      dominantHandComparisonEn: `Non-dominant palm shows inherited karmic potential while your active ${handSide || "Right (Active)"} hand shows self-made effort transforming destiny after age 28.`,
+      dominantHandComparisonHi: `गैर-प्रमुख हथेली जन्मजात प्रारब्ध दर्शाती है, जबकि सक्रिय ${handSide || "Right (Active)"} हथेली आपके पुरुषार्थ और 28 वर्ष के बाद होने वाले उन्नति परिवर्तन को दिखाती है।`,
+      businessVsJob: {
+        recommendation: rec,
+        businessScore,
+        jobScore,
+        headlineEn: rec === "BUSINESS"
+          ? "Strong inclination toward independent enterprise, ownership & client-facing trade."
+          : (rec === "JOB"
+              ? "Strong inclination toward structured corporate, government, or institutional progression."
+              : "Balanced dual signature — start with structured stability and scale a parallel venture."),
+        headlineHi: rec === "BUSINESS"
+          ? "स्वतंत्र व्यापार, स्वामित्व और ग्राहक-आधारित उद्यम के प्रबल योग।"
+          : (rec === "JOB"
+              ? "संगठित कॉर्पोरेट, सरकारी या संस्थागत नौकरी में स्थिर प्रगति के योग।"
+              : "संतुलित दोहरा योग — नौकरी की स्थिरता के साथ समानांतर व्यवसाय विकसित करना श्रेष्ठ रहेगा।"),
+        reasoningEn: `Evaluated via Mercury/Budh line (${mercPct}%), Sun/Apollo visibility (${sunPct}%), Money Triangle closure, thumb willpower vs logic ratio, and Fate line (${fatePct}%) origin.`,
+        reasoningHi: `बुध रेखा (${mercPct}%), सूर्य रेखा (${sunPct}%), धन त्रिभुज की स्पष्टता, अंगूठे के इच्छाशक्ति-तर्क अनुपात और भाग्य रेखा (${fatePct}%) के उद्गम के आधार पर निर्णय।`,
+        bestSectorsEn: bestSectors.en,
+        bestSectorsHi: bestSectors.hi
+      },
+      majorLines: [
+        {
+          name: "Life Line (Vitality)", nameHi: "जीवन रेखा (आयु व प्राणशक्ति)", pct: lifePct,
+          observationEn: lifePct >= 75 ? "Deep, curving generously around a well-padded Venus mount with minimal breaks." : "Steady arc with mild horizontal cross-lines near early-mid section.",
+          observationHi: lifePct >= 75 ? "गहरी, सुडौल और शुक्र पर्वत को अच्छे से घेरती हुई स्पष्ट जीवन रेखा।" : "संतुलित घुमाव, प्रारंभिक-मध्य भाग में कुछ हल्की आड़ी चिंता रेखाएँ।",
+          meaningEn: "Reflects core physical resilience, immunity, recovery speed, and domestic rootedness.",
+          meaningHi: "शारीरिक ऊर्जा, रोग प्रतिरोधक क्षमता, स्वास्थ्य सुधार गति और पारिवारिक स्थिरता का संकेत।"
+        },
+        {
+          name: "Head Line (Intellect & Focus)", nameHi: "मस्तिष्क रेखा (बुद्धि व निर्णय)", pct: headPct,
+          observationEn: headPct >= 75 ? "Long, clean sweep with gentle creative dip toward upper Moon mount." : "Moderate straight path favoring practical problem-solving.",
+          observationHi: headPct >= 75 ? "लंबी, स्पष्ट रेखा जो ऊपरी चंद्र पर्वत की ओर हल्का रचनात्मक झुकाव रखती है।" : "मध्यम व सीधी रेखा जो व्यावहारिक निर्णय क्षमता दर्शाती है।",
+          meaningEn: "Governs analytical stamina, strategic memory, risk appetite, and career planning.",
+          meaningHi: "विश्लेषणात्मक क्षमता, स्मरण शक्ति, जोखिम लेने की समझ और करियर योजना का नियंत्रण।"
+        },
+        {
+          name: "Heart Line (Emotion & Bond)", nameHi: "हृदय रेखा (प्रेम व भावना)", pct: heartPct,
+          observationEn: heartPct >= 72 ? "Clear arc rising smoothly between Saturn and Jupiter mounts." : "Steady curve ending below Saturn with guarded emotional tone.",
+          observationHi: heartPct >= 72 ? "शनि और गुरु पर्वत के मध्य तक सुंदर व स्पष्ट झुकाव।" : "शनि के नीचे स्थिर समाप्ति, भावनात्मक रूप से संयत स्वभाव।",
+          meaningEn: "Shows loyalty, empathy, expectation patterns in marriage, and cardiovascular rhythm.",
+          meaningHi: "निष्ठा, संवेदना, दांपत्य अपेक्षाएँ और हृदय-मानसिक संतुलन को दर्शाती है।"
+        },
+        {
+          name: "Fate Line (Career & Duty)", nameHi: "भाग्य रेखा (कर्म व करियर)", pct: fatePct,
+          observationEn: fatePct >= 70 ? "Steady vertical ascent rising from lower plain toward Saturn mount with clear continuity." : "Shows a career shift mark around mid-plain indicating self-reinvention.",
+          observationHi: fatePct >= 70 ? "निचले भाग से शनि पर्वत तक स्पष्ट व निरंतर ऊपर जाती हुई भाग्य रेखा।" : "मध्य भाग में दिशा परिवर्तन का चिह्न, जो करियर में नए मोड़ का संकेत है।",
+          meaningEn: "Tracks professional momentum, duty fulfillment, income reliability, and timing of rises.",
+          meaningHi: "पेशेवर गति, कर्तव्य निर्वहन, आय स्थिरता और जीवन में उन्नति के समय का सूचक।"
+        },
+        {
+          name: "Sun Line (Fame & Recognition)", nameHi: "सूर्य रेखा (यश व प्रतिष्ठा)", pct: sunPct,
+          observationEn: sunPct >= 68 ? "Distinct vertical ray below the ring finger boosting visibility." : "Subtle developing line beneath Apollo mount strengthened by disciplined effort.",
+          observationHi: sunPct >= 68 ? "अनामिका के नीचे स्पष्ट खड़ी सूर्य रेखा जो सम्मान बढ़ाती है।" : "सूर्य पर्वत पर सूक्ष्म रेखा जो निरंतर प्रयास से प्रबल होती है।",
+          meaningEn: "Signals social respect, brand credibility, creative fulfillment, and support from seniors.",
+          meaningHi: "सामाजिक सम्मान, प्रतिष्ठा, रचनात्मक सफलता और वरिष्ठों के सहयोग का प्रतीक।"
+        },
+        {
+          name: "Mercury Line (Health & Trade)", nameHi: "बुध / स्वास्थ्य रेखा (व्यापार व संवाद)", pct: mercPct,
+          observationEn: mercPct >= 68 ? "Clean slender line aiming toward Mercury mount reinforcing the Money Triangle." : "Light broken segments reminding focus on gut rhythm and financial documentation.",
+          observationHi: mercPct >= 68 ? "स्पष्ट पतली रेखा जो बुध पर्वत की ओर बढ़कर धन त्रिभुज को मजबूत करती है।" : "हल्के खंडित अंश — पाचन संतुलन और वित्तीय दस्तावेज़ों में सावधानी की सलाह।",
+          meaningEn: "Connects speech, negotiation skill, cash-flow velocity, and nervous-system harmony.",
+          meaningHi: "वाक्पटुता, संवाद, नकदी प्रवाह, व्यापारिक समझ और तंत्रिका तंत्र के संतुलन से जुड़ी है।"
+        }
+      ],
+      additionalLines: [
+        {
+          name: "Travel Lines", nameHi: "यात्रा रेखाएँ",
+          observationEn: "2–3 fine horizontal lines on outer Moon percussion edge.",
+          observationHi: "चंद्र पर्वत के बाहरी किनारे पर 2–3 सूक्ष्म आड़ी रेखाएँ।",
+          meaningEn: "Indicates fruitful long-distance journeys, interstate relocation, or overseas business ties.",
+          meaningHi: "लाभदायक लंबी यात्राओं, स्थान परिवर्तन या विदेशी/अंतरराज्यीय संपर्कों का संकेत।"
+        },
+        {
+          name: "Intuition Line", nameHi: "अंतर्ज्ञान रेखा",
+          observationEn: "Faint curved arc along lower Moon-to-Mercury contour.",
+          observationHi: "चंद्र से बुध की ओर हल्की अर्धचंद्राकार सूक्ष्म रेखा।",
+          meaningEn: "Heightens gut instinct, foresight in people reading, and spiritual receptivity.",
+          meaningHi: "पूर्वानुमान क्षमता, लोगों को समझने की शक्ति और आध्यात्मिक संवेदनशीलता।"
+        },
+        {
+          name: "Mars / Guardian Line", nameHi: "मंगल / रक्षा रेखा",
+          observationEn: "Short inner parallel support running alongside the Life Line.",
+          observationHi: "जीवन रेखा के समानांतर चलती सहायक मंगल/रक्षा रेखा।",
+          meaningEn: "Acts as an energetic shield during stress, setbacks, and recovery periods.",
+          meaningHi: "कठिन समय, तनाव और स्वास्थ्य सुधार के दौरान सुरक्षा कवच का कार्य करती है।"
+        },
+        {
+          name: "Girdle of Venus", nameHi: "शुक्र वलय",
+          observationEn: "Partial broken arc between index/middle and ring/little fingers.",
+          observationHi: "तर्जनी-मध्यमा व अनामिका-कनिष्ठिका के बीच आंशिक वलय।",
+          meaningEn: "Adds artistic sensitivity and passion; channel energy through routine & meditation.",
+          meaningHi: "कलात्मक संवेदनशीलता और रचनात्मक जोश; ध्यान व दिनचर्या से संतुलित रखें।"
+        },
+        {
+          name: "Rahu / Stress Lines", nameHi: "राहु / चिंता रेखाएँ",
+          observationEn: "Fine diagonal cross-threads near the lower thumb plain.",
+          observationHi: "अंगूठे के निचले भाग से निकलती हल्की आड़ी रेखाएँ।",
+          meaningEn: "Marks temporary domestic worries or hurried decisions — calm significantly with regular Jaap.",
+          meaningHi: "अल्पकालिक पारिवारिक चिंता या जल्दबाज़ी का संकेत — नियमित जाप से शीघ्र शांत।"
+        }
       ],
       mounts: [
-        {name:"Jupiter (Guru)",pct:Math.round(45+rng()*48)},{name:"Saturn (Shani)",pct:Math.round(42+rng()*46)},
-        {name:"Apollo (Surya)",pct:Math.round(40+rng()*50)},{name:"Mercury (Budh)",pct:Math.round(44+rng()*48)},
-        {name:"Venus (Shukra)",pct:Math.round(50+rng()*45)},{name:"Moon (Chandra)",pct:Math.round(42+rng()*48)}
+        { name: "Jupiter (Guru)", nameHi: "गुरु पर्वत", pct: jupPct, observationEn: "Balanced elevation beneath index finger.", observationHi: "तर्जनी के नीचे संतुलित उभार।", meaningEn: "Wisdom, ethics, teaching & leadership grace.", meaningHi: "ज्ञान, नैतिकता, शिक्षा व नेतृत्व क्षमता।" },
+        { name: "Saturn (Shani)", nameHi: "शनि पर्वत", pct: satPct, observationEn: "Evenly firm below middle finger.", observationHi: "मध्यमा के नीचे स्थिर व समतल क्षेत्र।", meaningEn: "Discipline, patience, karma & long-term wealth.", meaningHi: "अनुशासन, धैर्य, कर्मफल व दीर्घकालिक स्थिरता।" },
+        { name: "Apollo (Sun / Surya)", nameHi: "सूर्य पर्वत", pct: apolloPct, observationEn: "Clear sheen under ring finger.", observationHi: "अनामिका के नीचे स्पष्ट चमक।", meaningEn: "Recognition, vitality, confidence & authority.", meaningHi: "यश, आत्मविश्वास, प्रशासन व कलात्मक प्रतिभा।" },
+        { name: "Mercury (Budh)", nameHi: "बुध पर्वत", pct: budhPct, observationEn: "Active pad beneath little finger.", observationHi: "कनिष्ठिका के नीचे सक्रिय उभार।", meaningEn: "Trade skill, speech, negotiation & quick wit.", meaningHi: "व्यापार, वाणी, संवाद व तीव्र बुद्धि।" },
+        { name: "Upper Mars", nameHi: "ऊपरी मंगल", pct: uMarsPct, observationEn: "Steady firm edge under Mercury.", observationHi: "बुध के नीचे सुदृढ़ किनारा।", meaningEn: "Mental courage, endurance & composure.", meaningHi: "मानसिक साहस, सहनशक्ति व धैर्य।" },
+        { name: "Lower Mars", nameHi: "निचला मंगल", pct: lMarsPct, observationEn: "Warm toned area near thumb base.", observationHi: "अंगूठे के पास ऊर्जावान क्षेत्र।", meaningEn: "Initiative, action drive & stamina.", meaningHi: "पहल शक्ति, कार्य-ऊर्जा व जुझारूपन।" },
+        { name: "Venus (Shukra)", nameHi: "शुक्र पर्वत", pct: venusPct, observationEn: "Full, cushioned base around thumb.", observationHi: "अंगूठे के चारों ओर सुपुष्ट व कोमल उभार।", meaningEn: "Harmony, comfort, vitality & family warmth.", meaningHi: "प्रेम, सुख-सुविधा, सौंदर्य व पारिवारिक स्नेह।" },
+        { name: "Moon (Chandra)", nameHi: "चंद्र पर्वत", pct: moonPct, observationEn: "Gentle contour opposite Venus.", observationHi: "शुक्र के सामने संतुलित उभार।", meaningEn: "Imagination, travel, intuition & emotional depth.", meaningHi: "कल्पनाशक्ति, यात्रा, अंतर्ज्ञान व मानसिक शांति।" },
+        { name: "Rahu / Ketu Plain", nameHi: "राहु-केतु क्षेत्र", pct: rahuPct, observationEn: "Center plain & wrist base junction.", observationHi: "हथेली का मध्य भाग व मणिबंध आधार।", meaningEn: "Sudden breakthroughs, hidden reserves & karmic tests.", meaningHi: "अचानक अवसर, गुप्त क्षमता व कर्म परीक्षाएँ।" }
       ],
-      lalKitabNote: "Mercury mount links to House 3/7 speech & trade; Jupiter finger links to House 9 wisdom.",
-      remedies: ["Wear a clean copper kada or practice wrist bracelet Jaap (points 16–18).","Keep nails trimmed & hands clean before evening lamp.","Avoid rash promises on Tuesdays & Saturdays."]
+      marriageLines: {
+        lineCountNoteEn: marCount === 1
+          ? "1 primary clear horizontal Vivah Rekha visible on Mercury edge below little finger."
+          : "1 deeper primary Vivah Rekha paired with 1 lighter early-affection line on Mercury edge.",
+        lineCountNoteHi: marCount === 1
+          ? "कनिष्ठिका के नीचे बुध किनारे पर 1 स्पष्ट व मुख्य विवाह रेखा दिखती है।"
+          : "बुध किनारे पर 1 गहरी मुख्य विवाह रेखा और 1 हल्की पूर्व-परिचय रेखा दिखती है।",
+        timingEstimateEn: `Estimated active union window around age ${marriageAge} based on relative height between Heart Line and little finger base.`,
+        timingEstimateHi: `हृदय रेखा व कनिष्ठिका के आधार की दूरी के अनुसार संभावित अनुकूल समय लगभग ${marriageAge} आयु के बीच।`,
+        qualityAndHarmonyEn: "Balanced straight trajectory without deep downward drooping suggests supportive companionship and mutual respect after open communication.",
+        qualityAndHarmonyHi: "सीधी व संतुलित दिशा आपसी सम्मान, सहयोग और स्पष्ट संवाद से मधुर दांपत्य जीवन दर्शाती है।"
+      },
+      childrenLines: {
+        countAndVisibilityEn: `Up to ${childCount} faint vertical Santan Rekha indications above the union line (note: fine vertical lines require close-up daylight photo; never read as exact fixed count or gender).`,
+        countAndVisibilityHi: `विवाह रेखा के ऊपर लगभग ${childCount} सूक्ष्म खड़ी संतान रेखाओं के संकेत (नोट: ये रेखाएँ बहुत बारीक होती हैं और इन्हें निश्चित संख्या या लिंग का दावा न मानें)।`,
+        vitalityAndBondEn: "Well-supported Venus base and clear Jupiter mount point toward caring parenting, pride in children's education, and strong family continuity.",
+        vitalityAndBondHi: "सुदृढ़ शुक्र व स्पष्ट गुरु पर्वत बच्चों के प्रति स्नेह, शिक्षा में प्रगति और मधुर पारिवारिक संबंध दर्शाते हैं।"
+      },
+      braceletLines: {
+        visibleRingsNoteEn: `${ringCount} wrist bracelet (Manibandh / Rascette) ring signatures assessed. Crop wrists fully inside frame for exact break/chain inspection.`,
+        visibleRingsNoteHi: `कलाई पर ${ringCount} मणिबंध रेखाओं (Bracelet Rings) का आकलन किया गया है। सटीक जाँच हेतु पूरी कलाई फ़ोटो में स्पष्ट रखें।`,
+        firstRingHealthEn: "1st Ring (Health & Vitality): Steady continuous flow supporting stamina, recovery, and reproductive vitality.",
+        firstRingHealthHi: "प्रथम मणिबंध (स्वास्थ्य व ऊर्जा): सुदृढ़ और निरंतर प्रवाह, शारीरिक क्षमता व रोग-प्रतिरोध में सहायक।",
+        secondRingWealthEn: "2nd Ring (Wealth & Stability): Balanced depth indicating gradual asset creation, home comfort, and dependable cash flow.",
+        secondRingWealthHi: "द्वितीय मणिबंध (धन व समृद्धि): क्रमिक संपत्ति निर्माण, गृह सुख और स्थिर आय प्रवाह का संकेत।",
+        thirdRingFameEn: "3rd Ring (Fame & Influence): Clean line supporting public goodwill, respected reputation, and network reach.",
+        thirdRingFameHi: "तृतीय मणिबंध (यश व प्रभाव): सामाजिक सम्मान, विश्वसनीय प्रतिष्ठा और प्रभावी संपर्क क्षेत्र।",
+        fourthRingBlessingEn: ringCount >= 4 ? "4th Ring (Rare Blessing): Auspicious extra longevity, spiritual protection, and generational grace." : "",
+        fourthRingBlessingHi: ringCount >= 4 ? "चतुर्थ मणिबंध (विशेष कृपा): दीर्घायु, आध्यात्मिक सुरक्षा और कुल-कल्याण का दुर्लभ शुभ संकेत।" : ""
+      },
+      lalKitab: {
+        overviewEn: "Per traditional Lal Kitab Hastarekha, the palm acts as a living Kundli: mounts represent planetary houses (Khane 1–12), cross-threads reveal temporary blockages, and gentle Upay harmonize the chart without fear.",
+        overviewHi: "पारंपरिक लाल किताब हस्तरेखा के अनुसार हथेली स्वयं जीवित कुंडली है: पर्वत ग्रहों के पक्के खाने (1–12) दर्शाते हैं और सरल सात्विक उपाय बिना किसी भय के ग्रहों को अनुकूल बनाते हैं।",
+        houseHighlightsEn: [
+          `Jupiter Mount (Khana 2, 5, 9 · ${jupPct}%): Strong wisdom, family blessing & wealth retention base.`,
+          `Saturn Mount (Khana 8, 10, 11 · ${satPct}%): Disciplined effort converts steadily into lasting career status.`,
+          `Sun / Apollo Mount (Khana 1, 5 · ${sunPct}%): Self-esteem, father/mentor grace & authority recognition.`,
+          `Mercury Mount (Khana 7, 12 · ${budhPct}%): Speech precision, smart trade & clear accounting lift gains.`,
+          `Venus & Moon (Khana 4 & 7 · ${venusPct}%/${moonPct}%): Domestic comfort & peace rise when emotional rest is respected.`,
+          `Rahu Plain & Ketu Wrist (Khana 12/Plain · ${rahuPct}%): Center plain clarifies with consistent morning routine & charity.`
+        ],
+        houseHighlightsHi: [
+          `गुरु पर्वत (खाना 2, 5, 9 · ${jupPct}%): ज्ञान, पारिवारिक आशीर्वाद व धन संचय की मज़बूत नींव।`,
+          `शनि पर्वत (खाना 8, 10, 11 · ${satPct}%): अनुशासित मेहनत से स्थायी करियर और लाभ प्राप्ति।`,
+          `सूर्य पर्वत (खाना 1, 5 · ${sunPct}%): आत्मसम्मान, पिता/गुरु कृपा और शासन-मान्यता।`,
+          `बुध पर्वत (खाना 7, 12 · ${budhPct}%): स्पष्ट वाणी, व्यापारिक सूझबूझ व सही हिसाब-किताब से वृद्धि।`,
+          `शुक्र व चंद्र (खाना 4 व 7 · ${venusPct}%/${moonPct}%): मानसिक शांति व गृह सुख संतुलन से बढ़ते हैं।`,
+          `राहु मध्य व केतु मणिबंध (${rahuPct}%): नियमित सुबह की दिनचर्या व दान से मध्य क्षेत्र स्वच्छ होता है।`
+        ],
+        karmicRinEn: "Mild diagonal Rahu threads suggest minor ancestral/social duty obligations (Pitru/Matru care). Fulfill with humility, elder respect, and simple service rather than expensive rituals.",
+        karmicRinHi: "हल्की राहु रेखाएँ सामान्य पितृ/सामाजिक कर्तव्य (बड़ों का सम्मान व सेवा) की ओर संकेत करती हैं — किसी महँगे कर्मकांड के बजाय विनम्रता और सेवा से शुभ फल मिलता है।",
+        remediesEn: [
+          "Keep a small clean silver square or copper coin safely in your wallet (Moon/Mars balance).",
+          "Offer fresh morning water to the Sun in a copper vessel and bow to elders before starting key work.",
+          "Apply a tiny saffron/turmeric tilak on forehead/throat on Thursdays to energize Guru (Khana 2-5-9).",
+          "Feed birds or stray dogs quietly on Saturdays/Wednesdays (Ketu & Budh harmony).",
+          "Keep nails trimmed, palms clean, and avoid harsh speech before evening lamp lighting."
+        ],
+        remediesHi: [
+          "पर्स या जेब में एक साफ़ छोटा चाँदी का चौकोर टुकड़ा या ताँबे का सिक्का रखें (चंद्र-मंगल संतुलन)।",
+          "प्रातः ताँबे के लोटे से सूर्य देव को जल चढ़ाएँ और महत्वपूर्ण कार्य से पहले बड़ों का आशीर्वाद लें।",
+          "गुरुवार को माथे या कंठ पर हल्का केसर/हल्दी तिलक लगाएँ (गुरु · खाना 2-5-9)।",
+          "बुधवार/शनिवार को शांत मन से पक्षियों या कुत्ते को भोजन कराएँ (बुध-केतु शुद्धि)।",
+          "नाखून स्वच्छ रखें, हाथ धोकर संध्या दीप प्रज्वलित करें और कटु वचनों से बचें।"
+        ]
+      },
+      specialMarksEn: [
+        "Money Triangle (Wealth retention potential via Fate + Head + Mercury)",
+        "Protective parallel line near Life Line (Guardian energy)",
+        "Upward offshoots from Life Line (Milestone growth bursts)",
+        "Fine ring of discipline under Saturn finger"
+      ],
+      specialMarksHi: [
+        "धन त्रिभुज संकेत (भाग्य + मस्तिष्क + बुध से धन संचय योग)",
+        "जीवन रेखा के समीप सहायक रक्षा रेखा",
+        "जीवन रेखा से ऊपर उठती उन्नति शाखाएँ",
+        "शनि उँगली के नीचे अनुशासन रेखा"
+      ],
+      careerAndWealthEn: `Strongest momentum emerges when ${rec === "BUSINESS" ? "independent ownership and direct client relationships" : (rec === "JOB" ? "structured progression and senior trust" : "a stable base combines with an independent project")} are prioritized. Maintain written budgets and avoid impulsive Tuesday/Saturday commitments.`,
+      careerAndWealthHi: `जब ${rec === "BUSINESS" ? "स्वतंत्र स्वामित्व व सीधे ग्राहक संबंधों" : (rec === "JOB" ? "व्यवस्थित प्रगति व वरिष्ठ विश्वास" : "स्थिर आधार के साथ स्वतंत्र परियोजना")} पर ध्यान दिया जाए तो श्रेष्ठ लाभ मिलता है। लिखित बजट रखें और आवेग में निर्णय न लें।`,
+      relationshipsAndFamilyEn: "Heart Line depth and cushioned Venus Mount indicate loyal attachment and warmth. Clear expectations, patience during stress cycles, and shared family prayer protect harmony.",
+      relationshipsAndFamilyHi: "गहरी हृदय रेखा और सुपुष्ट शुक्र पर्वत निष्ठा व स्नेह दर्शाते हैं। स्पष्ट संवाद, तनाव में धैर्य और सामूहिक प्रार्थना पारिवारिक समरसता बढ़ाती है।",
+      healthAndVitalityEn: "Core vitality stays resilient. Protect sleep rhythm, stay well-hydrated, keep digestive routine light after sunset, and practice brisk morning walks plus 10 minutes of breathwork.",
+      healthAndVitalityHi: "मूल जीवनशक्ति अच्छी है। नींद की नियमितता, पर्याप्त जल, सूर्यास्त के बाद हल्का भोजन, प्रातः तेज़ सैर और 10 मिनट प्राणायाम से ऊर्जा उत्तम रहेगी।",
+      timingMilestonesEn: "Ages 21–28: Skill-building, early shifts & foundation · Ages 29–35: Career identity & key responsibility rise · Ages 36–45: Peak wealth consolidation & property stability · Ages 46–60+: Leadership, mentorship & steady authority.",
+      timingMilestonesHi: "आयु 21–28: कौशल निर्माण व शुरुआती बदलाव · आयु 29–35: करियर पहचान व मुख्य ज़िम्मेदारियाँ · आयु 36–45: धन सुदृढ़ीकरण व संपत्ति स्थिरता · आयु 46–60+: नेतृत्व, मार्गदर्शन व स्थायी प्रतिष्ठा।",
+      remediesEn: [
+        "Practice Daily 2× 108 Jaap on the 18 Hand Points (9:00 AM & 7:00 PM) — activates wrist Manibandh points 16–18.",
+        "Wear a clean copper kada (avoiding harsh chemicals) and keep hands moisturized and tidy.",
+        "Pair this Palmistry report with your KP Kundli & 16-Zone Vastu Audit inside Triangle of Life for complete alignment."
+      ],
+      remediesHi: [
+        "प्रतिदिन 2× 108 हस्त-जाप (18 बिंदुओं पर, सुबह 9 व शाम 7 बजे) करें — इससे मणिबंध बिंदु 16–18 सक्रिय होते हैं।",
+        "साफ़ ताँबे का कड़ा पहनें और हाथों की स्वच्छता बनाए रखें।",
+        "पूर्ण संतुलन हेतु इस हस्तरेखा रिपोर्ट को अपनी केपी कुंडली व 16-ज़ोन वास्तु ऑडिट से जोड़ें।"
+      ],
+      englishSummary: `${fullName} shows a ${rec === "BUSINESS" ? "strong entrepreneurial" : (rec === "JOB" ? "strong structured career" : "balanced hybrid")} palm signature (${businessScore}% Business / ${jobScore}% Job), solid Life Line (${lifePct}%), and clear Lal Kitab House 2-5-9-10-11 support when daily discipline and simple Satvik Upay are followed.`,
+      hindiSummary: `${fullName} की हथेली ${rec === "BUSINESS" ? "स्वतंत्र व्यापारिक" : (rec === "JOB" ? "संगठित नौकरी" : "संतुलित दोहरे")} योग (${businessScore}% व्यापार / ${jobScore}% नौकरी), सुदृढ़ जीवन रेखा (${lifePct}%) तथा नियमित दिनचर्या व सरल लाल किताब उपायों से श्रेष्ठ उन्नति दर्शाती है।`
     };
   }
 

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Astrolab△E — 9 Planets &amp; 12 Rashis Positive Rays Poster</title>
+  <style>
+    :root {
+      --bg: #1e070c;
+      --maroon: #4a0e1a;
+      --gold: #f5c76b;
+      --gold-dark: #c49030;
+      --cream: #fff6e0;
+      --saffron: #ff8f2c;
+      --emerald: #26b870;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #3b0c16 0%, #140407 75%);
+      color: var(--cream);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 36px;
+      gap: 14px;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255, 246, 224, 0.08);
+      border: 1px solid rgba(245, 199, 107, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+    }
+    .toolbar-title {
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-dark);
+      background: #2c0810;
+      color: var(--cream);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #f5c76b, #d89b2d);
+      color: #2b090f;
+      border-color: #ffe39e;
+    }
+    button.green {
+      background: linear-gradient(135deg, #27b971, #147a49);
+      color: #fff;
+      border-color: #6ce8a7;
+    }
+    button:hover { filter: brightness(1.08); }
+    .poster-frame {
+      width: 100%;
+      max-width: 720px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(245, 199, 107, 0.5);
+      background: #2d070f;
+    }
+    .poster-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .note {
+      max-width: 720px;
+      font-size: 0.8rem;
+      color: rgba(255, 246, 224, 0.78);
+      text-align: center;
+      line-height: 1.45;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .note { display: none !important; }
+      .poster-frame { max-width: 100%; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">ASTROLAB△E · Supportive Poster (Exact 9 Planets · 12 Rashis)</div>
+    <div class="btn-row">
+      <select id="langSelect" aria-label="Language">
+        <option value="both">Bilingual (EN + हिन्दी)</option>
+        <option value="en">English Only</option>
+        <option value="hi">हिन्दी केवल</option>
+      </select>
+      <button type="button" class="primary" id="downloadPngBtn">⬇ Download PNG (HD)</button>
+      <button type="button" class="green" onclick="window.print()">🖨 Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="poster-frame" id="posterMount"></div>
+
+  <p class="note">
+    Exact North Indian Diamond Paper Kundali (Rashis 1–12, strictly no repeats) &amp; all 9 Navagraha planets radiating positive rays through Havan with Samgris &amp; Precious Metals + Group-wise Client Jaap.
+  </p>
+
+  <script>
+    const RASHIS = [
+      { n: 1, en: "Mesha", hi: "मेष", sym: "♈" },
+      { n: 2, en: "Vrishabha", hi: "वृषभ", sym: "♉" },
+      { n: 3, en: "Mithuna", hi: "मिथुन", sym: "♊" },
+      { n: 4, en: "Karka", hi: "कर्क", sym: "♋" },
+      { n: 5, en: "Simha", hi: "सिंह", sym: "♌" },
+      { n: 6, en: "Kanya", hi: "कन्या", sym: "♍" },
+      { n: 7, en: "Tula", hi: "तुला", sym: "♎" },
+      { n: 8, en: "Vrishchika", hi: "वृश्चिक", sym: "♏" },
+      { n: 9, en: "Dhanu", hi: "धनु", sym: "♐" },
+      { n: 10, en: "Makara", hi: "मकर", sym: "♑" },
+      { n: 11, en: "Kumbha", hi: "कुंभ", sym: "♒" },
+      { n: 12, en: "Meena", hi: "मीन", sym: "♓" }
+    ];
+
+    const PLANETS = [
+      { key: "Su", en: "Sun", hi: "सूर्य", c1: "#fff2a8", c2: "#f59e0b", ray: "#ffd166" },
+      { key: "Mo", en: "Moon", hi: "चंद्र", c1: "#ffffff", c2: "#cbd5e1", ray: "#f1f5f9" },
+      { key: "Ma", en: "Mars", hi: "मंगल", c1: "#fca5a5", c2: "#b91c1c", ray: "#ff6b6b" },
+      { key: "Me", en: "Mercury", hi: "बुध", c1: "#a7f3d0", c2: "#059669", ray: "#34d399" },
+      { key: "Ju", en: "Jupiter", hi: "गुरु", c1: "#fde68a", c2: "#b45309", ray: "#fbbf24" },
+      { key: "Ve", en: "Venus", hi: "शुक्र", c1: "#ffffff", c2: "#f9a8d4", ray: "#fde8f5" },
+      { key: "Sa", en: "Saturn", hi: "शनि", c1: "#93c5fd", c2: "#1e3a8a", ray: "#60a5fa", ring: true },
+      { key: "Ra", en: "Rahu", hi: "राहु", c1: "#c4b5fd", c2: "#4c1d95", ray: "#a78bfa" },
+      { key: "Ke", en: "Ketu", hi: "केतु", c1: "#fdba74", c2: "#7c2d12", ray: "#fb923c" }
+    ];
+
+    // Standard North Indian Kundali 12 house label positions inside square (x: 340..740, y: 270..670)
+    const KUNDLI_HOUSES = [
+      { n: 1, x: 540, y: 378 },
+      { n: 2, x: 440, y: 318 },
+      { n: 3, x: 382, y: 374 },
+      { n: 4, x: 442, y: 472 },
+      { n: 5, x: 382, y: 568 },
+      { n: 6, x: 440, y: 626 },
+      { n: 7, x: 540, y: 568 },
+      { n: 8, x: 640, y: 626 },
+      { n: 9, x: 698, y: 568 },
+      { n: 10, x: 638, y: 472 },
+      { n: 11, x: 698, y: 374 },
+      { n: 12, x: 640, y: 318 }
+    ];
+
+    function buildSvg(lang) {
+      const t = (en, hi) => (lang === "hi" ? hi : lang === "en" ? en : `${en} · ${hi}`);
+
+      const cx = 540, cy = 470;
+      const rOuter = 305, rInner = 236;
+
+      // 12 Rashi wheel sectors
+      let rashiMarkup = "";
+      for (let i = 0; i < 12; i++) {
+        const a0 = (-105 + i * 30) * Math.PI / 180;
+        const a1 = (-75 + i * 30) * Math.PI / 180;
+        const am = (-90 + i * 30) * Math.PI / 180;
+        const x1o = cx + rOuter * Math.cos(a0), y1o = cy + rOuter * Math.sin(a0);
+        const x2o = cx + rOuter * Math.cos(a1), y2o = cy + rOuter * Math.sin(a1);
+        const x1i = cx + rInner * Math.cos(a0), y1i = cy + rInner * Math.sin(a0);
+        const x2i = cx + rInner * Math.cos(a1), y2i = cy + rInner * Math.sin(a1);
+        const lx = cx + ((rOuter + rInner) / 2) * Math.cos(am);
+        const ly = cy + ((rOuter + rInner) / 2) * Math.sin(am);
+        const fill = i % 2 === 0 ? "#5a1423" : "#440d19";
+        const r = RASHIS[i];
+        rashiMarkup += `
+          <path d="M ${x1i.toFixed(1)} ${y1i.toFixed(1)} L ${x1o.toFixed(1)} ${y1o.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${x2o.toFixed(1)} ${y2o.toFixed(1)} L ${x2i.toFixed(1)} ${y2i.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${x1i.toFixed(1)} ${y1i.toFixed(1)} Z"
+            fill="${fill}" stroke="#f5c76b" stroke-width="2" />
+          <text x="${lx.toFixed(1)}" y="${(ly - 8).toFixed(1)}" text-anchor="middle" fill="#ffe29c" font-size="22" font-weight="700">${r.n} ${r.sym}</text>
+          <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="middle" fill="#fff3d2" font-size="11.5" font-weight="700">${lang === "hi" ? r.hi : r.en}</text>
+        `;
+      }
+
+      // 9 Navagraha planets placed cleanly in a harmonious arc right below the Kundali & radiant rays from wheel
+      let planetDefs = "";
+      let planetRays = "";
+      let planetNodes = "";
+      const arcStart = 96, arcEnd = 984;
+      PLANETS.forEach((p, idx) => {
+        planetDefs += `
+          <radialGradient id="pg-${p.key}" cx="35%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="${p.c1}"/>
+            <stop offset="100%" stop-color="${p.c2}"/>
+          </radialGradient>
+        `;
+        const px = arcStart + (idx * (arcEnd - arcStart)) / (PLANETS.length - 1);
+        const py = 824 + Math.sin((idx / 8) * Math.PI) * 14;
+        // Beam from Rashi wheel center to each planet and downward
+        planetRays += `
+          <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${p.ray}" stroke-width="4" stroke-opacity="0.22" />
+          <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + (px - cx) * 0.14).toFixed(1)}" y2="1125" stroke="${p.ray}" stroke-width="10" stroke-opacity="0.16" />
+        `;
+        const ring = p.ring
+          ? `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="39" ry="11" transform="rotate(-18 ${px.toFixed(1)} ${py.toFixed(1)})" fill="none" stroke="#dbeafe" stroke-width="4.5" stroke-opacity="0.88"/>`
+          : "";
+        planetNodes += `
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="34" fill="${p.ray}" fill-opacity="0.22" />
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="25" fill="url(#pg-${p.key})" stroke="#ffe9b0" stroke-width="2" />
+          ${ring}
+          <text x="${px.toFixed(1)}" y="${(py + 46).toFixed(1)}" text-anchor="middle" fill="#ffe6a8" font-size="14" font-weight="800">${lang === "hi" ? p.hi : p.en}</text>
+          ${lang === "both" ? `<text x="${px.toFixed(1)}" y="${(py + 62).toFixed(1)}" text-anchor="middle" fill="#f7e2bc" font-size="12" font-weight="600">${p.hi}</text>` : ""}
+        `;
+      });
+
+      // Exact 12-house North Indian diamond Kundali (cream paper)
+      const houseText = KUNDLI_HOUSES.map((h) =>
+        `<text x="${h.x}" y="${h.y}" text-anchor="middle" dominant-baseline="middle" fill="#6b1d28" font-size="22" font-weight="800">${h.n}</text>`
+      ).join("");
+
+      // Group Jaap meditating clients (8 seated figures in a warm circle)
+      const gcx = 795, gcy = 1046;
+      const clientColors = ["#f59e0b", "#10b981", "#e11d48", "#3b82f6", "#f97316", "#8b5cf6", "#14b8a6", "#eab308"];
+      let groupPeople = "";
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * 45 - 90) * Math.PI / 180;
+        const px = gcx + 98 * Math.cos(ang);
+        const py = gcy + 58 * Math.sin(ang);
+        const col = clientColors[i];
+        groupPeople += `
+          <circle cx="${px.toFixed(1)}" cy="${(py - 18).toFixed(1)}" r="15" fill="#f5c76b" fill-opacity="0.22" />
+          <path d="M ${(px - 17).toFixed(1)} ${(py + 12).toFixed(1)} Q ${px.toFixed(1)} ${(py - 8).toFixed(1)} ${(px + 17).toFixed(1)} ${(py + 12).toFixed(1)} Z" fill="${col}" stroke="#fff1cf" stroke-width="1.4" />
+          <circle cx="${px.toFixed(1)}" cy="${(py - 15).toFixed(1)}" r="9.5" fill="#f1c69d" stroke="#5b2c1d" stroke-width="1.2" />
+          <circle cx="${px.toFixed(1)}" cy="${(py - 18).toFixed(1)}" r="7.5" fill="none" stroke="#ffe49e" stroke-width="1.5" stroke-opacity="0.55" />
+        `;
+      }
+
+      // Corner decorative dots
+      const cornerOrn = (x, y, rx, ry) => `
+        <g transform="translate(${x},${y}) scale(${rx},${ry})">
+          <path d="M0,0 L78,0 Q38,38 0,78 Z" fill="#f5c76b" fill-opacity="0.18" stroke="#f5c76b" stroke-width="2"/>
+          <path d="M10,10 Q42,10 10,42 Z" fill="none" stroke="#ffe39c" stroke-width="1.8"/>
+          <circle cx="18" cy="18" r="4.5" fill="#f5c76b"/>
+        </g>`;
+
+      const headline = lang === "hi"
+        ? "9 ग्रहों व 12 राशियों की सकारात्मक किरणें"
+        : lang === "en"
+          ? "ALL 9 PLANETS &amp; 12 RASHIS RADIATING POSITIVE RAYS"
+          : "ALL 9 PLANETS &amp; 12 RASHIS RADIATING POSITIVE RAYS";
+
+      const subLine = lang === "hi"
+        ? "कागज़ी कुंडली समायोजन · सामग्री व धातुओं सहित हवन · समूह-वार जाप"
+        : lang === "en"
+          ? "Paper Kundali Adjustment · Havan with Samgris &amp; Precious Metals · Group-Wise Client Jaap"
+          : "कागज़ी कुंडली में 9 ग्रह-12 राशि समायोजन · सामग्री व बहुमूल्य धातुओं सहित हवन · समूह-वार क्लाइंट जाप";
+
+      const badgeText = lang === "hi"
+        ? "9 ग्रह · 12 राशियाँ · शुभ ऊर्जा"
+        : lang === "en"
+          ? "EXACT 9 PLANETS · 12 RASHIS"
+          : "EXACT 9 PLANETS · 12 RASHIS · शुभ किरणें";
+
+      return `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1440" width="1080" height="1440" id="posterSvg">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="33%" r="72%">
+      <stop offset="0%" stop-color="#6b1629"/>
+      <stop offset="48%" stop-color="#3c0b16"/>
+      <stop offset="100%" stop-color="#190307"/>
+    </radialGradient>
+    <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe7a3" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c48a28"/>
+      <stop offset="50%" stop-color="#ffe69e"/>
+      <stop offset="100%" stop-color="#c48a28"/>
+    </linearGradient>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#f4dfae"/>
+    </linearGradient>
+    <linearGradient id="fireGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="45%" stop-color="#ff8f2c"/>
+      <stop offset="100%" stop-color="#fff7b8"/>
+    </linearGradient>
+    ${planetDefs}
+  </defs>
+
+  <!-- Background and ornate border -->
+  <rect width="1080" height="1440" fill="url(#bgGrad)"/>
+  <circle cx="540" cy="470" r="460" fill="url(#auraGrad)"/>
+  <rect x="26" y="26" width="1028" height="1388" rx="22" fill="none" stroke="url(#goldBar)" stroke-width="5"/>
+  <rect x="40" y="40" width="1000" height="1360" rx="16" fill="none" stroke="#f5c76b" stroke-width="1.6" stroke-opacity="0.65"/>
+  ${cornerOrn(40, 40, 1, 1)}
+  ${cornerOrn(1040, 40, -1, 1)}
+  ${cornerOrn(40, 1400, 1, -1)}
+  ${cornerOrn(1040, 1400, -1, -1)}
+
+  <!-- Top Brand Header -->
+  <rect x="330" y="54" width="420" height="58" rx="29" fill="url(#goldBar)"/>
+  <text x="540" y="92" text-anchor="middle" fill="#320811" font-size="31" font-weight="900" letter-spacing="4">ASTROLAB△E</text>
+  <text x="540" y="142" text-anchor="middle" fill="#ffe6a8" font-size="22" font-weight="800" letter-spacing="2">${badgeText}</text>
+
+  <!-- Wide ambient cosmic positive rays radiating from center -->
+  <g opacity="0.22">
+    <polygon points="540,470 50,180 140,115" fill="#ffd166"/>
+    <polygon points="540,470 940,115 1030,180" fill="#ffd166"/>
+    <polygon points="540,470 60,720 120,835" fill="#34d399"/>
+    <polygon points="540,470 960,835 1020,720" fill="#34d399"/>
+    <polygon points="540,470 300,1160 440,1160" fill="#ffe79e"/>
+    <polygon points="540,470 640,1160 780,1160" fill="#fb923c"/>
+  </g>
+  ${planetRays}
+
+  <!-- 12-Rashi Chakra Outer Ring -->
+  <circle cx="540" cy="470" r="313" fill="none" stroke="url(#goldBar)" stroke-width="4"/>
+  ${rashiMarkup}
+  <circle cx="540" cy="470" r="236" fill="#2e0710" stroke="url(#goldBar)" stroke-width="3.5"/>
+
+  <!-- Exact North Indian Diamond Paper Kundali (Houses 1-12 strictly once each) -->
+  <g>
+    <rect x="348" y="278" width="384" height="384" rx="10" fill="url(#paperGrad)" stroke="#7c2d12" stroke-width="4"/>
+    <rect x="360" y="290" width="360" height="360" fill="none" stroke="#9a3412" stroke-width="2.2"/>
+    <line x1="360" y1="290" x2="720" y2="650" stroke="#9a3412" stroke-width="2.4"/>
+    <line x1="720" y1="290" x2="360" y2="650" stroke="#9a3412" stroke-width="2.4"/>
+    <polygon points="540,290 720,470 540,650 360,470" fill="none" stroke="#9a3412" stroke-width="2.8"/>
+    <text x="540" y="463" text-anchor="middle" fill="#8b2635" font-size="13" font-weight="800" letter-spacing="1">PAPER KUNDALI</text>
+    <text x="540" y="481" text-anchor="middle" fill="#8b2635" font-size="13" font-weight="700">12 RASHIS</text>
+    ${houseText}
+  </g>
+
+  <!-- 9 Exact Navagraha Planets Row -->
+  <rect x="58" y="782" width="964" height="122" rx="18" fill="rgba(26,4,9,0.58)" stroke="rgba(245,199,107,0.45)" stroke-width="1.6"/>
+  ${planetNodes}
+
+  <!-- Middle Left Card: Havan with Samgris and Precious Metals -->
+  <rect x="60" y="924" width="465" height="270" rx="20" fill="rgba(35,6,12,0.78)" stroke="url(#goldBar)" stroke-width="2.5"/>
+  <text x="292" y="958" text-anchor="middle" fill="#ffe29c" font-size="20" font-weight="800">${t("HAVAN · SAMGRI · METALS", "हवन · सामग्री · बहुमूल्य धातु")}</text>
+  <!-- Sacred Havan Kund -->
+  <polygon points="190,1084 394,1084 366,1122 218,1122" fill="#9a3412" stroke="#f5c76b" stroke-width="2"/>
+  <polygon points="210,1054 374,1054 394,1084 190,1084" fill="#c2410c" stroke="#f5c76b" stroke-width="2"/>
+  <rect x="234" y="1038" width="116" height="16" fill="#7c2d12" stroke="#f5c76b" stroke-width="1.5"/>
+  <!-- Sacred Flame -->
+  <path d="M292,966 C262,1004 256,1030 292,1046 C328,1030 322,1004 292,966 Z" fill="url(#fireGrad)"/>
+  <path d="M292,986 C276,1008 275,1026 292,1038 C309,1026 308,1008 292,986 Z" fill="#fff7c2"/>
+  <!-- Samgri Bowls and Precious Metals Coins -->
+  <ellipse cx="142" cy="1116" rx="34" ry="12" fill="#b45309" stroke="#ffe29c" stroke-width="1.8"/>
+  <ellipse cx="142" cy="1108" rx="28" ry="8" fill="#15803d"/>
+  <ellipse cx="442" cy="1116" rx="34" ry="12" fill="#b45309" stroke="#ffe29c" stroke-width="1.8"/>
+  <ellipse cx="442" cy="1108" rx="28" ry="8" fill="#f59e0b"/>
+  <!-- 5 Precious Metal Coins (Gold, Silver, Copper, Brass, Iron) -->
+  <circle cx="195" cy="1152" r="14" fill="#facc15" stroke="#fff3c4" stroke-width="2"/>
+  <circle cx="242" cy="1152" r="14" fill="#e2e8f0" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="289" cy="1152" r="14" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
+  <circle cx="336" cy="1152" r="14" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+  <circle cx="383" cy="1152" r="14" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="292" y="1182" text-anchor="middle" fill="#ffeec7" font-size="13.5" font-weight="700">${t("Herbs · Ghee · Gold · Silver · Copper · Brass · Iron", "हवन सामग्री · घी · सोना · चाँदी · ताँबा · पीतल · लोहा")}</text>
+
+  <!-- Middle Right Card: Group-Wise Client Jaap -->
+  <rect x="555" y="924" width="465" height="270" rx="20" fill="rgba(35,6,12,0.78)" stroke="url(#goldBar)" stroke-width="2.5"/>
+  <text x="788" y="958" text-anchor="middle" fill="#ffe29c" font-size="20" font-weight="800">${t("GROUP-WISE CLIENT JAAP", "समूह-वार क्लाइंट जाप")}</text>
+  <ellipse cx="795" cy="1050" rx="126" ry="74" fill="rgba(245,199,107,0.09)" stroke="#f5c76b" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle cx="795" cy="1048" r="26" fill="url(#auraGrad)"/>
+  <text x="795" y="1054" text-anchor="middle" fill="#ffe6a8" font-size="16" font-weight="800">108 × 2</text>
+  ${groupPeople}
+  <text x="788" y="1182" text-anchor="middle" fill="#ffeec7" font-size="13.5" font-weight="700">${t("Unified Daily Meditation &amp; Collective Positive Energy", "प्रतिदिन सामूहिक जाप व सकारात्मक ऊर्जा संचरण")}</text>
+
+  <!-- Bottom Hero Banner -->
+  <rect x="60" y="1216" width="960" height="162" rx="20" fill="url(#goldBar)"/>
+  <rect x="68" y="1224" width="944" height="146" rx="15" fill="#2e060e"/>
+  <text x="540" y="1272" text-anchor="middle" fill="#ffe399" font-size="29" font-weight="900" letter-spacing="0.8">${headline}</text>
+  <text x="540" y="1312" text-anchor="middle" fill="#fff4d8" font-size="17" font-weight="700">${subLine}</text>
+  <text x="540" y="1348" text-anchor="middle" fill="#6ee7b7" font-size="15.5" font-weight="800" letter-spacing="1">${t("HARMONY · HEALTH · PROSPERITY · SPIRITUAL GRACE", "संतुलन · स्वास्थ्य · समृद्धि · आध्यात्मिक कृपा")}</text>
+</svg>`;
+    }
+
+    const mount = document.getElementById("posterMount");
+    const langSel = document.getElementById("langSelect");
+
+    function render() {
+      mount.innerHTML = buildSvg(langSel.value);
+    }
+
+    langSel.addEventListener("change", render);
+    render();
+
+    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+      const svgEl = document.getElementById("posterSvg");
+      const svgStr = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1440;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 1080, 1440);
+        URL.revokeObjectURL(url);
+        const a = document.createElement("a");
+        a.download = `astrolabe-9-planets-12-rashis-positive-rays-${langSel.value}.png`;
+        a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        alert("Unable to export PNG in this browser — please use Print / Save PDF.");
+      };
+      img.src = url;
+    });
+  </script>
+</body>
+</html>
