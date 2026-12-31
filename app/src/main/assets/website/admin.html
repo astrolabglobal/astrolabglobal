@@ -1835,13 +1835,25 @@
     // ---- Auth ----
     $("googleSignInBtn").onclick = async () => {
       $("authError").classList.add("hidden");
+      if (location.protocol === "file:" || !location.hostname) {
+        if (window.AstrolabeAndroid && typeof window.AstrolabeAndroid.openNativeApp === "function") {
+          window.AstrolabeAndroid.openNativeApp();
+          return;
+        }
+        $("authError").textContent = "Google Sign-In needs a live HTTPS site (not an offline file). Tap Live at the top or open https://gen-lang-client-0521164729.web.app/admin to sign in.";
+        $("authError").classList.remove("hidden");
+        return;
+      }
       try { await signInWithPopup(auth, provider); }
       catch (err) {
         if (err && (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user")) {
           try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }
         }
         if (err && err.code === "auth/unauthorized-domain") {
-          $("authError").textContent = `Domain not yet authorized for Google Sign-In: add "${location.hostname}" inside Firebase Console → Authentication → Settings → Authorized domains.`;
+          const host = location.hostname || "(offline file)";
+          $("authError").textContent = location.hostname
+            ? `Domain not yet authorized for Google Sign-In: add "${host}" inside Firebase Console → Authentication → Settings → Authorized domains.`
+            : "Google Sign-In needs a live HTTPS site. Open https://gen-lang-client-0521164729.web.app/admin or tap App Tools to sign in natively.";
         } else {
           $("authError").textContent = "Sign-in failed: " + (err.message || err.code);
         }

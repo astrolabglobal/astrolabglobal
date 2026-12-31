@@ -1569,7 +1569,7 @@
   }
 
   const ANDROID_APP_DEEP_LINK = "astrolabe://open";
-  const ANDROID_APP_WEB_URL = "https://ais-pre-7uwcytu4if7lhrkk5as5ny-671337399863.asia-southeast1.run.app";
+  const ANDROID_APP_WEB_URL = "https://gen-lang-client-0521164729.web.app";
 
   function isInsideAndroidApp() {
     try {

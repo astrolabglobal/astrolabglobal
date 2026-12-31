@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -529,6 +530,24 @@ fun WebsiteScreen(
             settings.displayZoomControls = false
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             settings.userAgentString = "${settings.userAgentString} AstrolabAndroidApp/1.0"
+            addJavascriptInterface(
+              object {
+                @JavascriptInterface
+                fun openNativeApp() {
+                  post { latestOnOpenNativeApp?.invoke() }
+                }
+
+                @JavascriptInterface
+                fun openLivePortal() {
+                  post {
+                    activePage = "admin.html"
+                    isLiveMode = true
+                    loadUrl(buildPageUrl("admin.html", true))
+                  }
+                }
+              },
+              "AstrolabeAndroid",
+            )
 
             webChromeClient = object : WebChromeClient() {
               override fun onProgressChanged(view: WebView?, newProgress: Int) {
