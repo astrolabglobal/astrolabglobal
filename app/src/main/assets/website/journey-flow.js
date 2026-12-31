@@ -1568,10 +1568,69 @@
     return null;
   }
 
+  const ANDROID_APP_DEEP_LINK = "astrolabe://open";
+  const ANDROID_APP_WEB_URL = "https://ais-pre-7uwcytu4if7lhrkk5as5ny-671337399863.asia-southeast1.run.app";
+
+  function isInsideAndroidApp() {
+    try {
+      if (window.__ASTROLABE_IN_APP__ === true) return true;
+      const q = new URLSearchParams(window.location.search);
+      if (q.get("inApp") === "1") return true;
+      if (typeof navigator !== "undefined" && /AstrolabAndroidApp/i.test(navigator.userAgent || "")) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function injectAndroidAppTopBanner() {
+    if (isInsideAndroidApp()) return;
+    if (document.getElementById("jfOpenAndroidBanner")) return;
+    if (!document.body) return;
+    const bar = document.createElement("div");
+    bar.id = "jfOpenAndroidBanner";
+    bar.className = "no-print";
+    bar.style.cssText = [
+      "width:100%",
+      "box-sizing:border-box",
+      "background:linear-gradient(90deg,#0b5d32 0%,#1565c0 100%)",
+      "color:#fff",
+      "padding:7px 12px",
+      "display:flex",
+      "align-items:center",
+      "justify-content:center",
+      "flex-wrap:wrap",
+      "gap:8px",
+      "border-bottom:2px solid #ffd54f",
+      "font-size:0.8rem",
+      "font-weight:800",
+      "text-align:center",
+      "position:relative",
+      "z-index:120"
+    ].join(";");
+    bar.innerHTML = `
+      <span>📱 Using a phone? <strong>You can open our Android software here</strong> · फोन पर हैं? यहाँ से Android ऐप खोलें</span>
+      <a href="${ANDROID_APP_DEEP_LINK}" id="jfOpenAndroidBtn" style="display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 13px;border-radius:999px;background:#ffd54f;color:#26160e;text-decoration:none;font-weight:900;font-size:0.78rem;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.22);">Open Android App →</a>
+    `;
+    document.body.insertBefore(bar, document.body.firstChild);
+    const btn = document.getElementById("jfOpenAndroidBtn");
+    if (btn) {
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const started = Date.now();
+        window.location.href = ANDROID_APP_DEEP_LINK;
+        setTimeout(() => {
+          if (document.visibilityState === "visible" && Date.now() - started < 2200) {
+            window.open(ANDROID_APP_WEB_URL, "_blank", "noopener");
+          }
+        }, 1200);
+      });
+    }
+  }
+
   function init(cfg) {
     currentCfg = Object.assign({}, currentCfg, cfg || {});
     injectStyles();
     injectMobileEaseStyles();
+    injectAndroidAppTopBanner();
     if (cfg && cfg.flowBarId) renderFlowBar(cfg.flowBarId);
     if (cfg && cfg.aboutExtrasId) renderAboutExtras(cfg.aboutExtrasId);
     if (cfg && cfg.pkgAnalogyId) renderPackagesAnalogyBanner(cfg.pkgAnalogyId);

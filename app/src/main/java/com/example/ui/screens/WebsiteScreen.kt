@@ -1,9 +1,15 @@
 package com.example.ui.screens
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -12,6 +18,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -38,7 +46,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,21 +69,62 @@ import com.example.ui.theme.PaymentGreen
 import com.example.ui.theme.StarlightIvory
 import com.example.ui.theme.StarlightMuted
 
-private const val WEBSITE_ASSET_PATH = "website/index.html"
-private const val WEBSITE_ASSET_URL = "file:///android_asset/$WEBSITE_ASSET_PATH"
+private const val WEBSITE_ASSET_DIR = "file:///android_asset/website/"
+
+private data class WebQuickPage(val label: String, val file: String)
+
+private val WEB_QUICK_PAGES = listOf(
+  WebQuickPage("Public Site", "index.html"),
+  WebQuickPage("Client Portal", "admin.html"),
+  WebQuickPage("Compass", "compass-check.html"),
+  WebQuickPage("Palm Cam", "palm-capture.html"),
+)
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebsiteScreen(
   onBackHome: () -> Unit,
+  initialPage: String = "index.html",
   modifier: Modifier = Modifier,
 ) {
-  BackHandler(onBack = onBackHome)
-
   val context = LocalContext.current
+  var activePage by remember(initialPage) { mutableStateOf(initialPage) }
+  var webViewRef by remember { mutableStateOf<WebView?>(null) }
+  var fileUploadCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+
+  BackHandler {
+    val wv = webViewRef
+    if (wv != null && wv.canGoBack()) {
+      wv.goBack()
+    } else {
+      onBackHome()
+    }
+  }
+
+  val fileChooserLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.StartActivityForResult(),
+  ) { result ->
+    val callback = fileUploadCallback
+    fileUploadCallback = null
+    if (callback == null) return@rememberLauncherForActivityResult
+    val uris: Array<Uri>? = if (result.resultCode == Activity.RESULT_OK) {
+      val data = result.data
+      when {
+        data?.clipData != null -> Array(data.clipData!!.itemCount) { i ->
+          data.clipData!!.getItemAt(i).uri
+        }
+        data?.data != null -> arrayOf(data.data!!)
+        else -> null
+      }
+    } else {
+      null
+    }
+    callback.onReceiveValue(uris)
+  }
+
   val websiteBytes = remember(context) {
     runCatching {
-      context.assets.open(WEBSITE_ASSET_PATH).use { it.readBytes() }
+      context.assets.open("website/index.html").use { it.readBytes() }
     }.getOrDefault(ByteArray(0))
   }
 
@@ -84,7 +136,7 @@ fun WebsiteScreen(
       Toast.makeText(
         context,
         if (result.isSuccess) {
-          "Website saved (index.html)! Upload to Netlify, GitHub Pages, or any web host."
+          "Website saved (index.html)! Upload to astrolabglobal.com or any web host."
         } else {
           "Could not export website: ${result.exceptionOrNull()?.message}"
         },
@@ -98,7 +150,6 @@ fun WebsiteScreen(
       .fillMaxSize()
       .background(ObsidianNight),
   ) {
-    // Top Toolbar
     Surface(
       color = Color.White,
       shadowElevation = 2.dp,
@@ -107,17 +158,20 @@ fun WebsiteScreen(
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           IconButton(
-            onClick = onBackHome,
+            onClick = {
+              val wv = webViewRef
+              if (wv != null && wv.canGoBack()) wv.goBack() else onBackHome()
+            },
             modifier = Modifier.testTag("website_back_button"),
           ) {
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = "Back to Home",
+              contentDescription = "Back",
               tint = StarlightIvory,
             )
           }
@@ -133,18 +187,29 @@ fun WebsiteScreen(
               .padding(start = 4.dp),
           ) {
             Text(
-              text = "Official Website Preview",
+              text = "Astrolab△E Web Software",
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
               color = StarlightIvory,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
             Text(
-              text = "Astrolab△E · Bilingual EN + HI · 50% Family Offer",
+              text = "Same 8-step flow, videos, forms & sample PDFs",
               style = MaterialTheme.typography.labelSmall,
               color = StarlightMuted,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
+            )
+          }
+          IconButton(
+            onClick = { exportHtmlLauncher.launch("astrolabe-website-index.html") },
+            enabled = websiteBytes.isNotEmpty(),
+            modifier = Modifier.testTag("website_export_html_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Default.Download,
+              contentDescription = "Export Website HTML",
+              tint = PaymentGreen,
             )
           }
           IconButton(
@@ -171,64 +236,57 @@ fun WebsiteScreen(
           }
         }
 
-        // Export action strip
+        // Quick switcher matching all finalized web pages
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 10.dp, vertical = 6.dp),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          Button(
-            onClick = { exportHtmlLauncher.launch("astrolabe-website-index.html") },
-            enabled = websiteBytes.isNotEmpty(),
-            colors = ButtonDefaults.buttonColors(
-              containerColor = PaymentGreen,
-              contentColor = Color.White,
-            ),
-            shape = RoundedCornerShape(12.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            modifier = Modifier
-              .weight(1f)
-              .heightIn(min = 48.dp)
-              .testTag("website_export_html_button"),
-          ) {
-            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.size(6.dp))
-            Text(
-              text = "Download Website HTML",
-              style = MaterialTheme.typography.labelLarge,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-          OutlinedButton(
-            onClick = {
-              runCatching {
-                context.startActivity(
-                  Intent(Intent.ACTION_VIEW, Uri.parse(GroupPromoterEngine.REFERRAL_LINK_BASE_URL)),
-                )
+          WEB_QUICK_PAGES.forEach { qp ->
+            val selected = activePage == qp.file
+            if (selected) {
+              Button(
+                onClick = {
+                  activePage = qp.file
+                  webViewRef?.loadUrl("$WEBSITE_ASSET_DIR${qp.file}?inApp=1")
+                },
+                colors = ButtonDefaults.buttonColors(
+                  containerColor = Color(0xFF2B1810),
+                  contentColor = Color(0xFFFFD54F),
+                ),
+                shape = RoundedCornerShape(999.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier
+                  .heightIn(min = 40.dp)
+                  .testTag("web_quick_${qp.file}"),
+              ) {
+                Text(qp.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1)
               }
-            },
-            border = BorderStroke(1.2.dp, AntiqueBrass),
-            shape = RoundedCornerShape(12.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            modifier = Modifier
-              .heightIn(min = 48.dp)
-              .testTag("website_open_app_link_button"),
-          ) {
-            Text(
-              text = "Open App URL",
-              style = MaterialTheme.typography.labelLarge,
-              color = ChampagneGold,
-              maxLines = 1,
-            )
+            } else {
+              OutlinedButton(
+                onClick = {
+                  activePage = qp.file
+                  webViewRef?.loadUrl("$WEBSITE_ASSET_DIR${qp.file}?inApp=1")
+                },
+                border = BorderStroke(1.2.dp, AntiqueBrass),
+                shape = RoundedCornerShape(999.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier
+                  .heightIn(min = 40.dp)
+                  .testTag("web_quick_${qp.file}"),
+              ) {
+                Text(qp.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF2B1810), maxLines = 1)
+              }
+            }
           }
+          Spacer(modifier = Modifier.size(2.dp))
         }
         HorizontalDivider(color = CelestialOutlineSubtle)
       }
     }
 
-    // Embedded offline-safe WebView displaying the bundled responsive website
     AndroidView(
       modifier = Modifier
         .fillMaxSize()
@@ -236,21 +294,82 @@ fun WebsiteScreen(
         .testTag("website_webview"),
       factory = { ctx ->
         WebView(ctx).apply {
+          webViewRef = this
           settings.javaScriptEnabled = true
           settings.domStorageEnabled = true
-          settings.allowFileAccess = false
-          settings.allowContentAccess = false
+          settings.databaseEnabled = true
+          settings.allowFileAccess = true
+          settings.allowContentAccess = true
+          settings.mediaPlaybackRequiresUserGesture = false
           settings.useWideViewPort = true
           settings.loadWithOverviewMode = true
+          settings.setSupportZoom(true)
+          settings.builtInZoomControls = true
+          settings.displayZoomControls = false
+          settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+          settings.userAgentString = "${settings.userAgentString} AstrolabAndroidApp/1.0"
+
+          webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(
+              origin: String?,
+              callback: GeolocationPermissions.Callback?,
+            ) {
+              val allowed = origin.isNullOrBlank() || origin.startsWith("file://")
+              callback?.invoke(origin, allowed, false)
+            }
+
+            override fun onPermissionRequest(request: PermissionRequest?) {
+              val origin = request?.origin?.toString().orEmpty()
+              if (origin.startsWith("file://") || origin.isBlank()) {
+                request?.grant(request.resources)
+              } else {
+                request?.deny()
+              }
+            }
+
+            override fun onShowFileChooser(
+              webView: WebView?,
+              filePathCallback: ValueCallback<Array<Uri>>?,
+              fileChooserParams: FileChooserParams?,
+            ): Boolean {
+              fileUploadCallback?.onReceiveValue(null)
+              fileUploadCallback = filePathCallback
+              val intent = runCatching { fileChooserParams?.createIntent() }.getOrNull()
+                ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                  addCategory(Intent.CATEGORY_OPENABLE)
+                  type = "*/*"
+                }
+              return try {
+                fileChooserLauncher.launch(intent)
+                true
+              } catch (_: Exception) {
+                fileUploadCallback = null
+                false
+              }
+            }
+          }
+
           webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+              super.onPageFinished(view, url)
+              view?.evaluateJavascript(
+                "window.__ASTROLABE_IN_APP__=true;var b=document.getElementById('jfOpenAndroidBanner');if(b)b.style.display='none';",
+                null,
+              )
+            }
+
             override fun shouldOverrideUrlLoading(
               view: WebView?,
               request: WebResourceRequest?,
             ): Boolean {
               val url = request?.url ?: return false
+              val raw = url.toString()
               val scheme = url.scheme.orEmpty().lowercase()
-              return if (scheme == "file" && url.toString().startsWith("file:///android_asset/website/")) {
+              return if (scheme == "file" && raw.startsWith(WEBSITE_ASSET_DIR)) {
                 false
+              } else if (scheme == "astrolabe") {
+                onBackHome()
+                true
               } else {
                 runCatching {
                   ctx.startActivity(Intent(Intent.ACTION_VIEW, url))
@@ -261,7 +380,8 @@ fun WebsiteScreen(
               }
             }
           }
-          loadUrl(WEBSITE_ASSET_URL)
+
+          loadUrl("$WEBSITE_ASSET_DIR$initialPage?inApp=1")
         }
       },
     )

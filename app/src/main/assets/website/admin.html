@@ -6184,15 +6184,32 @@
       const tierBanner = isFullKundli
         ? `<div class="bi-en" style="margin-bottom:6px;"><strong>Android Professional Kundli Instructions:</strong> Use your <strong>exact hospital / birth record time</strong> (even 4 minutes shifts the KP Sub Lord!). Verify city &amp; DST before submitting. Generates 4-Part KP Report: Natal/Bhavas, Mahadasha→Shukshma, Varshaphal + Muntha, Gochar Transits.${!isEffectiveAdmin() && !fac.canDownloadPdf ? " (View-only PDF; download unlocks on 1 Year plan.)" : ""}</div><div class="bi-hi" style="margin-bottom:8px;"><strong>कुंडली प्रोफेशनल निर्देश:</strong> कृपया <strong>सटीक जन्म समय</strong> (अस्पताल रिकॉर्ड / पुरानी कुंडली) भरें — 4 मिनट के अंतर से के.पी. सब लॉर्ड बदल जाता है।</div>`
         : `<div class="bi-en" style="margin-bottom:6px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong> Save your Kundli details now and preview Sample PDF pages. Upgrade to Ind 3M+ or Family 1M+ to unlock your full personalized KP PDF &amp; Promoter ID.</div><div class="bi-hi" style="margin-bottom:8px;">${esc(fac.sampleOnlyMsgHi)}</div>`;
+      const latestCloudChart = (!asMaster && typeof cloudCharts !== "undefined" && Array.isArray(cloudCharts) && cloudCharts.length)
+        ? [...cloudCharts].sort((a, b) => ((b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0)))[0]
+        : null;
+      const latestCloudEntry = (!asMaster && typeof cloudEntries !== "undefined" && Array.isArray(cloudEntries) && cloudEntries.length)
+        ? [...cloudEntries].sort((a, b) => (Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0)))[0]
+        : null;
+      const preWkName = latestCloudChart?.name || latestCloudEntry?.personName || (activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || ""));
+      const preWkDob = (latestCloudChart && latestCloudChart.year && latestCloudChart.month && latestCloudChart.day)
+        ? `${String(latestCloudChart.year).padStart(4, "0")}-${String(latestCloudChart.month).padStart(2, "0")}-${String(latestCloudChart.day).padStart(2, "0")}`
+        : "";
+      const preWkTime = (latestCloudChart && latestCloudChart.hour != null && latestCloudChart.minute != null)
+        ? `${String(latestCloudChart.hour).padStart(2, "0")}:${String(latestCloudChart.minute).padStart(2, "0")}`
+        : "";
+      const preWkPlace = latestCloudChart?.locationName || "";
+      const preWkLat = latestCloudChart?.latitude != null ? String(latestCloudChart.latitude) : "";
+      const preWkLon = latestCloudChart?.longitude != null ? String(latestCloudChart.longitude) : "";
       const html = `${tierBanner}
+        ${(latestCloudChart || latestCloudEntry) ? `<div style="background:#e8f5e9;border:1.3px solid #1b8a4e;color:#1b5e20;padding:7px 10px;border-radius:9px;font-size:0.74rem;font-weight:800;margin-bottom:6px;">🔄 Auto-filled from your synced Android / Website profile (${esc(preWkName || "Saved record")}). Edit anytime before saving.</div>` : ""}
         <form id="wkForm" style="display:flex;flex-direction:column;gap:10px;">
           <div class="form-grid">
-            <div class="field"><label>Full Name *</label><input id="wkName" class="input" required placeholder="e.g. Rajesh Kumar" value="${esc(activeClientEmail() === D.OWNER_EMAIL ? "" : (getClientSummaryForEmail(activeClientEmail()).selfName || ""))}" /></div>
+            <div class="field"><label>Full Name *</label><input id="wkName" class="input" required placeholder="e.g. Rajesh Kumar" value="${esc(preWkName)}" /></div>
             <div class="field"><label>Gender *</label><select id="wkGender" class="input"><option>Male</option><option>Female</option></select></div>
-            <div class="field"><label>Date of Birth (Accurate) *</label><input id="wkDob" type="date" class="input" required value="" /></div>
+            <div class="field"><label>Date of Birth (Accurate) *</label><input id="wkDob" type="date" class="input" required value="${esc(preWkDob)}" /></div>
             <div class="field">
               <label>Exact Birth Time *</label>
-              <input id="wkTime" type="time" class="input" required aria-label="Exact Birth Time" value="" />
+              <input id="wkTime" type="time" class="input" required aria-label="Exact Birth Time" value="${esc(preWkTime)}" />
               <small style="font-size:0.68rem;color:var(--dim);font-weight:700;">Tap to enter exact HH:MM AM/PM (like Date of Birth)</small>
             </div>
             <div class="field" style="grid-column:span 2;">
@@ -6204,14 +6221,14 @@
                   <option value="world">🌐 World (122)</option>
                 </select>
                 <div class="city-picker">
-                  <input id="wkPlace" class="input" required autocomplete="off" value="" placeholder="Type birth city (Delhi, Mumbai, Chandigarh, Dubai, London)..." />
+                  <input id="wkPlace" class="input" required autocomplete="off" value="${esc(preWkPlace)}" placeholder="Type birth city (Delhi, Mumbai, Chandigarh, Dubai, London)..." />
                   <div id="wkPlaceList" class="city-dropdown hidden"></div>
                 </div>
               </div>
               <div class="time-picker-row" style="margin-top:6px;">
-                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Latitude (Optional)</small><input id="wkLat" class="input" type="number" step="0.0001" min="-90" max="90" value="" placeholder="Auto or e.g. 28.6139" /></div>
-                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Longitude (Optional)</small><input id="wkLon" class="input" type="number" step="0.0001" min="-180" max="180" value="" placeholder="Auto or e.g. 77.2090" /></div>
-                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Timezone (UTC Offset)</small><select id="wkTz" class="input" aria-label="Timezone">${window.AstrolabeCities ? window.AstrolabeCities.buildTimezoneOptions(330) : `<option value="330">UTC+05:30 (IST)</option>`}</select></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Latitude (Optional)</small><input id="wkLat" class="input" type="number" step="0.0001" min="-90" max="90" value="${esc(preWkLat)}" placeholder="Auto or e.g. 28.6139" /></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Longitude (Optional)</small><input id="wkLon" class="input" type="number" step="0.0001" min="-180" max="180" value="${esc(preWkLon)}" placeholder="Auto or e.g. 77.2090" /></div>
+                <div><small style="font-size:0.68rem;font-weight:800;color:var(--dim);">Timezone (UTC Offset)</small><select id="wkTz" class="input" aria-label="Timezone">${window.AstrolabeCities ? window.AstrolabeCities.buildTimezoneOptions(latestCloudChart?.utcOffsetMinutes ?? 330) : `<option value="330">UTC+05:30 (IST)</option>`}</select></div>
               </div>
               <div id="wkPlaceMeta" class="city-meta">📍 Auto-filled from selected city — or enter custom World city &amp; optional Lat / Lon / UTC above.</div>
             </div>
@@ -6548,14 +6565,21 @@
           sessionStorage.removeItem("astrolabe_vt_draft_v1");
         } catch (_) {}
       }
-      const preName = existingMaster ? (existingMaster.fullName || "") : (savedDraft?.name || "");
+      const syncedVtEntry = (!existingMaster && !asMaster && typeof cloudEntries !== "undefined" && Array.isArray(cloudEntries) && cloudEntries.length)
+        ? [...cloudEntries].sort((a, b) => (Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0)))[0]
+        : null;
+      const syncedVtChart = (!existingMaster && !asMaster && typeof cloudCharts !== "undefined" && Array.isArray(cloudCharts) && cloudCharts.length)
+        ? [...cloudCharts].sort((a, b) => ((b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0)))[0]
+        : null;
+      const chartPhoneMatch = (syncedVtChart?.notes || "").match(/WhatsApp Phone:\s*([^\n]+)/i);
+      const preName = existingMaster ? (existingMaster.fullName || "") : (savedDraft?.name || syncedVtEntry?.personName || syncedVtChart?.name || "");
       const preHouse = existingMaster ? (existingMaster.houseNo || "") : (savedDraft?.house || "");
       const preFloor = existingMaster ? (existingMaster.floor || "Ground Floor") : (savedDraft?.floor || "Ground Floor");
       const preRoad = existingMaster ? (existingMaster.roadColony || "") : (savedDraft?.road || "");
-      const preCity = existingMaster ? (existingMaster.city || "Chandigarh") : (savedDraft?.city || "Chandigarh");
+      const preCity = existingMaster ? (existingMaster.city || "Chandigarh") : (savedDraft?.city || (syncedVtChart?.locationName ? String(syncedVtChart.locationName).split(",")[0].trim() : "Chandigarh"));
       const preState = existingMaster ? (existingMaster.state || "Punjab") : (savedDraft?.state || "Punjab");
       const preCountry = existingMaster ? (existingMaster.country || "India") : (savedDraft?.country || "India");
-      const prePhone = existingMaster ? (existingMaster.phone || "") : (savedDraft?.phone || window._autoImportCompassPhone || "");
+      const prePhone = existingMaster ? (existingMaster.phone || "") : (savedDraft?.phone || window._autoImportCompassPhone || syncedVtEntry?.whatsappNumber || syncedVtEntry?.phoneNumber || (chartPhoneMatch ? chartPhoneMatch[1].trim() : ""));
       const prePrm = existingMaster ? (existingMaster.refName && existingMaster.refName !== "SELF" ? existingMaster.refName : "") : (savedDraft?.prmId || urlLockedRef || "");
       if (savedDraft?.prmMode) vtPrmMode = savedDraft.prmMode;
 

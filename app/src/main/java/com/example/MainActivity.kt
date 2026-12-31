@@ -309,6 +309,31 @@ private fun AstrolabeApp(
   val currentSection = AppSection.entries.firstOrNull { it.name == currentSectionName } ?: AppSection.HOME
   var currentTab by rememberSaveable { mutableIntStateOf(0) }
   var vastuFormData by remember { mutableStateOf(VastuFormData()) }
+  LaunchedEffect(uiState.cloudMasterDbDocs, uiState.sharedCharts) {
+    if (vastuFormData.name.isBlank() || vastuFormData.contactNumber.isBlank()) {
+      val latestCloud = uiState.cloudMasterDbDocs.maxByOrNull { it.registeredAtMillis }
+      val latestChart = uiState.sharedCharts.maxByOrNull { it.updatedAt?.seconds ?: 0L }
+      val chartPhone = latestChart?.notes?.lines()
+        ?.firstOrNull { it.trim().startsWith("WhatsApp Phone:", ignoreCase = true) }
+        ?.substringAfter(":")
+        ?.trim()
+        .orEmpty()
+      val fillName = latestCloud?.personName?.takeIf { it.isNotBlank() }
+        ?: latestChart?.name?.takeIf { it.isNotBlank() }
+        ?: ""
+      val fillPhone = latestCloud?.whatsappNumber?.takeIf { it.isNotBlank() }
+        ?: latestCloud?.phoneNumber?.takeIf { it.isNotBlank() }
+        ?: chartPhone
+      val fillCity = latestChart?.locationName?.substringBefore(",")?.trim().orEmpty()
+      if (fillName.isNotBlank() || fillPhone.isNotBlank() || fillCity.isNotBlank()) {
+        vastuFormData = vastuFormData.copy(
+          name = vastuFormData.name.ifBlank { fillName },
+          contactNumber = vastuFormData.contactNumber.ifBlank { fillPhone },
+          city = vastuFormData.city.ifBlank { fillCity },
+        )
+      }
+    }
+  }
   var showVastuPackageSheet by remember { mutableStateOf(false) }
   var showWeakKundliEditor by remember { mutableStateOf(false) }
   var weakKundliEditorTarget by remember { mutableStateOf<BirthChartMeta?>(null) }
@@ -603,6 +628,7 @@ private fun AstrolabeApp(
             onOpenSuvichar = { currentSectionName = AppSection.SUVICHAR.name },
             onOpenNumerology = openNumerologySample,
             onOpenWebsite = { currentSectionName = AppSection.WEBSITE.name },
+            onStartSolutionFlow = viewModel::openDiagnosisSheet,
             scrollToUtilitiesTrigger = scrollToUtilitiesTrigger,
             onSyncParentDb = viewModel::syncUserChartsToParentDb,
             onGenerateFamilyPackageReports = { elig ->

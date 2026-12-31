@@ -128,6 +128,15 @@ import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.ObsidianNight
 import com.example.ui.theme.StarlightIvory
 import com.example.ui.theme.StarlightMuted
+import com.example.ui.components.AboutUsParityDialog
+import com.example.ui.components.ConclusionVisionMissionDialog
+import com.example.ui.components.DisclaimerListParityDialog
+import com.example.ui.components.OfficialSamplePdfDialog
+import com.example.ui.components.OfficialSamplePdfKind
+import com.example.ui.components.PackagesAnalogyParityDialog
+import com.example.ui.components.SurpriseDiscountParityDialog
+import com.example.ui.components.WebsitePageOverlayDialog
+import com.example.ui.components.WebsiteParityFlowBar
 import com.example.ui.theme.TrineTeal
 
 @Composable
@@ -145,6 +154,7 @@ fun FrontPageScreen(
   onOpenSuvichar: () -> Unit = {},
   onOpenNumerology: () -> Unit = {},
   onOpenWebsite: () -> Unit = {},
+  onStartSolutionFlow: () -> Unit = onOpenKundliTreatment,
   onSyncParentDb: () -> Unit = {},
   onGenerateFamilyPackageReports: (FamilyPackageEligibility) -> Unit = {},
   onSubmitGiftBonusRequest: (
@@ -177,6 +187,13 @@ fun FrontPageScreen(
   var showReferralRecordsDialog by remember { mutableStateOf(false) }
   var showSavedReportsDialog by remember { mutableStateOf(false) }
   var durationFinishedFeature by remember { mutableStateOf<String?>(null) }
+  var overlayVideoPage by remember { mutableStateOf<Pair<String, String>?>(null) }
+  var showAboutParity by remember { mutableStateOf(false) }
+  var showPackagesParity by remember { mutableStateOf(false) }
+  var showSurpriseParity by remember { mutableStateOf(false) }
+  var activeOfficialPdf by remember { mutableStateOf<OfficialSamplePdfKind?>(null) }
+  var showConclusionParity by remember { mutableStateOf(false) }
+  var showDisclaimerParity by remember { mutableStateOf(false) }
   val isDurationFinished = remember(
     uiState.isParentMode,
     uiState.waitingListEntries,
@@ -240,6 +257,20 @@ fun FrontPageScreen(
           isParentMode = uiState.isParentMode,
           userEmail = uiState.currentUserEmail,
           onSignOut = onSignOut,
+        )
+      }
+
+      // Exact Website 8-Step Sequential Blinking Flow Bar
+      item {
+        WebsiteParityFlowBar(
+          onStep1ProblemReason = { overlayVideoPage = "1. Your Problem Reason · Astrolab Solution Remedy" to "positive-rays-video.html" },
+          onStep2SolutionRemedy = { overlayVideoPage = "2. Solution Remedy · Astrolab Solution Remedy" to "triangle-flow-video.html" },
+          onStep3AboutUs = { showAboutParity = true },
+          onStep4Packages = { showPackagesParity = true },
+          onStep5WantSolution = onStartSolutionFlow,
+          onStep6Surprise = { showSurpriseParity = true },
+          onStep7Conclusion = { showConclusionParity = true },
+          onStep8Disclaimer = { showDisclaimerParity = true },
         )
       }
 
@@ -977,6 +1008,50 @@ fun FrontPageScreen(
       featureLabel = feature,
       onDismiss = { durationFinishedFeature = null },
     )
+  }
+
+  overlayVideoPage?.let { (title, file) ->
+    WebsitePageOverlayDialog(
+      title = title,
+      assetFileName = file,
+      onDismiss = { overlayVideoPage = null },
+    )
+  }
+
+  if (showAboutParity) {
+    AboutUsParityDialog(onDismiss = { showAboutParity = false })
+  }
+
+  if (showPackagesParity) {
+    PackagesAnalogyParityDialog(
+      onStartSolutionFlow = onStartSolutionFlow,
+      onDismiss = { showPackagesParity = false },
+    )
+  }
+
+  if (showSurpriseParity) {
+    SurpriseDiscountParityDialog(
+      onOpenSamplePdf = { kind ->
+        showSurpriseParity = false
+        activeOfficialPdf = kind
+      },
+      onDismiss = { showSurpriseParity = false },
+    )
+  }
+
+  activeOfficialPdf?.let { kind ->
+    OfficialSamplePdfDialog(
+      kind = kind,
+      onDismiss = { activeOfficialPdf = null },
+    )
+  }
+
+  if (showConclusionParity) {
+    ConclusionVisionMissionDialog(onDismiss = { showConclusionParity = false })
+  }
+
+  if (showDisclaimerParity) {
+    DisclaimerListParityDialog(onDismiss = { showDisclaimerParity = false })
   }
 }
 

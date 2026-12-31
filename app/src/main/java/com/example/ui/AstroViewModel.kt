@@ -72,6 +72,7 @@ data class AstroUiState(
   val isParentMode: Boolean = false,
   val currentUserEmail: String = "",
   val sharedCharts: List<SharedChartDoc> = emptyList(),
+  val cloudMasterDbDocs: List<com.example.cloud.MasterDbCloudDoc> = emptyList(),
   val unseenUserChartsCount: Int = 0,
   val cloudError: String? = null,
   val syncStatusMessage: String? = null,
@@ -103,6 +104,7 @@ class AstroViewModel(
   private val showDiagnosisSheet = MutableStateFlow(false)
   private val searchQuery = MutableStateFlow("")
   private val sharedChartsFlow = MutableStateFlow<List<SharedChartDoc>>(emptyList())
+  private val cloudMasterDbFlow = MutableStateFlow<List<com.example.cloud.MasterDbCloudDoc>>(emptyList())
   private val cloudErrorFlow = MutableStateFlow<String?>(null)
   private val syncStatusFlow = MutableStateFlow<String?>(null)
 
@@ -122,6 +124,19 @@ class AstroViewModel(
           .collect { docs ->
             sharedChartsFlow.value = docs
             cloudErrorFlow.value = null
+          }
+      }
+      viewModelScope.launch {
+        cloudSync.observeMasterDb(currentUserId, isParentMode)
+          .catch { error ->
+            val firestoreError = generateSequence(error) { it.cause }
+              .filterIsInstance<FirebaseFirestoreException>()
+              .firstOrNull()
+            if (firestoreError == null && error is CancellationException) throw error
+            Log.w("AstroVM", "Cloud master_db sync listener error", firestoreError ?: error)
+          }
+          .collect { docs ->
+            cloudMasterDbFlow.value = docs
           }
       }
     }
@@ -203,6 +218,7 @@ class AstroViewModel(
     val giftBonusTickets: List<GiftBonusTicket>,
     val lockedUpiRefs: Set<String>,
     val savedPredictiveReports: List<SavedPredictiveReport>,
+    val cloudMasterDbDocs: List<com.example.cloud.MasterDbCloudDoc> = emptyList(),
   )
 
   val uiState: StateFlow<AstroUiState> = combine(
@@ -251,19 +267,20 @@ class AstroViewModel(
       ) { disc, refLink, tickets, lockedRefs, reports ->
         listOf(disc, refLink, tickets, lockedRefs, reports)
       },
-      vastuRecordsFlow,
-    ) { docs, err, msg, packed, vastuRecords ->
+      combine(vastuRecordsFlow, cloudMasterDbFlow) { vr, cm -> vr to cm },
+    ) { docs, err, msg, packed, vrAndCm ->
       @Suppress("UNCHECKED_CAST")
       CloudUiExtras(
         sharedCharts = docs,
         cloudError = err,
         syncStatus = msg,
         discountState = packed[0] as DiscountState,
-        vastuRecords = vastuRecords,
+        vastuRecords = vrAndCm.first,
         boundReferralLink = packed[1] as BoundReferralLink?,
         giftBonusTickets = packed[2] as List<GiftBonusTicket>,
         lockedUpiRefs = packed[3] as Set<String>,
         savedPredictiveReports = packed[4] as List<SavedPredictiveReport>,
+        cloudMasterDbDocs = vrAndCm.second,
       )
     },
   ) { base, cloud ->
@@ -314,6 +331,7 @@ class AstroViewModel(
       isParentMode = isParentMode,
       currentUserEmail = currentUserEmail,
       sharedCharts = cloud.sharedCharts,
+      cloudMasterDbDocs = cloud.cloudMasterDbDocs,
       unseenUserChartsCount = unseen,
       cloudError = cloud.cloudError,
       syncStatusMessage = cloud.syncStatus,

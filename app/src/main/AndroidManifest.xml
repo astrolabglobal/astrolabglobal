@@ -58,6 +58,12 @@
                     android:scheme="https"
                     android:host="ais-pre-7uwcytu4if7lhrkk5as5ny-671337399863.asia-southeast1.run.app" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="astrolabe" android:host="open" />
+            </intent-filter>
         </activity>
 
         <receiver
