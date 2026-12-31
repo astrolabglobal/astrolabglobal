@@ -1,0 +1,6 @@
+{
+  "name": "Astrolabe",
+  "description": "Precision astrology software with real-time ephemeris, interactive natal chart wheel, transits, synastry bi-wheel, and saved birth charts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

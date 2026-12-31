@@ -218,6 +218,12 @@ class MainActivity : ComponentActivity() {
         var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
         val incomingReferral by pendingReferralLink
         val incomingJaapSlot by pendingJaapSlot
+        var showWebsiteHome by rememberSaveable { mutableStateOf(incomingJaapSlot == null) }
+        LaunchedEffect(incomingJaapSlot) {
+          if (incomingJaapSlot != null) {
+            showWebsiteHome = false
+          }
+        }
         DisposableEffect(Unit) {
           val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
@@ -226,16 +232,24 @@ class MainActivity : ComponentActivity() {
           onDispose { Firebase.auth.removeAuthStateListener(listener) }
         }
 
-        val user = currentUser
-        if (user == null) {
-          AuthScreen(
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+        if (showWebsiteHome) {
+          WebsiteScreen(
+            isPrimaryHome = true,
+            initialPage = "index.html",
+            onOpenNativeApp = { showWebsiteHome = false },
           )
         } else {
-          val uid = user.uid
-          val email = user.email.orEmpty()
-          val isParentMode = user.isEmailVerified &&
-            email.equals(PARENT_ADMIN_EMAIL, ignoreCase = true)
+          val user = currentUser
+          if (user == null) {
+            BackHandler { showWebsiteHome = true }
+            AuthScreen(
+              onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+            )
+          } else {
+            val uid = user.uid
+            val email = user.email.orEmpty()
+            val isParentMode = user.isEmailVerified &&
+              email.equals(PARENT_ADMIN_EMAIL, ignoreCase = true)
 
           key(uid) {
             val vm: AstroViewModel = viewModel(
@@ -261,6 +275,7 @@ class MainActivity : ComponentActivity() {
               incomingJaapSlot = incomingJaapSlot,
               onConsumeJaapSlot = { pendingJaapSlot.value = null },
             )
+            }
           }
         }
       }
@@ -876,6 +891,7 @@ private fun AstrolabeApp(
                 currentTab = 0
                 currentSectionName = AppSection.KUNDLI.name
               },
+              onStartSolutionFlow = viewModel::openDiagnosisSheet,
               onCheckWeakKundli = openWeakKundliChecker,
               onCheckWeakVastu = openWeakVastuChecker,
               onOpenVastu = { currentSectionName = AppSection.VASTU.name },

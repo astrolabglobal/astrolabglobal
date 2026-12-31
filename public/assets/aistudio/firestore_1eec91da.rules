@@ -1,0 +1,204 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == '888healthcaresystems@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSharedChart(data) {
+      return data.keys().hasAll([
+               'userId', 'ownerEmail', 'ownerName', 'localChartId',
+               'name', 'year', 'month', 'day', 'hour', 'minute',
+               'utcOffsetMinutes', 'latitude', 'longitude', 'locationName',
+               'notes', 'seenByParent', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'ownerEmail', 'ownerName', 'localChartId',
+               'name', 'year', 'month', 'day', 'hour', 'minute',
+               'utcOffsetMinutes', 'latitude', 'longitude', 'locationName',
+               'notes', 'seenByParent', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 200 &&
+             data.ownerName is string && data.ownerName.size() <= 120 &&
+             data.localChartId is int && data.localChartId >= 0 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.year is int && data.year >= 1800 && data.year <= 2200 &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.day is int && data.day >= 1 && data.day <= 31 &&
+             data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.utcOffsetMinutes is int && data.utcOffsetMinutes >= -840 && data.utcOffsetMinutes <= 840 &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 200 &&
+             data.notes is string && data.notes.size() <= 2000 &&
+             data.seenByParent is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMasterDbEntry(data) {
+      return data.keys().hasAll([
+               'userId', 'ownerEmail', 'personName', 'birthDetails',
+               'packageId', 'packageTitle', 'priceLabel', 'durationDays',
+               'phoneNumber', 'whatsappNumber', 'emailAddress',
+               'concernsSummary', 'notes', 'paymentReference', 'gpayNumber',
+               'paymentConfirmed', 'paymentConfirmedAtMillis',
+               'confirmed', 'confirmedAtMillis', 'registeredAtMillis',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'ownerEmail', 'personName', 'birthDetails',
+               'packageId', 'packageTitle', 'priceLabel', 'durationDays',
+               'phoneNumber', 'whatsappNumber', 'emailAddress',
+               'concernsSummary', 'notes', 'paymentReference', 'gpayNumber',
+               'paymentConfirmed', 'paymentConfirmedAtMillis',
+               'confirmed', 'confirmedAtMillis', 'registeredAtMillis',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 200 &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 120 &&
+             data.birthDetails is string && data.birthDetails.size() <= 400 &&
+             data.packageId is string && data.packageId.size() >= 1 && data.packageId.size() <= 40 &&
+             data.packageTitle is string && data.packageTitle.size() >= 1 && data.packageTitle.size() <= 100 &&
+             data.priceLabel is string && data.priceLabel.size() <= 40 &&
+             data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 366 &&
+             data.phoneNumber is string && data.phoneNumber.size() <= 40 &&
+             data.whatsappNumber is string && data.whatsappNumber.size() <= 40 &&
+             data.emailAddress is string && data.emailAddress.size() <= 200 &&
+             data.concernsSummary is string && data.concernsSummary.size() <= 500 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.paymentReference is string && data.paymentReference.size() <= 120 &&
+             data.gpayNumber is string && data.gpayNumber.size() <= 40 &&
+             data.paymentConfirmed is bool &&
+             data.paymentConfirmedAtMillis is int && data.paymentConfirmedAtMillis >= 0 &&
+             data.confirmed is bool &&
+             data.confirmedAtMillis is int && data.confirmedAtMillis >= 0 &&
+             data.registeredAtMillis is int && data.registeredAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidManualUpiRecord(data) {
+      return data.keys().hasAll([
+               'upiReference', 'normalizedRef', 'payerName',
+               'amountLabel', 'paymentDate', 'sourcePdfName', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'upiReference', 'normalizedRef', 'payerName',
+               'amountLabel', 'paymentDate', 'sourcePdfName', 'createdAt'
+             ]) &&
+             data.upiReference is string && data.upiReference.size() >= 4 && data.upiReference.size() <= 120 &&
+             data.normalizedRef is string && data.normalizedRef.size() >= 4 && data.normalizedRef.size() <= 120 &&
+             data.payerName is string && data.payerName.size() <= 120 &&
+             data.amountLabel is string && data.amountLabel.size() <= 40 &&
+             data.paymentDate is string && data.paymentDate.size() <= 120 &&
+             data.sourcePdfName is string && data.sourcePdfName.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Shared natal charts: users read/write only their own; Parent admin reads all & marks seen
+    match /shared_charts/{chartDocId} {
+      allow get: if isSignedIn() && isValidId(chartDocId) &&
+                    (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(chartDocId) &&
+                       isValidSharedChart(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().seenByParent == false &&
+                       (isAdmin() || (request.auth.token.email_verified == true && incoming().ownerEmail == request.auth.token.email));
+
+      allow update: if isSignedIn() &&
+                       isValidId(chartDocId) &&
+                       isValidSharedChart(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().ownerEmail == existing().ownerEmail &&
+                       incoming().localChartId == existing().localChartId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['seenByParent', 'updatedAt'])) ||
+                         (existing().userId == request.auth.uid &&
+                          incoming().seenByParent == false &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'ownerName', 'name', 'year', 'month', 'day', 'hour', 'minute',
+                            'utcOffsetMinutes', 'latitude', 'longitude', 'locationName',
+                            'notes', 'seenByParent', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(chartDocId) &&
+                       (isAdmin() || existing().userId == request.auth.uid);
+    }
+
+    // Master DB: users can submit their own pending request and read their own status; Parent admin has full access
+    match /master_db/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) &&
+                    (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(entryId) &&
+                       isValidMasterDbEntry(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       (isAdmin() || (
+                         incoming().paymentConfirmed == false &&
+                         incoming().paymentConfirmedAtMillis == 0 &&
+                         incoming().confirmed == false &&
+                         incoming().confirmedAtMillis == 0 &&
+                         request.auth.token.email_verified == true &&
+                         incoming().ownerEmail == request.auth.token.email
+                       ));
+
+      allow update: if isSignedIn() &&
+                       isValidId(entryId) &&
+                       isValidMasterDbEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().ownerEmail == existing().ownerEmail &&
+                       incoming().createdAt == existing().createdAt &&
+                       isAdmin() &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'phoneNumber', 'whatsappNumber', 'emailAddress',
+                         'paymentReference', 'paymentConfirmed', 'paymentConfirmedAtMillis',
+                         'confirmed', 'confirmedAtMillis', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    // Manual UPI reference records from GPay payment PDF: strictly Parent admin only
+    match /manual_upi_records/{recordId} {
+      allow get, delete: if isAdmin() && isValidId(recordId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(recordId) && isValidManualUpiRecord(incoming());
+    }
+  }
+}
