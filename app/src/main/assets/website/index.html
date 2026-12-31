@@ -1133,6 +1133,8 @@
     .bi-hi { border-left: 4px solid #c62828 !important; background: #fff6f3; color: #5c1914; padding: 7px 11px; border-radius: 0 9px 9px 0; font-size: 0.86rem; line-height: 1.5; margin: 3px 0; }
     @keyframes blinkHiw { 0%, 100% { background: #ffd54f; color: #2b1810; box-shadow: 0 0 0 0 rgba(255,213,79,0.75); } 50% { background: #ff5252; color: #fff; box-shadow: 0 0 14px 4px rgba(255,82,82,0.55); } }
     .blink-hiw { animation: blinkHiw 1.1s infinite; border: 2px solid #fff !important; font-weight: 900 !important; border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 38px; font-size: 0.78rem; }
+    .btn-unique-plan { background: linear-gradient(135deg, #1b8a4e, #0d5c32); color: #fff8e1; border: 2px solid #ffd54f !important; font-weight: 900 !important; border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 38px; font-size: 0.78rem; box-shadow: 0 3px 10px rgba(0,0,0,0.28); }
+    .btn-unique-plan:hover { filter: brightness(1.08); }
     .top-panchang-bar { background: linear-gradient(90deg, #3e1b08, #5c3522, #3e1b08); color: #fff8e1; font-size: 0.74rem; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1.5px solid #ffd54f; flex-wrap: wrap; }
     .top-panchang-bar a, .top-panchang-bar button { color: #ffd54f; font-weight: 900; background: none; border: none; cursor: pointer; text-decoration: underline; font-size: 0.74rem; }
     .tri-hero-box { background: linear-gradient(155deg, #26160e, #4a2815); border: 2.2px solid #ffd54f; border-radius: 18px; padding: 16px; color: #fff; display: grid; grid-template-columns: minmax(250px, 340px) 1fr; gap: 16px; align-items: center; }
@@ -1442,6 +1444,7 @@
           <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setSiteLang('hi')">हिं</button>
         </div>
         <button type="button" class="blink-hiw" id="pubHowItWorksBtn" onclick="openPubHowItWorksModal()">▶ How It Works</button>
+        <button type="button" class="btn-unique-plan" id="pubUniquePlanBtn" onclick="openPubUniquePlanVideo()">✨ Unique Plan For Your Life</button>
         <button type="button" class="hdr-wa-btn" style="background:#1e6cb3;border-color:#fff;" id="pubAnyQuestionBtn" onclick="openAnyQuestionModal()">❓ <span>Any Question</span></button>
         <button type="button" class="hdr-sol-btn" onclick="openSolutionModal()" id="hdrIWantSolutionBtn">
           ✨ I Want Solution
@@ -1592,19 +1595,19 @@
           </article>
         </div>
 
-        <!-- Row 3: Upgraded 5-Slide Vedic Process Video (Kundli → 16-Dir Vastu → Daily Jaap → Weekly Havan → Positive Rays) -->
-        <article class="tol-video-card">
+        <!-- Row 3: Upgraded 6-Slide Vedic Process Video (Kundli → 16-Dir Vastu → Daily Jaap → Weekly Havan → Positive Rays → What We Offer + Satellite Tower) -->
+        <article class="tol-video-card" id="tolHavanVideoCard">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <div>
-              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 How Our Vedic Rituals Bring Positive Planetary Rays</h3>
-              <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन (हिन्दी वॉइस के साथ)</small>
+              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Unique Plan For Your Life — Havan, Jaap, Vastu &amp; Satellite Tower (6 Slides)</h3>
+              <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन · सकारात्मक किरणें · सैटेलाइट टावर (हिन्दी वॉइस के साथ)</small>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <a class="btn btn-gold" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="positive-rays-video.html" target="_blank" rel="noopener">↗ Full Screen / Download Video</a>
               <a class="btn btn-green" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
             </div>
           </div>
-          <iframe class="tol-video-frame" src="positive-rays-video.html?embed=1" title="Astrolab 5-Slide Kundli, 16-Directional Vastu, Daily Jaap and Weekly Havan Video" loading="lazy"></iframe>
+          <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolab 6-Slide Unique Plan Havan, 16-Directional Vastu, Daily Jaap and Satellite Tower Video"></iframe>
         </article>
 
         <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -1725,16 +1728,16 @@
           </article>
         </div>
 
-        <!-- Complete 49-Second Flowchart Tutorial Video (< 1 Minute!) -->
-        <article class="tol-video-card">
+        <!-- Complete 57-Second Flowchart Tutorial Video (< 1 Minute, Voice-Synced!) -->
+        <article class="tol-video-card" id="tolFlowVideoCard">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <div>
-              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (49 Seconds)</h3>
+              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (57 Seconds · Voice-Synced)</h3>
               <small style="color:#f5e6c8;">भाग्य व ग्रह → जीवन यात्रा → कमजोर कुंडली/वास्तु → अनुष्ठान → जाप → परिणाम → व्हाट वी ऑफ़र + सैटेलाइट टावर</small>
             </div>
-            <a class="btn btn-gold" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 49s Video</a>
+            <a class="btn btn-gold" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 57s Video</a>
           </div>
-          <iframe class="tol-video-frame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (49 seconds)" loading="lazy"></iframe>
+          <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (57 seconds)"></iframe>
         </article>
       </div>
 
@@ -2823,7 +2826,7 @@
           <div id="solSelfRefNote" style="font-size:0.74rem;color:var(--green);font-weight:800;">ℹ Direct / Adv / Podcast selected — Ref Name &amp; Number automatically recorded as <strong>SELF</strong>.</div>
         </div>
 
-        <!-- 2. Name & WhatsApp Phone + Verify with Password -->
+        <!-- 2. Name & WhatsApp Phone -->
         <div class="field-grid">
           <div class="field">
             <label for="solName">2. Full Name / पूरा नाम *</label>
@@ -2831,19 +2834,9 @@
           </div>
           <div class="field">
             <label for="solPhone">WhatsApp Phone (10 digits) *</label>
-            <input id="solPhone" type="tel" maxlength="13" placeholder="e.g. 9876543210" oninput="onSolPhoneEdited()" />
+            <input id="solPhone" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
           </div>
         </div>
-
-        <div class="field">
-          <label for="solPassword">Verify WhatsApp Phone with Password (min 4 chars) *</label>
-          <div class="sol-verify-row">
-            <input id="solPassword" type="password" placeholder="Create or enter password to verify phone" oninput="onSolPhoneEdited()" />
-            <button type="button" class="btn btn-espresso" id="solVerifyPhoneBtn" onclick="verifySolPhone()" style="min-height:46px;">🔐 Verify Phone</button>
-          </div>
-        </div>
-        <div id="solPhoneVerifyStatus"></div>
-        <div id="solPriorRecordsBox" style="display:none;"></div>
 
         <!-- 3. Package Selection: Individual vs Family + Kundli & Vastu counts -->
         <div style="display:flex;flex-direction:column;gap:8px;border-top:1.5px dashed var(--border-strong);padding-top:10px;">
@@ -3073,6 +3066,7 @@
           if (jb) jb.textContent = "▶ Auto Tutorial";
         }
         document.querySelectorAll("video, audio").forEach(m => { try { m.pause(); } catch (_) {} });
+        if (typeof pauseAllTolVideos === "function") pauseAllTolVideos(null);
       } catch (_) {}
     }
     document.addEventListener("visibilitychange", () => { if (document.hidden) stopAllPubMedia(null); });
@@ -4187,9 +4181,33 @@
       if (VALID_TABS.includes(h)) switchTab(h);
     })();
 
+    function sendTolVideoCmd(frameId, type) {
+      const fr = document.getElementById(frameId);
+      if (fr && fr.contentWindow) {
+        try { fr.contentWindow.postMessage({ type }, "*"); } catch (_) {}
+      }
+    }
+    function pauseAllTolVideos(exceptId) {
+      ["tolFlowVideoFrame", "tolHavanVideoFrame"].forEach((id) => {
+        if (id !== exceptId) sendTolVideoCmd(id, "ASTROLAB_VIDEO_PAUSE");
+      });
+    }
+    function openTolVideoSection(cardId, frameId) {
+      switchTab("home");
+      pauseAllTolVideos(frameId);
+      if (typeof _resetTolPlayBtns === "function") _resetTolPlayBtns();
+      if (typeof _tolSpeakingId !== "undefined") _tolSpeakingId = null;
+      const card = document.getElementById(cardId);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Trigger play once scroll brings it into view (and retry once shortly after)
+      setTimeout(() => sendTolVideoCmd(frameId, "ASTROLAB_VIDEO_RESTART"), 420);
+      setTimeout(() => sendTolVideoCmd(frameId, "ASTROLAB_VIDEO_PLAY"), 950);
+    }
     function openPubHowItWorksModal() {
-      switchTab("video-jaap");
-      setTimeout(() => { if (typeof startTutAuto === "function") startTutAuto(); }, 120);
+      openTolVideoSection("tolFlowVideoCard", "tolFlowVideoFrame");
+    }
+    function openPubUniquePlanVideo() {
+      openTolVideoSection("tolHavanVideoCard", "tolHavanVideoFrame");
     }
 
     function openAnyQuestionModal() {
@@ -4249,8 +4267,6 @@
       clientType: "NEW",
       sourceType: "ADV_ONLINE",
       pkgMode: "INDIVIDUAL",
-      phoneVerified: false,
-      verifiedPhone: "",
       pendingPayload: null,
       lastTicket: null,
       cpTicket: null,
@@ -4282,7 +4298,6 @@
       document.getElementById("solTypeRepeatBtn").classList.toggle("active", solState.clientType === "REPEAT");
       document.getElementById("solSourceSection").style.display = solState.clientType === "NEW" ? "flex" : "none";
       document.getElementById("solRepeatLookupHint").style.display = solState.clientType === "REPEAT" ? "flex" : "none";
-      onSolPhoneEdited();
     }
 
     function loadSolRepeatGroup() {
@@ -4400,52 +4415,6 @@
         : `${calc.totalPackages} pkg (${calc.kundliCount} Kundli + ${calc.vastuCount} Vastu) × ₹${calc.unitPrice}`;
     }
 
-    function onSolPhoneEdited() {
-      const currentPhone = SOL_D ? SOL_D.normalizePhone10(document.getElementById("solPhone").value) : "";
-      if (solState.phoneVerified && currentPhone !== solState.verifiedPhone) {
-        solState.phoneVerified = false;
-        solState.verifiedPhone = "";
-        document.getElementById("solPhoneVerifyStatus").innerHTML = "";
-        document.getElementById("solPriorRecordsBox").style.display = "none";
-      }
-    }
-
-    function verifySolPhone() {
-      if (!SOL_D) return;
-      const phoneRaw = document.getElementById("solPhone").value;
-      const pass = document.getElementById("solPassword").value;
-      const name = document.getElementById("solName").value.trim();
-      const res = SOL_D.verifyOrRegisterPhoneAccount(phoneRaw, pass, solState.clientType, name);
-      const stBox = document.getElementById("solPhoneVerifyStatus");
-      const priorBox = document.getElementById("solPriorRecordsBox");
-
-      if (!res.ok) {
-        solState.phoneVerified = false;
-        solState.verifiedPhone = "";
-        stBox.innerHTML = `<div class="sol-status-err">⚠ ${solEsc(res.error)}</div>`;
-        priorBox.style.display = "none";
-        return;
-      }
-
-      solState.phoneVerified = true;
-      solState.verifiedPhone = res.phone;
-      if (res.name && !name) document.getElementById("solName").value = res.name;
-      stBox.innerHTML = `<div class="sol-status-ok">✓ ${solEsc(res.message)} (WhatsApp: ${solEsc(res.phone)})</div>`;
-
-      if (res.priorEntries && res.priorEntries.length > 0) {
-        priorBox.style.display = "block";
-        priorBox.innerHTML = `<div style="background:#f6f2ec;border:1.4px solid var(--border-strong);border-radius:11px;padding:10px;font-size:0.78rem;">
-          <strong>Previous Records Found (${res.priorEntries.length}):</strong>
-          <ul style="margin:4px 0 0 18px;">${res.priorEntries.slice(0, 4).map((e) =>
-            `<li>${solEsc(e.ticketNumber || e.id)} — ${solEsc(e.packageBaseTitle || e.packageTitle)} (${solEsc(e.priceLabel)}) · <strong>${solEsc(e.leadStage || e.status || "RECORDED")}</strong></li>`
-          ).join("")}</ul>
-        </div>`;
-      } else {
-        priorBox.style.display = "none";
-      }
-      showToast("Phone verified!");
-    }
-
     function handleSolSaveClick() {
       const errBox = document.getElementById("solFormError");
       const showErr = (m) => { errBox.style.display = "block"; errBox.innerHTML = `<div class="sol-status-err">⚠ ${solEsc(m)}</div>`; };
@@ -4473,9 +4442,6 @@
       }
       if (!name) return showErr("Please enter your full name.");
       if (phone.length !== 10) return showErr("Please enter a valid 10-digit WhatsApp mobile number.");
-      if (!solState.phoneVerified || solState.verifiedPhone !== phone) {
-        return showErr("Please tap 'Verify Phone' with your password before saving.");
-      }
       const calc = SOL_D.calculatePublicPackageTotal(pkgId, solState.pkgMode, k, v);
       if (calc.totalPackages < 1) return showErr("Please select at least 1 package (Kundli or Vastu).");
 
@@ -4746,7 +4712,7 @@
       if (multiBox) { multiBox.style.display = "none"; multiBox.innerHTML = ""; }
 
       if (!tNum) {
-        stBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your Ticket Number OR 10-digit verified WhatsApp number.</div>`;
+        stBox.innerHTML = `<div class="sol-status-err">⚠ Please enter your Ticket Number OR 10-digit WhatsApp number.</div>`;
         detailBox.style.display = "none"; proofSec.style.display = "none"; return;
       }
 
@@ -4768,7 +4734,7 @@
       const found = SOL_D.findPublicTicket(tNum);
       if (!found) {
         solState.cpTicket = null;
-        stBox.innerHTML = `<div class="sol-status-err">⚠ No ticket found for <strong>${solEsc(tNum)}</strong>. Check your WhatsApp Ticket No. or verified phone number.</div>`;
+        stBox.innerHTML = `<div class="sol-status-err">⚠ No ticket found for <strong>${solEsc(tNum)}</strong>. Check your WhatsApp Ticket No. or phone number.</div>`;
         detailBox.style.display = "none"; proofSec.style.display = "none"; return;
       }
 
@@ -5061,6 +5027,7 @@
     }
     window.playTolHindiVoice = function(id, btn) {
       if (!("speechSynthesis" in window)) return;
+      pauseAllTolVideos(null);
       if (_tolSpeakingId === id) {
         window.speechSynthesis.cancel();
         _tolSpeakingId = null;
@@ -5084,6 +5051,20 @@
     };
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = () => { _pickHindiFemaleVoice(); };
+    }
+    // Auto-stop embedded videos whenever scrolled out of view
+    if ("IntersectionObserver" in window) {
+      const tolVidObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting || en.intersectionRatio < 0.25) {
+            sendTolVideoCmd(en.target.id, "ASTROLAB_VIDEO_PAUSE");
+          }
+        });
+      }, { threshold: [0, 0.25, 0.5] });
+      ["tolHavanVideoFrame", "tolFlowVideoFrame"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) tolVidObs.observe(el);
+      });
     }
   </script>
 </body>

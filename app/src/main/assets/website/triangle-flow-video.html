@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Astrolab△E — Complete Triangle of Life Flowchart Tutorial (49s)</title>
+  <title>Astrolab△E — Complete Triangle of Life Flowchart Tutorial (57s)</title>
   <style>
     :root { --gold:#f5c76b; --gold-dark:#c49030; --cream:#fff6e0; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -51,11 +51,11 @@
 </head>
 <body>
   <div class="toolbar">
-    <div class="brand">ASTROLAB△E · Complete Flow Tutorial (49 sec)</div>
+    <div class="brand">ASTROLAB△E · Complete Flow Tutorial (57 sec · Voice-Synced)</div>
     <div class="btn-row">
       <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
       <button type="button" class="primary" id="exportBtn">⬇ Download Video</button>
-      <a class="btn green" href="positive-rays-video.html" target="_blank" rel="noopener">5-Slide Rituals</a>
+      <a class="btn green" href="positive-rays-video.html" target="_blank" rel="noopener">6-Slide Havan Plan</a>
     </div>
   </div>
 
@@ -66,7 +66,7 @@
   <div class="controls">
     <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
     <div class="btn-row" style="justify-content:center;">
-      <button type="button" class="primary" id="playBtn">▶ Play 49s Tutorial + Hindi Voice</button>
+      <button type="button" class="primary" id="playBtn">▶ Play 57s Tutorial + Hindi Voice</button>
       <button type="button" id="restartBtn">↻ Replay</button>
     </div>
     <div class="slide-pills">
@@ -78,7 +78,7 @@
       <button type="button" class="pill" data-slide="5">6. Result</button>
       <button type="button" class="pill" data-slide="6">7. Offer+Tower</button>
     </div>
-    <div class="status" id="statusTxt">Complete Triangle of Life flowchart in 49 seconds · Click Play for brisk clear Hindi female voice</div>
+    <div class="status" id="statusTxt">Complete Triangle of Life flowchart in 57 seconds · Voice-synced slides with clear Hindi female narration</div>
   </div>
 
   <script>
@@ -88,9 +88,11 @@
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const W = 960, H = 600;
-    const SLIDE_MS = 7000; // 7 slides × 7s = 49 seconds (< 1 minute!)
+
+    // Voice-aligned per-slide durations (+8s extra breathing room → 57s total, still < 1 minute!)
     const SLIDES = [
       {
+        durMs: 8000,
         title: "1. Luck & Planets Transform Hard Work Into Success",
         hi: "भाग्य और ग्रह मेहनत को सफलता में बदलते हैं",
         sub: "Right timing, right opportunities, right people + your effort = Success",
@@ -99,6 +101,7 @@
         mode: "single"
       },
       {
+        durMs: 7200,
         title: "2. Your Life Journey Success (Triangle of Life)",
         hi: "आपकी जीवन यात्रा: कुंडली (ड्राइवर) · वास्तु (वाहन) · कर्म (रास्ता)",
         sub: "Success depends on Kundli, Vastu & karmas of this or past life",
@@ -107,6 +110,7 @@
         mode: "single-contain"
       },
       {
+        durMs: 7600,
         title: "3. Reason of Your Problem: Weak Kundli & Weak Vastu",
         hi: "समस्या के कारण: १. कमजोर कुंडली  |  २. कमजोर वास्तु",
         sub: "Check both reports to spot obstacles in finance, career, relations & health",
@@ -115,6 +119,7 @@
         mode: "pair"
       },
       {
+        durMs: 8200,
         title: "4. Printed Kundli, 16-Dir Vastu, Daily Jaap & Weekly Havan",
         hi: "12 राशि कुंडली · 16 दिशा वास्तु · दैनिक जाप · साप्ताहिक हवन",
         sub: "Planetary & Vastu print remedies + weekly Havan with Samgri & precious metals",
@@ -123,6 +128,7 @@
         mode: "rituals"
       },
       {
+        durMs: 10000,
         title: "5. Karma Bandhan → Nanak Dukhiya → Scientific Jaap",
         hi: "कर्म बंधन → समाधान: नाम आधार → 3 देवता, सुबह 4 + शाम 4 माला जाप",
         sub: "Daily Rashi/Nakshatra/Sub-Lord & religion-wise Jaap — recorded & counted",
@@ -131,6 +137,7 @@
         mode: "trio"
       },
       {
+        durMs: 7600,
         title: "6. Result: Umbrella Protection & Vastu Energy Gun",
         hi: "परिणाम: ग्रह सुरक्षा छाता + लाल वास्तु दोषों का हरा संतुलन",
         sub: "Same 50°C challenges feel protected · Red Vastu defects turn Green",
@@ -139,6 +146,7 @@
         mode: "pair-result"
       },
       {
+        durMs: 8400,
         title: "7. What We Offer & Cosmic Satellite Tower Signal",
         hi: "हम क्या देते हैं · ईमानदारी ही सर्वोत्तम नीति · दिव्य सिग्नल टावर",
         sub: "Rechargeable honest remedy packages blessed by cosmic positive signals",
@@ -147,7 +155,10 @@
         mode: "offer-tower"
       }
     ];
-    const TOTAL_MS = SLIDE_MS * SLIDES.length;
+    const SLIDE_STARTS = [];
+    let _acc = 0;
+    for (const s of SLIDES) { SLIDE_STARTS.push(_acc); _acc += s.durMs; }
+    const TOTAL_MS = _acc; // 57000ms (57s)
 
     const imgCache = {};
     function loadImg(src) {
@@ -159,13 +170,42 @@
     }
     SLIDES.forEach((s) => s.imgs.forEach(loadImg));
 
-    let elapsed = 0, playing = false, exporting = false, voiceOn = true, lastSpoken = -1, lastTs = 0;
+    let currentSlide = 0, slideElapsed = 0, playing = false, exporting = false, voiceOn = true;
+    let lastSpoken = -1, lastTs = 0;
+    let speechActive = false, speechFinished = false, speechEndedAt = 0, activeUtterance = null;
+
     const progFill = document.getElementById("progFill");
     const playBtn = document.getElementById("playBtn");
     const voiceBtn = document.getElementById("voiceBtn");
     const exportBtn = document.getElementById("exportBtn");
     const statusTxt = document.getElementById("statusTxt");
     const pills = Array.from(document.querySelectorAll(".pill"));
+
+    function updatePlayBtn() {
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play 57s Tutorial + Hindi Voice";
+    }
+    function stopSpeech() {
+      speechActive = false;
+      speechFinished = false;
+      activeUtterance = null;
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+    function pauseAll() {
+      playing = false;
+      stopSpeech();
+      updatePlayBtn();
+    }
+    function startOrResume(restart) {
+      if (restart) { currentSlide = 0; slideElapsed = 0; }
+      playing = true;
+      lastSpoken = -1;
+      speechActive = false;
+      speechFinished = false;
+      updatePlayBtn();
+      renderSlide(currentSlide, slideElapsed, performance.now() / 1000);
+    }
 
     function pickHindiFemaleVoice() {
       if (!("speechSynthesis" in window)) return null;
@@ -177,12 +217,29 @@
       if (!voiceOn || exporting || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
+        speechActive = true;
+        speechFinished = false;
+        speechEndedAt = 0;
         const u = new SpeechSynthesisUtterance(SLIDES[idx].voice);
-        u.lang = "hi-IN"; u.rate = 1.12; u.pitch = 1.06;
+        u.lang = "hi-IN"; u.rate = 1.04; u.pitch = 1.06;
         const v = pickHindiFemaleVoice();
         if (v) u.voice = v;
+        activeUtterance = u;
+        const done = () => {
+          if (activeUtterance === u) {
+            speechActive = false;
+            speechFinished = true;
+            speechEndedAt = performance.now();
+          }
+        };
+        u.onend = done;
+        u.onerror = done;
         window.speechSynthesis.speak(u);
-      } catch (_) {}
+      } catch (_) {
+        speechActive = false;
+        speechFinished = true;
+        speechEndedAt = performance.now();
+      }
     }
     if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = pickHindiFemaleVoice;
 
@@ -215,26 +272,26 @@
       rr(x, y, w, h, 12); ctx.stroke();
     }
 
-    function render(ms) {
-      const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
-      const idx = Math.floor(clamped / SLIDE_MS);
-      const localP = (clamped % SLIDE_MS) / SLIDE_MS;
+    function renderSlide(idx, localMs, t) {
       const s = SLIDES[idx];
-      const t = ms / 1000;
+      const dur = s.durMs;
+      const localP = Math.max(0, Math.min(1, localMs / dur));
 
       const bg = ctx.createRadialGradient(W / 2, H * 0.35, 30, W / 2, H * 0.5, 620);
       bg.addColorStop(0, "#661426"); bg.addColorStop(0.55, "#2f0912"); bg.addColorStop(1, "#120307");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 3.5; ctx.strokeRect(12, 12, W - 24, H - 24);
 
-      // Header bar
       ctx.fillStyle = "#f5c76b"; rr(W / 2 - 120, 22, 240, 32, 16); ctx.fill();
       ctx.fillStyle = "#320811"; ctx.font = "900 17px 'Segoe UI', sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("ASTROLAB△E · FLOW", W / 2, 38);
 
-      const alpha = localP < 0.08 ? localP / 0.08 : (localP > 0.93 ? (1 - localP) / 0.07 : 1);
-      ctx.save(); ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
+      let alpha = 1;
+      if (localMs < 320) alpha = localMs / 320;
+      else if ((!voiceOn || !speechActive) && localP > 0.94) alpha = (1 - localP) / 0.06;
+
+      ctx.save(); ctx.globalAlpha = Math.max(0.2, Math.min(1, alpha));
 
       if (s.mode === "single") {
         drawImgFit(s.imgs[0], 110, 66, 740, 392, false);
@@ -269,7 +326,6 @@
         });
       } else if (s.mode === "trio") {
         drawImgFit(s.imgs[0], 34, 78, 286, 366, true);
-        // Center Gurbani box
         ctx.fillStyle = "#4a148c"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 3;
         rr(338, 78, 284, 366, 14); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#ffd54f"; ctx.font = "900 18px 'Segoe UI', sans-serif";
@@ -280,14 +336,12 @@
         ctx.fillStyle = "#ffe6a8"; ctx.font = "600 13px 'Segoe UI', sans-serif";
         ctx.fillText("Supported by God's Naam", 480, 305);
         ctx.fillText("is truly peaceful & happy", 480, 328);
-        // Right Animated Hand Jaap
         drawImgFit(s.imgs[1], 640, 78, 286, 366, true);
         const dotX = 783 + Math.cos(t * 2.6) * 58;
         const dotY = 250 + Math.sin(t * 2.6) * 65;
         ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(dotX, dotY, 13, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#c62828"; ctx.lineWidth = 3; ctx.stroke();
       } else if (s.mode === "offer-tower") {
-        // Left What We Offer card
         ctx.fillStyle = "#1b2852"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 3;
         rr(36, 70, 444, 386, 14); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#ffe28a"; ctx.font = "900 22px 'Segoe UI', sans-serif";
@@ -300,19 +354,18 @@
         ctx.fillText("3. Scientific 2× Daily Naam Jaap", 258, 303);
         ctx.fillStyle = "#6ee7b7"; ctx.font = "800 18px 'Segoe UI', sans-serif";
         ctx.fillText("MAY GOD BLESS YOU", 258, 378);
-        // Right FULL UNCROPPED Satellite Tower pic
         drawImgFit(s.imgs[0], 500, 70, 424, 386, true);
       }
       ctx.restore();
 
-      // Caption strip
       ctx.fillStyle = "rgba(18,3,7,0.9)"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2;
       rr(32, 468, W - 64, 108, 14); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#ffe399"; ctx.font = "800 20px 'Segoe UI', sans-serif"; ctx.fillText(s.title, W / 2, 496);
       ctx.fillStyle = "#ffd580"; ctx.font = "700 17px 'Segoe UI', sans-serif"; ctx.fillText(s.hi, W / 2, 526);
       ctx.fillStyle = "#6ee7b7"; ctx.font = "600 14px 'Segoe UI', sans-serif"; ctx.fillText(s.sub, W / 2, 554);
 
-      progFill.style.width = `${(clamped / TOTAL_MS) * 100}%`;
+      const overallMs = SLIDE_STARTS[idx] + Math.min(localMs, dur);
+      progFill.style.width = `${(overallMs / TOTAL_MS) * 100}%`;
       pills.forEach((p, i) => p.classList.toggle("active", i === idx));
 
       if (idx !== lastSpoken && playing && !exporting) {
@@ -321,34 +374,87 @@
       }
     }
 
+    function render(ms) {
+      const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
+      let idx = 0;
+      for (let i = SLIDES.length - 1; i >= 0; i--) {
+        if (clamped >= SLIDE_STARTS[i]) { idx = i; break; }
+      }
+      renderSlide(idx, clamped - SLIDE_STARTS[idx], ms / 1000);
+    }
+
     function loop(ts) {
       if (!lastTs) lastTs = ts;
       const dt = Math.min(80, ts - lastTs);
       lastTs = ts;
-      if (playing && !exporting) elapsed = (elapsed + dt) % TOTAL_MS;
-      render(elapsed);
+
+      if (playing && !exporting) {
+        slideElapsed += dt;
+        const dur = SLIDES[currentSlide].durMs;
+        const useVoiceSync = voiceOn && ("speechSynthesis" in window);
+        let shouldAdvance = false;
+
+        if (useVoiceSync) {
+          const minHold = Math.min(5200, dur * 0.72);
+          const safetyCap = dur + 7000;
+          if (speechFinished && slideElapsed >= minHold && (performance.now() - speechEndedAt) >= 400) {
+            shouldAdvance = true;
+          } else if (!speechActive && !speechFinished && slideElapsed >= dur) {
+            shouldAdvance = true;
+          } else if (slideElapsed >= safetyCap) {
+            shouldAdvance = true;
+          }
+        } else if (slideElapsed >= dur) {
+          shouldAdvance = true;
+        }
+
+        if (shouldAdvance) {
+          currentSlide = (currentSlide + 1) % SLIDES.length;
+          slideElapsed = 0;
+          speechActive = false;
+          speechFinished = false;
+          lastSpoken = -1;
+        }
+      }
+
+      if (!exporting) renderSlide(currentSlide, slideElapsed, ts / 1000);
       requestAnimationFrame(loop);
     }
 
     playBtn.addEventListener("click", () => {
-      playing = !playing;
-      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play 49s Tutorial + Hindi Voice";
-      if (playing) lastSpoken = -1;
-      else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (playing) pauseAll();
+      else startOrResume(false);
     });
-    document.getElementById("restartBtn").addEventListener("click", () => {
-      elapsed = 0; lastSpoken = -1; playing = true; playBtn.textContent = "⏸ Pause";
-    });
+    document.getElementById("restartBtn").addEventListener("click", () => startOrResume(true));
     pills.forEach((b) => b.addEventListener("click", () => {
-      elapsed = Number(b.dataset.slide) * SLIDE_MS + 10;
-      lastSpoken = -1; playing = true; playBtn.textContent = "⏸ Pause";
-      render(elapsed);
+      currentSlide = Number(b.dataset.slide) || 0;
+      slideElapsed = 0;
+      lastSpoken = -1;
+      speechActive = false;
+      speechFinished = false;
+      playing = true;
+      updatePlayBtn();
+      renderSlide(currentSlide, 0, performance.now() / 1000);
     }));
     voiceBtn.addEventListener("click", () => {
       voiceOn = !voiceOn;
       voiceBtn.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
       lastSpoken = -1;
-      if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (!voiceOn) stopSpeech();
+    });
+
+    // Listen for parent scroll-visibility auto-pause & CTA button play/restart messages
+    window.addEventListener("message", (ev) => {
+      const d = ev && ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "ASTROLAB_VIDEO_PAUSE") pauseAll();
+      else if (d.type === "ASTROLAB_VIDEO_PLAY") { if (!playing) startOrResume(false); }
+      else if (d.type === "ASTROLAB_VIDEO_RESTART") startOrResume(true);
+    });
+
+    // Stop playback & voice cleanly when tab/page is hidden
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && playing) pauseAll();
     });
 
     exportBtn.addEventListener("click", () => {
@@ -357,6 +463,7 @@
         statusTxt.textContent = "Video download not supported in this browser — please use Screen Record.";
         return;
       }
+      stopSpeech();
       exporting = true; exportBtn.disabled = true; exportBtn.textContent = "⏳ Recording...";
       const stream = canvas.captureStream(30);
       const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : (MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "");
@@ -365,11 +472,11 @@
       rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       rec.onstop = () => {
         const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-        const a = document.createElement("a"); a.href = url; a.download = "astrolabe-triangle-of-life-flow-49s.webm";
+        const a = document.createElement("a"); a.href = url; a.download = "astrolabe-triangle-of-life-flow-57s.webm";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         exporting = false; exportBtn.disabled = false; exportBtn.textContent = "⬇ Download Video";
-        statusTxt.textContent = "✓ 49-second complete flowchart video downloaded!";
+        statusTxt.textContent = "✓ 57-second complete flowchart video downloaded!";
       };
       const st = performance.now();
       rec.start();
@@ -377,7 +484,7 @@
         const cur = performance.now() - st;
         if (cur >= TOTAL_MS) { render(TOTAL_MS - 10); rec.stop(); return; }
         render(cur);
-        statusTxt.textContent = `Recording 49s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
+        statusTxt.textContent = `Recording 57s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
         requestAnimationFrame(step);
       })();
     });

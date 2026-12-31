@@ -3868,7 +3868,6 @@
 
     if (!name) return { ok: false, error: "Please enter your full name." };
     if (phone.length !== 10) return { ok: false, error: "Please enter a valid 10-digit WhatsApp mobile number." };
-    if (!p.phoneVerified) return { ok: false, error: "Please verify your WhatsApp phone with a password before saving." };
     if (clientType === "NEW" && sourceType === "PERSON" && !sourcePersonName) {
       return { ok: false, error: "Please enter the Person's Name who referred you." };
     }

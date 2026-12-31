@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Astrolab△E — Kundli, 16-Zone Vastu, Jaap &amp; Havan Short Video</title>
+  <title>Astrolab△E — Unique Plan For Your Life: Havan, Jaap, Vastu &amp; Satellite Tower</title>
   <style>
     :root {
       --bg: #160408;
@@ -79,7 +79,7 @@
     button:disabled { opacity: 0.55; cursor: wait; }
     .stage-wrap {
       width: 100%;
-      max-width: 560px;
+      max-width: 600px;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(245, 199, 107, 0.52);
@@ -94,7 +94,7 @@
     }
     .controls {
       width: 100%;
-      max-width: 560px;
+      max-width: 600px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -114,13 +114,13 @@
     }
     .slide-pills {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 5px;
     }
     .pill {
       min-height: 36px;
       padding: 0 4px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       border-radius: 8px;
       background: rgba(255, 246, 224, 0.08);
       border: 1px solid rgba(245, 199, 107, 0.35);
@@ -140,14 +140,14 @@
       color: rgba(255, 246, 224, 0.82);
       min-height: 1.2em;
     }
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .slide-pills { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <div class="brand">ASTROLAB△E · 5-Slide Vedic Process Video</div>
+    <div class="brand">ASTROLAB△E · 6-Slide Unique Plan (Havan + Satellite Tower)</div>
     <div class="btn-row">
       <select id="langSel" aria-label="Language">
         <option value="both">Bilingual (EN + हिन्दी)</option>
@@ -176,8 +176,9 @@
       <button type="button" class="pill" data-slide="2">3. Daily Jaap</button>
       <button type="button" class="pill" data-slide="3">4. Havan</button>
       <button type="button" class="pill" data-slide="4">5. Blessings</button>
+      <button type="button" class="pill" data-slide="5">6. Tower+Offer</button>
     </div>
-    <div class="status" id="statusTxt">5 animated slides · Click Play to watch &amp; hear brisk clear Hindi voice synced to each slide</div>
+    <div class="status" id="statusTxt">6 voice-synced slides · Includes Havan, 16Z Vastu, Daily Jaap &amp; Full Satellite Tower (What We Offer)</div>
   </div>
 
   <script>
@@ -187,9 +188,10 @@
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const W = 960, H = 720;
-    const SLIDE_MS = 5600;
-    const TOTAL_SLIDES = 5;
-    const TOTAL_MS = SLIDE_MS * TOTAL_SLIDES;
+
+    // Preload satellite tower image (full uncropped)
+    const satImg = new Image();
+    satImg.src = "images/god-signal.jpg";
 
     const PLANETS = [
       { en: "Sun", hi: "सूर्य", c1: "#fff4b0", c2: "#f59e0b", ray: "#ffd166" },
@@ -213,8 +215,10 @@
       { en: "Iron", hi: "लोहा", c: "#64748b" }
     ];
 
+    // Per-slide voice-aligned durations (with extra breathing room so speech completes naturally)
     const SLIDE_META = [
       {
+        durMs: 6800,
         enTitle: "1. Printed Kundli — 12 Rashis Planetary Adjustment",
         hiTitle: "१. प्रिंटेड कुंडली की सभी 12 राशियों में ग्रह समायोजन",
         enSub: "Balancing all 9 Navagraha planets across the 12 Rashis on your printed chart",
@@ -222,6 +226,7 @@
         voiceHi: "आपकी प्रिंटेड कुंडली में सभी बारह राशियों पर नौ ग्रहों का विशेष वैदिक समायोजन किया जाता है।"
       },
       {
+        durMs: 7000,
         enTitle: "2. Printed 16-Directional Vastu Plan & Remedies",
         hiTitle: "२. प्रिंटेड 16 दिशात्मक वास्तु प्लान पर उपाय",
         enSub: "Zone-by-zone corrections on your printed 16-direction Vastu plan",
@@ -229,6 +234,7 @@
         voiceHi: "और आपके प्रिंटेड सोलह दिशात्मक वास्तु प्लान पर आवश्यक उपायों द्वारा दिशाओं का संतुलन किया जाता है।"
       },
       {
+        durMs: 9200,
         enTitle: "3. Daily Jaap Before Printed Kundlis & Vastu Reports",
         hiTitle: "३. प्रिंटेड कुंडली व वास्तु रिपोर्ट के सामने दैनिक जाप",
         enSub: "Done daily for clients as per package, throughout the entire package duration",
@@ -236,6 +242,7 @@
         voiceHi: "उपायों के बाद पैकेज के अनुसार पूरी अवधि तक क्लाइंट्स की प्रिंटेड कुंडलियों और सोलह दिशात्मक वास्तु रिपोर्ट के सामने प्रतिदिन जाप किया जाता है।"
       },
       {
+        durMs: 8400,
         enTitle: "4. Weekly Havan — Sacred Samagri & Precious Metals",
         hiTitle: "४. साप्ताहिक हवन — पवित्र हवन सामग्री व बहुमूल्य धातुएँ",
         enSub: "Weekly Havan as per package with sacred herbs, ghee & precious metals",
@@ -243,21 +250,41 @@
         voiceHi: "पैकेज के अनुसार साप्ताहिक आधार पर पवित्र हवन सामग्री और बहुमूल्य धातुओं के साथ हवन तथा सामूहिक जाप किया जाता है।"
       },
       {
+        durMs: 10200,
         enTitle: "5. Positive Planetary Blessings & Rays",
         hiTitle: "५. सभी ग्रहों व राशियों से सकारात्मक किरणें व आशीर्वाद",
         enSub: "Our aim: better luck, prosperity, health, harmony & success in life",
         hiSub: "हमारा उद्देश्य: बेहतर भाग्य, समृद्धि, स्वास्थ्य, सद्भाव और जीवन में सफलता",
         voiceHi: "इन पारंपरिक वैदिक अनुष्ठानों से सकारात्मक ग्रह आशीर्वाद प्राप्त होता है। हमारा उद्देश्य आपके जीवन में बेहतर भाग्य, समृद्धि, स्वास्थ्य, सद्भाव और सफलता लाना है।"
+      },
+      {
+        durMs: 26000,
+        enTitle: "6. What We Offer & Divine Satellite Tower Signal",
+        hiTitle: "६. हम क्या प्रदान करते हैं · दिव्य सैटेलाइट टावर सिग्नल",
+        enSub: "Honesty is the best policy · Rechargeable Astro, Vastu & Scientific Jaap packages",
+        hiSub: "ईमानदारी ही सर्वोत्तम नीति है · रिचार्जेबल ज्योतिष, वास्तु व वैज्ञानिक नाम जाप पैकेज",
+        // Exact Hindi audio matching the left-side "What We Offer" box beside the Satellite Tower picture
+        voiceHi: "हम क्या प्रदान करते हैं: जिस प्रकार आप अपना बिजली का बिल, लोन की किस्त, मोबाइल और टीवी रिचार्ज तथा मासिक स्कूल फीस भरते हैं, उसी प्रकार हमने एस्ट्रोलेब ट्रायंगल ऑफ लाइफ के समय-आधारित रिचार्जेबल उपाय पैकेज प्रस्तुत किए हैं — पहला ज्योतिष, दूसरा वास्तु, और तीसरा अद्वितीय वैज्ञानिक नाम जाप तकनीक। इनका उद्देश्य धन, आध्यात्मिक जीवन, पारिवारिक संबंधों में उन्नति, कर्ज से मुक्ति और तनाव व नकारात्मकता को दूर करने में ईमानदार सहयोग देना है। ईमानदारी ही सर्वोत्तम नीति है। एस्ट्रोलेब ईश्वर नहीं है, बल्कि परम शक्ति की कृपा से बनाया गया एक प्रयास है। ईश्वर आपको आशीर्वाद दें।"
       }
     ];
+    const TOTAL_SLIDES = SLIDE_META.length;
+    const SLIDE_STARTS = [];
+    let _acc = 0;
+    for (const m of SLIDE_META) { SLIDE_STARTS.push(_acc); _acc += m.durMs; }
+    const TOTAL_MS = _acc;
 
-    let elapsed = 0;
+    let currentSlide = 0;
+    let slideElapsed = 0;
     let playing = !isEmbed;
     let exporting = false;
     let voiceOn = true;
     let lastSpokenSlide = -1;
     let lastTs = 0;
     let userInteracted = false;
+    let speechActive = false;
+    let speechFinished = false;
+    let speechEndedAt = 0;
+    let activeUtterance = null;
 
     const langSel = document.getElementById("langSel");
     const progFill = document.getElementById("progFill");
@@ -267,7 +294,39 @@
     const statusTxt = document.getElementById("statusTxt");
     const pills = Array.from(document.querySelectorAll(".pill"));
 
-    playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
+    function updatePlayBtn() {
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
+    }
+    updatePlayBtn();
+
+    function stopSpeech() {
+      speechActive = false;
+      speechFinished = false;
+      activeUtterance = null;
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function pauseAll() {
+      playing = false;
+      stopSpeech();
+      updatePlayBtn();
+    }
+
+    function startOrResume(restart) {
+      userInteracted = true;
+      if (restart) {
+        currentSlide = 0;
+        slideElapsed = 0;
+      }
+      playing = true;
+      lastSpokenSlide = -1;
+      speechActive = false;
+      speechFinished = false;
+      updatePlayBtn();
+      renderSlide(currentSlide, slideElapsed, performance.now() / 1000);
+    }
 
     function pickHindiFemaleVoice() {
       if (!("speechSynthesis" in window)) return null;
@@ -281,15 +340,32 @@
       if (!voiceOn || exporting || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
+        speechActive = true;
+        speechFinished = false;
+        speechEndedAt = 0;
         const m = SLIDE_META[idx];
         const u = new SpeechSynthesisUtterance(m.voiceHi);
         u.lang = "hi-IN";
-        u.rate = 1.07; // Slightly brisk, clear and easy to follow across slide transitions
+        u.rate = 1.02; // Natural, clear Hindi pacing synced to slide hold
         u.pitch = 1.06;
         const v = pickHindiFemaleVoice();
         if (v) u.voice = v;
+        activeUtterance = u;
+        const done = () => {
+          if (activeUtterance === u) {
+            speechActive = false;
+            speechFinished = true;
+            speechEndedAt = performance.now();
+          }
+        };
+        u.onend = done;
+        u.onerror = done;
         window.speechSynthesis.speak(u);
-      } catch (_) {}
+      } catch (_) {
+        speechActive = false;
+        speechFinished = true;
+        speechEndedAt = performance.now();
+      }
     }
 
     if ("speechSynthesis" in window) {
@@ -334,13 +410,13 @@
       ctx.strokeRect(22, 22, W - 44, H - 44);
 
       ctx.fillStyle = "#f5c76b";
-      roundRect(ctx, W / 2 - 140, 32, 280, 42, 21);
+      roundRect(ctx, W / 2 - 140, 30, 280, 40, 20);
       ctx.fill();
       ctx.fillStyle = "#320811";
-      ctx.font = "900 22px 'Segoe UI', sans-serif";
+      ctx.font = "900 21px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("ASTROLAB△E", W / 2, 53);
+      ctx.fillText("ASTROLAB△E", W / 2, 50);
     }
 
     function drawRays(cx, cy, t, strength) {
@@ -438,15 +514,12 @@
     function drawVastu16Plan(cx, cy, rOuter, t, label) {
       ctx.save();
       ctx.translate(cx, cy);
-
-      // Printed parchment sheet backing
       ctx.fillStyle = "#fff8e7";
       ctx.strokeStyle = "#8b5a2b";
       ctx.lineWidth = 3;
       roundRect(ctx, -rOuter - 24, -rOuter - 18, (rOuter + 24) * 2, (rOuter + 18) * 2, 12);
       ctx.fill(); ctx.stroke();
 
-      // 16 directional sectors
       for (let i = 0; i < 16; i++) {
         const deg = -90 - 11.25 + i * 22.5;
         const a0 = deg * Math.PI / 180;
@@ -457,7 +530,6 @@
         ctx.moveTo(0, 0);
         ctx.arc(0, 0, rOuter, a0, a1);
         ctx.closePath();
-        // Harmonious green/gold colors showing remedied 16 zones
         ctx.fillStyle = pulse ? "#22c55e" : (i % 4 === 0 ? "#bbf7d0" : (i % 2 === 0 ? "#fef3c7" : "#e0f2fe"));
         ctx.fill();
         ctx.strokeStyle = "#92400e";
@@ -473,7 +545,6 @@
         ctx.fillText(ZONES_16[i], lx, ly);
       }
 
-      // Inner Brahmasthan + tiny floor plan
       ctx.fillStyle = "#fffbeb";
       ctx.strokeStyle = "#166534";
       ctx.lineWidth = 2.6;
@@ -592,6 +663,120 @@
       ctx.restore();
     }
 
+    function drawWrapped(text, cx, startY, maxW, lineH) {
+      const words = text.split(" ");
+      let line = "", y = startY;
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, cx, y);
+          line = w;
+          y += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, cx, y);
+    }
+
+    function drawOfferAndTowerSlide(t) {
+      drawRays(710, 295, t, 0.52);
+
+      // Left box: exact details from the "What We Offer" card beside the Satellite Tower picture
+      ctx.save();
+      const bx = 38, by = 86, bw = 442, bh = 444;
+      const og = ctx.createLinearGradient(bx, by, bx, by + bh);
+      og.addColorStop(0, "#10214a");
+      og.addColorStop(1, "#1b3668");
+      ctx.fillStyle = og;
+      ctx.strokeStyle = "#f5c76b";
+      ctx.lineWidth = 3;
+      roundRect(ctx, bx, by, bw, bh, 16);
+      ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffe28a";
+      ctx.font = "900 26px 'Segoe UI', sans-serif";
+      ctx.fillText("WHAT WE OFFER", bx + bw / 2, by + 38);
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "700 15px 'Segoe UI', sans-serif";
+      ctx.fillText("हम क्या प्रदान करते हैं (रिचार्जेबल समाधान पैकेज)", bx + bw / 2, by + 66);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "600 15.5px 'Segoe UI', sans-serif";
+      drawWrapped(
+        "Like electricity bill, loan instalments, mobile / TV recharge & monthly school fees — we offer time-based rechargeable remedy packages:",
+        bx + bw / 2, by + 110, bw - 38, 22
+      );
+
+      // 3 pillars strip
+      ctx.fillStyle = "rgba(245,199,107,0.16)";
+      ctx.strokeStyle = "#f5c76b";
+      ctx.lineWidth = 1.6;
+      roundRect(ctx, bx + 20, by + 178, bw - 40, 88, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 16px 'Segoe UI', sans-serif";
+      ctx.fillText("1. Astro (Kundli)  ·  2. Vastu (16 Zones)", bx + bw / 2, by + 206);
+      ctx.fillText("3. Unique Scientific Naam Jaap", bx + bw / 2, by + 230);
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = "600 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Money · Spiritual Growth · Relations · Debt-Free · Peace", bx + bw / 2, by + 252);
+
+      // Honesty motto bar
+      ctx.fillStyle = "#d97706";
+      roundRect(ctx, bx + 20, by + 282, bw - 40, 42, 10);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("HONESTY IS THE BEST POLICY · ईमानदारी ही सर्वोत्तम नीति है", bx + bw / 2, by + 303);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 14.5px 'Segoe UI', sans-serif";
+      drawWrapped(
+        "Astrolab△E is not God, but created with the blessing of the Ultimate. With sincere effort we guide families toward the right path.",
+        bx + bw / 2, by + 354, bw - 42, 22
+      );
+
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "900 20px 'Segoe UI', sans-serif";
+      ctx.fillText("May God Bless You 🙏", bx + bw / 2, by + 422);
+      ctx.restore();
+
+      // Right box: FULL UNCROPPED Satellite Tower pic (contain fit)
+      const tx = 498, ty = 86, tw = 424, th = 444;
+      ctx.save();
+      ctx.fillStyle = "#091529";
+      roundRect(ctx, tx, ty, tw, th, 16);
+      ctx.fill();
+      ctx.clip();
+      if (satImg.complete && satImg.naturalWidth > 0) {
+        const ir = satImg.naturalWidth / satImg.naturalHeight;
+        const br = tw / th;
+        let dw, dh, dx, dy;
+        if (ir > br) { dw = tw - 12; dh = dw / ir; dx = tx + 6; dy = ty + (th - dh) / 2; }
+        else { dh = th - 12; dw = dh * ir; dx = tx + (tw - dw) / 2; dy = ty + 6; }
+        ctx.drawImage(satImg, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#ffe28a";
+        ctx.font = "700 18px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Divine Satellite Tower", tx + tw / 2, ty + th / 2);
+      }
+      // Gentle cosmic shimmer ring
+      const pulse = 0.25 + 0.2 * Math.sin(t * 3.5);
+      ctx.strokeStyle = `rgba(96,165,250,${pulse.toFixed(2)})`;
+      ctx.lineWidth = 4;
+      roundRect(ctx, tx + 4, ty + 4, tw - 8, th - 8, 14);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 3;
+      roundRect(ctx, tx, ty, tw, th, 16);
+      ctx.stroke();
+    }
+
     function drawCaptionCard(slideIdx) {
       const m = SLIDE_META[slideIdx];
       const lang = langSel.value;
@@ -604,7 +789,7 @@
 
       for (let i = 0; i < TOTAL_SLIDES; i++) {
         ctx.fillStyle = i === slideIdx ? "#f5c76b" : "rgba(245,199,107,0.28)";
-        ctx.beginPath(); ctx.arc(W / 2 - 48 + i * 24, 570, i === slideIdx ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W / 2 - 60 + i * 24, 570, i === slideIdx ? 6 : 4, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.textAlign = "center";
@@ -632,27 +817,24 @@
       ctx.restore();
     }
 
-    function renderFrame(ms) {
-      const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
-      const slideIdx = Math.floor(clamped / SLIDE_MS);
-      const localP = (clamped % SLIDE_MS) / SLIDE_MS;
-      const t = ms / 1000;
-
+    function renderSlide(slideIdx, localMs, t) {
+      const dur = SLIDE_META[slideIdx].durMs;
+      const localP = Math.max(0, Math.min(1, localMs / dur));
       drawBgAndFrame(t);
 
+      // Gentle entrance fade only — never fades out while voice is still speaking
       let alpha = 1;
-      if (localP < 0.08) alpha = localP / 0.08;
-      else if (localP > 0.93) alpha = (1 - localP) / 0.07;
+      if (localMs < 350) alpha = localMs / 350;
+      else if ((!voiceOn || !speechActive) && localP > 0.94) alpha = (1 - localP) / 0.06;
 
       ctx.save();
-      ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
+      ctx.globalAlpha = Math.max(0.18, Math.min(1, alpha));
 
       if (slideIdx === 0) {
-        // Slide 1: 12 Rashis & 9 Planets on Printed Paper Kundali
         drawRays(W / 2, 290, t, 0.45);
         drawRashiWheel(W / 2, 290, 198, 152, t * 0.14);
         drawPaperKundali(W / 2, 290, 206);
-        const ease = 1 - Math.pow(1 - Math.min(1, localP * 1.9), 3);
+        const ease = 1 - Math.pow(1 - Math.min(1, localP * 2.2), 3);
         PLANETS.forEach((p, idx) => {
           const tx = 110 + idx * ((W - 220) / 8);
           const ty = 492 + Math.sin((idx / 8) * Math.PI) * 10;
@@ -662,11 +844,9 @@
           ctx.fillText(langSel.value === "hi" ? p.hi : p.en, tx + (idx - 4) * 26 * (1 - ease), ty + 32);
         });
       } else if (slideIdx === 1) {
-        // Slide 2: NEW — Printed 16-Directional Vastu Plan & Remedies!
         drawRays(W / 2, 310, t, 0.4);
         drawVastu16Plan(W / 2, 310, 178, t, "16-DIR VASTU");
       } else if (slideIdx === 2) {
-        // Slide 3: Daily Jaap in front of Printed Kundlis & 16-Directional Vastu Reports
         drawRays(W / 2, 300, t, 0.55);
         drawPaperKundali(175, 255, 165);
         drawVastu16Plan(785, 255, 92, t, "16Z VASTU");
@@ -676,7 +856,6 @@
         ctx.fillText("Printed Kundli", 175, 360);
         ctx.fillText("Printed 16Z Vastu", 785, 378);
       } else if (slideIdx === 3) {
-        // Slide 4: Weekly Havan with Sacred Samagri & Precious Metals
         drawRays(W / 2, 270, t, 0.38);
         drawHavan(W / 2, 292, t, 1.0);
         const lang = langSel.value;
@@ -689,8 +868,7 @@
           ctx.textAlign = "center";
           ctx.fillText(lang === "hi" ? m.hi : m.en, mx, my + 39);
         });
-      } else {
-        // Slide 5: All 9 Planets & 12 Rashis + 16Z Vastu + Havan + Jaap Radiating Positive Rays
+      } else if (slideIdx === 4) {
         drawRays(W / 2, 265, t, 1.15);
         drawRashiWheel(315, 250, 138, 104, t * 0.25);
         drawPaperKundali(315, 250, 138);
@@ -701,12 +879,15 @@
           const px = 160 + idx * ((W - 320) / 8);
           drawPlanetOrb(px, 495 + Math.sin(t * 2.8 + idx) * 4, 15, p);
         });
+      } else {
+        drawOfferAndTowerSlide(t);
       }
       ctx.restore();
 
       drawCaptionCard(slideIdx);
 
-      progFill.style.width = `${(clamped / TOTAL_MS) * 100}%`;
+      const overallMs = SLIDE_STARTS[slideIdx] + Math.min(localMs, dur);
+      progFill.style.width = `${(overallMs / TOTAL_MS) * 100}%`;
       pills.forEach((btn, i) => btn.classList.toggle("active", i === slideIdx));
 
       if (slideIdx !== lastSpokenSlide && playing && !exporting && userInteracted) {
@@ -715,39 +896,71 @@
       }
     }
 
+    function renderFrame(ms) {
+      const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
+      let idx = 0;
+      for (let i = TOTAL_SLIDES - 1; i >= 0; i--) {
+        if (clamped >= SLIDE_STARTS[i]) { idx = i; break; }
+      }
+      renderSlide(idx, clamped - SLIDE_STARTS[idx], ms / 1000);
+    }
+
     function loop(ts) {
       if (!lastTs) lastTs = ts;
       const dt = Math.min(80, ts - lastTs);
       lastTs = ts;
-      if (playing && !exporting) elapsed = (elapsed + dt) % TOTAL_MS;
-      renderFrame(elapsed);
+
+      if (playing && !exporting) {
+        slideElapsed += dt;
+        const dur = SLIDE_META[currentSlide].durMs;
+        const useVoiceSync = voiceOn && userInteracted && ("speechSynthesis" in window);
+        let shouldAdvance = false;
+
+        if (useVoiceSync) {
+          const minHold = Math.min(4800, dur * 0.72);
+          const safetyCap = dur + 8000;
+          if (speechFinished && slideElapsed >= minHold && (performance.now() - speechEndedAt) >= 420) {
+            shouldAdvance = true;
+          } else if (!speechActive && !speechFinished && slideElapsed >= dur) {
+            shouldAdvance = true;
+          } else if (slideElapsed >= safetyCap) {
+            shouldAdvance = true;
+          }
+        } else if (slideElapsed >= dur) {
+          shouldAdvance = true;
+        }
+
+        if (shouldAdvance) {
+          currentSlide = (currentSlide + 1) % TOTAL_SLIDES;
+          slideElapsed = 0;
+          speechActive = false;
+          speechFinished = false;
+          lastSpokenSlide = -1;
+        }
+      }
+
+      if (!exporting) renderSlide(currentSlide, slideElapsed, ts / 1000);
       requestAnimationFrame(loop);
     }
 
     playBtn.addEventListener("click", () => {
       userInteracted = true;
-      playing = !playing;
-      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
-      if (playing) {
-        lastSpokenSlide = -1;
-      } else if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      if (playing) pauseAll();
+      else startOrResume(false);
     });
 
-    document.getElementById("restartBtn").addEventListener("click", () => {
-      userInteracted = true;
-      elapsed = 0; lastSpokenSlide = -1; playing = true;
-      playBtn.textContent = "⏸ Pause";
-    });
+    document.getElementById("restartBtn").addEventListener("click", () => startOrResume(true));
 
     pills.forEach((b) => b.addEventListener("click", () => {
       userInteracted = true;
-      elapsed = Number(b.dataset.slide) * SLIDE_MS + 10;
+      currentSlide = Number(b.dataset.slide) || 0;
+      slideElapsed = 0;
       lastSpokenSlide = -1;
+      speechActive = false;
+      speechFinished = false;
       playing = true;
-      playBtn.textContent = "⏸ Pause";
-      renderFrame(elapsed);
+      updatePlayBtn();
+      renderSlide(currentSlide, 0, performance.now() / 1000);
     }));
 
     voiceBtn.addEventListener("click", () => {
@@ -755,7 +968,21 @@
       voiceOn = !voiceOn;
       voiceBtn.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
       lastSpokenSlide = -1;
-      if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (!voiceOn) stopSpeech();
+    });
+
+    // Listen for parent scroll-visibility auto-pause & CTA button play/restart messages
+    window.addEventListener("message", (ev) => {
+      const d = ev && ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "ASTROLAB_VIDEO_PAUSE") pauseAll();
+      else if (d.type === "ASTROLAB_VIDEO_PLAY") { if (!playing) startOrResume(false); }
+      else if (d.type === "ASTROLAB_VIDEO_RESTART") startOrResume(true);
+    });
+
+    // Stop playback & voice cleanly when tab/page is hidden
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && playing) pauseAll();
     });
 
     exportBtn.addEventListener("click", () => {
@@ -764,10 +991,11 @@
         statusTxt.textContent = "Video download not supported in this browser — please use Screen Record or the HD Poster.";
         return;
       }
+      stopSpeech();
       exporting = true;
       exportBtn.disabled = true;
       exportBtn.textContent = "⏳ Creating video...";
-      statusTxt.textContent = "Recording 28-second 5-slide video (keep tab open)...";
+      statusTxt.textContent = `Recording ${Math.round(TOTAL_MS / 1000)}-second 6-slide video (keep tab open)...`;
 
       const stream = canvas.captureStream(30);
       const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
@@ -781,7 +1009,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `astrolabe-kundli-vastu-jaap-havan-${langSel.value}.webm`;
+        a.download = `astrolabe-unique-plan-havan-tower-${langSel.value}.webm`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -789,7 +1017,7 @@
         exporting = false;
         exportBtn.disabled = false;
         exportBtn.textContent = "⬇ Download Video";
-        statusTxt.textContent = "✓ 5-slide video downloaded! Ready to share.";
+        statusTxt.textContent = "✓ 6-slide video downloaded! Ready to share.";
       };
 
       const startWall = performance.now();

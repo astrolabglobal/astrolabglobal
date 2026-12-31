@@ -395,7 +395,10 @@
     titleEl.textContent = `📘 Advanced Kundli Dossier — ${inputObj.fullName || inputObj.name || "Client"} (${inputObj.srNo || "MAS"})`;
     bodyEl.innerHTML = `<div class="notice ok" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <span><strong>Default: Rashi Basis (Whole Sign) · Lahiri Ayanamsha:</strong> Lagna (D1), Chandra (Moon), South Indian, D9 Navamsha, D10 Dashamsha, Sarvashtakavarga (337 Bindus), Real Vimshottari Mahadasha→Shukshma Dates, Live Sade Sati, Lal Kitab Palmistry &amp; 120-Month KP Predictions.</span>
-      <button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download / Print PDF</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" data-pdf-exclude="1">
+        <button class="btn btn-xs btn-green" type="button" onclick="window.handleModalPdfDownload && window.handleModalPdfDownload()">⬇ Download PDF</button>
+        <button class="btn btn-xs btn-outline" type="button" onclick="window.print()">🖨 Print</button>
+      </div>
     </div>` + html;
     if (printBtn) printBtn.classList.remove("hidden");
     modal.classList.remove("hidden");
@@ -431,9 +434,9 @@
       ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunById('${esc(rec.id)}')">📘 Open Advanced Kun</button>`
       : "";
     document.getElementById("modalTitle").textContent = `${rec.srNo} — ${rec.fullName} (${rec.recordType} PDF)`;
-    document.getElementById("modalBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+    document.getElementById("modalBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;" data-pdf-exclude="1">
       <span class="badge b-brown">Master DB Serial No.: ${esc(rec.srNo)}</span>
-      <div style="display:flex;gap:6px;">${extraBtn}<button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download PDF</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${extraBtn}<button class="btn btn-xs btn-green" type="button" onclick="window.handleModalPdfDownload && window.handleModalPdfDownload()">⬇ Download PDF</button><button class="btn btn-xs btn-outline" type="button" onclick="window.print()">🖨 Print</button></div>
     </div>` + html;
     document.getElementById("modalPrintBtn").classList.remove("hidden");
     document.getElementById("universalModal").classList.remove("hidden");
@@ -622,9 +625,9 @@
     const advBtn = rec.recordType === "KUNDLI"
       ? `<button class="btn btn-xs btn-gold" type="button" onclick="window.AstrolabePipeline.openAdvKunFromStrategy('${esc(rec.id)}')">📘 Advanced Kun View</button>`
       : "";
-    bodyEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+    bodyEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;" data-pdf-exclude="1">
       <span class="badge b-green">✓ Saved as NEW Record: ${esc(rec.srNo)} (Original untouched!)</span>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">${advBtn}<button class="btn btn-xs btn-green" type="button" onclick="window.print()">🖨 Download / Print Strategy PDF</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${advBtn}<button class="btn btn-xs btn-green" type="button" onclick="window.handleModalPdfDownload && window.handleModalPdfDownload()">⬇ Download PDF</button><button class="btn btn-xs btn-outline" type="button" onclick="window.print()">🖨 Print</button></div>
     </div>` + renderStrategyReportHtml(rec);
     if (printBtn) printBtn.classList.remove("hidden");
     modal.classList.remove("hidden");

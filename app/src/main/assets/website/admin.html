@@ -19,6 +19,7 @@
   <script src="report-generators.js"></script>
   <script src="advanced-kundli-report.js"></script>
   <script src="master-pipeline-ui.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" defer></script>
   <style>
     :root {
       --canvas:#fff; --paper:#f6f2ec; --espresso:#2b1810; --deep:#26160e; --brown:#5c3522;
@@ -223,6 +224,8 @@
       50% { background:#ff6f00; color:#fff; box-shadow:0 0 16px 4px rgba(255,152,0,0.75); transform:scale(1.04); }
     }
     .blink-hiw { animation:blinkHiw 1.15s ease-in-out infinite; border:2px solid #fff !important; font-weight:900 !important; }
+    .btn-unique-plan { background:linear-gradient(135deg,#1b8a4e,#0d5c32); color:#fff8e1 !important; border:2px solid #ffd54f !important; font-weight:900 !important; box-shadow:0 3px 10px rgba(0,0,0,0.28); }
+    .btn-unique-plan:hover { filter:brightness(1.08); }
 
     /* Top Daily Panchang Strip */
     .top-panchang-bar { background:linear-gradient(90deg,#1a237e,#5c1d00,#004d40); color:#fff; border-bottom:1.5px solid var(--gold); padding:6px 14px; font-size:0.75rem; font-weight:800; }
@@ -613,6 +616,7 @@
       </a>
       <div class="hdr-right">
         <button id="howItWorksTopBtn" class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
+        <button id="uniquePlanTopBtn" class="btn btn-sm btn-unique-plan" type="button" onclick="openUniquePlanVideo()">✨ Unique Plan For Your Life</button>
         <button id="anyProblemTopBtn" class="btn btn-sm btn-red" type="button" onclick="openAnyProblemModal()">⚠ Any Problem</button>
         <select id="viewAsSelect" class="hdr-select hidden" autocomplete="off" title="Parent Admin: Preview any Client or Parent mode"></select>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
@@ -663,6 +667,7 @@
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               <button class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
+              <button class="btn btn-sm btn-unique-plan" type="button" onclick="openUniquePlanVideo()">✨ Unique Plan For Your Life</button>
               <button class="btn btn-sm btn-green" type="button" onclick="openTab('adddata')">➕ Add Data</button>
             </div>
           </div>
@@ -771,18 +776,18 @@
             </article>
           </div>
 
-          <article class="tol-video-card">
+          <article class="tol-video-card" id="tolHavanVideoCard">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <div>
-                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 How Our Vedic Rituals Bring Positive Planetary Rays</h3>
-                <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन (हिन्दी वॉइस के साथ)</small>
+                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Unique Plan For Your Life — Havan, Jaap, Vastu &amp; Satellite Tower (6 Slides)</h3>
+                <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन · सकारात्मक किरणें · सैटेलाइट टावर (हिन्दी वॉइस के साथ)</small>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <a class="btn btn-sm btn-gold" href="positive-rays-video.html" target="_blank" rel="noopener">↗ Full Screen / Download Video</a>
                 <a class="btn btn-sm btn-green" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
               </div>
             </div>
-            <iframe class="tol-video-frame" src="positive-rays-video.html?embed=1" title="Astrolab 5-Slide Kundli, 16-Directional Vastu, Daily Jaap and Weekly Havan Video" loading="lazy"></iframe>
+            <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolab 6-Slide Unique Plan Havan, 16-Directional Vastu, Daily Jaap and Satellite Tower Video"></iframe>
           </article>
 
           <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -903,16 +908,16 @@
             </article>
           </div>
 
-          <!-- Complete 49-Second Flowchart Tutorial Video (< 1 Minute!) -->
-          <article class="tol-video-card">
+          <!-- Complete 57-Second Flowchart Tutorial Video (< 1 Minute, Voice-Synced!) -->
+          <article class="tol-video-card" id="tolFlowVideoCard">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <div>
-                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (49 Seconds)</h3>
+                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (57 Seconds · Voice-Synced)</h3>
                 <small style="color:#f5e6c8;">भाग्य व ग्रह → जीवन यात्रा → कमजोर कुंडली/वास्तु → अनुष्ठान → जाप → परिणाम → व्हाट वी ऑफ़र + सैटेलाइट टावर</small>
               </div>
-              <a class="btn btn-sm btn-gold" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 49s Video</a>
+              <a class="btn btn-sm btn-gold" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 57s Video</a>
             </div>
-            <iframe class="tol-video-frame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (49 seconds)" loading="lazy"></iframe>
+            <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (57 seconds)"></iframe>
           </article>
         </div>
 
@@ -1708,7 +1713,8 @@
       <div class="modal-hdr">
         <h3 id="modalTitle">Details</h3>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button id="modalPrintBtn" class="btn btn-sm btn-green hidden" type="button" onclick="handleModalPdfDownload()">🖨 Print / Download PDF</button>
+          <button id="modalPrintBtn" class="btn btn-sm btn-green hidden" type="button" onclick="handleModalPdfDownload()">⬇ Download PDF</button>
+          <button id="modalRealPrintBtn" class="btn btn-sm btn-outline hidden" type="button" onclick="window.print()">🖨 Print</button>
           <button class="btn btn-sm btn-red" type="button" onclick="closeModal()">✕ Close</button>
         </div>
       </div>
@@ -2001,6 +2007,7 @@
           clearInterval(window._incomeJaapTimer); window._incomeJaapTimer = null;
           const ib = $("incJaapPlayBtn"); if (ib) ib.textContent = "▶ Play Video";
         }
+        if (typeof pauseAllTolVideos === "function") pauseAllTolVideos(null);
       } catch (_) {}
     };
     document.addEventListener("visibilitychange", () => { if (document.hidden) window.stopAllMedia(null, false); });
@@ -2581,15 +2588,95 @@
       return best;
     }
 
-    window.handleModalPdfDownload = () => {
+    function _ensureHtml2Pdf() {
+      if (typeof window.html2pdf === "function") return Promise.resolve(window.html2pdf);
+      return new Promise((resolve) => {
+        const ex = document.querySelector('script[data-html2pdf="1"]');
+        if (ex) {
+          ex.addEventListener("load", () => resolve(typeof window.html2pdf === "function" ? window.html2pdf : null));
+          ex.addEventListener("error", () => resolve(null));
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js";
+        s.setAttribute("data-html2pdf", "1");
+        s.onload = () => resolve(typeof window.html2pdf === "function" ? window.html2pdf : null);
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+      });
+    }
+
+    window.handleModalPdfDownload = async () => {
       const fac = getActiveClientPackageFacilities();
       if (!isEffectiveAdmin() && !fac.canDownloadPdf) {
         alert(`🔒 ${fac.downloadOnlyMsgEn}\n${fac.downloadOnlyMsgHi}`);
         toast("🔒 PDF download is only for the 1 Year Package plan.");
         return;
       }
-      window.print();
+      const bodyEl = $("modalBody");
+      if (!bodyEl) return;
+      const btn = $("modalPrintBtn");
+      const origTxt = btn ? btn.textContent : "⬇ Download PDF";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Saving PDF..."; }
+      let stage = null;
+      try {
+        const h2p = await _ensureHtml2Pdf();
+        if (!h2p) {
+          toast("⚠ Direct PDF generator unavailable offline — opening Print dialog.");
+          window.print();
+          return;
+        }
+        const rawTitle = ($("modalTitle")?.textContent || "Astrolabe-Report").trim();
+        const safeName = rawTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || "Astrolabe-Report";
+        const fileName = safeName.toLowerCase().endsWith(".pdf") ? safeName : `${safeName}.pdf`;
+
+        // Clone modal report content & strip action/toolbar rows so PDF is spotless
+        const wrapper = document.createElement("div");
+        wrapper.style.cssText = "background:#fff;color:#2b1810;padding:8px;width:760px;max-width:760px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;";
+        const clone = bodyEl.cloneNode(true);
+        clone.querySelectorAll(".no-print, [data-pdf-exclude='1'], button").forEach((el) => {
+          if (el.tagName === "BUTTON") {
+            const p = el.parentElement;
+            el.remove();
+            if (p && p.children.length === 0 && !p.textContent.trim()) p.remove();
+          } else {
+            el.remove();
+          }
+        });
+        wrapper.appendChild(clone);
+
+        // Render off-screen inside DOM so html2canvas computes SVG & CSS sizes accurately
+        stage = document.createElement("div");
+        stage.style.cssText = "position:fixed;left:-99999px;top:0;width:780px;background:#fff;z-index:-1;";
+        stage.appendChild(wrapper);
+        document.body.appendChild(stage);
+
+        await h2p().set({
+          margin: [8, 8, 8, 8],
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff", windowWidth: 794 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"] }
+        }).from(wrapper).save();
+
+        toast(`✓ Downloaded ${fileName}`);
+      } catch (err) {
+        console.error("Direct PDF export failed:", err);
+        toast("⚠ Could not auto-generate PDF — please try the Print button.");
+      } finally {
+        if (stage && stage.parentNode) stage.remove();
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
     };
+
+    // Keep the separate Print button synced whenever modalPrintBtn visibility changes
+    if (window.MutationObserver && $("modalPrintBtn")) {
+      new MutationObserver(() => {
+        const pBtn = $("modalRealPrintBtn");
+        if (pBtn) pBtn.classList.toggle("hidden", $("modalPrintBtn").classList.contains("hidden"));
+      }).observe($("modalPrintBtn"), { attributes: true, attributeFilter: ["class"] });
+    }
 
     window.openAdminSurprisePromoter = (gid) => {
       const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid) || getClientSummaryForEmail(activeClientEmail());
@@ -4842,15 +4929,34 @@
     };
 
     // ---- Blinking How It Works Video Modal, Any Problem DB, Add Data 24h Clock, Income Tab, Real-Person Jaap, Palmistry QR ----
-    window.openHowItWorksVideoModal = () => {
+    function sendTolVideoCmd(frameId, type) {
+      const fr = $(frameId);
+      if (fr && fr.contentWindow) {
+        try { fr.contentWindow.postMessage({ type }, "*"); } catch (_) {}
+      }
+    }
+    function pauseAllTolVideos(exceptId) {
+      ["tolFlowVideoFrame", "tolHavanVideoFrame"].forEach((id) => {
+        if (id !== exceptId) sendTolVideoCmd(id, "ASTROLAB_VIDEO_PAUSE");
+      });
+    }
+    function openTolVideoSection(cardId, frameId) {
       window.stopAllMedia(null, true);
-      $("modalTitle").textContent = "▶ How It Works — Official Tutorial Video (12 Languages)";
-      $("modalBody").innerHTML = `<div id="hiwModalVideoMount"></div>
-        <div class="bi-en" style="margin-top:8px;"><strong>Tip:</strong> Switch between 12 languages inside the player to hear the full Astrolab△E — Triangle of Life walkthrough.</div>
-        <div class="bi-hi"><strong>सुझाव:</strong> पूरी प्रस्तुति सुनने के लिए प्लेयर में अपनी भाषा चुनें।</div>`;
-      $("modalPrintBtn").classList.add("hidden");
-      $("universalModal").classList.remove("hidden");
-      setTimeout(() => { window._hiwModalVideo = V.mountPresentationPlayer("hiwModalVideoMount", { defaultLang: "hi", autoPlay: true }); }, 40);
+      openTab("home", () => {
+        pauseAllTolVideos(frameId);
+        if (typeof _resetTolPlayBtns === "function") _resetTolPlayBtns();
+        if (typeof _tolSpeakingId !== "undefined") _tolSpeakingId = null;
+        const card = $(cardId);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => sendTolVideoCmd(frameId, "ASTROLAB_VIDEO_RESTART"), 420);
+        setTimeout(() => sendTolVideoCmd(frameId, "ASTROLAB_VIDEO_PLAY"), 950);
+      });
+    }
+    window.openHowItWorksVideoModal = () => {
+      openTolVideoSection("tolFlowVideoCard", "tolFlowVideoFrame");
+    };
+    window.openUniquePlanVideo = () => {
+      openTolVideoSection("tolHavanVideoCard", "tolHavanVideoFrame");
     };
 
     window.openAnyProblemModal = () => {
@@ -6876,6 +6982,7 @@
     }
     window.playTolHindiVoice = (id, btn) => {
       if (!("speechSynthesis" in window)) return;
+      pauseAllTolVideos(null);
       if (_tolSpeakingId === id) {
         window.speechSynthesis.cancel();
         _tolSpeakingId = null;
@@ -6899,6 +7006,23 @@
     };
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = () => { _pickHindiFemaleVoice(); };
+    }
+    // Auto-stop embedded videos whenever scrolled out of view or tab becomes hidden
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseAllTolVideos(null);
+    });
+    if ("IntersectionObserver" in window) {
+      const tolVidObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting || en.intersectionRatio < 0.25) {
+            sendTolVideoCmd(en.target.id, "ASTROLAB_VIDEO_PAUSE");
+          }
+        });
+      }, { threshold: [0, 0.25, 0.5] });
+      ["tolHavanVideoFrame", "tolFlowVideoFrame"].forEach((id) => {
+        const el = $(id);
+        if (el) tolVidObs.observe(el);
+      });
     }
   </script>
 </body>
