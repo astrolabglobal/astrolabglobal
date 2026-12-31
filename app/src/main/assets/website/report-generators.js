@@ -131,7 +131,22 @@
       .rg-svg { display:block; margin:0 auto; max-width:100%; height:auto; }
       .rg-loshu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:290px; width:100%; margin:6px auto; }
       .rg-cell { aspect-ratio:1/1; border:2px solid #5C3522; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#FFFDF9; font-weight:900; padding:4px; }
-      @media print { .rg-yr-details { break-inside:avoid; } .sticker-sheet { grid-template-columns:repeat(3,1fr) !important; } }
+      @media print {
+        @page { size: A4 portrait; margin: 8mm; }
+        .rg-doc, .rg-doc *, .sticker-sheet, .sticker-sheet * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+        }
+        .rg-doc { border: none !important; padding: 0 !important; gap: 10px !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
+        .rg-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+        .rg-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 7px !important; }
+        .rg-tbl-wrap, .rg-yr-body { overflow: visible !important; max-width: 100% !important; }
+        .rg-box, .rg-hdr, .rg-kpi, .rg-pill-red, .rg-pill-warn, .rg-pill-green, .rg-yr-details, .rg-tbl tr, .rg-mount-chart-card { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .rg-yr-details > .rg-yr-body { display: block !important; }
+        .rg-doc svg { max-width: 100% !important; height: auto !important; }
+        .sticker-sheet { grid-template-columns: repeat(3, 1fr) !important; }
+      }
       .rg-cell.miss { background:#FFEBEE; border-color:#C62828; color:#C62828; }
       .rg-cell.hit { background:#E3F7EC; border-color:#1B8A4E; color:#1B5E20; }
       .rg-cell span { font-size:1.3rem; }
@@ -452,12 +467,51 @@
           const radarSvg = mounts.length >= 3
             ? `<svg viewBox="0 0 270 250" style="width:100%;max-width:270px;height:auto;display:block;margin:0 auto;">${rings}${axes}<polygon points="${dataPts}" fill="rgba(27,138,78,0.28)" stroke="#1B8A4E" stroke-width="2.2"/></svg>`
             : "";
-          return `<div class="rg-grid2" style="margin-bottom:8px;">
-            <div style="border:1px solid #ebe3d9;border-radius:10px;padding:8px;background:#fffdfa;text-align:center;">
+          // Dedicated 9-Mount Vertical Column / Bar Graph
+          const cw = 460, ch = 195, padL = 32, padR = 12, padT = 18, padB = 46;
+          const plotW = cw - padL - padR, plotH = ch - padT - padB;
+          const colSlot = plotW / Math.max(1, mounts.length);
+          const barW = Math.min(34, colSlot * 0.62);
+          const gridLines = [0, 25, 50, 75, 100].map((v) => {
+            const gy = padT + plotH - (v / 100) * plotH;
+            return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${cw - padR}" y2="${gy.toFixed(1)}" stroke="${v === 55 ? "#d97706" : "#e3dbd2"}" stroke-width="1" ${v === 0 ? "" : 'stroke-dasharray="3 3"'}/>
+              <text x="${padL - 5}" y="${(gy + 3).toFixed(1)}" text-anchor="end" fill="#7D5A44" font-size="8.5" font-weight="700">${v}%</text>`;
+          }).join("");
+          const barsSvg = mounts.map((m, i) => {
+            const pct = Math.max(0, Math.min(100, Math.round(Number(m.pct) || 0)));
+            const bh = (pct / 100) * plotH;
+            const bx = padL + i * colSlot + (colSlot - barW) / 2;
+            const by = padT + plotH - bh;
+            const col = pct >= 75 ? "#1B8A4E" : (pct >= 55 ? "#C67C23" : "#C62828");
+            const rawLbl = String(m.name || "").replace(/\s+Mount/i, "").trim();
+            const shortLbl = rawLbl.split(/[\s(/]+/)[0].slice(0, 7);
+            const lx = bx + barW / 2;
+            return `<g>
+              <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, bh).toFixed(1)}" rx="5" fill="${col}"/>
+              <text x="${lx.toFixed(1)}" y="${Math.max(10, by - 4).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="9" font-weight="900">${pct}%</text>
+              <text x="${lx.toFixed(1)}" y="${(padT + plotH + 14).toFixed(1)}" text-anchor="middle" fill="#2B1810" font-size="8.2" font-weight="800">${esc(shortLbl)}</text>
+              ${showHi && m.nameHi ? `<text x="${lx.toFixed(1)}" y="${(padT + plotH + 26).toFixed(1)}" text-anchor="middle" fill="#7D5A44" font-size="7.4" font-weight="700">${esc(String(m.nameHi).split(/\s+/)[0].slice(0, 7))}</text>` : ""}
+            </g>`;
+          }).join("");
+          const colChartSvg = mounts.length
+            ? `<svg viewBox="0 0 ${cw} ${ch}" style="width:100%;max-width:480px;height:auto;display:block;margin:0 auto;">${gridLines}${barsSvg}<line x1="${padL}" y1="${padT + plotH}" x2="${cw - padR}" y2="${padT + plotH}" stroke="#5C3522" stroke-width="1.4"/></svg>`
+            : "";
+          const sortedM = [...mounts].sort((a, b) => (Number(b.pct) || 0) - (Number(a.pct) || 0));
+          const topM = sortedM[0], lowM = sortedM[sortedM.length - 1];
+          const summaryNote = (topM && lowM)
+            ? `<div style="margin-top:6px;font-size:0.72rem;color:#4E2C1B;text-align:center;font-weight:700;">🌟 Strongest Mount: <span style="color:#1B5E20;">${esc(topM.name)} (${esc(topM.pct)}%)</span> &nbsp;|&nbsp; ⚠ Needs Upay Focus: <span style="color:#B71C1C;">${esc(lowM.name)} (${esc(lowM.pct)}%)</span></div>`
+            : "";
+          return `<div class="rg-mount-chart-card" style="border:1.3px solid #D8C7B5;border-radius:10px;padding:8px 10px;background:#fffdfa;margin-bottom:8px;">
+            <strong style="font-size:0.78rem;color:#5C3522;display:block;text-align:center;margin-bottom:4px;">📊 9 Planetary Mounts Vertical Bar Graph · नवग्रह पर्वत स्तंभ ग्राफ</strong>
+            ${colChartSvg}
+            ${summaryNote}
+          </div>
+          <div class="rg-grid2" style="margin-bottom:8px;">
+            <div class="rg-mount-chart-card" style="border:1px solid #ebe3d9;border-radius:10px;padding:8px;background:#fffdfa;text-align:center;">
               <strong style="font-size:0.74rem;color:#5C3522;display:block;margin-bottom:4px;">9-Mount Energy Radar Graph · पर्वत रडार ग्राफ</strong>
               ${radarSvg}
             </div>
-            <div style="border:1px solid #ebe3d9;border-radius:10px;padding:8px;background:#fffdfa;">
+            <div class="rg-mount-chart-card" style="border:1px solid #ebe3d9;border-radius:10px;padding:8px;background:#fffdfa;">
               <strong style="font-size:0.74rem;color:#5C3522;display:block;margin-bottom:6px;">Overall Palm Score Comparison · समग्र प्रतिशत</strong>
               ${barHtml("Overall Palm Harmony / समग्र संतुलन", overall, "#1B8A4E")}
               ${barHtml("6 Major Lines Avg / प्रमुख रेखा औसत", avgLine, "#01579B")}

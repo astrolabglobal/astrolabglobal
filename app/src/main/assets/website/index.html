@@ -1054,10 +1054,13 @@
       .tri-center { width: 106px; height: 106px; }
     }
     @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+      html, body { background: #fff !important; width: 100% !important; height: auto !important; overflow: visible !important; }
       body > *:not(#pdfModal) { display: none !important; }
-      #pdfModal { position: static; background: #fff; display: block !important; padding: 0; }
-      #pdfModal .modal-sheet { max-height: none; border: none; box-shadow: none; }
-      .no-print { display: none !important; }
+      #pdfModal { position: static; background: #fff; display: block !important; padding: 0; width: 100% !important; height: auto !important; overflow: visible !important; }
+      #pdfModal .modal-sheet { max-height: none; max-width: none !important; width: 100% !important; border: none; box-shadow: none; overflow: visible !important; }
+      .no-print, [data-pdf-exclude="1"] { display: none !important; }
     }
     /* I Want Solution & Confirm Payment Modals */
     .sol-toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

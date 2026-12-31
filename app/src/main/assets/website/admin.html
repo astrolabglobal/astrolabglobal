@@ -294,13 +294,22 @@
     .city-meta { font-size:0.72rem; color:#1b5e20; font-weight:800; margin-top:3px; min-height:15px; }
 
     @media print {
-      body { background:#fff !important; }
-      .hdr,.top-panchang-bar,.tabs,.no-print,#toast,.auth-gate,.shell { display:none !important; }
-      .modal-bg { position:static !important; background:none !important; padding:0 !important; }
-      .modal-card { max-width:none !important; max-height:none !important; border:none !important; box-shadow:none !important; padding:0 !important; }
+      @page { size: A4 portrait; margin: 8mm; }
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      html, body { background:#fff !important; width:100% !important; height:auto !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
+      .hdr,.top-panchang-bar,.tabs,.no-print,#toast,.auth-gate,.shell,[data-pdf-exclude="1"] { display:none !important; }
+      .modal-bg { position:static !important; display:block !important; background:none !important; padding:0 !important; width:100% !important; height:auto !important; overflow:visible !important; }
+      .modal-card { max-width:none !important; width:100% !important; max-height:none !important; height:auto !important; border:none !important; box-shadow:none !important; padding:0 !important; overflow:visible !important; }
       .modal-hdr { display:none !important; }
-      .rg-doc { border:none !important; padding:0 !important; }
-      .sticker-cell { page-break-inside:avoid; }
+      #modalBody { display:block !important; overflow:visible !important; max-height:none !important; width:100% !important; }
+      #modalBody button { display:none !important; }
+      .rg-doc { border:none !important; padding:0 !important; width:100% !important; max-width:100% !important; overflow:visible !important; }
+      .rg-doc svg, .adv-doc svg { max-width:100% !important; height:auto !important; }
+      .sticker-cell { page-break-inside:avoid; break-inside:avoid; }
     }
 
     /* ---- Universal Mobile / Android / iOS Safari Responsiveness ---- */
@@ -2630,10 +2639,11 @@
         const safeName = rawTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || "Astrolabe-Report";
         const fileName = safeName.toLowerCase().endsWith(".pdf") ? safeName : `${safeName}.pdf`;
 
-        // Clone modal report content & strip action/toolbar rows so PDF is spotless
+        // Clone modal report content, expand collapsible details & strip action/toolbar rows so PDF matches display
         const wrapper = document.createElement("div");
-        wrapper.style.cssText = "background:#fff;color:#2b1810;padding:8px;width:760px;max-width:760px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;";
+        wrapper.style.cssText = "background:#fff;color:#2b1810;padding:8px;width:760px;max-width:760px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;";
         const clone = bodyEl.cloneNode(true);
+        clone.querySelectorAll("details").forEach((d) => d.setAttribute("open", ""));
         clone.querySelectorAll(".no-print, [data-pdf-exclude='1'], button").forEach((el) => {
           if (el.tagName === "BUTTON") {
             const p = el.parentElement;
@@ -2677,6 +2687,20 @@
         if (pBtn) pBtn.classList.toggle("hidden", $("modalPrintBtn").classList.contains("hidden"));
       }).observe($("modalPrintBtn"), { attributes: true, attributeFilter: ["class"] });
     }
+    // Auto-expand collapsible sections inside report modal during browser Print for all 4 PDFs
+    let _closedBeforePrint = [];
+    window.addEventListener("beforeprint", () => {
+      _closedBeforePrint = [];
+      const mb = $("modalBody");
+      if (!mb) return;
+      mb.querySelectorAll("details").forEach((d) => {
+        if (!d.open) { _closedBeforePrint.push(d); d.open = true; }
+      });
+    });
+    window.addEventListener("afterprint", () => {
+      _closedBeforePrint.forEach((d) => { try { d.open = false; } catch (_) {} });
+      _closedBeforePrint = [];
+    });
 
     window.openAdminSurprisePromoter = (gid) => {
       const s = D.computeAllGroupSummaries(allEntriesFull()).find((x) => x.groupId === gid) || getClientSummaryForEmail(activeClientEmail());

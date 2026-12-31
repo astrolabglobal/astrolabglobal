@@ -851,7 +851,12 @@
         .adv-chapter { padding:10px; }
         .adv-doc svg { max-width:100%; height:auto; }
       }
-      @media print { .adv-chapter { page-break-before: always; break-inside: avoid; } .adv-cover { page-break-after: always; } }
+      @media print {
+        .adv-doc, .adv-doc * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+        .adv-chapter { page-break-before: always; break-inside: avoid; }
+        .adv-cover { page-break-after: always; }
+        .adv-card { break-inside: avoid; page-break-inside: avoid; }
+      }
     `;
     document.head.appendChild(st);
   }
