@@ -147,7 +147,7 @@
 </head>
 <body>
   <div class="toolbar">
-    <div class="brand">ASTROLAB△E · 6-Slide Unique Plan (Havan + Satellite Tower)</div>
+    <div class="brand">Astrolabe Solution Remedy</div>
     <div class="btn-row">
       <select id="langSel" aria-label="Language">
         <option value="both">Bilingual (EN + हिन्दी)</option>
@@ -155,8 +155,6 @@
         <option value="en">English Only</option>
       </select>
       <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
-      <button type="button" class="primary" id="exportBtn">⬇ Download Video</button>
-      <a class="btn green" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
     </div>
   </div>
 
@@ -170,15 +168,6 @@
       <button type="button" class="primary" id="playBtn">▶ Play Video + Hindi Voice</button>
       <button type="button" id="restartBtn">↻ Replay</button>
     </div>
-    <div class="slide-pills">
-      <button type="button" class="pill active" data-slide="0">1. Kundli</button>
-      <button type="button" class="pill" data-slide="1">2. 16Z Vastu</button>
-      <button type="button" class="pill" data-slide="2">3. Daily Jaap</button>
-      <button type="button" class="pill" data-slide="3">4. Havan</button>
-      <button type="button" class="pill" data-slide="4">5. Blessings</button>
-      <button type="button" class="pill" data-slide="5">6. Tower+Offer</button>
-    </div>
-    <div class="status" id="statusTxt">6 voice-synced slides · Includes Havan, 16Z Vastu, Daily Jaap &amp; Full Satellite Tower (What We Offer)</div>
   </div>
 
   <script>
@@ -985,10 +974,10 @@
       if (document.hidden && playing) pauseAll();
     });
 
-    exportBtn.addEventListener("click", () => {
+    if (exportBtn) exportBtn.addEventListener("click", () => {
       if (exporting) return;
       if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-        statusTxt.textContent = "Video download not supported in this browser — please use Screen Record or the HD Poster.";
+        if (statusTxt) statusTxt.textContent = "Video download not supported in this browser — please use Screen Record or the HD Poster.";
         return;
       }
       stopSpeech();
@@ -1030,7 +1019,7 @@
           return;
         }
         renderFrame(cur);
-        statusTxt.textContent = `Recording video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
+        if (statusTxt) statusTxt.textContent = `Recording video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
         requestAnimationFrame(stepRec);
       }
       requestAnimationFrame(stepRec);

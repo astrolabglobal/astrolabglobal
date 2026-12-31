@@ -674,45 +674,7 @@
       <section class="tab-panel active" id="panel-home">
         <div id="clientStatusBox" class="hidden"></div>
 
-        <div class="tri-hero-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div>
-              <span class="badge" style="background:#ffd54f;color:#26160e;">ASTROLAB△E · EXACT ANDROID SYSTEM</span>
-              <h1 style="font-size:1.45rem;margin-top:4px;color:#ffd54f;">△ Triangle of Life</h1>
-            </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-green" type="button" onclick="openTab('adddata')">➕ Add Data</button>
-            </div>
-          </div>
-          <div class="bi-en" style="margin-top:8px;"><strong>English:</strong> Your life outcome rests on 3 connected pillars — Balance your <strong>Kundli (Destiny)</strong>, your <strong>Vastu (Space)</strong>, and your <strong>Daily 2× Naam Jaap (Karma)</strong>. Tap any point inside the Triangle below.</div>
-          <div class="bi-hi"><strong>हिन्दी:</strong> आपके जीवन के परिणाम 3 जुड़े हुए स्तंभों पर निर्भर करते हैं — <strong>कुंडली (भाग्य)</strong>, <strong>वास्तु (स्थान)</strong> और <strong>दैनिक 2× नाम जाप (कर्म)</strong>। नीचे त्रिभुज में किसी भी बिंदु पर क्लिक करें।</div>
-          <div class="tri-svg-wrap">
-            <svg viewBox="0 0 400 355" style="width:100%;height:100%;display:block;">
-              <defs>
-                <linearGradient id="triGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ffd54f" stop-opacity="0.32"/>
-                  <stop offset="50%" stop-color="#e65100" stop-opacity="0.28"/>
-                  <stop offset="100%" stop-color="#1b8a4e" stop-opacity="0.35"/>
-                </linearGradient>
-              </defs>
-              <polygon points="200,32 372,316 28,316" fill="url(#triGrad)" stroke="#ffd54f" stroke-width="5" stroke-linejoin="round"/>
-              <polygon points="200,90 318,284 82,284" fill="rgba(255,255,255,0.06)" stroke="#ffab91" stroke-width="2" stroke-dasharray="6 5"/>
-              <circle cx="200" cy="212" r="38" fill="#26160e" stroke="#ffd54f" stroke-width="2.5"/>
-              <text x="200" y="208" fill="#ffd54f" font-size="13" font-weight="900" text-anchor="middle">ASTROLAB△E</text>
-              <text x="200" y="224" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">TRIANGLE OF LIFE</text>
-            </svg>
-            <button type="button" class="tri-point-btn" style="left:50%;top:17%;" onclick="selectTriangleTab('kundli')">🪔 1. Kundli Problems<small>कुंडली दोष · Destiny</small></button>
-            <button type="button" class="tri-point-btn" style="left:21%;top:81%;" onclick="selectTriangleTab('vastu')">🏛 2. Vastu Problems<small>वास्तु संतुलन · Space</small></button>
-            <button type="button" class="tri-point-btn" style="left:79%;top:81%;" onclick="selectTriangleTab('jaap')">🙏 3. Daily 2× Jaap<small>नाम जाप · Karma</small></button>
-          </div>
-          <div class="tri-subtabs" id="triSubTabs" style="margin-top:12px;">
-            <button class="tri-subbtn active" data-tri="kundli" type="button" onclick="selectTriangleTab('kundli')">🪔 1. Check Your Kundli Problems</button>
-            <button class="tri-subbtn" data-tri="vastu" type="button" onclick="selectTriangleTab('vastu')">🏛 2. Create Your Vastu Problems</button>
-            <button class="tri-subbtn" data-tri="jaap" type="button" onclick="selectTriangleTab('jaap')">🙏 3. Daily 2× Jaap</button>
-          </div>
-        </div>
-
-        <!-- Ordered Triangle of Life Flowchart (Luck & Planets | Life Journey Success → Reason of Your Problem: Weak Kundli | Weak Vastu → 5-Slide Vedic Process Video) -->
+        <!-- Ordered Triangle of Life Flowchart -->
         <div class="tol-flow-wrap" id="adminTolFlowchart">
           <div class="tol-pair-grid">
             <article class="tol-flow-card">
@@ -790,17 +752,10 @@
           </div>
 
           <article class="tol-video-card" id="tolHavanVideoCard">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <div>
-                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Unique Plan For Your Life — Havan, Jaap, Vastu &amp; Satellite Tower (6 Slides)</h3>
-                <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन · सकारात्मक किरणें · सैटेलाइट टावर (हिन्दी वॉइस के साथ)</small>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <a class="btn btn-sm btn-gold" href="positive-rays-video.html" target="_blank" rel="noopener">↗ Full Screen / Download Video</a>
-                <a class="btn btn-sm btn-green" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
-              </div>
+            <div style="margin-bottom:8px;">
+              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">Astrolabe Solution Remedy</h3>
             </div>
-            <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolab 6-Slide Unique Plan Havan, 16-Directional Vastu, Daily Jaap and Satellite Tower Video"></iframe>
+            <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolabe Solution Remedy"></iframe>
           </article>
 
           <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -808,7 +763,7 @@
             <article class="tol-flow-card" style="border-color:#c084fc;">
               <div class="tol-card-hdr">
                 <div>
-                  <h3>1. Karma Bandhan</h3>
+                  <h3>3. Karma Bandhan</h3>
                   <small>इस जन्म व पूर्व जन्म के कर्म बंधन</small>
                 </div>
               </div>
@@ -847,10 +802,10 @@
               <div class="tol-img-stage contain">
                 <img src="images/natural-palm-jaap.jpg" alt="Animated 18-point Naam Jaap hand guide" />
                 <span class="tol-jaap-dot" aria-hidden="true"></span>
-                <span class="tol-play-hint">🙏 Live Animated Jaap · 4 Mala Morning + 4 Mala Evening</span>
+                <span class="tol-play-hint">🙏 Live Animated Jaap</span>
               </div>
               <div class="tol-card-foot" style="font-size:0.76rem;color:#dcfce7;line-height:1.4;font-weight:700;">
-                We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise — 4 mala morning &amp; 4 mala evening. We will record &amp; count your each jaap.
+                We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise. We will record &amp; count your each jaap.
               </div>
             </article>
           </div>
@@ -921,16 +876,11 @@
             </article>
           </div>
 
-          <!-- Complete 57-Second Flowchart Tutorial Video (< 1 Minute, Voice-Synced!) -->
           <article class="tol-video-card" id="tolFlowVideoCard">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <div>
-                <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (57 Seconds · Voice-Synced)</h3>
-                <small style="color:#f5e6c8;">भाग्य व ग्रह → जीवन यात्रा → कमजोर कुंडली/वास्तु → अनुष्ठान → जाप → परिणाम → व्हाट वी ऑफ़र + सैटेलाइट टावर</small>
-              </div>
-              <a class="btn btn-sm btn-gold" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 57s Video</a>
+            <div style="margin-bottom:8px;">
+              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">Astrolabe Solution Remedy</h3>
             </div>
-            <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (57 seconds)"></iframe>
+            <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolabe Solution Remedy"></iframe>
           </article>
         </div>
 
@@ -2078,7 +2028,6 @@
             ${priceHtml}
             <p style="font-size:0.78rem;color:var(--muted);margin-top:3px;">${esc(p.tagline)}</p>
           </div>
-          <button class="btn btn-sm ${idx === 2 ? "btn-gold" : "btn-brown"}" style="margin-top:8px;" type="button" onclick="openEntryModal(null,'${p.id}')">Select &amp; Save Entry</button>
         </div>`;
       }).join("");
       $("homePackagesGrid").innerHTML = html;

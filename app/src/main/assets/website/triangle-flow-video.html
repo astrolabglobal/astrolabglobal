@@ -51,11 +51,9 @@
 </head>
 <body>
   <div class="toolbar">
-    <div class="brand">ASTROLAB△E · Complete Flow Tutorial (57 sec · Voice-Synced)</div>
+    <div class="brand">Astrolabe Solution Remedy</div>
     <div class="btn-row">
       <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
-      <button type="button" class="primary" id="exportBtn">⬇ Download Video</button>
-      <a class="btn green" href="positive-rays-video.html" target="_blank" rel="noopener">6-Slide Havan Plan</a>
     </div>
   </div>
 
@@ -66,19 +64,9 @@
   <div class="controls">
     <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
     <div class="btn-row" style="justify-content:center;">
-      <button type="button" class="primary" id="playBtn">▶ Play 57s Tutorial + Hindi Voice</button>
+      <button type="button" class="primary" id="playBtn">▶ Play Video + Hindi Voice</button>
       <button type="button" id="restartBtn">↻ Replay</button>
     </div>
-    <div class="slide-pills">
-      <button type="button" class="pill active" data-slide="0">1. Luck</button>
-      <button type="button" class="pill" data-slide="1">2. Journey</button>
-      <button type="button" class="pill" data-slide="2">3. Problems</button>
-      <button type="button" class="pill" data-slide="3">4. Rituals</button>
-      <button type="button" class="pill" data-slide="4">5. Jaap</button>
-      <button type="button" class="pill" data-slide="5">6. Result</button>
-      <button type="button" class="pill" data-slide="6">7. Offer+Tower</button>
-    </div>
-    <div class="status" id="statusTxt">Complete Triangle of Life flowchart in 57 seconds · Voice-synced slides with clear Hindi female narration</div>
   </div>
 
   <script>
@@ -457,10 +445,10 @@
       if (document.hidden && playing) pauseAll();
     });
 
-    exportBtn.addEventListener("click", () => {
+    if (exportBtn) exportBtn.addEventListener("click", () => {
       if (exporting) return;
       if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-        statusTxt.textContent = "Video download not supported in this browser — please use Screen Record.";
+        if (statusTxt) statusTxt.textContent = "Video download not supported in this browser — please use Screen Record.";
         return;
       }
       stopSpeech();
@@ -484,7 +472,7 @@
         const cur = performance.now() - st;
         if (cur >= TOTAL_MS) { render(TOTAL_MS - 10); rec.stop(); return; }
         render(cur);
-        statusTxt.textContent = `Recording 57s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
+        if (statusTxt) statusTxt.textContent = `Recording 57s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
         requestAnimationFrame(step);
       })();
     });

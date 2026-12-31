@@ -1448,15 +1448,6 @@
           <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setSiteLang('hi')">हिं</button>
         </div>
         <button type="button" class="hdr-wa-btn" style="background:#1e6cb3;border-color:#fff;" id="pubAnyQuestionBtn" onclick="openAnyQuestionModal()">❓ <span>Any Question</span></button>
-        <button type="button" class="hdr-sol-btn" onclick="openSolutionModal()" id="hdrIWantSolutionBtn">
-          ✨ I Want Solution
-        </button>
-        <button type="button" class="hdr-pay-btn" onclick="openConfirmPayModal('')" id="hdrConfirmPayBtn">
-          ✅ Confirm Payment
-        </button>
-        <button type="button" class="hdr-wa-btn" style="background:#1565c0;border-color:#93c5fd;" onclick="openRegisterYourselfModal()" id="hdrRegisterYourselfBtn">
-          📝 <span>Register Yourself</span>
-        </button>
         <a class="hdr-wa-btn" href="admin.html" style="background:#5c3522;border-color:#ffd54f;" title="Owner Admin Portal &amp; Master DB">
           🔐 <span>Owner</span>
         </a>
@@ -1473,6 +1464,7 @@
         <button type="button" class="nav-tab" data-tab="pillars" onclick="switchTab('pillars')">🔺 <span>3 Pillars</span><span class="tab-hi hi-only">3 स्तंभ</span></button>
         <button type="button" class="nav-tab" data-tab="video-jaap" onclick="switchTab('video-jaap')">🙏 <span>Jaap Guide</span><span class="tab-hi hi-only">जाप गाइड</span></button>
         <button type="button" class="nav-tab" data-tab="packages" onclick="switchTab('packages')">💎 <span>Packages</span><span class="tab-hi hi-only">पैकेज</span></button>
+        <button type="button" class="nav-tab" data-tab="utilities" onclick="switchTab('utilities')">🧰 <span>Utilities</span><span class="tab-hi hi-only">उपयोगिताएँ</span></button>
         <button type="button" class="nav-tab" data-tab="reports" onclick="switchTab('reports')">📄 <span>Reports</span><span class="tab-hi hi-only">रिपोर्ट्स</span></button>
       </div>
     </nav>
@@ -1485,32 +1477,7 @@
          ================================================================ -->
     <section class="tab-panel active" id="tab-home">
 
-      <!-- 0. Interactive Triangle of Life Start Box (3 Points Inside Triangle) -->
-      <article class="tri-hero-box">
-        <div class="tri-svg-wrap">
-          <svg viewBox="0 0 320 278" style="width:100%;height:100%;">
-            <defs><linearGradient id="pubTriG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd54f" stop-opacity="0.3"/><stop offset="100%" stop-color="#c62828" stop-opacity="0.35"/></linearGradient></defs>
-            <polygon points="160,24 294,250 26,250" fill="url(#pubTriG)" stroke="#ffd54f" stroke-width="4"/>
-            <text x="160" y="156" text-anchor="middle" fill="#ffd54f" font-weight="900" font-size="14">ASTROLAB△E</text>
-            <text x="160" y="176" text-anchor="middle" fill="#fff8e1" font-weight="700" font-size="10">TRIANGLE OF LIFE</text>
-          </svg>
-          <button type="button" class="tri-point-btn top" onclick="openPdfModal('kundli')">1. Weak<br/>Kundli<br/>(Driver)</button>
-          <button type="button" class="tri-point-btn bl" onclick="openPdfModal('vastu')">2. Weak<br/>Vastu<br/>(Vehicle)</button>
-          <button type="button" class="tri-point-btn br" onclick="switchTab('video-jaap')">3. Karma<br/>Bandhan<br/>(Road)</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <h2 style="color:#ffd54f;font-size:1.3rem;">Astrolab△E — Triangle of Life</h2>
-          <div class="bi-en">Every life struggle stems from <strong>3 connected points</strong>: <strong>Kundli</strong> (your planets), <strong>Vastu</strong> (your home/office energy), and <strong>Karma Bandhan</strong> (healed by daily 108 Naam Jaap).</div>
-          <div class="bi-hi">जीवन की हर समस्या <strong>3 मुख्य बिंदुओं</strong> से जुड़ी है: <strong>कुंडली</strong> (ग्रह), <strong>वास्तु</strong> (घर/ऑफिस ऊर्जा) और <strong>कर्म बंधन</strong> (दैनिक 108 नाम जाप से शुद्धि)।</div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-gold" onclick="openSolutionModal()">✨ I Want Solution</button>
-            <button type="button" class="btn btn-white" style="color:#0f3a6e;" onclick="openPubPanchangSection()">📅 Today Panchang &amp; Gochar</button>
-            <button type="button" class="btn btn-outline-white" onclick="openAnyQuestionModal()">❓ Any Question</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- 1. Ordered Triangle of Life Flowchart (Luck & Planets | Life Journey Success → Reason of Your Problem: Weak Kundli | Weak Vastu → 5-Slide Vedic Process Video) -->
+      <!-- 1. Ordered Triangle of Life Flowchart -->
       <div class="tol-flow-wrap" id="pubTolFlowchart">
         <!-- Row 1: Luck & Planets (Left) | Your Life Journey Success (Right) -->
         <div class="tol-pair-grid">
@@ -1600,17 +1567,10 @@
 
         <!-- Row 3: Upgraded 6-Slide Vedic Process Video (Kundli → 16-Dir Vastu → Daily Jaap → Weekly Havan → Positive Rays → What We Offer + Satellite Tower) -->
         <article class="tol-video-card" id="tolHavanVideoCard">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <div>
-              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Unique Plan For Your Life — Havan, Jaap, Vastu &amp; Satellite Tower (6 Slides)</h3>
-              <small style="color:#f5e6c8;">प्रिंटेड कुंडली · 16 दिशात्मक वास्तु · दैनिक जाप · साप्ताहिक हवन · सकारात्मक किरणें · सैटेलाइट टावर (हिन्दी वॉइस के साथ)</small>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="btn btn-gold" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="positive-rays-video.html" target="_blank" rel="noopener">↗ Full Screen / Download Video</a>
-              <a class="btn btn-green" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="positive-rays-poster.html" target="_blank" rel="noopener">🖼 HD Poster</a>
-            </div>
+          <div style="margin-bottom:8px;">
+            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">Astrolabe Solution Remedy</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolab 6-Slide Unique Plan Havan, 16-Directional Vastu, Daily Jaap and Satellite Tower Video"></iframe>
+          <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolabe Solution Remedy"></iframe>
         </article>
 
         <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -1618,7 +1578,7 @@
           <article class="tol-flow-card" style="border-color:#c084fc;">
             <div class="tol-card-hdr">
               <div>
-                <h3>1. Karma Bandhan</h3>
+                <h3>3. Karma Bandhan</h3>
                 <small>इस जन्म व पूर्व जन्म के कर्म बंधन</small>
               </div>
             </div>
@@ -1657,10 +1617,10 @@
             <div class="tol-img-stage contain">
               <img src="images/natural-palm-jaap.jpg" alt="Animated 18-point Naam Jaap hand guide" />
               <span class="tol-jaap-dot" aria-hidden="true"></span>
-              <span class="tol-play-hint">🙏 Live Animated Jaap · 4 Mala Morning + 4 Mala Evening</span>
+              <span class="tol-play-hint">🙏 Live Animated Jaap</span>
             </div>
             <div class="tol-card-foot" style="font-size:0.76rem;color:#dcfce7;line-height:1.4;font-weight:700;">
-              We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise — 4 mala morning &amp; 4 mala evening. We will record &amp; count your each jaap.
+              We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise. We will record &amp; count your each jaap.
             </div>
           </article>
         </div>
@@ -1731,331 +1691,13 @@
           </article>
         </div>
 
-        <!-- Complete 57-Second Flowchart Tutorial Video (< 1 Minute, Voice-Synced!) -->
         <article class="tol-video-card" id="tolFlowVideoCard">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <div>
-              <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">🎬 Complete Triangle of Life Flow Tutorial (57 Seconds · Voice-Synced)</h3>
-              <small style="color:#f5e6c8;">भाग्य व ग्रह → जीवन यात्रा → कमजोर कुंडली/वास्तु → अनुष्ठान → जाप → परिणाम → व्हाट वी ऑफ़र + सैटेलाइट टावर</small>
-            </div>
-            <a class="btn btn-gold" style="min-height:38px;padding:6px 12px;font-size:0.78rem;" href="triangle-flow-video.html" target="_blank" rel="noopener">↗ Full Screen / Download 57s Video</a>
+          <div style="margin-bottom:8px;">
+            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">Astrolabe Solution Remedy</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolab Complete Triangle of Life Flowchart Tutorial Video (57 seconds)"></iframe>
+          <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolabe Solution Remedy"></iframe>
         </article>
       </div>
-
-      <!-- 2. Main Heading: 3 Natural Fingers Hand -->
-      <div class="hand-heading-card">
-        <div class="hand-heading-line en-only">
-          <span>Your Problems &amp; Regular Downfall Due to Main</span>
-          <img src="images/three-fingers-hand.jpg" alt="Natural hand showing 3 fingers" class="three-finger-img" />
-          <span>Reasons</span>
-        </div>
-        <div class="hand-heading-line hi hi-only">
-          <span>आपकी समस्याएँ और लगातार गिरावट के मुख्य</span>
-          <img src="images/three-fingers-hand.jpg" alt="3 उंगलियों वाला हाथ" class="three-finger-img" style="width:36px;height:36px;" />
-          <span>कारण</span>
-        </div>
-      </div>
-
-      <!-- PAIR ROW 1: Point 1 (Weak Kundli) Photo | Solution (Astrolabe Protection) Photo -->
-      <div class="pair-row">
-        <article class="jewel-card jewel-indigo">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--indigo);">👤</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">1. Your Weak Kundli</div>
-              <div class="rhb-hi hi-only">1. आपकी कमजोर कुंडली</div>
-            </div>
-            <button type="button" class="check-btn" onclick="openPdfModal('kundli')">Click here<br/>to check</button>
-          </div>
-          <div class="rashi-frame">
-            <img src="images/rashi-chakra.jpg" alt="Rashi Chakra wheel showing 12 zodiac signs, 27 nakshatras, and planetary rulers" />
-          </div>
-        </article>
-
-        <article class="jewel-card jewel-sapphire">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--sapphire);">☂️</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">Solution: Astrolabe Protection</div>
-              <div class="rhb-hi hi-only">समाधान: एस्ट्रोलेब सुरक्षा</div>
-            </div>
-          </div>
-          <div class="media-16x9">
-            <img src="images/sunlight-umbrella.jpg" alt="Two persons under 50 degree sunlight: without umbrella uncomfortable, under umbrella comfortable" />
-            <span class="overlay-badge" style="left:8px;bottom:8px;background:rgba(198,40,40,0.9);">50°C Sun · Uncomfortable</span>
-            <span class="overlay-badge" style="right:8px;top:8px;background:rgba(11,93,50,0.95);">Umbrella = Astrolabe Protection</span>
-            <span class="overlay-badge" style="right:8px;bottom:8px;background:rgba(11,93,50,0.9);">Same 50°C · Comfortable</span>
-          </div>
-        </article>
-      </div>
-
-      <!-- PAIR ROW 2: Point 2 (Weak Vastu) Photo | Solution (Live 4-Spot Vastu Correction) Photo -->
-      <div class="pair-row">
-        <article class="jewel-card jewel-crimson">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--crimson);">🚗</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">2. Your Weak Vastu of Home &amp; Office/Factory</div>
-              <div class="rhb-hi hi-only">2. आपके घर और ऑफिस/फैक्ट्री का कमजोर वास्तु</div>
-            </div>
-            <button type="button" class="check-btn" onclick="openPdfModal('vastu')">Click here<br/>to check</button>
-          </div>
-          <div class="media-16x9">
-            <img src="images/vastu-energy-harmony.jpg" alt="Isometric Vastu Purusha home cutaway showing harmonious five elements and golden energy flow" />
-          </div>
-        </article>
-
-        <div class="vastu-anim-shell" id="vastuAnimBox">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:#0a1f38;">🏠</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">Solution: Astrolabe Protection (Live 4-Spot Correction)</div>
-              <div class="rhb-hi hi-only">समाधान: एस्ट्रोलेब सुरक्षा (4 दोषों का लाइव संतुलन)</div>
-            </div>
-            <button type="button" class="check-btn" style="background:var(--emerald);" onclick="restartVastuAnim()">↻ Replay</button>
-          </div>
-          <div class="vastu-bp-box" id="vastuBpMount"></div>
-          <div class="status-strip">
-            <div>
-              <div id="vastuStatusEn" style="font-size:0.86rem;font-weight:900;color:var(--gold-bright);">Detecting 4 Red Vastu Defect Spots...</div>
-              <div id="vastuStatusHi" class="hi-only" style="font-size:0.78rem;color:#e3f2fd;">4 लाल वास्तु दोष चिह्न पहचाने जा रहे हैं...</div>
-            </div>
-            <button type="button" class="btn btn-gold" style="min-height:40px;padding:6px 14px;font-size:0.78rem;" onclick="switchTab('pillars');filterPillar('vastu');">Explore Vastu →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- PAIR ROW 3: Point 3 (Karma Bandhan) Photo | Solution (Astrolabe Solution + Gurbani Card, Naam guided video removed) -->
-      <div class="pair-row">
-        <article class="jewel-card jewel-purple">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--purple);">🛣️</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">3. Your Karma Bandhan</div>
-              <div class="rhb-hi hi-only">3. आपका कर्म बंधन</div>
-            </div>
-          </div>
-          <div class="media-16x9">
-            <img src="images/karma-luggage.jpg" alt="Person carrying giant heavy luggage bundle symbolizing Karma Bandhan" />
-            <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 640 360">
-              <defs><marker id="arrKarma" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0 0,8 4,0 8" fill="#ffd54f"/></marker></defs>
-              <line x1="350" y1="120" x2="275" y2="90" stroke="#000" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
-              <line x1="350" y1="120" x2="275" y2="90" stroke="#ffd54f" stroke-width="4" stroke-linecap="round" marker-end="url(#arrKarma)"/>
-            </svg>
-            <div class="karma-callout">
-              <h4>Karma Bandhan</h4>
-              <p class="en-only">Your this life &amp; past life paap karmas</p>
-              <p class="kc-hi hi-only">इस जन्म व पूर्व जन्म के पाप कर्म</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="jewel-card jewel-emerald">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--emerald);">🔔</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">Astrolabe Solution</div>
-              <div class="rhb-hi hi-only">एस्ट्रोलेब समाधान</div>
-            </div>
-          </div>
-          <div class="gurbani-box" style="margin:auto 0;">
-            <div class="gur">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
-            <div class="tr">Nanak Dukhiya Sabh Sansaar, So Sukhiya Jis Naam Aadhaar</div>
-            <div class="mn en-only">All the world is in suffering; only the one supported by God's Naam is truly happy.</div>
-            <div class="mn hi-only">सारा संसार दुःखी है; वही सुखी है जिसे ईश्वर के नाम का आधार है।</div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-gold" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">🙏 Karma Jaap (108 Tutorial)</button>
-            <button type="button" class="btn btn-white" style="color:var(--emerald);" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">Open Live Jaap Counter</button>
-          </div>
-        </article>
-      </div>
-
-      <!-- 10. Original What We Are Offering Box + Satellite-Tower Photo on RIGHT Side -->
-      <div class="offer-row">
-        <article class="jewel-card jewel-indigo">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--indigo);">✨</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">What We Are Offering (Rechargeable Tested Remedy Packages)</div>
-              <div class="rhb-hi hi-only">हम क्या प्रदान कर रहे हैं (रिचार्जेबल, प्रभावी, वैज्ञानिक व परखे हुए उपाय पैकेज)</div>
-            </div>
-          </div>
-          <div style="align-self:center;background:#26160e;border:1.6px solid #ff4b45;border-radius:14px;padding:10px 20px;">
-            <span class="brand-mark centered">
-              <span class="brand-word" style="font-size:1.3rem;">ASTROLAB<span class="brand-tri" style="width:24px;height:21px;"><svg viewBox="0 0 28 24"><polygon points="14,1 27,23 1,23" fill="#ff4b45"/></svg></span>E</span>
-              <span class="brand-slogan" style="font-size:0.78rem;">Triangle of Life</span>
-            </span>
-          </div>
-          <p class="body-en en-only">Like you pay your electricity bill, your home / vehicle / personal loan instalment, recharge your mobile / TV connection, and pay monthly school / college fees — we introduced the time-based remedy Astrolab△E Triangle of Life (1-Astro, 2-Vastu, 3-Unique Naam Jaap technique) package for your growth in money, spiritual life, family relations, debt-free life, and removing stress, anxiety, and negativity in an honest way because:</p>
-          <div class="white-motto-box">
-            <div class="en-big en-only">HONESTY IS THE BEST POLICY</div>
-            <div class="hi-big hi-only">ईमानदारी ही सर्वोत्तम नीति है</div>
-          </div>
-          <p class="body-en en-only">Astrolab△E is not God, but created with the blessing of the Ultimate — that's why it sounds good in today's context. We can't befool anyone, but with sincere effort we can attract masses to whom GOD will show and select the path — not everyone.</p>
-          <hr class="card-divider" />
-          <p class="body-hi hi-only">जिस प्रकार आप अपना बिजली का बिल भरते हैं, लोन की किस्त चुकाते हैं, मोबाइल / टीवी रिचार्ज कराते हैं और मासिक स्कूल / कॉलेज फीस देते हैं — उसी प्रकार हमने धन, आध्यात्मिक जीवन, पारिवारिक संबंधों में उन्नति, कर्ज-मुक्त जीवन और तनाव व नकारात्मकता को दूर करने के लिए समय-आधारित समाधान पैकेज Astrolab△E — ट्रायंगल ऑफ लाइफ (1-ज्योतिष, 2-वास्तु, 3-अद्वितीय नाम जाप तकनीक) को ईमानदार तरीके से प्रस्तुत किया है।</p>
-          <div class="white-motto-box">
-            <div class="en-big en-only">MAY GOD BLESS YOU</div>
-            <div class="hi-big hi-only">ईश्वर आपको आशीर्वाद दें</div>
-          </div>
-        </article>
-
-        <!-- Satellite-Tower Cosmic Signal Photo shifted right beside What We Are Offering -->
-        <div class="offer-sat-card">
-          <img src="images/god-signal.jpg" alt="GOD cosmic satellite and Astrolab tower sending protective rays to your family home" />
-        </div>
-      </div>
-
-      <!-- 12. 5 Packages Summary + Start Small + 50% Scheme + How It Works -->
-      <article class="jewel-card jewel-indigo">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--indigo);">💎</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">Our 5 Solution Packages</div>
-            <div class="rhb-hi hi-only">हमारे 5 समाधान पैकेज</div>
-          </div>
-          <button type="button" class="check-btn" style="background:var(--emerald);" onclick="switchTab('packages')">Compare &amp;<br/>Book</button>
-        </div>
-        <div id="homePkgSummaryList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </article>
-
-      <div class="offer-cards-row">
-        <article class="jewel-card jewel-purple">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--purple);">🚀</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">Start Small · Only Rs 200</div>
-              <div class="rhb-hi hi-only">छोटी शुरुआत · मात्र ₹200</div>
-            </div>
-          </div>
-          <p class="body-en en-only">Don't worry — we are not asking you for a big amount. We just want Rs 200 for 2 weeks validity to experience the difference in your life pattern. If you experience betterment, you can continue with more packages.</p>
-          <p class="body-hi hi-only">चिंता न करें — हम आपसे कोई बड़ी राशि नहीं माँग रहे हैं। अपने जीवन में बदलाव अनुभव करने के लिए हम केवल 2 सप्ताह (14 दिन) की वैधता हेतु मात्र ₹200 चाहते हैं। यदि आपको सुधार का अनुभव हो, तो आप आगे के पैकेज जारी रख सकते हैं।</p>
-        </article>
-
-        <article class="jewel-card jewel-crimson">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--crimson);">🎉</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">50% Discount Scheme (Complete Family + Vastu)</div>
-              <div class="rhb-hi hi-only">50% डिस्काउंट योजना (पूरा परिवार + वास्तु)</div>
-            </div>
-          </div>
-          <p class="body-en en-only">Your Kundli chart alone is not responsible for your success. Your wife's chart, your kids' charts, your parents' charts, and your home/office Vastu all give collective results. If you purchase <strong>5 or more packages (4 Kundli + 1 Vastu)</strong>, you get a <strong>50% discount per package</strong> — Rs 500 instead of Rs 1,000 for 2 weeks!</p>
-          <p class="body-hi hi-only">आपकी सफलता के लिए केवल आपकी अकेली कुंडली जिम्मेदार नहीं होती। आपकी पत्नी, बच्चों, माता-पिता की कुंडली और घर/ऑफिस का वास्तु मिलकर सामूहिक परिणाम देते हैं। यदि आप <strong>5 या अधिक पैकेज (4 कुंडली + 1 वास्तु)</strong> एक साथ लेते हैं, तो प्रति पैकेज <strong>50% छूट</strong> मिलती है — ₹1,000 की बजाय मात्र ₹500!</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-gold" onclick="setPkgMode('family');switchTab('packages');">Claim 50% Family Pack →</button>
-          </div>
-        </article>
-
-        <article class="jewel-card jewel-teal">
-          <div class="red-heading-box">
-            <div class="rhb-icon" style="background:var(--teal);">⚙️</div>
-            <div class="rhb-text">
-              <div class="rhb-en en-only">How It Works</div>
-              <div class="rhb-hi hi-only">यह कैसे काम करता है</div>
-            </div>
-          </div>
-          <button type="button" class="btn btn-gold" style="width:100%;" onclick="switchTab('video-jaap');startTutAuto();">▶ How It Works — वीडियो देखें (108 Steps Animated Video)</button>
-          <p class="body-en en-only">Choose the 50% discounted family package (4 Kundli + 1 Vastu = Rs 500). After GPay confirmation, your charts enter the queue. Once our analysis of 9 planets in 12 rashis &amp; 108 steps plus your home Vastu guidance is completed, you receive SMS/WhatsApp confirmation and your 14-day clock starts calmly.</p>
-          <p class="body-hi hi-only">50% डिस्काउंटेड फैमिली पैकेज (4 कुंडली + 1 वास्तु = ₹500) चुनें। GPay पुष्टि के बाद आपकी कुंडलियाँ कतार में जुड़ती हैं। 12 राशियों व 108 कदमों में 9 ग्रहों का विश्लेषण और वास्तु मार्गदर्शन पूर्ण होने पर SMS/WhatsApp पुष्टि मिलती है और आपका 14 दिनों का समय शुरू होता है।</p>
-        </article>
-      </div>
-
-      <!-- 13. Interactive Triangle of Life Hub -->
-      <article class="white-card" style="border:2px solid var(--gold);">
-        <div style="text-align:center;">
-          <h2 style="font-size:1.3rem;font-weight:900;color:var(--espresso);">Interactive Triangle of Life</h2>
-          <p style="font-size:0.84rem;color:var(--muted);font-weight:700;">Tap any corner of the triangle to explore · त्रिकोण का कोई भी कोना चुनें</p>
-        </div>
-        <div class="triangle-hub-wrap">
-          <svg viewBox="0 0 400 370">
-            <defs>
-              <linearGradient id="triFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#c4912a" stop-opacity="0.18"/>
-                <stop offset="100%" stop-color="#0d7c6b" stop-opacity="0.14"/>
-              </linearGradient>
-            </defs>
-            <polygon points="200,48 320,312 80,312" fill="url(#triFill)" stroke="#d97706" stroke-width="5" stroke-linejoin="round"/>
-            <line x1="200" y1="224" x2="200" y2="48" stroke="#5c3522" stroke-width="2" opacity="0.5"/>
-            <line x1="200" y1="224" x2="80" y2="312" stroke="#e65100" stroke-width="2" opacity="0.5"/>
-            <line x1="200" y1="224" x2="320" y2="312" stroke="#b83254" stroke-width="2" opacity="0.5"/>
-          </svg>
-          <button type="button" class="tri-node-btn tri-top" onclick="switchTab('pillars');filterPillar('kundli');">✨ <span>Your Kundli</span><small>आपकी कुंडली</small></button>
-          <button type="button" class="tri-node-btn tri-left" onclick="switchTab('pillars');filterPillar('vastu');">🏠 <span>Your Vastu</span><small>आपका वास्तु</small></button>
-          <button type="button" class="tri-node-btn tri-right" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">🧘 <span>Karma (Jaap)</span><small>कर्म जाप</small></button>
-          <div class="tri-center">
-            <span class="brand-mark centered">
-              <span class="brand-word" style="font-size:0.86rem;">ASTROLAB<span class="brand-tri" style="width:16px;height:14px;"><svg viewBox="0 0 28 24"><polygon points="14,1 27,23 1,23" fill="#ff4b45"/></svg></span>E</span>
-              <span class="brand-slogan" style="font-size:0.62rem;">Triangle of Life</span>
-            </span>
-            <span style="color:var(--gold-soft);font-size:0.66rem;font-weight:700;margin-top:3px;">जीवन का त्रिकोण</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- 14. But Remember (Notes A, B, C) -->
-      <article class="jewel-card jewel-indigo">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--indigo);">ℹ️</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">But Remember</div>
-            <div class="rhb-hi hi-only">परंतु याद रखें</div>
-          </div>
-        </div>
-        <div class="sub-red-box" style="border:2px solid var(--sapphire);"><div class="rhb-icon" style="background:var(--sapphire);width:32px;height:32px;min-width:32px;font-size:0.95rem;">🏪</div><div><h4>Note A. Environment (Current Market Status)</h4><p class="hi-only">नोट A. वातावरण (वर्तमान बाजार की स्थिति)</p></div></div>
-        <p class="body-en en-only">If you are working with outdated products and services, then no better results will you get. For example, you opened a readymade store on that road where customer footfall is very low and already opened readymade stores are not profitable.</p>
-        <p class="body-hi hi-only">यदि आप पुराने (आउटडेटेड) उत्पादों और सेवाओं के साथ काम कर रहे हैं, तो आपको बेहतर परिणाम नहीं मिलेंगे।</p>
-        <hr class="card-divider" />
-        <div class="sub-red-box" style="border:2px solid var(--emerald);"><div class="rhb-icon" style="background:var(--emerald);width:32px;height:32px;min-width:32px;font-size:0.95rem;">📈</div><div><h4>Note B. Status &amp; Mindset</h4><p class="hi-only">नोट B. स्थिति और मानसिकता</p></div></div>
-        <p class="body-en en-only">Suppose you are doing a private job of ₹10,000 per month — remedies will not make you a crorepati suddenly; that is impossible. Yes, with a longer guidance package you can experience a better job environment, better relations with colleagues, increments, satisfaction, or better options.</p>
-        <p class="body-hi hi-only">मान लीजिए आप ₹10,000 मासिक नौकरी कर रहे हैं — उपाय आपको अचानक करोड़पति नहीं बनाएंगे। हाँ, बेहतर कार्य वातावरण, अच्छे संबंध, वेतन वृद्धि और बेहतर अवसर अवश्य अनुभव कर सकते हैं।</p>
-        <hr class="card-divider" />
-        <div class="sub-red-box" style="border:2px solid var(--burnt);"><div class="rhb-icon" style="background:var(--burnt);width:32px;height:32px;min-width:32px;font-size:0.95rem;">⚖️</div><div><h4>Note C. Environment &amp; Scale</h4><p class="hi-only">नोट C. वातावरण और पैमाना</p></div></div>
-        <p class="body-en en-only">If you are facing Environment and Scale problems, you will get small results with a long treatment package. In simple words: if you are falling step by step, first you will stop falling — and step by step, you will start rising.</p>
-        <p class="body-hi hi-only">सरल शब्दों में: यदि आप कदम-दर-कदम नीचे गिर रहे थे, तो पहले आपका गिरना रुकेगा — और फिर कदम-दर-कदम आप ऊपर उठना शुरू करेंगे।</p>
-      </article>
-
-      <!-- 15. Don't Take Fate Casually — Consider Seriously -->
-      <article class="jewel-card jewel-crimson">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--crimson);">✨</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">Don't Take Fate Part of Your Life Casually — Consider Seriously</div>
-            <div class="rhb-hi hi-only">अपने जीवन के भाग्य वाले हिस्से को हल्के में न लें — इसे गंभीरता से विचार करें</div>
-          </div>
-        </div>
-        <div class="sub-red-box" style="border:2px solid var(--indigo);"><div class="rhb-icon" style="background:var(--indigo);width:32px;height:32px;min-width:32px;font-size:0.95rem;">🎓</div><div><h4>Example 1 · Hard Work vs. Luck (Campus Placement)</h4><p class="hi-only">उदाहरण 1 · मेहनत बनाम भाग्य</p></div></div>
-        <p class="body-en en-only">From 700 hardworking software engineering students, only 3–4 are selected. In astrology, confidence comes from Mars, intelligence from Mercury, and luck from the 9th house — in those 3 students, Mercury, Mars, and the 9th house are more dominant.</p>
-        <hr class="card-divider" />
-        <div class="sub-red-box" style="border:2px solid var(--sapphire);"><div class="rhb-icon" style="background:var(--sapphire);width:32px;height:32px;min-width:32px;font-size:0.95rem;">🌙</div><div><h4>Example 2 · Moon Is Our Mind</h4><p class="hi-only">उदाहरण 2 · चंद्रमा हमारा मन है</p></div></div>
-        <p class="body-en en-only">Moon is our mind. If afflicted very much in the natal chart, anxiety and depression can dominate. Proper gemstone guidance on the right finger helps balance those vibrations.</p>
-        <hr class="card-divider" />
-        <div class="sub-red-box" style="border:2px solid var(--emerald);"><div class="rhb-icon" style="background:var(--emerald);width:32px;height:32px;min-width:32px;font-size:0.95rem;">❤️</div><div><h4>Example 3 · Real Case Study (2 Minor Heart Attacks in a Day)</h4><p class="hi-only">उदाहरण 3 · वास्तविक केस स्टडी</p></div></div>
-        <p class="body-en en-only">A 40-year-old had 2 minor heart attacks in a single day. Late that night his Kundli showed Mercury giving intense afflicted vibrations. Alongside medical care, we suggested rotating 1 bowl of green moong dal anticlockwise 9 times around him. No 3rd attack occurred and after medical treatment he recovered normally — and remarkably, he had eaten green moong dal for dinner that very night.</p>
-        <div style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.38);border-radius:10px;padding:8px 11px;font-size:0.78rem;">
-          Note: Astrological &amp; Vastu remedies always complement — never replace — qualified medical care and treatment. / नोट: ज्योतिष और वास्तु उपाय सदैव चिकित्सकीय उपचार के सहायक हैं, उसका विकल्प नहीं।
-        </div>
-      </article>
-
-      <!-- 16. Experienced Safe Hands -->
-      <article class="jewel-card jewel-emerald">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--emerald);">🛡️</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">Don't Worry — You Are in Experienced Safe Hands</div>
-            <div class="rhb-hi hi-only">चिंता न करें — आप अनुभवी और सुरक्षित हाथों में हैं</div>
-          </div>
-        </div>
-        <p class="body-en en-only">With over 15 years of hands-on experience in practical Astro &amp; Vastu treatments, Gold Medalist Dr. Bhuvnesh Gupta guides every home, office, and family carefully without fear or superstition.</p>
-        <p class="body-hi hi-only">व्यावहारिक ज्योतिष और वास्तु उपचार के 15+ वर्षों के अनुभव के साथ, स्वर्ण पदक विजेता डॉ. भुवनेश गुप्ता बिना किसी डर या अंधविश्वास के प्रत्येक परिवार का मार्गदर्शन करते हैं।</p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-gold" onclick="switchTab('about')">Read Dr. Gupta's Message →</button>
-          <a class="btn btn-white" style="color:var(--emerald);" href="https://wa.me/919855892912?text=Namaste%20Dr.%20Bhuvnesh%20Gupta%2C%20I%20would%20like%20to%20request%20Vastu%20%26%20Kundli%20guidance." target="_blank" rel="noopener">💬 Talk on WhatsApp</a>
-        </div>
-      </article>
 
       <!-- 17. Utilities Section Preview (Direct Jump) -->
       <div class="util-banner">
@@ -2153,7 +1795,6 @@
           <div class="mini-card"><img src="images/vimshottari-dasha.jpg" alt="Vimshottari Dasha"/><div class="mini-card-body"><h4>Vimshottari Dasha</h4><p>Balance planetary periods (Rahu, Shani Sade Sati, Manglik, Gandmool) calmly.</p></div></div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-gold" onclick="openBookingModal('starter','kundli')">Book Kundli Audit →</button>
           <button type="button" class="btn btn-outline-white" onclick="openPdfModal('kundli')">Preview Sample Kundli PDF</button>
         </div>
       </article>
@@ -2189,7 +1830,6 @@
           <div id="vqResult" style="margin-top:10px;background:#fff;color:var(--espresso);border-radius:11px;padding:10px 12px;font-size:0.86rem;font-weight:700;"></div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-gold" onclick="openBookingModal('starter','vastu')">Book Vastu Audit →</button>
           <button type="button" class="btn btn-outline-white" onclick="openPdfModal('vastu')">Preview Sample Vastu PDF</button>
         </div>
       </article>
@@ -3174,7 +2814,6 @@
             <p class="hi-only" style="font-size:0.84rem;opacity:0.92;">${p.hi}</p>
             <div style="margin:4px 0;">${priceHtml}</div>
             <div style="font-size:0.8rem;opacity:0.94;">${extra}</div>
-            <button type="button" class="btn btn-gold" style="margin-top:auto;" onclick="openBookingModal('${p.id}','${isFam ? 'family' : 'kundli'}')">Select &amp; Book →</button>
           </div>
         `;
       }).join("");
