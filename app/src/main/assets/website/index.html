@@ -2756,17 +2756,32 @@
           <div class="field"><label for="bkService">Service Focus</label><select id="bkService"><option value="family">Family 5-Pack (4 Kundli + 1 Vastu)</option><option value="kundli">Kundli Predictive Report</option><option value="vastu">MahaVastu 16-Zone Audit</option><option value="palmistry">Palmistry Both-Hands</option></select></div>
           <div class="field"><label for="bkDetails">DOB / Time / Place or House Facing</label><input id="bkDetails" type="text" placeholder="e.g., 15 Aug 1992, 10:30 AM, Delhi" /></div>
         </div>
-        <div style="background:#fff6d6;border:1.6px solid #f5a623;border-radius:12px;padding:11px;font-size:0.82rem;color:#7a4e00;">
-          <strong>GPay / UPI Payment Details:</strong><br/>
-          UPI ID: <strong>888healthcaresystems@okicici</strong> · GPay: <strong>9855892912</strong>
-          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.75rem;" onclick="copyText('888healthcaresystems@okicici','UPI ID copied!')">Copy UPI</button>
-            <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.75rem;" onclick="copyText('9855892912','GPay number copied!')">Copy GPay</button>
+        <div style="background:#fff6d6;border:1.8px solid #f5a623;border-radius:12px;padding:12px;font-size:0.82rem;color:#5c3522;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;">
+            <div style="text-align:center;">
+              <img id="bkUpiQrImg" src="" alt="Scannable GPay and UPI QR Code for 888healthcaresystems@okicici" style="width:148px;height:148px;border-radius:10px;border:2px solid #5c3522;background:#fff;padding:5px;display:block;margin:0 auto;" />
+              <button type="button" class="btn btn-white" style="min-height:36px;padding:4px 10px;font-size:0.72rem;margin-top:5px;" onclick="downloadSafeUpiQr(document.getElementById('bkUpiQrImg').src, 'astrolabe-gpay-qr.png')">⬇ Save QR</button>
+            </div>
+            <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px;">
+              <strong style="color:#0b5d32;font-size:0.88rem;">🔒 Safe GPay / PhonePe / Paytm Payment:</strong>
+              <div>Payable Amount: <strong id="bkUpiAmtLabel" style="color:#0b5d32;font-size:1rem;">₹0</strong></div>
+              <div>GPay Number: <strong>9855892912</strong></div>
+              <div>UPI ID: <strong>888healthcaresystems@okicici</strong></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.75rem;" onclick="copyText('9855892912','GPay number copied!')">📋 Copy GPay</button>
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.75rem;" onclick="copyText('888healthcaresystems@okicici','UPI ID copied!')">📋 Copy UPI</button>
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.75rem;" onclick="copyText(String(window._bkAmt || ''),'Amount copied!')">📋 Copy Amt</button>
+              </div>
+            </div>
+          </div>
+          <div style="background:#e8f5e9;border:1px solid #81c784;border-radius:9px;padding:7px 9px;font-size:0.74rem;color:#1b5e20;line-height:1.4;">
+            <strong>✅ Fix if GPay shows "Security Issue / Limit Exceeded":</strong> Google Pay blocks direct website links to personal UPI IDs. Instead: <strong>(1)</strong> Tap <em>Save QR</em> → Open GPay → <em>Scan any QR → Upload from Gallery</em>, OR <strong>(2)</strong> Open GPay directly → Pay phone <strong>9855892912</strong> / UPI <strong>888healthcaresystems@okicici</strong>.<br/>
+            <span>यदि वेबसाइट लिंक से GPay सुरक्षा चेतावनी दिखाए, तो <strong>Save QR</strong> करके GPay में गैलरी से स्कैन करें या सीधे <strong>9855892912</strong> पर भुगतान करें।</span>
           </div>
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-green" onclick="submitBookingWhatsApp()">💬 Send Booking on WhatsApp</button>
-          <a id="bkUpiLink" class="btn btn-espresso" href="#">Pay via UPI App</a>
+          <a id="bkUpiLink" class="btn btn-espresso" href="#">Open UPI App (No Amt Lock)</a>
         </div>
         <p style="font-size:0.74rem;color:var(--muted);text-align:center;">Personalized human astrology &amp; Vastu consultation service · व्यक्तिगत ज्योतिष एवं वास्तु परामर्श सेवा</p>
       </div>
@@ -3154,14 +3169,47 @@
       }).join("");
     }
 
+    function buildSafeUpiIntentUrl(upiId) {
+      return `upi://pay?pa=${encodeURIComponent(upiId || UPI_ID)}&pn=${encodeURIComponent("Astrolabe")}&cu=INR`;
+    }
+    function buildSafeUpiQrUrl(upiId, amountInr) {
+      const amtNum = Number(amountInr) || 0;
+      const upiStr = `upi://pay?pa=${encodeURIComponent(upiId || UPI_ID)}&pn=${encodeURIComponent("Astrolabe")}&cu=INR${amtNum > 0 ? `&am=${amtNum}` : ""}`;
+      return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(upiStr)}`;
+    }
+    async function downloadSafeUpiQr(qrUrl, fileName) {
+      if (!qrUrl) return;
+      try {
+        const resp = await fetch(qrUrl);
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName || "astrolabe-gpay-qr.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast("QR saved! Open GPay → Scan any QR → Upload from Gallery.");
+      } catch (_) {
+        window.open(qrUrl, "_blank", "noopener");
+      }
+    }
+
     function openBookingModal(pkgId, service) {
       bookingPkg = PACKAGES.find(p => p.id === pkgId) || PACKAGES[0];
       const isFam = service === "family";
       const amt = isFam ? Math.round(bookingPkg.single * 5 * 0.5) : bookingPkg.single;
+      window._bkAmt = amt;
       document.getElementById("bkService").value = service;
       document.getElementById("bookingTitle").textContent = "Book: " + bookingPkg.title;
       document.getElementById("bookingSummaryBox").innerHTML = `${bookingPkg.title} (${isFam ? "Family 5-Pack · 50% OFF" : "Individual Chart"}) — Payable: <span style="font-size:1.2rem;">₹${amt.toLocaleString("en-IN")}</span> · ${bookingPkg.days} Days Validity`;
-      document.getElementById("bkUpiLink").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Astrolabe Triangle of Life")}&am=${amt}&cu=INR&tn=${encodeURIComponent(bookingPkg.title)}`;
+      const amtLbl = document.getElementById("bkUpiAmtLabel");
+      if (amtLbl) amtLbl.textContent = `₹${amt.toLocaleString("en-IN")}`;
+      const qrImg = document.getElementById("bkUpiQrImg");
+      if (qrImg) qrImg.src = buildSafeUpiQrUrl(UPI_ID, amt);
+      // Use clean minimal UPI intent (no locked am=/tn=) to avoid GPay browser-link security blocks
+      document.getElementById("bkUpiLink").href = buildSafeUpiIntentUrl(UPI_ID);
       document.getElementById("pdfModal").classList.remove("open");
       document.getElementById("bookingModal").classList.add("open");
     }
@@ -4621,7 +4669,8 @@
       const dbLabel = isRepeat
         ? (e.repeatChanged ? "REPEAT CLIENT — PAYMENT TO CONFIRM" : "REPEAT (SAME RECORDS DB) — PAYMENT TO CONFIRM")
         : "FRESHER";
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(res.upiId)}&pn=${encodeURIComponent("Astrolabe Triangle of Life")}&am=${c.totalAmount}&cu=INR&tn=${encodeURIComponent("Ticket " + res.ticketNumber)}`;
+      const upiUrl = buildSafeUpiIntentUrl(res.upiId);
+      const upiQrUrl = buildSafeUpiQrUrl(res.upiId, c.totalAmount);
       const waClientMsg = [
         `Namaste ${e.personName},`,
         `Your Astrolab△E Ticket Number is: ${res.ticketNumber}`,
@@ -4658,23 +4707,36 @@
         </div>` : `<div style="background:#f6f2ec;border:1.4px solid var(--border-strong);border-radius:11px;padding:9px 11px;font-size:0.78rem;color:var(--muted);">
           ℹ <strong>Package Facility Note:</strong> Full personalized PDFs &amp; Promoter Commission unlock on <strong>Individual 3 Months+</strong> or <strong>Family 1 Month+</strong>. PDF download is for the <strong>1 Year Package</strong>.
         </div>`}
-        <div style="background:#fff6d6;border:2px solid var(--gold);border-radius:14px;padding:14px;color:#5c3522;display:flex;flex-direction:column;gap:6px;">
+        <div style="background:#fff6d6;border:2px solid var(--gold);border-radius:14px;padding:14px;color:#5c3522;display:flex;flex-direction:column;gap:9px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
             <strong>Package Total Amount:</strong>
             <span style="font-size:1.35rem;font-weight:900;color:#0b5d32;">₹${c.totalAmount.toLocaleString("en-IN")}</span>
           </div>
-          <div>GPay Number: <strong>${solEsc(res.gpayNumber)}</strong></div>
-          <div>UPI ID: <strong>${solEsc(res.upiId)}</strong></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="btn btn-white" style="min-height:40px;padding:6px 12px;font-size:0.78rem;" onclick="copyText('${solEsc(res.ticketNumber)}','Ticket # copied!')">📋 Copy Ticket #</button>
-            <button type="button" class="btn btn-white" style="min-height:40px;padding:6px 12px;font-size:0.78rem;" onclick="copyText('${solEsc(res.gpayNumber)}','GPay number copied!')">📋 Copy GPay</button>
-            <button type="button" class="btn btn-white" style="min-height:40px;padding:6px 12px;font-size:0.78rem;" onclick="copyText('${solEsc(res.upiId)}','UPI ID copied!')">📋 Copy UPI</button>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;">
+            <div style="text-align:center;">
+              <img src="${solEsc(upiQrUrl)}" alt="Scannable GPay and UPI QR Code" style="width:152px;height:152px;border-radius:10px;border:2px solid #5c3522;background:#fff;padding:5px;display:block;margin:0 auto;" />
+              <button type="button" class="btn btn-white" style="min-height:36px;padding:4px 10px;font-size:0.72rem;margin-top:5px;" onclick="downloadSafeUpiQr('${solEsc(upiQrUrl)}','astrolabe-${solEsc(res.ticketNumber)}-qr.png')">⬇ Save QR</button>
+            </div>
+            <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px;font-size:0.84rem;">
+              <div>GPay Number: <strong>${solEsc(res.gpayNumber)}</strong></div>
+              <div>UPI ID: <strong>${solEsc(res.upiId)}</strong></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.76rem;" onclick="copyText('${solEsc(res.ticketNumber)}','Ticket # copied!')">📋 Copy Ticket #</button>
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.76rem;" onclick="copyText('${solEsc(res.gpayNumber)}','GPay number copied!')">📋 Copy GPay</button>
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.76rem;" onclick="copyText('${solEsc(res.upiId)}','UPI ID copied!')">📋 Copy UPI</button>
+                <button type="button" class="btn btn-white" style="min-height:38px;padding:5px 10px;font-size:0.76rem;" onclick="copyText('${c.totalAmount}','Amount copied!')">📋 Copy Amt</button>
+              </div>
+            </div>
+          </div>
+          <div style="background:#e8f5e9;border:1px solid #81c784;border-radius:9px;padding:8px 10px;font-size:0.75rem;color:#1b5e20;line-height:1.42;">
+            <strong>✅ Fix if GPay shows "Security Issue / Declined / Limit Exceeded":</strong> Google Pay blocks direct website links to personal UPI IDs. Please pay safely by: <strong>(1)</strong> Tap <em>Save QR</em> → Open GPay → <em>Scan any QR → Upload from Gallery</em>, OR <strong>(2)</strong> Open GPay → Pay <strong>${solEsc(res.gpayNumber)}</strong> / <strong>${solEsc(res.upiId)}</strong> (Amount: ₹${c.totalAmount}).<br/>
+            <span>यदि वेबसाइट लिंक से GPay सुरक्षा चेतावनी दे, तो <strong>Save QR</strong> करके GPay गैलरी से स्कैन करें या सीधे <strong>${solEsc(res.gpayNumber)}</strong> पर ₹${c.totalAmount} भेजें।</span>
           </div>
         </div>
         <div class="btn-row">
           <a class="btn btn-green" target="_blank" rel="noopener" href="${solEsc(waOwnerUrl)}">💬 Send Ticket on WhatsApp (Office)</a>
           <a class="btn btn-white" target="_blank" rel="noopener" href="${solEsc(waSelfUrl)}">📲 Save Ticket to My WhatsApp</a>
-          <a class="btn btn-espresso" href="${solEsc(upiUrl)}">💳 Pay ₹${c.totalAmount} via UPI App</a>
+          <a class="btn btn-espresso" href="${solEsc(upiUrl)}">💳 Open UPI App (Enter ₹${c.totalAmount})</a>
         </div>
         <div class="btn-row" style="border-top:1.5px dashed var(--border-strong);padding-top:10px;">
           <button type="button" class="btn btn-gold" style="flex:1;min-height:48px;" onclick="closeModal('solutionModal');openConfirmPayModal('${solEsc(res.ticketNumber)}')">✅ Paid? Confirm Payment Now →</button>
