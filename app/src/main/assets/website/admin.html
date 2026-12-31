@@ -2627,7 +2627,10 @@
       const btn = $("modalPrintBtn");
       const origTxt = btn ? btn.textContent : "⬇ Download PDF";
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Saving PDF..."; }
+      const savedScrollX = window.scrollX || 0;
+      const savedScrollY = window.scrollY || 0;
       let stage = null;
+      let veil = null;
       try {
         const h2p = await _ensureHtml2Pdf();
         if (!h2p) {
@@ -2639,10 +2642,38 @@
         const safeName = rawTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || "Astrolabe-Report";
         const fileName = safeName.toLowerCase().endsWith(".pdf") ? safeName : `${safeName}.pdf`;
 
-        // Clone modal report content, expand collapsible details & strip action/toolbar rows so PDF matches display
+        // Exact A4 portrait printable width: 210mm - 14mm (7mm left + 7mm right) = 196mm ≈ 740px at 96dpi
+        const PDF_W = 720;
+
+        // Clean full-screen white veil while capturing at origin (0,0) so user sees smooth progress
+        veil = document.createElement("div");
+        veil.style.cssText = "position:fixed;inset:0;background:rgba(255,255,255,0.96);z-index:100001;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:1rem;font-weight:800;color:#2b1810;";
+        veil.textContent = "⏳ Aligning & saving A4 PDF...";
+        document.body.appendChild(veil);
+
+        // Clone modal report content, expand collapsible details & strip action/toolbar rows
         const wrapper = document.createElement("div");
-        wrapper.style.cssText = "background:#fff;color:#2b1810;padding:8px;width:760px;max-width:760px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;";
+        wrapper.className = "pdf-export-root";
+        wrapper.style.cssText = `box-sizing:border-box;background:#ffffff;color:#2b1810;padding:0;margin:0;width:${PDF_W}px;max-width:${PDF_W}px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible;`;
+
+        const pdfStyle = document.createElement("style");
+        pdfStyle.textContent = `
+          .pdf-export-root, .pdf-export-root * { box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; transform: none !important; }
+          .pdf-export-root .rg-doc, .pdf-export-root .adv-doc { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 10px !important; border: 1.5px solid #c4bdb6 !important; border-radius: 6px !important; overflow: visible !important; background: #fff !important; }
+          .pdf-export-root .rg-grid2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; align-items: start !important; width: 100% !important; }
+          .pdf-export-root .rg-grid4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
+          .pdf-export-root .rg-box, .pdf-export-root .adv-card, .pdf-export-root .rg-hdr, .pdf-export-root .rg-kpi, .pdf-export-root .rg-pill-red, .pdf-export-root .rg-pill-warn, .pdf-export-root .rg-pill-green, .pdf-export-root .rg-mount-chart-card, .pdf-export-root .rg-yr-details { width: 100% !important; max-width: 100% !important; min-width: 0 !important; break-inside: avoid !important; page-break-inside: avoid !important; overflow: visible !important; }
+          .pdf-export-root .rg-tbl-wrap, .pdf-export-root .rg-yr-body { overflow: visible !important; width: 100% !important; max-width: 100% !important; }
+          .pdf-export-root .rg-tbl { width: 100% !important; table-layout: fixed !important; word-break: break-word !important; font-size: 0.7rem !important; border-collapse: collapse !important; }
+          .pdf-export-root .rg-tbl tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+          .pdf-export-root .rg-yr-details > .rg-yr-body { display: block !important; }
+          .pdf-export-root img { max-width: 100% !important; height: auto !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+          .pdf-export-root svg { max-width: 100% !important; height: auto !important; display: block !important; margin-left: auto !important; margin-right: auto !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        `;
+        wrapper.appendChild(pdfStyle);
+
         const clone = bodyEl.cloneNode(true);
+        clone.style.cssText = "display:block;width:100%;max-width:100%;margin:0;padding:0;overflow:visible;";
         clone.querySelectorAll("details").forEach((d) => d.setAttribute("open", ""));
         clone.querySelectorAll(".no-print, [data-pdf-exclude='1'], button").forEach((el) => {
           if (el.tagName === "BUTTON") {
@@ -2655,19 +2686,55 @@
         });
         wrapper.appendChild(clone);
 
-        // Render off-screen inside DOM so html2canvas computes SVG & CSS sizes accurately
+        // Place capture stage strictly at document origin (0,0) so html2canvas never drifts left/right
         stage = document.createElement("div");
-        stage.style.cssText = "position:fixed;left:-99999px;top:0;width:780px;background:#fff;z-index:-1;";
+        stage.style.cssText = `position:absolute;left:0;top:0;width:${PDF_W}px;margin:0;padding:0;background:#ffffff;z-index:100000;overflow:visible;`;
         stage.appendChild(wrapper);
         document.body.appendChild(stage);
+        window.scrollTo(0, 0);
+
+        // Wait a frame for layout & images, then stamp explicit numeric pixel sizes on SVGs for crisp centered rendering
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        wrapper.querySelectorAll("svg").forEach((svg) => {
+          const vb = svg.getAttribute("viewBox");
+          const parentW = Math.max(120, Math.min(PDF_W - 24, (svg.parentElement && svg.parentElement.clientWidth) ? svg.parentElement.clientWidth - 8 : PDF_W - 40));
+          const rect = svg.getBoundingClientRect();
+          if (vb) {
+            const parts = vb.trim().split(/[\s,]+/).map(Number);
+            if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+              const targetW = Math.min(parentW, rect.width > 40 ? rect.width : parts[2]);
+              const targetH = Math.round(targetW * (parts[3] / parts[2]));
+              svg.setAttribute("width", String(Math.round(targetW)));
+              svg.setAttribute("height", String(targetH));
+              svg.style.width = `${Math.round(targetW)}px`;
+              svg.style.height = `${targetH}px`;
+            }
+          }
+        });
+
+        await new Promise((r) => setTimeout(r, 120));
 
         await h2p().set({
-          margin: [8, 8, 8, 8],
+          margin: [7, 7, 7, 7],
           filename: fileName,
           image: { type: "jpeg", quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff", windowWidth: 794 },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["css", "legacy"] }
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff",
+            x: 0,
+            y: 0,
+            scrollX: 0,
+            scrollY: 0,
+            width: PDF_W,
+            windowWidth: PDF_W
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
+          pagebreak: {
+            mode: ["avoid-all", "css", "legacy"],
+            avoid: [".rg-box", ".rg-hdr", ".rg-kpi", ".rg-pill-red", ".rg-pill-warn", ".rg-pill-green", ".rg-mount-chart-card", ".adv-card", ".rg-tbl tr", "svg", "img"]
+          }
         }).from(wrapper).save();
 
         toast(`✓ Downloaded ${fileName}`);
@@ -2676,6 +2743,8 @@
         toast("⚠ Could not auto-generate PDF — please try the Print button.");
       } finally {
         if (stage && stage.parentNode) stage.remove();
+        if (veil && veil.parentNode) veil.remove();
+        window.scrollTo(savedScrollX, savedScrollY);
         if (btn) { btn.disabled = false; btn.textContent = origTxt; }
       }
     };
