@@ -5,12 +5,16 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
+import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -118,9 +122,12 @@ private val WEB_QUICK_PAGES = listOf(
 )
 
 private fun buildPageUrl(page: String, liveMode: Boolean): String {
-  val base = if (liveMode) LIVE_WEBSITE_BASE else WEBSITE_ASSET_DIR
-  val clean = if (liveMode && page == "admin.html") "admin" else page
-  return "$base$clean?inApp=1"
+  return if (liveMode) {
+    val clean = if (page == "admin.html") "admin" else page
+    "$LIVE_WEBSITE_BASE$clean?inApp=1"
+  } else {
+    "$WEBSITE_ASSET_DIR$page"
+  }
 }
 
 private fun resolveOwnPageUrl(uri: Uri, liveMode: Boolean): String? {
@@ -136,13 +143,19 @@ private fun resolveOwnPageUrl(uri: Uri, liveMode: Boolean): String? {
     else -> rawPath
   }
   if (mappedFile !in BUNDLED_HTML_PAGES) return null
-  val query = uri.encodedQuery?.takeIf { it.isNotBlank() }?.let {
-    if (it.contains("inApp=1")) "?$it" else "?$it&inApp=1"
-  } ?: "?inApp=1"
+  val rawQuery = uri.encodedQuery?.takeIf { it.isNotBlank() }
   val fragment = uri.encodedFragment?.takeIf { it.isNotBlank() }?.let { "#$it" }.orEmpty()
   return if (liveMode) {
+    val query = if (rawQuery == null) {
+      "?inApp=1"
+    } else if (rawQuery.contains("inApp=1")) {
+      "?$rawQuery"
+    } else {
+      "?$rawQuery&inApp=1"
+    }
     "$LIVE_WEBSITE_BASE$mappedFile$query$fragment"
   } else {
+    val query = if (rawQuery == null) "" else "?$rawQuery"
     "$WEBSITE_ASSET_DIR$mappedFile$query$fragment"
   }
 }
@@ -499,6 +512,10 @@ fun WebsiteScreen(
         factory = { ctx ->
           WebView(ctx).apply {
             webViewRef = this
+            layoutParams = ViewGroup.LayoutParams(
+              ViewGroup.LayoutParams.MATCH_PARENT,
+              ViewGroup.LayoutParams.MATCH_PARENT,
+            )
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
@@ -594,6 +611,11 @@ fun WebsiteScreen(
             }
 
             webViewClient = object : WebViewClient() {
+              override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                view?.evaluateJavascript("window.__ASTROLABE_IN_APP__=true;", null)
+              }
+
               override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 loadProgress = 100
@@ -607,6 +629,41 @@ fun WebsiteScreen(
                   u.contains("palm-capture") -> activePage = "palm-capture.html"
                   u.contains("admin") -> activePage = "admin.html"
                   u.contains("index.html") || u.endsWith("web.app/") || u.endsWith("web.app/?inapp=1") -> activePage = "index.html"
+                }
+              }
+
+              override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?,
+              ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true && latestIsLiveMode) {
+                  isLiveMode = false
+                  Toast.makeText(
+                    ctx,
+                    "Live website unavailable — opened Built-in copy.",
+                    Toast.LENGTH_SHORT,
+                  ).show()
+                  view?.loadUrl(buildPageUrl(activePage, false))
+                }
+              }
+
+              override fun onReceivedHttpError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                errorResponse: WebResourceResponse?,
+              ) {
+                super.onReceivedHttpError(view, request, errorResponse)
+                val code = errorResponse?.statusCode ?: 0
+                if (request?.isForMainFrame == true && latestIsLiveMode && code >= 400) {
+                  isLiveMode = false
+                  Toast.makeText(
+                    ctx,
+                    "Live page not deployed yet ($code) — opened Built-in copy.",
+                    Toast.LENGTH_SHORT,
+                  ).show()
+                  view?.loadUrl(buildPageUrl(activePage, false))
                 }
               }
 

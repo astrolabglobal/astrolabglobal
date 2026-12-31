@@ -304,7 +304,8 @@ fun WebsitePageOverlayDialog(
                 }
               }
             }
-            loadUrl("file:///android_asset/website/$assetFileName?inApp=1")
+            settings.userAgentString = "${settings.userAgentString} AstrolabAndroidApp/1.0"
+            loadUrl("file:///android_asset/website/$assetFileName")
           }
         },
       )
