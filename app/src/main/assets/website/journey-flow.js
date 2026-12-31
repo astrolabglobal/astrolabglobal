@@ -1420,10 +1420,16 @@
 
   /* ===== SHARED PHONE TOOLS: COMPASS SYNC + PALM PHOTO STORE ===== */
   const COMPASS_STORAGE_KEY = "astrolabe_compass_saved_v1";
+  const COMPASS_BY_PHONE_KEY = "astrolabe_compass_by_phone_v1";
   const PALM_DB_NAME = "astrolabe_palm_photos_db";
   const PALM_STORE = "hands";
   const WWW_COMPASS_URL = "https://www.astrolabglobal.com/compass-check.html";
   const WWW_PALM_URL = "https://www.astrolabglobal.com/palm-capture.html";
+
+  function normalizePhoneKey(phone) {
+    const d = String(phone || "").replace(/\D/g, "");
+    return d.length > 10 ? d.slice(-10) : d;
+  }
 
   function openPalmDb() {
     return new Promise((resolve, reject) => {
@@ -1506,25 +1512,42 @@
     });
   }
 
-  function getSavedCompassData() {
+  function getSavedCompassData(phone) {
     try {
+      const key = normalizePhoneKey(phone);
+      if (key && key.length >= 10) {
+        const map = JSON.parse(localStorage.getItem(COMPASS_BY_PHONE_KEY) || "{}");
+        const entry = map && map[key];
+        if (entry && Array.isArray(entry.items) && entry.items.length) return entry;
+      }
       const raw = localStorage.getItem(COMPASS_STORAGE_KEY);
       if (!raw) return null;
       const p = JSON.parse(raw);
-      return (p && Array.isArray(p.items) && p.items.length) ? p : null;
+      if (!p || !Array.isArray(p.items) || !p.items.length) return null;
+      if (key && key.length >= 10 && p.phone && normalizePhoneKey(p.phone) !== key) return null;
+      return p;
     } catch (_) { return null; }
   }
 
-  function saveCompassSnapshot(items, label) {
+  function saveCompassSnapshot(items, label, phone, gps) {
     try {
+      const normPhone = normalizePhoneKey(phone);
       const payload = {
-        v: 1,
+        v: 2,
         savedAt: Date.now(),
+        phone: normPhone || "",
         label: label || "",
+        lat: gps && gps.lat != null ? gps.lat : null,
+        lon: gps && gps.lon != null ? gps.lon : null,
         items: (items || []).filter((x) => x && x.typeId && x.degree !== "" && !isNaN(Number(x.degree)))
           .map((x) => ({ typeId: x.typeId, degree: String(((Math.round(Number(x.degree)) % 360) + 360) % 360) }))
       };
       localStorage.setItem(COMPASS_STORAGE_KEY, JSON.stringify(payload));
+      if (normPhone && normPhone.length >= 10) {
+        const map = JSON.parse(localStorage.getItem(COMPASS_BY_PHONE_KEY) || "{}");
+        map[normPhone] = payload;
+        localStorage.setItem(COMPASS_BY_PHONE_KEY, JSON.stringify(map));
+      }
       return payload;
     } catch (_) { return null; }
   }
@@ -1556,8 +1579,10 @@
 
   window.AstrolabPhoneTools = {
     COMPASS_STORAGE_KEY,
+    COMPASS_BY_PHONE_KEY,
     WWW_COMPASS_URL,
     WWW_PALM_URL,
+    normalizePhoneKey,
     getSavedCompassData,
     saveCompassSnapshot,
     decodeCompassSyncCode,

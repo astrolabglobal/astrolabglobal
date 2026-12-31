@@ -2182,10 +2182,10 @@
         </div>
         <p style="font-size:0.88rem;color:var(--muted);font-weight:700;">Tap any report below to view real multi-page software screenshots in exact order with quick page jump buttons and booking links.</p>
         <div class="pkg-grid">
-          <div class="mini-card"><img src="images/kundli-sample-1.jpg" alt="Kundli Predictive Report Sample" style="object-position:top;"/><div class="mini-card-body"><h4>1. Kundli Predictive Report</h4><p>8-page real sample: balance chart, 12-Bhava graph, problem cards, supportive factors &amp; Lal Kitab remedies.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('kundli')">Preview 8-Page Sample</button></div></div>
-          <div class="mini-card"><img src="images/vastu-sample-1.jpg" alt="Vastu Report Sample" style="object-position:top;"/><div class="mini-card-body"><h4>2. Vastu Report</h4><p>7-page real sample: harmony score, direction radar, Panchtatva balance, defects, remedies &amp; Swastiks.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('vastu')">Preview 7-Page Sample</button></div></div>
-          <div class="mini-card"><img src="images/palmistry-sample-1.jpg" alt="Palmistry Report Sample" style="object-position:top;"/><div class="mini-card-body"><h4>3. Palmistry Report</h4><p>8-page real sample: lines &amp; mounts graph, job vs business, marriage, bracelets, Lal Kitab &amp; remedies.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('palmistry')">Preview 8-Page Sample</button></div></div>
-          <div class="mini-card"><img src="images/numerology-sample-1.jpg" alt="Numerology &amp; Lo Shu Grid Sample" style="object-position:top;"/><div class="mini-card-body"><h4>4. Numerology &amp; Lo Shu Grid</h4><p>12-page real sample: Driver/Conductor, radar, Lo Shu Grid, planes, missing remedies, mobile &amp; name tuning.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('numerology')">Preview 12-Page Sample</button></div></div>
+          <div class="mini-card"><img src="images/kundli-sample-1.jpg" alt="Kundli Report Sample" style="object-position:top;"/><div class="mini-card-body"><h4>1. Kundli Predictive Report</h4><p>6-page real sample: D1/Chandra/D9 charts, Western wheel, Ashtakavarga 337 bindus, 12-Bhava graph, Dasha, Varshaphal, Gochar &amp; Lal Kitab remedies.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('kundli')">Preview 6-Page Sample</button></div></div>
+          <div class="mini-card"><img src="images/vastu-sample-1.jpg" alt="Vastu Report Sample" style="object-position:top;"/><div class="mini-card-body"><h4>2. Vastu Report</h4><p>17-page real sample: harmony score, direction radar, Panchtatva bars, required Vastu items, 16 zones, 32 gates &amp; degree guide.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('vastu')">Preview 17-Page Sample</button></div></div>
+          <div class="mini-card"><img src="images/palmistry-sample-1.jpg" alt="Palmistry Report Sample" style="object-position:top;"/><div class="mini-card-body"><h4>3. Palmistry Report</h4><p>9-page real sample: business vs job donut, 6 major lines, 9-mount bar &amp; radar graphs, marriage, children, bracelets &amp; Lal Kitab.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('palmistry')">Preview 9-Page Sample</button></div></div>
+          <div class="mini-card"><img src="images/numerology-sample-1.jpg" alt="Numerology &amp; Lo Shu Grid Sample" style="object-position:top;"/><div class="mini-card-body"><h4>4. Numerology &amp; Lo Shu Grid</h4><p>38-page real sample: Driver/Conductor, Lo Shu grid, 9×9 matrix, name &amp; mobile checks, life path &amp; full 10-year (120-month) forecast.</p><button type="button" class="btn btn-red" style="margin-top:auto;" onclick="openPdfModal('numerology')">Preview 38-Page Sample</button></div></div>
         </div>
       </div>
 
@@ -3715,125 +3715,95 @@
     function openPdfModal(type) {
       const titleEl = document.getElementById("pdfModalTitle");
       const bodyEl = document.getElementById("pdfModalBody");
+      const renderSampleGallery = (prefix, heading, subHi, pages, ctaHtml) => {
+        bodyEl.innerHTML = `
+          <div style="text-align:center;">
+            <h3 style="color:var(--red);font-size:1.18rem;">${heading}</h3>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">${subHi}</p>
+          </div>
+          <div class="pill-row no-print" style="justify-content:center;flex-wrap:wrap;gap:5px;">
+            ${pages.map((_, i) => `<button type="button" class="filter-pill" style="min-height:36px;padding:4px 10px;" onclick="document.getElementById('${prefix}Page${i+1}')?.scrollIntoView({behavior:'smooth',block:'start'})">${i+1}</button>`).join("")}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${pages.map((pg, i) => `
+              <figure id="${prefix}Page${i+1}" style="margin:0;border:1.8px solid var(--border-strong);border-radius:14px;overflow:hidden;background:#faf7f3;box-shadow:var(--shadow-sm);">
+                <figcaption style="background:var(--espresso);color:var(--gold-bright);padding:7px 12px;font-size:0.78rem;font-weight:800;">${pg.caption}</figcaption>
+                <img src="${pg.img}" alt="${pg.caption}" style="width:100%;max-width:540px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
+              </figure>
+            `).join("")}
+          </div>
+          ${ctaHtml}`;
+      };
       if (type === "kundli") {
         const kundliPages = [
-          { img: "images/kundli-sample-1.jpg", caption: "Summary, Problems (Red) vs Supportive (Green) & Chart Balance" },
-          { img: "images/kundli-sample-2.jpg", caption: "4-Section Kundli Energy Bars & 12-Bhava House Strength Graph" },
-          { img: "images/kundli-sample-3.jpg", caption: "Natal Problem Indicators (Moon, Mercury, Venus, Rahu, Ketu)" },
-          { img: "images/kundli-sample-4.jpg", caption: "Dasha, Varshaphal & Current Transit Indicators" },
-          { img: "images/kundli-sample-5.jpg", caption: "Supportive Factors (18 Green Placements)" },
-          { img: "images/kundli-sample-6.jpg", caption: "Suggested Lal Kitab Remedies — Chandra (Moon) & Shukra (Venus)" },
-          { img: "images/kundli-sample-7.jpg", caption: "Suggested Lal Kitab Remedies — Budha (Mercury) & Rahu" },
-          { img: "images/kundli-sample-8.jpg", caption: "Suggested Lal Kitab Remedies — Ketu & Report Export Actions" }
+          { img: "images/kundli-sample-1.jpg", caption: "Page 1 of 6 · Lagna (D1), Chandra, Navamsha (D9), Western Wheel & Red vs Green Balance" },
+          { img: "images/kundli-sample-2.jpg", caption: "Page 2 of 6 · 4-Section Energy Bars, Sarvashtakavarga (337 Bindus) & Planetary Table" },
+          { img: "images/kundli-sample-3.jpg", caption: "Page 3 of 6 · Planetary Table (contd.), 12-Bhava Strength Graph & Vimshottari Dasha" },
+          { img: "images/kundli-sample-4.jpg", caption: "Page 4 of 6 · Varshaphal 2026 (Solar Return) & Current Transits (Gochara)" },
+          { img: "images/kundli-sample-5.jpg", caption: "Page 5 of 6 · All Red Problems (12), Green Supportive Areas & Lal Kitab Remedies" },
+          { img: "images/kundli-sample-6.jpg", caption: "Page 6 of 6 · Detailed Red Problems & Vedic / Lal Kitab Daily Remedies" }
         ];
-        titleEl.textContent = "Kundli Predictive Report — Sample Preview";
-        bodyEl.innerHTML = `
-          <div style="text-align:center;">
-            <h3 style="color:var(--red);font-size:1.18rem;">Astrolab△E — Kundli Predictive Report</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">कुंडली विश्लेषण रिपोर्ट · Sample report shown in order below</p>
-          </div>
-          <div class="pill-row no-print" style="justify-content:center;">
-            ${kundliPages.map((_, i) => `<button type="button" class="filter-pill" style="min-height:36px;padding:4px 11px;" onclick="document.getElementById('ksPage${i+1}')?.scrollIntoView({behavior:'smooth',block:'start'})">${i+1}</button>`).join("")}
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            ${kundliPages.map((pg, i) => `
-              <figure id="ksPage${i+1}" style="margin:0;border:1.8px solid var(--border-strong);border-radius:14px;overflow:hidden;background:#faf7f3;box-shadow:var(--shadow-sm);">
-                <figcaption style="background:var(--espresso);color:var(--gold-bright);padding:7px 12px;font-size:0.78rem;font-weight:800;">${pg.caption}</figcaption>
-                <img src="${pg.img}" alt="${pg.caption}" style="width:100%;max-width:460px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
-              </figure>
-            `).join("")}
-          </div>
-          <button type="button" class="btn btn-gold" onclick="openBookingModal('starter','kundli')">Book Your Personalized Kundli Report →</button>`;
+        titleEl.textContent = "Kundli Report — Sample Preview (6 Pages)";
+        renderSampleGallery("ks", "Astrolab△E — Kundli Report (Rashi Basis · Lahiri)", "कुंडली विश्लेषण रिपोर्ट · Actual 6-page sample PDF shown in order below", kundliPages,
+          `<button type="button" class="btn btn-gold" onclick="openBookingModal('starter','kundli')">Book Your Personalized Kundli Report →</button>`);
       } else if (type === "vastu") {
-        const vastuPages = [
-          { img: "images/vastu-sample-1.jpg", caption: "Page 1 of 7 · Report Summary, Defects vs Balanced & Harmony Score" },
-          { img: "images/vastu-sample-2.jpg", caption: "Page 2 of 7 · 8-Direction Energy Radar & Panchtatva 5-Element Balance" },
-          { img: "images/vastu-sample-3.jpg", caption: "Page 3 of 7 · Identified Defects (Toilet E, Kitchen NNW, Study WNW) & Main Entry" },
-          { img: "images/vastu-sample-4.jpg", caption: "Page 4 of 7 · Balanced Placements & Required Vastu Items Summary" },
-          { img: "images/vastu-sample-5.jpg", caption: "Page 5 of 7 · Required Vastu Items List (Triangle Plates & Metal Helix)" },
-          { img: "images/vastu-sample-6.jpg", caption: "Page 6 of 7 · Auspicious Gate Swastiks by Direction" },
-          { img: "images/vastu-sample-7.jpg", caption: "Page 7 of 7 · Suggested Remedies (Vedic Vastu, MahaVastu & Feng Shui)" }
+        const vastuCaptions = [
+          "Harmony Score, Balanced vs Defects Donut, 8-Direction Radar & Panchtatva Bars",
+          "Required Vastu Items List (Strips, Virtual Openers, Metal Helix & Plates)",
+          "Required Vastu Items & 4 Auspicious Gate Swastiks (Universal)",
+          "Part 1: Manual Degree Audit — Main Entry (E5)",
+          "Manual Degree Audit — Other Entry Gate (S7)",
+          "Manual Degree Audit — Bed (ESE) & Toilet Seat 1 (E)",
+          "Manual Degree Audit — Toilet Seat 1 Remedies & Kitchen Burner (N)",
+          "Manual Degree Audit — Kitchen Burner Remedies & Prayer Place / Mandir (SW)",
+          "Manual Degree Audit — Mandir Remedies & Inverter (S)",
+          "Manual Degree Audit — Inverter & Refrigerator (S)",
+          "Manual Degree Audit — Stairs (Anticlockwise) & Part 2: 16-Direction Zone Table",
+          "16-Direction Zone Status Table & Part 3: 32-Entry Gate Status",
+          "32-Entry Gate Status (N3–E5)",
+          "32-Entry Gate Status (E6–W1)",
+          "32-Entry Gate Status (W2–W8) & Part 4: Favorable Compass Directions",
+          "Favorable Compass Directions & Degree Guide (Entries, Bed & Toilet)",
+          "Favorable Compass Directions & Degree Guide (Kitchen)"
         ];
-        titleEl.textContent = "Vastu Report — Sample Preview (7 Pages)";
-        bodyEl.innerHTML = `
-          <div style="text-align:center;">
-            <h3 style="color:var(--red);font-size:1.18rem;">Astrolab△E — Vastu Sample Report</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">वास्तु रिपोर्ट · Actual 7-page report screenshots shown cleanly in order below</p>
-          </div>
-          <div class="pill-row no-print" style="justify-content:center;">
-            ${vastuPages.map((_, i) => `<button type="button" class="filter-pill" style="min-height:36px;padding:4px 11px;" onclick="document.getElementById('vsPage${i+1}')?.scrollIntoView({behavior:'smooth',block:'start'})">${i+1}</button>`).join("")}
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            ${vastuPages.map((pg, i) => `
-              <figure id="vsPage${i+1}" style="margin:0;border:1.8px solid var(--border-strong);border-radius:14px;overflow:hidden;background:#faf7f3;box-shadow:var(--shadow-sm);">
-                <figcaption style="background:var(--espresso);color:var(--gold-bright);padding:7px 12px;font-size:0.78rem;font-weight:800;">${pg.caption}</figcaption>
-                <img src="${pg.img}" alt="${pg.caption}" style="width:100%;max-width:460px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
-              </figure>
-            `).join("")}
-          </div>
-          <button type="button" class="btn btn-gold" onclick="openBookingModal('starter','vastu')">Book Your Home/Office Vastu Audit →</button>`;
+        const vastuPages = vastuCaptions.map((c, i) => ({
+          img: `images/vastu-sample-${i + 1}.jpg`,
+          caption: `Page ${i + 1} of 17 · ${c}`
+        }));
+        titleEl.textContent = "Vastu Report — Sample Preview (17 Pages)";
+        renderSampleGallery("vs", "Astrolab△E — Vastu Treatment Audit Report", "वास्तु रिपोर्ट · Actual 17-page sample PDF shown cleanly in order below", vastuPages,
+          `<button type="button" class="btn btn-gold" onclick="openBookingModal('starter','vastu')">Book Your Home/Office Vastu Audit →</button>`);
       } else if (type === "palmistry") {
         const palmPages = [
-          { img: "images/palmistry-sample-1.jpg", caption: "Page 1 of 8 · Visual Palm Chart, Business vs Job Balance & Major Lines Bars" },
-          { img: "images/palmistry-sample-2.jpg", caption: "Page 2 of 8 · Lines Vitality, Palm Mounts Graph & Photo Clarity" },
-          { img: "images/palmistry-sample-3.jpg", caption: "Page 3 of 8 · Business vs Job Verdict & Best Career Sectors" },
-          { img: "images/palmistry-sample-4.jpg", caption: "Page 4 of 8 · Marriage Lines (Vivah Rekha) & Children Lines (Santan Rekha)" },
-          { img: "images/palmistry-sample-5.jpg", caption: "Page 5 of 8 · Wrist Bracelets (Manibandha 1st–4th Rings)" },
-          { img: "images/palmistry-sample-6.jpg", caption: "Page 6 of 8 · Lal Kitab Palmistry, House Map (Khane) & Karmic Hints" },
-          { img: "images/palmistry-sample-7.jpg", caption: "Page 7 of 8 · Traditional Lal Kitab Upay, Hand Shape & Left vs Right Hand" },
-          { img: "images/palmistry-sample-8.jpg", caption: "Page 8 of 8 · Vitality Balance, Key Timing Milestones & Practical Remedies" }
+          { img: "images/palmistry-sample-1.jpg", caption: "Page 1 of 9 · Reference Samudrika Guide & Business vs Job Verdict (Donut & Scores)" },
+          { img: "images/palmistry-sample-2.jpg", caption: "Page 2 of 9 · Hand Element & Shape & Dominant vs Non-Dominant Hand" },
+          { img: "images/palmistry-sample-3.jpg", caption: "Page 3 of 9 · 6 Major Lines Detailed Analysis (Life, Head, Heart, Fate, Sun, Mercury)" },
+          { img: "images/palmistry-sample-4.jpg", caption: "Page 4 of 9 · Additional & Secondary Lines Graph & Reading" },
+          { img: "images/palmistry-sample-5.jpg", caption: "Page 5 of 9 · 9 Planetary Mounts Vertical Bar Graph, Radar Graph & Overall Scores" },
+          { img: "images/palmistry-sample-6.jpg", caption: "Page 6 of 9 · Mount Interpretations, Marriage Lines & Children Lines" },
+          { img: "images/palmistry-sample-7.jpg", caption: "Page 7 of 9 · Wrist Bracelets (Manibandha) & Lal Kitab Palmistry (Khane 1–12)" },
+          { img: "images/palmistry-sample-8.jpg", caption: "Page 8 of 9 · Traditional Lal Kitab Upay, Auspicious Marks, Career & Health" },
+          { img: "images/palmistry-sample-9.jpg", caption: "Page 9 of 9 · Unified Remedies, 18-Point Hand Jaap & Master Summary" }
         ];
-        titleEl.textContent = "Palmistry Report — Sample Preview (8 Pages)";
-        bodyEl.innerHTML = `
-          <div style="text-align:center;">
-            <h3 style="color:var(--red);font-size:1.18rem;">Astrolab△E — Palmistry Sample Report</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">हस्तरेखा विश्लेषण रिपोर्ट · Actual 8-page report screenshots shown cleanly in order below</p>
-          </div>
-          <div class="pill-row no-print" style="justify-content:center;">
-            ${palmPages.map((_, i) => `<button type="button" class="filter-pill" style="min-height:36px;padding:4px 11px;" onclick="document.getElementById('psPage${i+1}')?.scrollIntoView({behavior:'smooth',block:'start'})">${i+1}</button>`).join("")}
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            ${palmPages.map((pg, i) => `
-              <figure id="psPage${i+1}" style="margin:0;border:1.8px solid var(--border-strong);border-radius:14px;overflow:hidden;background:#faf7f3;box-shadow:var(--shadow-sm);">
-                <figcaption style="background:var(--espresso);color:var(--gold-bright);padding:7px 12px;font-size:0.78rem;font-weight:800;">${pg.caption}</figcaption>
-                <img src="${pg.img}" alt="${pg.caption}" style="width:100%;max-width:460px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
-              </figure>
-            `).join("")}
-          </div>
-          <button type="button" class="btn btn-gold" onclick="openBookingModal('starter','palmistry')">Book Both-Hands Analysis →</button>`;
+        titleEl.textContent = "Palmistry Report — Sample Preview (9 Pages)";
+        renderSampleGallery("ps", "Astrolab△E — Palmistry & Lal Kitab Hasta Shastra Report", "हस्तरेखा विश्लेषण रिपोर्ट · Actual 9-page sample PDF shown cleanly in order below", palmPages,
+          `<button type="button" class="btn btn-gold" onclick="openBookingModal('starter','palmistry')">Book Both-Hands Analysis →</button>`);
       } else {
-        const numPages = [
-          { img: "images/numerology-sample-1.jpg", caption: "Page 1 of 12 · Overview: Driver, Conductor, Kua, Personal Year & Vibration Insight" },
-          { img: "images/numerology-sample-2.jpg", caption: "Page 2 of 12 · Numbers 1–9 Energy Spectrum Graph & Core Synergy Wheel" },
-          { img: "images/numerology-sample-3.jpg", caption: "Page 3 of 12 · 6-Axis Life Strength Radar & Core Traits" },
-          { img: "images/numerology-sample-4.jpg", caption: "Page 4 of 12 · Life Path Harmony & Foundation Phase" },
-          { img: "images/numerology-sample-5.jpg", caption: "Page 5 of 12 · Expansion Phase, Mastery & Legacy Phase, Core Strengths" },
-          { img: "images/numerology-sample-6.jpg", caption: "Page 6 of 12 · Growth Watchouts, Remedies & Current Personal Year" },
-          { img: "images/numerology-sample-7.jpg", caption: "Page 7 of 12 · Lo Shu 3×3 Sacred Matrix" },
-          { img: "images/numerology-sample-8.jpg", caption: "Page 8 of 12 · 8 Lo Shu Planes & Yogas Strength Bars" },
-          { img: "images/numerology-sample-9.jpg", caption: "Page 9 of 12 · Missing Number Remedies" },
-          { img: "images/numerology-sample-10.jpg", caption: "Page 10 of 12 · Current Mobile Number Compatibility & Diagnosis" },
-          { img: "images/numerology-sample-11.jpg", caption: "Page 11 of 12 · Suggested Lucky Mobile Numbers" },
-          { img: "images/numerology-sample-12.jpg", caption: "Page 12 of 12 · Personal Name Spelling Suggestions" }
+        const numFixed = [
+          "Overview: Driver, Conductor, Kua, Personal Year, Lo Shu Grid & Radar",
+          "1–9 Planetary Energy Spectrum, 8 Planes & Yogas & 9×9 Compatibility Matrix",
+          "Missing Number & Repeating Number Lal Kitab Remedies",
+          "Personal Name, Business Name, Mobile Number Checks & Lucky Choices",
+          "Bilingual Life Path Report, Core Strengths, 3 Life Phases & 10-Year Graph"
         ];
-        titleEl.textContent = "Numerology & Lo Shu Report — Sample Preview (12 Pages)";
-        bodyEl.innerHTML = `
-          <div style="text-align:center;">
-            <h3 style="color:var(--red);font-size:1.18rem;">Astrolab△E — Numerology &amp; Lo Shu Sample Report</h3>
-            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">अंक ज्योतिष व लो-शु ग्रिड रिपोर्ट · Actual 12-page report screenshots shown cleanly in order below</p>
-          </div>
-          <div class="pill-row no-print" style="justify-content:center;">
-            ${numPages.map((_, i) => `<button type="button" class="filter-pill" style="min-height:36px;padding:4px 11px;" onclick="document.getElementById('nsPage${i+1}')?.scrollIntoView({behavior:'smooth',block:'start'})">${i+1}</button>`).join("")}
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            ${numPages.map((pg, i) => `
-              <figure id="nsPage${i+1}" style="margin:0;border:1.8px solid var(--border-strong);border-radius:14px;overflow:hidden;background:#faf7f3;box-shadow:var(--shadow-sm);">
-                <figcaption style="background:var(--espresso);color:var(--gold-bright);padding:7px 12px;font-size:0.78rem;font-weight:800;">${pg.caption}</figcaption>
-                <img src="${pg.img}" alt="${pg.caption}" style="width:100%;max-width:460px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
-              </figure>
-            `).join("")}
-          </div>
-          <button type="button" class="btn btn-gold" onclick="closeModal('pdfModal');switchTab('utilities');scrollToEl('utilNumerology');">Try Live Calculator With Your Own DOB →</button>`;
+        const numPages = Array.from({ length: 38 }, (_, i) => {
+          const p = i + 1;
+          const desc = numFixed[i] || `10-Year Prediction (2026–2035 · Month-Wise 120 Months) & Lal Kitab Remedies`;
+          return { img: `images/numerology-sample-${p}.jpg`, caption: `Page ${p} of 38 · ${desc}` };
+        });
+        titleEl.textContent = "Numerology & Lo Shu Report — Sample Preview (38 Pages)";
+        renderSampleGallery("ns", "Astrolab△E — Numerology, Lo Shu & 10-Year Life Path Report", "अंक ज्योतिष व लो-शु ग्रिड रिपोर्ट · Actual 38-page sample PDF shown cleanly in order below", numPages,
+          `<button type="button" class="btn btn-gold" onclick="closeModal('pdfModal');switchTab('utilities');scrollToEl('utilNumerology');">Try Live Calculator With Your Own DOB →</button>`);
       }
       document.getElementById("pdfModal").classList.add("open");
     }

@@ -2997,17 +2997,40 @@
       $("universalModal").classList.remove("hidden");
     };
 
+    const SAMPLE_PDF_COUNTS = { kundli: 6, vastu: 17, palmistry: 9, numerology: 38 };
+    const SAMPLE_PDF_LABELS = {
+      kundli: "Sample Kundli Report (6 Pages)",
+      vastu: "Sample Vastu Audit Report (17 Pages)",
+      palmistry: "Sample Palmistry Report (9 Pages)",
+      numerology: "Sample Numerology & Lo Shu Report (38 Pages)"
+    };
+    window.openSamplePdfGallery = (kind) => {
+      const k = SAMPLE_PDF_COUNTS[kind] ? kind : "kundli";
+      const total = SAMPLE_PDF_COUNTS[k];
+      const fac = getActiveClientPackageFacilities();
+      $("modalTitle").textContent = `${SAMPLE_PDF_LABELS[k]} (Preview Only)`;
+      const imgs = Array.from({ length: total }, (_, i) => {
+        const p = i + 1;
+        return `<figure id="admSmp_${k}_${p}" style="margin:0;border:1.5px solid #c4bdb6;border-radius:12px;overflow:hidden;background:#faf7f3;">
+          <figcaption style="background:#26160e;color:#ffd54f;padding:6px 10px;font-size:0.75rem;font-weight:800;">Page ${p} of ${total}</figcaption>
+          <img src="images/${k}-sample-${p}.jpg" alt="${SAMPLE_PDF_LABELS[k]} page ${p}" style="width:100%;max-width:600px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
+        </figure>`;
+      }).join("");
+      const pills = Array.from({ length: total }, (_, i) => {
+        const p = i + 1;
+        return `<button type="button" class="btn btn-xs btn-outline" onclick="document.getElementById('admSmp_${k}_${p}')?.scrollIntoView({behavior:'smooth',block:'start'})">${p}</button>`;
+      }).join("");
+      $("modalBody").innerHTML = `<div class="notice"><strong>🔒 ${esc(fac.sampleOnlyMsgEn || "Official Sample PDF Preview Only")}</strong><br/>${esc(fac.sampleOnlyMsgHi || "")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0;">${pills}</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">${imgs}</div>`;
+      $("modalPrintBtn").classList.add("hidden");
+      $("universalModal").classList.remove("hidden");
+    };
+
     window.openQuickFacilityReport = (kind) => {
       const fac = getActiveClientPackageFacilities();
       if (!isEffectiveAdmin() && !fac.allowFullPalmistryNumerology) {
-        const sampleTitle = kind === "palmistry" ? "Sample Palmistry Report" : "Sample Numerology / Lo Shu Report";
-        $("modalTitle").textContent = `${sampleTitle} (Preview Only)`;
-        $("modalBody").innerHTML = `<div class="notice"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/>${esc(fac.sampleOnlyMsgHi)}</div>
-          ${kind === "palmistry"
-            ? R.renderPalmistryHtml(D.buildPalmistryReport("Sample Preview", "Right (Active)", 42), "")
-            : R.renderNumerologyHtml(D.buildLoShuReport("Sample Preview", "1990-05-15", "9855892912", "Male"))}`;
-        $("modalPrintBtn").classList.add("hidden");
-        $("universalModal").classList.remove("hidden");
+        window.openSamplePdfGallery(kind === "palmistry" ? "palmistry" : "numerology");
         return;
       }
       openTab("reports", () => {
@@ -5545,7 +5568,7 @@
         const masBadge = masterRec ? `<div class="notice ok" style="margin-bottom:8px;"><strong>✓ Saved to Master DB · Serial No.: ${esc(masterRec.srNo)}</strong></div>` : "";
         const html = masBadge + (canFull ? "" : `<div class="notice" style="margin-bottom:8px;"><strong>🔒 ${esc(fac.sampleOnlyMsgEn)}</strong><br/><small>${esc(fac.sampleOnlyMsgHi)}</small></div>`) + R.renderNumerologyHtml(rpt);
         if (canFull) openModalWithPrint(html, masterRec ? `${masterRec.srNo} — Numerology Report (${nm})` : `Numerology Report — ${nm}`);
-        else { $("modalTitle").textContent = "Sample Numerology Report (Preview Only)"; $("modalBody").innerHTML = html; $("modalPrintBtn").classList.add("hidden"); $("universalModal").classList.remove("hidden"); }
+        else { window.openSamplePdfGallery("numerology"); }
         toast(masterRec ? `✓ Saved to Master DB as ${masterRec.srNo} & opened PDF!` : (canFull ? "✓ Numerology PDF saved & opened!" : "Preview shown (upgrade package for personal Numerology PDF)."));
       };
     };
@@ -6312,6 +6335,10 @@
       </div>`;
 
       let content = "";
+      if (!isFullKundli && t === "pdf") {
+        window.openSamplePdfGallery("kundli");
+        return;
+      }
       if (!isFullKundli && t !== "summary") {
         const sampleRpt = D.buildAndroidKundliReport({ fullName: "Sample Kundli Preview", gender: "Male", dob: "1990-05-14", time: "08:30 AM", place: "Chandigarh, India", birthDateAccuracy: "Sample Only", promoterMode: "SELF", promoterId: "SAMPLE" });
         content = `<div style="position:relative;">
@@ -6513,15 +6540,24 @@
         vtPrmMode = urlLockedRef ? "PROMOTER_ID" : "SELF";
       }
 
-      const preName = existingMaster ? (existingMaster.fullName || "") : "";
-      const preHouse = existingMaster ? (existingMaster.houseNo || "") : "";
-      const preFloor = existingMaster ? (existingMaster.floor || "Ground Floor") : "Ground Floor";
-      const preRoad = existingMaster ? (existingMaster.roadColony || "") : "";
-      const preCity = existingMaster ? (existingMaster.city || "Chandigarh") : "Chandigarh";
-      const preState = existingMaster ? (existingMaster.state || "Punjab") : "Punjab";
-      const preCountry = existingMaster ? (existingMaster.country || "India") : "India";
-      const prePhone = existingMaster ? (existingMaster.phone || "") : "";
-      const prePrm = existingMaster ? (existingMaster.refName && existingMaster.refName !== "SELF" ? existingMaster.refName : "") : (urlLockedRef || "");
+      let savedDraft = null;
+      if (window._autoImportCompassOnce && !existingMaster) {
+        try {
+          const rawDraft = sessionStorage.getItem("astrolabe_vt_draft_v1");
+          if (rawDraft) savedDraft = JSON.parse(rawDraft);
+          sessionStorage.removeItem("astrolabe_vt_draft_v1");
+        } catch (_) {}
+      }
+      const preName = existingMaster ? (existingMaster.fullName || "") : (savedDraft?.name || "");
+      const preHouse = existingMaster ? (existingMaster.houseNo || "") : (savedDraft?.house || "");
+      const preFloor = existingMaster ? (existingMaster.floor || "Ground Floor") : (savedDraft?.floor || "Ground Floor");
+      const preRoad = existingMaster ? (existingMaster.roadColony || "") : (savedDraft?.road || "");
+      const preCity = existingMaster ? (existingMaster.city || "Chandigarh") : (savedDraft?.city || "Chandigarh");
+      const preState = existingMaster ? (existingMaster.state || "Punjab") : (savedDraft?.state || "Punjab");
+      const preCountry = existingMaster ? (existingMaster.country || "India") : (savedDraft?.country || "India");
+      const prePhone = existingMaster ? (existingMaster.phone || "") : (savedDraft?.phone || window._autoImportCompassPhone || "");
+      const prePrm = existingMaster ? (existingMaster.refName && existingMaster.refName !== "SELF" ? existingMaster.refName : "") : (savedDraft?.prmId || urlLockedRef || "");
+      if (savedDraft?.prmMode) vtPrmMode = savedDraft.prmMode;
 
       const html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#880e4f;color:#fff;padding:10px 12px;border-radius:12px;">
           <div>
@@ -6559,20 +6595,13 @@
             </div>
             <div id="vtPrmWrap" class="hidden" style="margin-top:6px;"><input id="vtPrmId" class="input" value="${esc(prePrm)}" placeholder="Enter PRM-XXXXXX" /></div>
           </div>
-          <div class="jf-tool-banner" id="vtCompassWwwBox">
-            <strong>🧭 Open Compass Check Software (www.astrolabglobal.com/compass-check.html)</strong>
-            <small>Measure all 27 directions easily on your mobile phone, tap <strong>Save</strong> there, and your degrees store right into this Vastu form automatically!</small>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="btn btn-sm btn-gold" href="compass-check.html">🧭 Open Compass Software</a>
-              <button type="button" class="btn btn-sm btn-green" id="vtLoadCompassSavedBtn">⬇ Load Saved Compass Data</button>
-              <button type="button" class="btn btn-sm btn-ghost" onclick="copyText('https://www.astrolabglobal.com/compass-check.html')">📋 Copy www Link</button>
-              <a class="btn btn-sm btn-outline" style="background:#fff;color:#0f3a6e;" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Open Astrolab△E Mobile Compass Check: https://www.astrolabglobal.com/compass-check.html')}">📲 Share to Phone</a>
+          <div class="jf-tool-banner" id="vtCompassWwwBox" style="gap:8px;">
+            <strong>🧭 Accurate Vastu Compass Software (Green / Red Level Check)</strong>
+            <small>Enter Contact / Phone No. above first, then tap this link. Readings save automatically for that phone number and return to this form.</small>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm btn-gold" id="vtOpenCompassBtn" style="min-height:46px;font-size:0.9rem;">🧭 Open Compass Software →</button>
             </div>
-            <div id="vtCompassSavedStatus" style="font-size:0.75rem;color:#ffe28a;font-weight:800;"></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <input id="vtCompassSyncInput" class="input" type="text" placeholder="Paste Compass Sync Code from phone (CMP1:...)" style="flex:1;min-width:190px;background:#fff;color:#26160e;" />
-              <button type="button" class="btn btn-sm btn-gold" id="vtApplySyncCodeBtn">Apply Code</button>
-            </div>
+            <div id="vtCompassSavedStatus" style="font-size:0.8rem;color:#ffe28a;font-weight:800;"></div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
@@ -6596,40 +6625,80 @@
       window.updateVtFloorNote(preFloor);
       renderVtItemsChecklist();
 
+      const PTc = window.AstrolabPhoneTools;
+      const normPhone10 = (v) => {
+        if (PTc && typeof PTc.normalizePhoneKey === "function") return PTc.normalizePhoneKey(v);
+        const d = String(v || "").replace(/\D/g, "");
+        return d.length > 10 ? d.slice(-10) : d;
+      };
       const applyCompassPayload = (payload, showMsg) => {
         if (!payload || !Array.isArray(payload.items) || !payload.items.length) return false;
         vtItems = hydrateVastuItemsFromSaved(payload.items);
         if (payload.label && $("vtHouse") && !$("vtHouse").value) $("vtHouse").value = payload.label;
         renderVtItemsChecklist();
         if ($("vtCompassSavedStatus")) {
-          $("vtCompassSavedStatus").textContent = `✓ Loaded ${payload.items.length} compass directions saved at ${new Date(payload.savedAt || Date.now()).toLocaleTimeString()}.`;
+          const gpsPart = (payload.lat != null && payload.lon != null)
+            ? ` · GPS ${Number(payload.lat).toFixed(5)}°, ${Number(payload.lon).toFixed(5)}°`
+            : "";
+          const phonePart = payload.phone ? ` for ${payload.phone}` : "";
+          $("vtCompassSavedStatus").style.color = "#b9f6ca";
+          $("vtCompassSavedStatus").textContent = `✓ Loaded ${payload.items.length} compass reading(s)${phonePart}${gpsPart}.`;
         }
-        if (showMsg) toast(`✓ Loaded ${payload.items.length} saved compass degrees into Vastu form!`);
+        if (showMsg) toast(`✓ Loaded ${payload.items.length} saved compass reading(s) into Vastu form!`);
         return true;
       };
-      const PTc = window.AstrolabPhoneTools;
-      const savedCmp = PTc ? PTc.getSavedCompassData() : null;
-      if (savedCmp && $("vtCompassSavedStatus")) {
-        $("vtCompassSavedStatus").textContent = `Ready: ${savedCmp.items.length} saved compass item(s) waiting. Tap "Load Saved Compass Data" to fill below.`;
-      }
-      if ($("vtLoadCompassSavedBtn")) {
-        $("vtLoadCompassSavedBtn").onclick = () => {
-          const data = PTc ? PTc.getSavedCompassData() : null;
-          if (!data) { toast("No saved compass data found yet — open Compass Software first and tap Save."); return; }
-          applyCompassPayload(data, true);
-        };
-      }
-      if ($("vtApplySyncCodeBtn")) {
-        $("vtApplySyncCodeBtn").onclick = () => {
-          const code = ($("vtCompassSyncInput")?.value || "").trim();
-          const parsed = PTc ? PTc.decodeCompassSyncCode(code) : null;
-          if (!parsed) { toast("Invalid Sync Code. Copy the full CMP1:... code from Compass Check."); return; }
-          applyCompassPayload(parsed, true);
-        };
-      }
-      if (window._autoImportCompassOnce && savedCmp) {
+      const activePhoneForCompass = normPhone10(window._autoImportCompassPhone || prePhone);
+      const savedCmp = PTc ? PTc.getSavedCompassData(activePhoneForCompass) : null;
+      if (window._autoImportCompassOnce) {
         window._autoImportCompassOnce = false;
-        applyCompassPayload(savedCmp, true);
+        window._autoImportCompassPhone = "";
+        if (savedCmp) applyCompassPayload(savedCmp, true);
+      } else if (savedCmp && activePhoneForCompass.length >= 10 && $("vtCompassSavedStatus")) {
+        $("vtCompassSavedStatus").style.color = "#ffe28a";
+        $("vtCompassSavedStatus").textContent = `Saved compass data available for ${activePhoneForCompass} (${savedCmp.items.length} item(s)).`;
+      }
+      if ($("vtPhone")) {
+        $("vtPhone").addEventListener("input", () => {
+          $("vtPhone").style.borderColor = "";
+          $("vtPhone").style.boxShadow = "";
+        });
+      }
+      if ($("vtOpenCompassBtn")) {
+        $("vtOpenCompassBtn").onclick = () => {
+          const phoneEl = $("vtPhone");
+          const digits = normPhone10(phoneEl ? phoneEl.value : "");
+          if (digits.length < 10) {
+            if ($("vtCompassSavedStatus")) {
+              $("vtCompassSavedStatus").style.color = "#ff8a80";
+              $("vtCompassSavedStatus").textContent = "⚠ Please enter Contact / Phone Number first before opening Compass! / कृपया पहले ऊपर अपना फ़ोन नंबर दर्ज करें।";
+            }
+            if (phoneEl) {
+              phoneEl.style.borderColor = "#c62828";
+              phoneEl.style.boxShadow = "0 0 0 3px rgba(198,40,40,0.22)";
+              phoneEl.scrollIntoView({ behavior: "smooth", block: "center" });
+              phoneEl.focus();
+            }
+            toast("Please enter your 10-digit Phone Number first!");
+            return;
+          }
+          try {
+            sessionStorage.setItem("astrolabe_vt_draft_v1", JSON.stringify({
+              name: $("vtName")?.value || "",
+              house: $("vtHouse")?.value || "",
+              floor: $("vtFloor")?.value || "Ground Floor",
+              road: $("vtRoad")?.value || "",
+              city: $("vtCity")?.value || "Chandigarh",
+              state: $("vtState")?.value || "Punjab",
+              country: $("vtCountry")?.value || "India",
+              phone: phoneEl ? phoneEl.value.trim() : digits,
+              prmMode: vtPrmMode,
+              prmId: $("vtPrmId")?.value || ""
+            }));
+          } catch (_) {}
+          const nm = ($("vtName")?.value || "").trim();
+          const hs = ($("vtHouse")?.value || "").trim();
+          window.location.href = `compass-check.html?phone=${encodeURIComponent(digits)}&name=${encodeURIComponent(nm)}&label=${encodeURIComponent(hs)}`;
+        };
       }
 
       $("vtForm").onsubmit = (ev) => {
@@ -6639,7 +6708,7 @@
         const picked = vtItems.filter((x) => x.checked && x.degree !== "" && !isNaN(Number(x.degree)));
         if (!picked.length) return toast("Tick at least one Vastu item (e.g. Main Entry) and enter its compass degree (0–360°).");
         if (window.AstrolabPhoneTools) {
-          window.AstrolabPhoneTools.saveCompassSnapshot(picked, $("vtHouse").value.trim());
+          window.AstrolabPhoneTools.saveCompassSnapshot(picked, $("vtHouse").value.trim(), $("vtPhone").value.trim());
         }
         const rpt = D.buildAndroidVastuReport({
           name: $("vtName").value.trim(),
@@ -7453,6 +7522,7 @@
       const _q = new URLSearchParams(window.location.search);
       if (_q.get("importCompass") === "1") {
         window._autoImportCompassOnce = true;
+        window._autoImportCompassPhone = _q.get("phone") || "";
         setTimeout(() => { if (typeof openVastuTreatmentForm === "function") openVastuTreatmentForm(); }, 450);
       } else if (_q.get("importPalm") === "1") {
         setTimeout(() => { if (typeof openReconciledPalmistryModal === "function") openReconciledPalmistryModal(""); }, 450);
