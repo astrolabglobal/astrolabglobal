@@ -1,5 +1,7 @@
 package com.example
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -85,7 +87,7 @@ class LaunchReadinessUiTest {
     composeTestRule.waitForIdle()
 
     // Group ID card visible at bottom after scrolling, Rank Badge & Referral Link HIDDEN
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_group_promoter_card"))
     composeTestRule.onNodeWithTag("home_group_promoter_card").assertIsDisplayed()
     composeTestRule.onNodeWithTag("home_rank_badge").assertDoesNotExist()
@@ -123,14 +125,14 @@ class LaunchReadinessUiTest {
     }
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_group_promoter_card"))
     composeTestRule.onNodeWithTag("home_rank_badge").assertIsDisplayed()
     composeTestRule.onNodeWithText("Life Changer · 30%", substring = true).assertIsDisplayed()
     composeTestRule.onNodeWithTag("home_reference_link_card").assertIsDisplayed()
 
     // Click Saved Kundli & Vastu Reports button -> opens dialog with download LOCKED for client
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_saved_kundli_reports_button"))
     composeTestRule.onNodeWithTag("home_saved_kundli_reports_button")
       .performScrollTo()
@@ -352,17 +354,17 @@ class LaunchReadinessUiTest {
     composeTestRule.waitForIdle()
 
     // Scroll to Toilet Seat -> verify auto-numbered Toilet Seat 1 and Toilet Seat 2
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("vastu_type_card_TOILET"))
     composeTestRule.onNodeWithText("Toilet Seat 1", substring = true).assertExists()
     composeTestRule.onNodeWithText("Toilet Seat 2", substring = true).assertExists()
 
     // Scroll to Stairs & Others -> confirm both interactive rows exist
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("vastu_type_card_STAIRS"))
     composeTestRule.onNodeWithTag("vastu_row_STAIRS").assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("vastu_type_card_OTHER"))
     composeTestRule.onNodeWithTag("vastu_row_OTHER").assertExists()
   }
@@ -420,7 +422,7 @@ class LaunchReadinessUiTest {
     composeTestRule.waitForIdle()
 
     composeTestRule.onNodeWithTag("website_export_html_button").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("website_open_app_link_button").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("website_reload_button").assertIsDisplayed()
     composeTestRule.onNodeWithTag("website_share_button").assertIsDisplayed()
     composeTestRule.onNodeWithTag("website_back_button").performClick()
     composeTestRule.waitForIdle()
@@ -712,7 +714,7 @@ class LaunchReadinessUiTest {
     }
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_tile_numerology"))
     composeTestRule.onNodeWithTag("home_tile_numerology")
       .performClick()
@@ -819,17 +821,17 @@ class LaunchReadinessUiTest {
     composeTestRule.waitForIdle()
 
     composeTestRule.onNodeWithText("But Remember", substring = false).assertDoesNotExist() // offscreen before scroll
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("downfall_notes_section"))
     composeTestRule.onNodeWithText("But Remember").assertExists()
     composeTestRule.onNodeWithText("Important Notes (A, B & C)").assertDoesNotExist()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("daily_guidance_heading_box"))
     composeTestRule.onNodeWithTag("daily_guidance_heading_box").assertExists()
 
     // Scroll to the DownfallFiveReasonsSection item containing the 4 moved package cards
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("conclusion_astrolabe_card"))
     composeTestRule.onNodeWithTag("homepage_packages_text_summary_card").assertExists()
     composeTestRule.onNodeWithTag("homepage_start_small_card").assertExists()
@@ -891,14 +893,14 @@ class LaunchReadinessUiTest {
     composeTestRule.onNodeWithText("Person → Your Kundli").assertDoesNotExist()
     composeTestRule.onNodeWithText("Vehicle → Your Vastu").assertDoesNotExist()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("fate_matters_seriously_card"))
     composeTestRule.onNodeWithText(
       "Don't Take Fate Part of Your Life Casually — Consider Seriously",
     ).assertExists()
     composeTestRule.onNodeWithText("green moong dal", substring = true).assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("experienced_safe_hands_card"))
     composeTestRule.onNodeWithText(
       "Don't Worry — You Are in Experienced Safe Hands",
@@ -906,23 +908,23 @@ class LaunchReadinessUiTest {
     composeTestRule.onNodeWithTag("upload_vastu_video_button").assertExists()
     composeTestRule.onNodeWithTag("upload_multiple_vastu_videos_button").assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_group_promoter_card"))
     composeTestRule.onNodeWithTag("home_group_promoter_card").assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_about_us_card"))
     composeTestRule.onNodeWithTag("home_about_us_card").assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_message_card"))
     composeTestRule.onNodeWithTag("message_card_astrolabe_logo").assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_vision_card"))
     composeTestRule.onNodeWithTag("home_vision_card").assertExists()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_mission_card"))
     composeTestRule.onNodeWithTag("home_mission_card").assertExists()
   }
@@ -1527,7 +1529,7 @@ class LaunchReadinessUiTest {
     }
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("daily_guidance_heading_box"))
     composeTestRule.onNodeWithText("Utilities", substring = false).assertExists()
     composeTestRule.onNodeWithText("Daily Guidance & Sacred Sciences").assertDoesNotExist()
@@ -1652,12 +1654,12 @@ class LaunchReadinessUiTest {
     composeTestRule.onNodeWithTag("jaap_share_daily_link_button").assertExists()
 
     // Saved Jaap record visible right inside Jaap section
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("jaap_saved_records_section"))
     composeTestRule.onNodeWithText("Morning Sita Ram Jaap", substring = true).assertExists()
 
     // Open Natural Hand 108 tutorial and switch to Zoom Active Hand + save chant record
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("jaap_open_108_tutorial_button"))
     composeTestRule.onNodeWithTag("jaap_open_108_tutorial_button").performClick()
     composeTestRule.waitForIdle()
@@ -1688,7 +1690,7 @@ class LaunchReadinessUiTest {
     }
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNode(hasScrollAction())
+    composeTestRule.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
       .performScrollToNode(hasTestTag("home_good_news_offer_card"))
     composeTestRule.onNodeWithTag("home_good_news_offer_card").assertExists()
     composeTestRule.onNodeWithTag("good_news_thumbsup_image").assertExists()
