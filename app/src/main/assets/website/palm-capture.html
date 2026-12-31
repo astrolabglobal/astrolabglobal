@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#26160e" />
+  <title>Astrolab△E — Mobile Palm Hand Photo Capture</title>
+  <style>
+    :root {
+      --bg: #fff9f0;
+      --card: #ffffff;
+      --brown: #2b160d;
+      --gold: #d4a017;
+      --gold-bright: #ffd54f;
+      --green: #1b8a4e;
+      --blue: #1565c0;
+      --red: #c62828;
+      --muted: #6d4c41;
+      --border: #e5d4bb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--brown); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow-x: clip; }
+    .hdr {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #1b2845, #283593);
+      color: #fff; padding: 12px 14px; border-bottom: 2.5px solid var(--gold-bright);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr strong { font-size: 1rem; color: var(--gold-bright); display: block; }
+    .hdr small { font-size: 0.72rem; color: #dbeafe; }
+    .shell { max-width: 680px; margin: 0 auto; padding: 12px 12px 104px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1.8px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 3px 12px rgba(43,22,13,0.06); display: flex; flex-direction: column; gap: 10px; }
+    .slot-preview {
+      width: 100%; min-height: 185px; max-height: 280px; border-radius: 13px;
+      border: 2px dashed #c8b296; background: #faf5ec; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); padding: 10px;
+    }
+    .slot-preview.has-img { border-style: solid; border-color: var(--green); background: #140e0b; padding: 0; }
+    .slot-preview img { width: 100%; max-height: 278px; object-fit: contain; display: block; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid transparent;
+      font-size: 0.92rem; font-weight: 800; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto;
+    }
+    .btn-gold { background: linear-gradient(135deg,#ffd54f,#ffb300); color: #26160e; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--brown); border-color: #bfa588; }
+    .hidden-file { display: none; }
+    .input {
+      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid #c8b296; font-size: 16px; background: #fff; color: var(--brown);
+    }
+    .sticky-save {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: #26160e; border-top: 2px solid var(--gold-bright);
+      padding: 10px 12px max(10px, env(safe-area-inset-bottom, 0px));
+      display: flex; gap: 8px; justify-content: center;
+    }
+    .sticky-save .btn { max-width: 340px; }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #1b5e20; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 800; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      display: none; max-width: 92vw; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div>
+      <strong>📸 Palm Hand Photo Capture</strong>
+      <small>www.astrolabglobal.com · Saves Directly in Website</small>
+    </div>
+    <a class="btn btn-gold" style="flex:0 0 auto;min-height:40px;padding:6px 11px;font-size:0.78rem;" href="admin.html">← Portal</a>
+  </header>
+
+  <main class="shell">
+    <section class="card" style="background:#f0f6ff;border-color:#93c5fd;">
+      <strong style="color:#0f3a6e;">Simple Daylight Tips for Clear Palm Photos</strong>
+      <div style="font-size:0.84rem;color:#1e3a5f;line-height:1.45;">
+        • Stand near a window in bright daylight (avoid harsh shadows or flash).<br/>
+        • Keep palm flat &amp; fingers slightly relaxed.<br/>
+        • Every photo taken below is <strong>automatically saved inside this website</strong> and opens straight inside your Palmistry form!
+      </div>
+      <div class="field">
+        <label style="font-size:0.82rem;font-weight:800;color:#0f3a6e;">Client / Your Name (optional)</label>
+        <input id="palmOwnerName" class="input" type="text" placeholder="Enter name (optional)" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:1rem;">1. Left Hand Photo (बायाँ हाथ)</strong>
+        <span id="status_left" style="font-size:0.78rem;font-weight:800;color:var(--muted);">Empty</span>
+      </div>
+      <div class="slot-preview" id="prev_left"><span>Tap Take Photo below to capture Left Hand</span></div>
+      <input type="file" id="cam_left" class="hidden-file" accept="image/*" capture="environment" />
+      <input type="file" id="gal_left" class="hidden-file" accept="image/*" />
+      <div class="btn-row">
+        <label for="cam_left" class="btn btn-blue">📷 Take Left Photo</label>
+        <label for="gal_left" class="btn btn-outline">🖼 Choose Gallery</label>
+        <button type="button" class="btn btn-red" style="flex:0 0 auto;" onclick="clearSlot('left')">✕</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:1rem;">2. Right Hand Photo (दायाँ हाथ)</strong>
+        <span id="status_right" style="font-size:0.78rem;font-weight:800;color:var(--muted);">Empty</span>
+      </div>
+      <div class="slot-preview" id="prev_right"><span>Tap Take Photo below to capture Right Hand</span></div>
+      <input type="file" id="cam_right" class="hidden-file" accept="image/*" capture="environment" />
+      <input type="file" id="gal_right" class="hidden-file" accept="image/*" />
+      <div class="btn-row">
+        <label for="cam_right" class="btn btn-green">📷 Take Right Photo</label>
+        <label for="gal_right" class="btn btn-outline">🖼 Choose Gallery</label>
+        <button type="button" class="btn btn-red" style="flex:0 0 auto;" onclick="clearSlot('right')">✕</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:1rem;">3. Side Edge / Wrist Close-up (Optional)</strong>
+        <span id="status_side" style="font-size:0.78rem;font-weight:800;color:var(--muted);">Empty</span>
+      </div>
+      <div class="slot-preview" id="prev_side"><span>Optional: capture side edge / marriage &amp; wrist lines</span></div>
+      <input type="file" id="cam_side" class="hidden-file" accept="image/*" capture="environment" />
+      <input type="file" id="gal_side" class="hidden-file" accept="image/*" />
+      <div class="btn-row">
+        <label for="cam_side" class="btn btn-gold">📷 Take Side/Wrist</label>
+        <label for="gal_side" class="btn btn-outline">🖼 Choose Gallery</label>
+        <button type="button" class="btn btn-red" style="flex:0 0 auto;" onclick="clearSlot('side')">✕</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-save">
+    <button type="button" class="btn btn-gold" id="doneReturnBtn">✓ Saved — Open Palmistry Form →</button>
+  </div>
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const DB_NAME = "astrolabe_palm_photos_db";
+      const STORE = "hands";
+
+      function toast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { el.style.display = "none"; }, 2500);
+      }
+
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "slot" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveSlot(slot, dataUrl, name) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).put({ slot, dataUrl, name: name || "", updatedAt: Date.now() });
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      }
+
+      async function deleteSlot(slot) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).delete(slot);
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      }
+
+      async function getAllSlots() {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readonly");
+          const req = tx.objectStore(STORE).getAll();
+          req.onsuccess = () => { db.close(); resolve(req.result || []); };
+          req.onerror = () => { db.close(); reject(req.error); };
+        });
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Could not read photo."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => resolve(String(reader.result || ""));
+            img.onload = () => {
+              const maxSide = 960;
+              let w = img.width, h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+                else { w = Math.round(w * maxSide / h); h = maxSide; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderSlot(slot, dataUrl) {
+        const prev = document.getElementById("prev_" + slot);
+        const st = document.getElementById("status_" + slot);
+        if (dataUrl) {
+          prev.classList.add("has-img");
+          prev.innerHTML = `<img src="${dataUrl}" alt="${slot} hand photo" />`;
+          st.style.color = "#1b8a4e";
+          st.textContent = "Saved ✓";
+        } else {
+          prev.classList.remove("has-img");
+          prev.innerHTML = `<span>Tap Take Photo below to capture ${slot} hand</span>`;
+          st.style.color = "#6d4c41";
+          st.textContent = "Empty";
+        }
+      }
+
+      async function handleFile(slot, input) {
+        const f = input.files && input.files[0];
+        if (!f) return;
+        toast("Compressing & saving photo...");
+        try {
+          const dataUrl = await compressImageFile(f);
+          const name = (document.getElementById("palmOwnerName").value || "").trim();
+          await saveSlot(slot, dataUrl, name);
+          renderSlot(slot, dataUrl);
+          toast(`${slot.toUpperCase()} hand photo saved in website ✓`);
+        } catch (e) {
+          toast("Save failed: " + (e.message || e));
+        }
+      }
+
+      window.clearSlot = async (slot) => {
+        try {
+          await deleteSlot(slot);
+          renderSlot(slot, "");
+          toast("Photo removed.");
+        } catch (_) {}
+      };
+
+      ["left", "right", "side"].forEach((slot) => {
+        document.getElementById("cam_" + slot).onchange = (e) => handleFile(slot, e.target);
+        document.getElementById("gal_" + slot).onchange = (e) => handleFile(slot, e.target);
+      });
+
+      document.getElementById("doneReturnBtn").onclick = () => {
+        const back = new URLSearchParams(window.location.search).get("from") === "public"
+          ? "index.html#utilities"
+          : "admin.html?importPalm=1";
+        window.location.href = back;
+      };
+
+      getAllSlots().then((rows) => {
+        rows.forEach((r) => {
+          if (r && r.slot && r.dataUrl) renderSlot(r.slot, r.dataUrl);
+          if (r && r.name && !document.getElementById("palmOwnerName").value) {
+            document.getElementById("palmOwnerName").value = r.name;
+          }
+        });
+      }).catch(() => {});
+    })();
+  </script>
+</body>
+</html>

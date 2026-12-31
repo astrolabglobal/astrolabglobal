@@ -12,6 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <script src="web-app-data.js"></script>
   <script src="presentation-video.js"></script>
+  <script src="journey-flow.js"></script>
   <style>
     :root {
       --canvas: #ffffff;
@@ -1446,8 +1447,6 @@
           <button type="button" class="lang-btn" data-lang-btn="en" onclick="setSiteLang('en')">EN</button>
           <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setSiteLang('hi')">हिं</button>
         </div>
-        <button type="button" class="blink-hiw" id="pubHowItWorksBtn" onclick="openPubHowItWorksModal()">▶ How It Works</button>
-        <button type="button" class="btn-unique-plan" id="pubUniquePlanBtn" onclick="openPubUniquePlanVideo()">✨ Unique Plan For Your Life</button>
         <button type="button" class="hdr-wa-btn" style="background:#1e6cb3;border-color:#fff;" id="pubAnyQuestionBtn" onclick="openAnyQuestionModal()">❓ <span>Any Question</span></button>
         <button type="button" class="hdr-sol-btn" onclick="openSolutionModal()" id="hdrIWantSolutionBtn">
           ✨ I Want Solution
@@ -1466,6 +1465,7 @@
         </a>
       </div>
     </div>
+    <div id="pubFlowBar"></div>
     <nav class="tab-bar-wrap" aria-label="Main website sections">
       <div class="tab-bar" id="topTabBar">
         <button type="button" class="nav-tab active" data-tab="home" onclick="switchTab('home')">△ <span>Triangle of Life</span><span class="tab-hi hi-only">त्रिकोण</span></button>
@@ -2295,6 +2295,7 @@
          TAB 4: PACKAGES (ALL 5, INTERACTIVE 50% FAMILY CALCULATOR & BOOK)
          ================================================================ -->
     <section class="tab-panel" id="tab-packages">
+      <div id="pubPkgAnalogyBanner"></div>
       <div class="white-card" style="border:2px solid var(--gold);">
         <div class="red-heading-box">
           <div class="rhb-icon" style="background:var(--gold);">💎</div>
@@ -2470,14 +2471,22 @@
         </div>
         <div class="bi-en">Upload clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> close-up for Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
         <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए बाएँ, दाएँ हाथ व कलाई की साफ़ फोटो अपलोड करें।</div>
+        <div class="jf-tool-banner" style="margin:6px 0;">
+          <strong>📸 Take Palm Photos Easily on Your Phone &amp; Save in Website</strong>
+          <small>Open <strong style="color:#fff;">www.astrolabglobal.com/palm-capture.html</strong> on your phone to snap Left, Right &amp; Side hand photos — saved directly inside this website automatically!</small>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-gold" href="palm-capture.html?from=public">📸 Open Phone Hand Camera</a>
+            <button type="button" class="btn btn-white" style="color:#0f3a6e;" onclick="copyText('https://www.astrolabglobal.com/palm-capture.html','Hand camera link copied!')">📋 Copy Camera Link</button>
+            <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=Take%20clear%20Left%20%26%20Right%20Palm%20photos%20here%3A%20https%3A%2F%2Fwww.astrolabglobal.com%2Fpalm-capture.html">📲 Send Link on WhatsApp</a>
+          </div>
+        </div>
         <div class="sol-qr-row">
-          <img id="pubPalmQrImg" src="" alt="QR code to open on phone camera" style="width:128px;height:128px;border-radius:8px;border:2px solid #0f3a6e;background:#fff;padding:3px;" />
-          <div style="font-size:0.8rem;color:#1b2c44;display:flex;flex-direction:column;gap:3px;">
-            <strong style="color:#0f3a6e;">📱 Take Photo via Phone &amp; Connect to Laptop (4-Step Guide)</strong>
-            <span>1. Scan this QR code with your phone camera to open this exact page on your phone.</span>
-            <span>2. Take clear Left, Right &amp; Side/Wrist photos in bright daylight.</span>
-            <span>3. Save or WhatsApp the photos to yourself, then attach them below.</span>
-            <span>4. Tap Book Analysis or Preview Sample PDF!</span>
+          <img id="pubPalmQrImg" src="" alt="QR code to open on phone camera" style="width:120px;height:120px;border-radius:8px;border:2px solid #0f3a6e;background:#fff;padding:3px;" />
+          <div style="font-size:0.82rem;color:#1b2c44;display:flex;flex-direction:column;gap:3px;">
+            <strong style="color:#0f3a6e;">Scan or Tap Above to Open Camera on Phone</strong>
+            <span>1. Tap <strong>Open Phone Hand Camera</strong> (or scan QR).</span>
+            <span>2. Take clear Left, Right &amp; Side/Wrist photos in daylight.</span>
+            <span>3. Photos save directly inside this website and show below automatically!</span>
           </div>
         </div>
         <div class="field-grid">
@@ -2570,10 +2579,11 @@
         <div class="stats-grid" style="width:100%;">
           <div class="stat-tile"><div class="stat-num">15+ Yrs</div><div class="stat-lbl">Experience</div></div>
           <div class="stat-tile"><div class="stat-num">Gold</div><div class="stat-lbl">Astro &amp; Vastu Medalist</div></div>
-          <div class="stat-tile"><div class="stat-num">108</div><div class="stat-lbl">Step Analysis</div></div>
-          <div class="stat-tile"><div class="stat-num">All Faiths</div><div class="stat-lbl">Welcomed Equally</div></div>
+          <div class="stat-tile"><div class="stat-num" style="font-size:0.95rem;line-height:1.2;">Founder of Unique</div><div class="stat-lbl">Rechargeable System</div></div>
+          <div class="stat-tile"><div class="stat-num" style="font-size:0.95rem;line-height:1.2;">Founder of Unique</div><div class="stat-lbl">108 Remedy System</div></div>
         </div>
       </article>
+      <div id="pubAboutExtras" style="display:flex;flex-direction:column;gap:14px;"></div>
 
       <!-- 1. About Us -->
       <article class="jewel-card jewel-indigo">
@@ -3099,6 +3109,7 @@
       if (history.replaceState) history.replaceState(null, "", "#" + tabId);
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (tabId === "video-jaap") renderTutScene();
+      if (tabId === "about" && window.AstrolabJourney) window.AstrolabJourney.refreshAllAboutMedia();
     }
 
     function setSiteLang(mode) {
@@ -3971,13 +3982,37 @@
     /* ================================================================
        PALMISTRY LOCAL PHOTO PREVIEW
        ================================================================ */
-    function previewPalm(input, imgId) {
+    async function previewPalm(input, imgId) {
       const f = input.files && input.files[0];
       if (!f) return;
       const img = document.getElementById(imgId);
+      const slot = imgId === "palmLeftPreview" ? "left" : (imgId === "palmRightPreview" ? "right" : "side");
+      if (window.AstrolabPhoneTools) {
+        try {
+          const dataUrl = await window.AstrolabPhoneTools.compressPalmImage(f);
+          await window.AstrolabPhoneTools.savePalmPhoto(slot, dataUrl, "");
+          img.src = dataUrl;
+          img.style.display = "block";
+          showToast(`${slot.toUpperCase()} hand photo saved in website ✓`);
+          return;
+        } catch (_) {}
+      }
       img.src = URL.createObjectURL(f);
       img.style.display = "block";
-      showToast("Photo loaded privately on your device ✓");
+      showToast("Photo loaded on your device ✓");
+    }
+    async function restoreSavedPalmPreviews() {
+      if (!window.AstrolabPhoneTools) return;
+      try {
+        const saved = await window.AstrolabPhoneTools.getSavedPalmPhotos();
+        [["left", "palmLeftPreview"], ["right", "palmRightPreview"], ["side", "palmSidePreview"]].forEach(([slot, id]) => {
+          const el = document.getElementById(id);
+          if (el && saved[slot]) {
+            el.src = saved[slot];
+            el.style.display = "block";
+          }
+        });
+      } catch (_) {}
     }
 
     /* ================================================================
@@ -4217,9 +4252,10 @@
       resetTarotSpread();
       const qr = document.getElementById("pubPalmQrImg");
       if (qr) {
-        const u = /^https?:$/i.test(location.protocol) ? location.href.split("#")[0] + "#utilities" : "https://astrolabe.in/index.html#utilities";
-        qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(u)}`;
+        const url = "https://www.astrolabglobal.com/palm-capture.html?from=public";
+        qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
       }
+      if (typeof restoreSavedPalmPreviews === "function") restoreSavedPalmPreviews();
       const today = new Date().toISOString().slice(0, 10);
       const pd = document.getElementById("panchangDate");
       if (pd) pd.value = today;
@@ -5131,6 +5167,28 @@
         if (el) tolVidObs.observe(el);
       });
     }
+    if (window.AstrolabJourney) {
+      window.AstrolabJourney.init({
+        mode: "public",
+        flowBarId: "pubFlowBar",
+        aboutExtrasId: "pubAboutExtras",
+        pkgAnalogyId: "pubPkgAnalogyBanner",
+        isAdminFn: () => false,
+        onStep1: () => openPubHowItWorksModal(),
+        onStep2: () => openPubUniquePlanVideo(),
+        onStep3: () => switchTab("about"),
+        onStep4: () => switchTab("packages"),
+        onStep5: () => openSolutionModal(),
+        onSurprisePdf: (kind) => openPdfModal(kind),
+        onToast: (msg) => { if (typeof showToast === "function") showToast(msg); }
+      });
+    }
+    try {
+      const _pdfParam = new URLSearchParams(window.location.search).get("pdf");
+      if (_pdfParam && ["kundli", "vastu", "palmistry", "numerology"].includes(_pdfParam)) {
+        setTimeout(() => openPdfModal(_pdfParam), 250);
+      }
+    } catch (_) {}
   </script>
 </body>
 </html>

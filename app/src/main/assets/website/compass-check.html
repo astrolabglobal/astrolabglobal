@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#26160e" />
+  <title>Astrolab△E — Mobile Compass Check (27-Item Vastu Tool)</title>
+  <script src="web-app-data.js"></script>
+  <style>
+    :root {
+      --bg: #fff9f0;
+      --card: #ffffff;
+      --brown: #2b160d;
+      --gold: #d4a017;
+      --gold-bright: #ffd54f;
+      --green: #1b8a4e;
+      --blue: #1565c0;
+      --red: #c62828;
+      --muted: #6d4c41;
+      --border: #e5d4bb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--brown); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow-x: clip; }
+    .hdr {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #2b160d, #5c3522);
+      color: #fff; padding: 12px 14px; border-bottom: 2.5px solid var(--gold-bright);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr strong { font-size: 1rem; color: var(--gold-bright); display: block; }
+    .hdr small { font-size: 0.72rem; color: #ffe0b2; }
+    .shell { max-width: 720px; margin: 0 auto; padding: 12px 12px 104px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1.8px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 3px 12px rgba(43,22,13,0.06); }
+    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .dial {
+      width: min(240px, 72vw); height: min(240px, 72vw); border-radius: 50%;
+      border: 6px solid var(--gold); position: relative;
+      background: radial-gradient(circle at center, #fffdf9 56%, #f3e5cc 100%);
+      box-shadow: inset 0 0 24px rgba(43,22,13,0.12), 0 6px 20px rgba(43,22,13,0.12);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dial-rose {
+      position: absolute; inset: 10px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s linear;
+    }
+    .dial-n { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: 900; color: var(--red); font-size: 0.96rem; }
+    .dial-e { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--brown); font-size: 0.85rem; }
+    .dial-s { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-weight: 800; color: var(--brown); font-size: 0.85rem; }
+    .dial-w { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--brown); font-size: 0.85rem; }
+    .needle {
+      width: 6px; height: 68%; border-radius: 99px;
+      background: linear-gradient(180deg, #c62828 0%, #c62828 50%, #2b160d 50%, #2b160d 100%);
+    }
+    .pointer-top {
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 14px solid var(--green);
+    }
+    .readout-deg { font-size: 2.3rem; font-weight: 900; color: var(--brown); line-height: 1; }
+    .readout-zone { font-size: 0.92rem; font-weight: 800; color: var(--green); text-align: center; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid transparent;
+      font-size: 0.9rem; font-weight: 800; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto;
+    }
+    .btn-gold { background: linear-gradient(135deg,#ffd54f,#ffb300); color: #26160e; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-brown { background: var(--brown); color: #fff; }
+    .btn-outline { background: #fff; color: var(--brown); border-color: #bfa588; }
+    .input {
+      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid #c8b296; font-size: 16px; background: #fff; color: var(--brown);
+    }
+    .item-row {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+      background: #fffdf9; display: flex; flex-direction: column; gap: 8px;
+    }
+    .item-row.checked { border-color: var(--green); background: #f2fbf6; }
+    .item-top { display: flex; align-items: center; gap: 10px; }
+    .item-top input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--green); flex-shrink: 0; }
+    .item-top label { flex: 1; font-weight: 800; font-size: 0.9rem; line-height: 1.25; }
+    .item-controls { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .zone-pill { font-size: 0.74rem; font-weight: 800; color: var(--blue); }
+    .sticky-save {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: #26160e; border-top: 2px solid var(--gold-bright);
+      padding: 10px 12px max(10px, env(safe-area-inset-bottom, 0px));
+      display: flex; gap: 8px; align-items: center; justify-content: center;
+    }
+    .sticky-save .btn { max-width: 340px; }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #1b5e20; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 800; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      display: none; max-width: 92vw; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div>
+      <strong>🧭 Astrolab△E Compass Check</strong>
+      <small>www.astrolabglobal.com · Phone-First 16-Zone Vastu Tool</small>
+    </div>
+    <a class="btn btn-gold" style="flex:0 0 auto;min-height:40px;padding:6px 11px;font-size:0.78rem;" href="admin.html">← Portal</a>
+  </header>
+
+  <main class="shell">
+    <section class="card dial-wrap">
+      <div class="dial" aria-label="Compass dial">
+        <div class="pointer-top"></div>
+        <div class="dial-rose" id="dialRose">
+          <span class="dial-n">N</span>
+          <span class="dial-e">E</span>
+          <span class="dial-s">S</span>
+          <span class="dial-w">W</span>
+          <div class="needle"></div>
+        </div>
+      </div>
+      <div class="readout-deg" id="liveDeg">90°</div>
+      <div class="readout-zone" id="liveZone">E · East (Social Connections)</div>
+      <div class="btn-row" style="width:100%;">
+        <button type="button" class="btn btn-blue" id="startSensorBtn">📡 Start Phone Compass</button>
+        <button type="button" class="btn btn-outline" id="calMinusBtn">−2°</button>
+        <button type="button" class="btn btn-outline" id="calPlusBtn">+2°</button>
+      </div>
+      <div style="width:100%;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+        <input type="number" id="manualDeg" class="input" min="0" max="359" step="1" value="90" inputmode="numeric" placeholder="Manual degree (0–359)" />
+        <button type="button" class="btn btn-outline" style="flex:0 0 auto;" id="applyManualBtn">Set °</button>
+      </div>
+      <small style="color:var(--muted);text-align:center;" id="sensorNote">Hold phone flat at center (Brahmasthan). Tap <strong>Use Live °</strong> beside any Vastu item below to record its direction.</small>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:0.96rem;">Property Label (optional)</strong>
+        <span id="checkedCount" style="font-size:0.8rem;font-weight:900;color:var(--green);"></span>
+      </div>
+      <input type="text" id="propLabel" class="input" placeholder="e.g., Flat 302 / Sharma Home" />
+      <div id="itemsList" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <strong style="font-size:0.94rem;display:block;margin-bottom:6px;">📲 Sync to Laptop / Another Phone (Optional)</strong>
+      <small style="color:var(--muted);display:block;margin-bottom:8px;">When saved on this phone, your Vastu form on the same phone loads automatically. If filling the form on a laptop, copy this Sync Code and paste it inside the Vastu form.</small>
+      <textarea id="syncCodeBox" class="input" rows="2" readonly placeholder="Tap Save Data below to generate Sync Code..."></textarea>
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" class="btn btn-outline" id="copyCodeBtn">📋 Copy Sync Code</button>
+        <button type="button" class="btn btn-green" id="shareWaBtn">💬 Send via WhatsApp</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-save">
+    <button type="button" class="btn btn-gold" id="saveReturnBtn">💾 Save &amp; Open Vastu Form →</button>
+  </div>
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const STORAGE_KEY = "astrolabe_compass_saved_v1";
+      const D = window.AstrolabeData || {};
+      const ZONES = [
+        ["N", "North (Career & Money)"],
+        ["NNE", "North-North-East (Health)"],
+        ["NE", "North-East (Clarity & Mind)"],
+        ["ENE", "East-North-East (Fun & Recreation)"],
+        ["E", "East (Social Connections)"],
+        ["ESE", "East-South-East (Anxiety / Churning)"],
+        ["SE", "South-East (Cash Flow & Fire)"],
+        ["SSE", "South-South-East (Power & Confidence)"],
+        ["S", "South (Fame & Relaxation)"],
+        ["SSW", "South-South-West (Disposal / Expenditure)"],
+        ["SW", "South-West (Stability & Skills)"],
+        ["WSW", "West-South-West (Education & Savings)"],
+        ["W", "West (Gains & Profits)"],
+        ["WNW", "West-North-West (Depression / Detox)"],
+        ["NW", "North-West (Support & Banking)"],
+        ["NNW", "North-North-West (Attraction & Bonding)"]
+      ];
+      const ITEM_DEFS = (Array.isArray(D.VASTU_ITEM_TYPES) && D.VASTU_ITEM_TYPES.length)
+        ? D.VASTU_ITEM_TYPES
+        : [
+            { id: "MAIN_ENTRY", titleEn: "Main Entry Door", titleHi: "मुख्य द्वार" },
+            { id: "KITCHEN", titleEn: "Kitchen / Gas Stove", titleHi: "रसोई / गैस चूल्हा" },
+            { id: "TOILET", titleEn: "Toilet / WC", titleHi: "शौचालय" },
+            { id: "MANDIR", titleEn: "Mandir / Prayer Area", titleHi: "मंदिर / पूजा स्थान" },
+            { id: "MASTER_BEDROOM", titleEn: "Master Bedroom", titleHi: "मुख्य शयनकक्ष" }
+          ];
+
+      let currentDeg = 90;
+      let offsetDeg = 0;
+      let sinAvg = 0, cosAvg = 1;
+      let sensorActive = false;
+      const stateMap = {};
+
+      function toast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+      }
+
+      function normDeg(d) {
+        const n = Math.round(Number(d) || 0);
+        return ((n % 360) + 360) % 360;
+      }
+
+      function zoneForDeg(d) {
+        const deg = normDeg(d);
+        const idx = Math.floor(((deg + 11.25) % 360) / 22.5);
+        return ZONES[idx] || ZONES[0];
+      }
+
+      function updateDial(deg) {
+        currentDeg = normDeg(deg);
+        document.getElementById("liveDeg").textContent = currentDeg + "°";
+        const z = zoneForDeg(currentDeg);
+        document.getElementById("liveZone").textContent = z[0] + " · " + z[1];
+        document.getElementById("dialRose").style.transform = `rotate(${-currentDeg}deg)`;
+        document.getElementById("manualDeg").value = String(currentDeg);
+      }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.label) document.getElementById("propLabel").value = String(parsed.label);
+            if (Array.isArray(parsed.items)) {
+              parsed.items.forEach((it) => {
+                if (it && it.typeId) {
+                  stateMap[it.typeId] = { checked: true, degree: normDeg(it.degree) };
+                }
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderItems() {
+        const host = document.getElementById("itemsList");
+        let count = 0;
+        host.innerHTML = ITEM_DEFS.map((t) => {
+          const st = stateMap[t.id] || { checked: t.id === "MAIN_ENTRY", degree: t.id === "MAIN_ENTRY" ? 90 : "" };
+          if (st.checked) count++;
+          const zTxt = (st.degree !== "" && !isNaN(Number(st.degree))) ? `${zoneForDeg(st.degree)[0]} · ${st.degree}°` : "Not measured";
+          return `
+            <div class="item-row${st.checked ? " checked" : ""}" data-id="${esc(t.id)}">
+              <div class="item-top">
+                <input type="checkbox" id="chk_${esc(t.id)}" ${st.checked ? "checked" : ""} />
+                <label for="chk_${esc(t.id)}">${esc(t.titleEn || t.id)}<br/><small style="color:#6d4c41;font-weight:700;">${esc(t.titleHi || "")}</small></label>
+                <span class="zone-pill" id="zp_${esc(t.id)}">${esc(zTxt)}</span>
+              </div>
+              <div class="item-controls">
+                <input type="number" class="input" id="deg_${esc(t.id)}" min="0" max="359" inputmode="numeric" placeholder="0–359°" value="${esc(st.degree)}" />
+                <button type="button" class="btn btn-gold" style="flex:0 0 auto;min-height:46px;font-size:0.8rem;" data-cap="${esc(t.id)}">Use Live °</button>
+              </div>
+            </div>`;
+        }).join("");
+        document.getElementById("checkedCount").textContent = `${count} selected`;
+
+        ITEM_DEFS.forEach((t) => {
+          const chk = document.getElementById("chk_" + t.id);
+          const inp = document.getElementById("deg_" + t.id);
+          const zp = document.getElementById("zp_" + t.id);
+          const row = host.querySelector(`[data-id="${t.id}"]`);
+          const cap = host.querySelector(`[data-cap="${t.id}"]`);
+          const syncRow = () => {
+            const val = inp.value === "" ? "" : normDeg(inp.value);
+            stateMap[t.id] = { checked: chk.checked, degree: val };
+            row.classList.toggle("checked", chk.checked);
+            zp.textContent = val !== "" ? `${zoneForDeg(val)[0]} · ${val}°` : "Not measured";
+            const total = ITEM_DEFS.filter((x) => (stateMap[x.id] && stateMap[x.id].checked)).length;
+            document.getElementById("checkedCount").textContent = `${total} selected`;
+          };
+          chk.onchange = syncRow;
+          inp.oninput = syncRow;
+          cap.onclick = () => {
+            chk.checked = true;
+            inp.value = String(currentDeg);
+            syncRow();
+            toast(`Saved ${currentDeg}° (${zoneForDeg(currentDeg)[0]}) for ${t.titleEn || t.id}`);
+          };
+        });
+      }
+
+      function buildPayload() {
+        const items = [];
+        ITEM_DEFS.forEach((t) => {
+          const chk = document.getElementById("chk_" + t.id);
+          const inp = document.getElementById("deg_" + t.id);
+          if (chk && chk.checked && inp && inp.value !== "" && !isNaN(Number(inp.value))) {
+            items.push({ typeId: t.id, degree: String(normDeg(inp.value)), zone: zoneForDeg(inp.value)[0] });
+          }
+        });
+        return {
+          v: 1,
+          savedAt: Date.now(),
+          label: (document.getElementById("propLabel").value || "").trim(),
+          offsetDeg,
+          items
+        };
+      }
+
+      function encodeSyncCode(payload) {
+        try {
+          const json = JSON.stringify(payload);
+          const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          return "CMP1:" + b64;
+        } catch (_) { return ""; }
+      }
+
+      function saveAndBuildCode() {
+        const payload = buildPayload();
+        if (!payload.items.length) {
+          toast("Tick at least 1 item and enter or capture its degree first.");
+          return null;
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+        const code = encodeSyncCode(payload);
+        document.getElementById("syncCodeBox").value = code;
+        return { payload, code };
+      }
+
+      document.getElementById("startSensorBtn").onclick = async () => {
+        if (typeof DeviceOrientationEvent === "undefined") {
+          toast("Compass sensor unavailable — enter degrees manually.");
+          return;
+        }
+        try {
+          if (typeof DeviceOrientationEvent.requestPermission === "function") {
+            const res = await DeviceOrientationEvent.requestPermission();
+            if (res !== "granted") {
+              toast("Motion permission denied. Enter degree manually.");
+              return;
+            }
+          }
+          if (!sensorActive) {
+            sensorActive = true;
+            window.addEventListener("deviceorientation", (ev) => {
+              const raw = typeof ev.webkitCompassHeading === "number"
+                ? ev.webkitCompassHeading
+                : (ev.alpha != null ? (360 - ev.alpha) % 360 : null);
+              if (raw == null || isNaN(raw)) return;
+              const adj = (raw + offsetDeg + 360) % 360;
+              const rad = adj * Math.PI / 180;
+              sinAvg = sinAvg * 0.8 + Math.sin(rad) * 0.2;
+              cosAvg = cosAvg * 0.8 + Math.cos(rad) * 0.2;
+              const smooth = (Math.atan2(sinAvg, cosAvg) * 180 / Math.PI + 360) % 360;
+              updateDial(smooth);
+            }, true);
+          }
+          document.getElementById("sensorNote").textContent = "Live phone compass active — hold flat away from metal/speakers.";
+          toast("Live compass activated!");
+        } catch (e) {
+          toast("Could not start sensor — use manual degrees.");
+        }
+      };
+
+      document.getElementById("calMinusBtn").onclick = () => { offsetDeg -= 2; updateDial(currentDeg - 2); toast("Calibration: " + offsetDeg + "°"); };
+      document.getElementById("calPlusBtn").onclick = () => { offsetDeg += 2; updateDial(currentDeg + 2); toast("Calibration: " + offsetDeg + "°"); };
+      document.getElementById("applyManualBtn").onclick = () => {
+        const v = Number(document.getElementById("manualDeg").value);
+        if (!isNaN(v)) { updateDial(v); toast("Compass set to " + currentDeg + "°"); }
+      };
+
+      document.getElementById("copyCodeBtn").onclick = async () => {
+        const saved = saveAndBuildCode();
+        if (!saved) return;
+        try { await navigator.clipboard.writeText(saved.code); toast("Sync Code copied! Paste in Vastu form."); }
+        catch (_) { document.getElementById("syncCodeBox").select(); toast("Select and copy the Sync Code box."); }
+      };
+
+      document.getElementById("shareWaBtn").onclick = () => {
+        const saved = saveAndBuildCode();
+        if (!saved) return;
+        const msg = `Astrolab△E Compass Data (${saved.payload.items.length} items):\n${saved.code}`;
+        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+      };
+
+      document.getElementById("saveReturnBtn").onclick = () => {
+        const saved = saveAndBuildCode();
+        if (!saved) return;
+        toast(`Saved ${saved.payload.items.length} items! Opening Vastu form...`);
+        setTimeout(() => { window.location.href = "admin.html?importCompass=1"; }, 380);
+      };
+
+      loadSaved();
+      updateDial(90);
+      renderItems();
+    })();
+  </script>
+</body>
+</html>

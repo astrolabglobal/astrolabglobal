@@ -19,6 +19,7 @@
   <script src="report-generators.js"></script>
   <script src="advanced-kundli-report.js"></script>
   <script src="master-pipeline-ui.js"></script>
+  <script src="journey-flow.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" defer></script>
   <style>
     :root {
@@ -624,8 +625,6 @@
         <span class="brand-sub">Triangle of Life · Client &amp; Master DB Portal</span>
       </a>
       <div class="hdr-right">
-        <button id="howItWorksTopBtn" class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
-        <button id="uniquePlanTopBtn" class="btn btn-sm btn-unique-plan" type="button" onclick="openUniquePlanVideo()">✨ Unique Plan For Your Life</button>
         <button id="anyProblemTopBtn" class="btn btn-sm btn-red" type="button" onclick="openAnyProblemModal()">⚠ Any Problem</button>
         <select id="viewAsSelect" class="hdr-select hidden" autocomplete="off" title="Parent Admin: Preview any Client or Parent mode"></select>
         <span id="seedPill" class="pill seed hidden">100 Seeded</span>
@@ -634,6 +633,7 @@
         <button id="signOutBtn" class="btn btn-sm btn-gold hidden" type="button">Sign Out</button>
       </div>
     </div>
+    <div id="admFlowBar" class="no-print"></div>
   </header>
 
   <main class="shell">
@@ -663,6 +663,12 @@
         <button class="tab-btn" data-tab="packages" type="button">💎 5 Packages</button>
         <button class="tab-btn" data-tab="income" type="button">💰 Income</button>
       </nav>
+      <div class="jf-mob-quickbar no-print">
+        <a href="compass-check.html">🧭<span>Compass</span></a>
+        <a href="palm-capture.html">📸<span>Palm Cam</span></a>
+        <button type="button" onclick="openVastuTreatmentForm()">🏛<span>Vastu 27</span></button>
+        <button type="button" onclick="openTab('masterdb')">📋<span>Records</span></button>
+      </div>
 
       <!-- TAB 1: TRIANGLE OF LIFE (Starts with Triangle Box & 3 Points Inside Picture!) -->
       <section class="tab-panel active" id="panel-home">
@@ -675,8 +681,6 @@
               <h1 style="font-size:1.45rem;margin-top:4px;color:#ffd54f;">△ Triangle of Life</h1>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-sm blink-hiw" type="button" onclick="openHowItWorksVideoModal()">▶ How It Works</button>
-              <button class="btn btn-sm btn-unique-plan" type="button" onclick="openUniquePlanVideo()">✨ Unique Plan For Your Life</button>
               <button class="btn btn-sm btn-green" type="button" onclick="openTab('adddata')">➕ Add Data</button>
             </div>
           </div>
@@ -1302,6 +1306,9 @@
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('catalogue')">🛍 Vastu Catalogue (13 · 59 SKUs)</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('compass')">🧭 Test Energy (Compass)</button>
             <button class="btn btn-sm btn-gold" type="button" onclick="openMasterModal('pdfVerify')">📄 Upload Bank / GPay PDF</button>
+            <button class="btn btn-sm btn-gold" id="mdbUploadVasVidBtn" type="button" onclick="window.AstrolabJourney && window.AstrolabJourney.openUploadVasVidModal()">🎬 Upload Vas Vid</button>
+            <button class="btn btn-sm btn-green" id="mdbUploadPatientMediaBtn" type="button" onclick="window.AstrolabJourney && window.AstrolabJourney.openUploadPatientMediaModal()">🎥 Upload Patient Video/Pic</button>
+            <button class="btn btn-sm btn-brown" id="mdbUploadDrPhotoBtn" type="button" onclick="window.AstrolabJourney && window.AstrolabJourney.openUploadDrPhotoModal()">📷 Upload Dr. Photo</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('upi')">📥 Manual UPI Records</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="openMasterModal('charts')">📊 Shared Charts</button>
             <button class="btn btn-sm btn-green" id="waMasterToggleBtn" type="button" onclick="toggleWaMaster()">💬 WhatsApp: ACTIVE</button>
@@ -1545,6 +1552,7 @@
 
       <!-- TAB: PACKAGES -->
       <section class="tab-panel" id="panel-packages">
+        <div id="admPkgAnalogyBanner"></div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
@@ -1569,10 +1577,11 @@
           <div class="about-stats-grid">
             <div class="about-stat-tile"><div class="about-stat-num">15+ Yrs</div><div class="about-stat-lbl">Experience</div></div>
             <div class="about-stat-tile"><div class="about-stat-num">Gold</div><div class="about-stat-lbl">Astro &amp; Vastu Medalist</div></div>
-            <div class="about-stat-tile"><div class="about-stat-num">108</div><div class="about-stat-lbl">Step Analysis</div></div>
-            <div class="about-stat-tile"><div class="about-stat-num">All Faiths</div><div class="about-stat-lbl">Welcomed Equally</div></div>
+            <div class="about-stat-tile"><div class="about-stat-num" style="font-size:0.92rem;line-height:1.2;">Founder of Unique</div><div class="about-stat-lbl">Rechargeable System</div></div>
+            <div class="about-stat-tile"><div class="about-stat-num" style="font-size:0.92rem;line-height:1.2;">Founder of Unique</div><div class="about-stat-lbl">108 Remedy System</div></div>
           </div>
         </article>
+        <div id="admAboutExtras" style="display:flex;flex-direction:column;gap:14px;"></div>
 
         <!-- 1. About Us -->
         <div class="andr-dark-card andr-indigo">
@@ -1909,6 +1918,7 @@
       rp.textContent = effAdmin ? `Owner: ${currentUser?.email || ""}` : `Client: ${activeClientEmail()}`;
       $("adminOnlyBar").classList.toggle("hidden", !effAdmin);
       if ($("masterDbQuickBar")) $("masterDbQuickBar").classList.toggle("hidden", !effAdmin);
+      if (window.AstrolabJourney) window.AstrolabJourney.renderAboutExtras("admAboutExtras");
       $("clientModeBanner").classList.toggle("hidden", effAdmin);
       // Show ALL Master DB tabs & filter chips deterministically for Owner
       const mdbF = $("mdbFilters"); if (mdbF) mdbF.classList.toggle("hidden", !effAdmin);
@@ -2050,6 +2060,7 @@
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tabId}`));
       if (tabId === "adddata" && typeof renderAddDataTab === "function") renderAddDataTab();
       if (tabId === "masterdb" && typeof renderMasterDb === "function") renderMasterDb();
+      if (tabId === "about" && window.AstrolabJourney) window.AstrolabJourney.renderAboutExtras("admAboutExtras");
       if (cb) setTimeout(cb, 30);
     };
     document.querySelectorAll(".tab-btn").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -5515,28 +5526,29 @@
     // ---- Reconciled Palmistry Form (Android PalmistryScreen.kt + Phone-to-Laptop QR Scanner Guide) ----
     window.openReconciledPalmistryModal = (slotSr, saveAsMaster) => {
       const asMaster = Boolean(saveAsMaster);
-      const portalUrl = /^https?:$/i.test(location.protocol) ? location.href.split("#")[0] : "https://astrolabe.in/admin.html";
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(portalUrl)}`;
+      const PT = window.AstrolabPhoneTools;
+      const palmCaptureUrl = /^https?:$/i.test(location.protocol)
+        ? (location.origin + location.pathname.replace(/[^/]*$/, "") + "palm-capture.html")
+        : (PT ? PT.WWW_PALM_URL : "https://www.astrolabglobal.com/palm-capture.html");
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(palmCaptureUrl)}`;
       $("modalTitle").textContent = `✋ Palmistry Form${asMaster ? " — Master DB Record (Auto MAS-Sr.No.)" : (slotSr ? ` (${slotSr})` : "")} — Android Reconciled`;
       $("modalBody").innerHTML = `
-        <div class="bi-en">Upload clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> close-up for detailed Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
-        <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए दिन के उजाले में <strong>बाएँ हाथ</strong>, <strong>दाएँ हाथ</strong> व कलाई की साफ़ फोटो अपलोड करें।</div>
-        <div class="card" style="background:#f5f9ff;border:1.8px solid #1e6cb3;margin-top:8px;">
-          <div class="compass-split">
-            <img src="${esc(qrSrc)}" alt="QR code to connect phone camera to laptop" style="width:144px;height:144px;border-radius:10px;border:2px solid #0f3a6e;background:#fff;padding:4px;" />
-            <div style="display:flex;flex-direction:column;gap:4px;font-size:0.79rem;">
-              <strong style="color:#0f3a6e;">📱 Connect Phone Camera to Laptop (4-Step QR Scanner Guide)</strong>
-              <div>1. Open your phone camera &amp; scan this QR code (opens this exact portal on phone).</div>
-              <div>2. Sign in with the <strong>same Gmail</strong> on your phone and capture Left, Right &amp; Wrist photos in bright daylight.</div>
-              <div>3. Save or WhatsApp the photos to yourself and attach them below on your laptop.</div>
-              <div>4. All saved records sync automatically to your laptop &amp; Records tab!</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
-                <button type="button" class="btn btn-xs btn-blue" onclick="copyText('${esc(portalUrl)}')">📋 Copy Portal Link</button>
-                <a class="btn btn-xs btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Open Astrolab△E on your phone to capture Palm Photos: ${portalUrl}`)}">📲 Send Link to Phone (WA)</a>
-              </div>
-            </div>
+        <div class="bi-en">Take clear daylight photos of <strong>Left Hand</strong>, <strong>Right Hand</strong>, and optional <strong>Side Edge / Wrist</strong> — saved directly inside this website for Vedic, Cheiro &amp; <strong>Lal Kitab</strong> analysis.</div>
+        <div class="bi-hi">सटीक वैदिक, कीरो व <strong>लाल किताब</strong> हस्तरेखा विश्लेषण के लिए दिन के उजाले में <strong>बाएँ हाथ</strong>, <strong>दाएँ हाथ</strong> व कलाई की साफ़ फोटो लें — सभी फोटो सीधे वेबसाइट में सुरक्षित रहेंगी।</div>
+        <div class="jf-tool-banner" style="margin-top:8px;">
+          <strong>📸 Phone Hand Camera Link (Save Hand Pics Directly in Website)</strong>
+          <small>Tap below on your phone to snap Left, Right &amp; Side hand photos — they auto-save inside this website and appear below instantly.</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a class="btn btn-sm btn-gold" href="palm-capture.html">📸 Open Hand Camera</a>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="copyText('${esc(palmCaptureUrl)}')">📋 Copy Link</button>
+            <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Take clear Left & Right Palm photos here: ${palmCaptureUrl}`)}">📲 Send to Phone (WA)</a>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
+            <img src="${esc(qrSrc)}" alt="QR code for mobile palm camera" style="width:92px;height:92px;border-radius:8px;border:2px solid #ffd54f;background:#fff;padding:3px;" />
+            <small style="flex:1;min-width:170px;">Link: <strong style="color:#fff;">www.astrolabglobal.com/palm-capture.html</strong><br/>Scan with phone camera or tap <strong>Open Hand Camera</strong> above. Saved photos stay ready even if you refresh!</small>
           </div>
         </div>
+        <div id="rpSavedThumbsWrap" style="margin-top:8px;"></div>
         <form id="reconciledPalmForm" style="display:flex;flex-direction:column;gap:9px;margin-top:8px;">
           <div class="form-grid">
             <div class="field"><label>Full Name *</label><input id="rpName" class="input" required value="" placeholder="Enter full name" /></div>
@@ -5544,17 +5556,66 @@
             <div class="field"><label>Report Variety (Android Modes)</label><select id="rpVariety" class="input"><option value="ALL_IN_ONE">All-in-One (Vedic + Cheiro + Lal Kitab + Family)</option><option value="LAL_KITAB">Lal Kitab Special (Khane 1–12 &amp; Upay)</option><option value="FAMILY_LINES">Marriage, Children &amp; Bracelets Focus</option><option value="CAREER_VERDICT">Career: Business vs Job Verdict</option><option value="VEDIC_CLASSIC">Vedic Samudrika Shastra</option></select></div>
             <div class="field"><label>Language</label><select id="rpLang" class="input"><option value="both">Bilingual (EN + हिन्दी)</option><option value="hi">हिन्दी (Hindi)</option><option value="en">English</option></select></div>
             <div class="field"><label>Quick Focus (Optional)</label><select id="rpFocus" class="input"><option value="All Aspects (Complete Reading)">All Aspects (Default — Complete Reading)</option><option>Career &amp; Wealth</option><option>Marriage &amp; Family</option><option>Health &amp; Longevity</option><option>Foreign Travel &amp; Success</option></select></div>
-            <div class="field"><label>Left Hand Photo *</label><input id="rpLeft" type="file" accept="image/*" capture="environment" class="input" /></div>
-            <div class="field"><label>Right Hand Photo *</label><input id="rpRight" type="file" accept="image/*" capture="environment" class="input" /></div>
+            <div class="field"><label>Left Hand Photo (Camera / Gallery)</label><input id="rpLeft" type="file" accept="image/*" capture="environment" class="input" /></div>
+            <div class="field"><label>Right Hand Photo (Camera / Gallery)</label><input id="rpRight" type="file" accept="image/*" capture="environment" class="input" /></div>
             <div class="field"><label>Side Edge / Wrist (Optional)</label><input id="rpSide" type="file" accept="image/*" capture="environment" class="input" /></div>
           </div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
             <button type="submit" class="btn btn-green">✋ Generate &amp; Save Palmistry Report</button>
           </div>
         </form>`;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
+
+      const cachedPalmUrls = { left: "", right: "", side: "" };
+      const renderSavedPalmThumbs = async () => {
+        const box = $("rpSavedThumbsWrap");
+        if (!box || !PT) return;
+        const saved = await PT.getSavedPalmPhotos();
+        cachedPalmUrls.left = saved.left || "";
+        cachedPalmUrls.right = saved.right || "";
+        cachedPalmUrls.side = saved.side || "";
+        if (saved.name && $("rpName") && !$("rpName").value) $("rpName").value = saved.name;
+        const slots = [
+          ["left", "Left Hand (Saved)"],
+          ["right", "Right Hand (Saved)"],
+          ["side", "Side / Wrist (Saved)"]
+        ].filter(([k]) => Boolean(saved[k]));
+        if (!slots.length) {
+          box.innerHTML = `<div style="font-size:0.78rem;color:#6d4c41;background:#fff8eb;border:1px dashed #d4a017;border-radius:10px;padding:8px 10px;">No hand photos saved in website yet — use <strong>Open Hand Camera</strong> above or pick files below.</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="jf-palm-saved-grid">${slots.map(([k, lbl]) => `
+          <div class="jf-palm-thumb-card">
+            <strong style="font-size:0.74rem;color:#1b5e20;">✓ ${lbl}</strong>
+            <img src="${saved[k]}" alt="${lbl}" />
+            <button type="button" class="btn btn-xs btn-red" data-del-palm="${k}">Remove</button>
+          </div>`).join("")}</div>`;
+        box.querySelectorAll("[data-del-palm]").forEach((btn) => {
+          btn.onclick = async () => {
+            await PT.deletePalmPhoto(btn.getAttribute("data-del-palm"));
+            renderSavedPalmThumbs();
+            toast("Saved hand photo removed.");
+          };
+        });
+      };
+      renderSavedPalmThumbs();
+
+      [["rpLeft", "left"], ["rpRight", "right"], ["rpSide", "side"]].forEach(([id, slot]) => {
+        const inp = $(id);
+        if (!inp || !PT) return;
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          try {
+            const compressed = await PT.compressPalmImage(f);
+            await PT.savePalmPhoto(slot, compressed, $("rpName")?.value?.trim() || "");
+            await renderSavedPalmThumbs();
+            toast(`${slot.toUpperCase()} hand photo saved in website ✓`);
+          } catch (_) {}
+        };
+      });
       $("reconciledPalmForm").onsubmit = (ev) => {
         ev.preventDefault();
         const nm = $("rpName").value.trim() || "Client";
@@ -5573,11 +5634,14 @@
           rd.onerror = () => resolve("");
           rd.readAsDataURL(file);
         });
-        Promise.all([readFileDataUrl(fLeft), readFileDataUrl(fRight), readFileDataUrl(fSide)]).then(([leftUrl, rightUrl, sideUrl]) => {
+        Promise.all([readFileDataUrl(fLeft), readFileDataUrl(fRight), readFileDataUrl(fSide)]).then(([rawLeft, rawRight, rawSide]) => {
+          const leftUrl = rawLeft || cachedPalmUrls.left || "";
+          const rightUrl = rawRight || cachedPalmUrls.right || "";
+          const sideUrl = rawSide || cachedPalmUrls.side || "";
           const capImg = (u, maxLen) => (u && u.length <= maxLen) ? u : "";
-          const safeLeft = capImg(leftUrl, 130000);
-          const safeRight = capImg(rightUrl, 130000);
-          const safeSide = capImg(sideUrl, 80000);
+          const safeLeft = capImg(leftUrl, 220000);
+          const safeRight = capImg(rightUrl, 220000);
+          const safeSide = capImg(sideUrl, 160000);
           const palmRpt = D.buildPalmistryReport(nm, dom, seed, {
             modeUsed: variety,
             focus,
@@ -6303,6 +6367,21 @@
             </div>
             <div id="vtPrmWrap" class="hidden" style="margin-top:6px;"><input id="vtPrmId" class="input" value="${esc(prePrm)}" placeholder="Enter PRM-XXXXXX" /></div>
           </div>
+          <div class="jf-tool-banner" id="vtCompassWwwBox">
+            <strong>🧭 Open Compass Check Software (www.astrolabglobal.com/compass-check.html)</strong>
+            <small>Measure all 27 directions easily on your mobile phone, tap <strong>Save</strong> there, and your degrees store right into this Vastu form automatically!</small>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="btn btn-sm btn-gold" href="compass-check.html">🧭 Open Compass Software</a>
+              <button type="button" class="btn btn-sm btn-green" id="vtLoadCompassSavedBtn">⬇ Load Saved Compass Data</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="copyText('https://www.astrolabglobal.com/compass-check.html')">📋 Copy www Link</button>
+              <a class="btn btn-sm btn-outline" style="background:#fff;color:#0f3a6e;" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Open Astrolab△E Mobile Compass Check: https://www.astrolabglobal.com/compass-check.html')}">📲 Share to Phone</a>
+            </div>
+            <div id="vtCompassSavedStatus" style="font-size:0.75rem;color:#ffe28a;font-weight:800;"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <input id="vtCompassSyncInput" class="input" type="text" placeholder="Paste Compass Sync Code from phone (CMP1:...)" style="flex:1;min-width:190px;background:#fff;color:#26160e;" />
+              <button type="button" class="btn btn-sm btn-gold" id="vtApplySyncCodeBtn">Apply Code</button>
+            </div>
+          </div>
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
               <strong style="font-size:0.92rem;color:#880e4f;">27-Item Manual &amp; Compass Degree Checklist (0°–360°)</strong>
@@ -6325,12 +6404,51 @@
       window.updateVtFloorNote(preFloor);
       renderVtItemsChecklist();
 
+      const applyCompassPayload = (payload, showMsg) => {
+        if (!payload || !Array.isArray(payload.items) || !payload.items.length) return false;
+        vtItems = hydrateVastuItemsFromSaved(payload.items);
+        if (payload.label && $("vtHouse") && !$("vtHouse").value) $("vtHouse").value = payload.label;
+        renderVtItemsChecklist();
+        if ($("vtCompassSavedStatus")) {
+          $("vtCompassSavedStatus").textContent = `✓ Loaded ${payload.items.length} compass directions saved at ${new Date(payload.savedAt || Date.now()).toLocaleTimeString()}.`;
+        }
+        if (showMsg) toast(`✓ Loaded ${payload.items.length} saved compass degrees into Vastu form!`);
+        return true;
+      };
+      const PTc = window.AstrolabPhoneTools;
+      const savedCmp = PTc ? PTc.getSavedCompassData() : null;
+      if (savedCmp && $("vtCompassSavedStatus")) {
+        $("vtCompassSavedStatus").textContent = `Ready: ${savedCmp.items.length} saved compass item(s) waiting. Tap "Load Saved Compass Data" to fill below.`;
+      }
+      if ($("vtLoadCompassSavedBtn")) {
+        $("vtLoadCompassSavedBtn").onclick = () => {
+          const data = PTc ? PTc.getSavedCompassData() : null;
+          if (!data) { toast("No saved compass data found yet — open Compass Software first and tap Save."); return; }
+          applyCompassPayload(data, true);
+        };
+      }
+      if ($("vtApplySyncCodeBtn")) {
+        $("vtApplySyncCodeBtn").onclick = () => {
+          const code = ($("vtCompassSyncInput")?.value || "").trim();
+          const parsed = PTc ? PTc.decodeCompassSyncCode(code) : null;
+          if (!parsed) { toast("Invalid Sync Code. Copy the full CMP1:... code from Compass Check."); return; }
+          applyCompassPayload(parsed, true);
+        };
+      }
+      if (window._autoImportCompassOnce && savedCmp) {
+        window._autoImportCompassOnce = false;
+        applyCompassPayload(savedCmp, true);
+      }
+
       $("vtForm").onsubmit = (ev) => {
         ev.preventDefault();
         const prmId = vtPrmMode === "PROMOTER_ID" ? ($("vtPrmId").value.trim().toUpperCase()) : "SELF";
         if (vtPrmMode === "PROMOTER_ID" && !prmId) return toast("Please enter Promoter ID or choose SELF.");
         const picked = vtItems.filter((x) => x.checked && x.degree !== "" && !isNaN(Number(x.degree)));
         if (!picked.length) return toast("Tick at least one Vastu item (e.g. Main Entry) and enter its compass degree (0–360°).");
+        if (window.AstrolabPhoneTools) {
+          window.AstrolabPhoneTools.saveCompassSnapshot(picked, $("vtHouse").value.trim());
+        }
         const rpt = D.buildAndroidVastuReport({
           name: $("vtName").value.trim(),
           houseNo: $("vtHouse").value.trim(),
@@ -7117,6 +7235,37 @@
         if (el) tolVidObs.observe(el);
       });
     }
+    if (window.AstrolabJourney) {
+      window.AstrolabJourney.init({
+        mode: "portal",
+        flowBarId: "admFlowBar",
+        aboutExtrasId: "admAboutExtras",
+        pkgAnalogyId: "admPkgAnalogyBanner",
+        isAdminFn: () => (typeof isEffectiveAdmin === "function" ? isEffectiveAdmin() : Boolean(isAdmin)),
+        onStep1: () => { if (typeof openHowItWorksVideoModal === "function") openHowItWorksVideoModal(); },
+        onStep2: () => { if (typeof openUniquePlanVideo === "function") openUniquePlanVideo(); },
+        onStep3: () => openTab("about"),
+        onStep4: () => openTab("packages"),
+        onStep5: () => openTab("adddata"),
+        onSurprisePdf: (kind) => {
+          if (typeof isEffectiveAdmin === "function" && isEffectiveAdmin()) {
+            openTab("reports", () => { if (typeof selectReportBuilder === "function") selectReportBuilder(kind); });
+          } else {
+            window.open("index.html?pdf=" + encodeURIComponent(kind), "_blank", "noopener");
+          }
+        },
+        onToast: (msg) => { if (typeof toast === "function") toast(msg); }
+      });
+    }
+    try {
+      const _q = new URLSearchParams(window.location.search);
+      if (_q.get("importCompass") === "1") {
+        window._autoImportCompassOnce = true;
+        setTimeout(() => { if (typeof openVastuTreatmentForm === "function") openVastuTreatmentForm(); }, 450);
+      } else if (_q.get("importPalm") === "1") {
+        setTimeout(() => { if (typeof openReconciledPalmistryModal === "function") openReconciledPalmistryModal(""); }, 450);
+      }
+    } catch (_) {}
   </script>
 </body>
 </html>
