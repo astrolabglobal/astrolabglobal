@@ -16,14 +16,14 @@
     const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
     const dash = (clamped / 100) * c;
     return `
-      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg">
-        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="#EFE8E0" stroke-width="14" />
-        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${esc(color)}" stroke-width="14"
-          stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round"
+      <svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="width:${sz}px;height:${sz}px;max-width:100%;display:block;margin:0 auto;">
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r.toFixed(2)}" fill="none" stroke="#EFE8E0" stroke-width="14" />
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r.toFixed(2)}" fill="none" stroke="${esc(color)}" stroke-width="14"
+          stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-linecap="round"
           transform="rotate(-90 ${sz / 2} ${sz / 2})" />
-        <text x="50%" y="48%" text-anchor="middle" font-size="20" font-weight="900" fill="#2B1810">${clamped}%</text>
-        <text x="50%" y="62%" text-anchor="middle" font-size="10" font-weight="700" fill="#5D3E2E">${esc(label)}</text>
-        ${sublabel ? `<text x="50%" y="73%" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7D5A44">${esc(sublabel)}</text>` : ""}
+        <text x="${sz / 2}" y="${(sz * 0.48).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="900" fill="#2B1810">${clamped}%</text>
+        <text x="${sz / 2}" y="${(sz * 0.62).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#5D3E2E">${esc(label)}</text>
+        ${sublabel ? `<text x="${sz / 2}" y="${(sz * 0.73).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7D5A44">${esc(sublabel)}</text>` : ""}
       </svg>`;
   }
 
@@ -34,13 +34,13 @@
     const aClamped = Math.max(0, Math.min(100, Number(aPct) || 0));
     const aDash = (aClamped / 100) * c;
     return `
-      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg">
-        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${esc(bColor)}" stroke-width="16" />
-        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${esc(aColor)}" stroke-width="16"
-          stroke-dasharray="${aDash.toFixed(1)} ${c.toFixed(1)}"
+      <svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="width:${sz}px;height:${sz}px;max-width:100%;display:block;margin:0 auto;">
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r.toFixed(2)}" fill="none" stroke="${esc(bColor)}" stroke-width="16" />
+        <circle cx="${sz / 2}" cy="${sz / 2}" r="${r.toFixed(2)}" fill="none" stroke="${esc(aColor)}" stroke-width="16"
+          stroke-dasharray="${aDash.toFixed(2)} ${c.toFixed(2)}"
           transform="rotate(-90 ${sz / 2} ${sz / 2})" />
-        <text x="50%" y="47%" text-anchor="middle" font-size="14" font-weight="900" fill="#2B1810">${aClamped}% / ${100 - aClamped}%</text>
-        <text x="50%" y="62%" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5D3E2E">${esc(aLabel)} vs ${esc(bLabel)}</text>
+        <text x="${sz / 2}" y="${(sz * 0.48).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="900" fill="#2B1810">${aClamped}% / ${100 - aClamped}%</text>
+        <text x="${sz / 2}" y="${(sz * 0.62).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5D3E2E">${esc(aLabel)} vs ${esc(bLabel)}</text>
       </svg>`;
   }
 
@@ -66,7 +66,7 @@
       return `${(cx + Math.cos(a) * maxR * f).toFixed(1)},${(cy + Math.sin(a) * maxR * f).toFixed(1)}`;
     }).join(" ");
     return `
-      <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg">
+      <svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="rg-svg" style="width:${sz}px;height:${sz}px;max-width:100%;display:block;margin:0 auto;">
         ${rings}${axes}
         <polygon points="${polyPts}" fill="${esc(color)}33" stroke="${esc(color)}" stroke-width="2.2" />
       </svg>`;
@@ -101,7 +101,7 @@
     const st = document.createElement("style");
     st.id = "rg-styles";
     st.textContent = `
-      .rg-doc { background:#fff; color:#2B1810; border:1.5px solid #C4BDB6; border-radius:14px; padding:18px; font-family:inherit; display:flex; flex-direction:column; gap:14px; }
+      .rg-doc { background:#fff; color:#2B1810; border:1.5px solid #C4BDB6; border-radius:14px; padding:18px; font-family:'Noto Sans Devanagari','Kohinoor Devanagari','Nirmala UI','Mangal','Noto Sans Gurmukhi',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; display:flex; flex-direction:column; gap:14px; font-variant-ligatures:normal; }
       .rg-hdr { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:3px solid #D97706; padding-bottom:10px; }
       .rg-brand { font-size:0.72rem; font-weight:900; letter-spacing:0.08em; color:#5C3522; }
       .rg-hdr h2 { font-size:1.3rem; color:#2B1810; margin:2px 0; }

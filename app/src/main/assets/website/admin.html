@@ -20,7 +20,10 @@
   <script src="advanced-kundli-report.js"></script>
   <script src="master-pipeline-ui.js"></script>
   <script src="journey-flow.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
       --canvas:#fff; --paper:#f6f2ec; --espresso:#2b1810; --deep:#26160e; --brown:#5c3522;
@@ -2575,6 +2578,228 @@
       });
     }
 
+    function _ensureJsPdf() {
+      if (window.jspdf && typeof window.jspdf.jsPDF === "function") return Promise.resolve(window.jspdf.jsPDF);
+      if (typeof window.jsPDF === "function") return Promise.resolve(window.jsPDF);
+      return new Promise((resolve) => {
+        const ex = document.querySelector('script[data-jspdf="1"]');
+        if (ex) {
+          ex.addEventListener("load", () => resolve((window.jspdf && window.jspdf.jsPDF) || window.jsPDF || null));
+          ex.addEventListener("error", () => resolve(null));
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+        s.setAttribute("data-jspdf", "1");
+        s.onload = () => resolve((window.jspdf && window.jspdf.jsPDF) || window.jsPDF || null);
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+      });
+    }
+
+    function _loadImgEl(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = "sync";
+        if (!/^data:|^blob:/i.test(src)) img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = (e) => reject(e);
+        img.src = src;
+      });
+    }
+
+    async function _inlineImgAsDataUrl(imgEl) {
+      const src = imgEl.getAttribute("src") || "";
+      if (!src || /^data:/i.test(src)) return;
+      try {
+        const resp = await fetch(src, { cache: "no-store" });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const dataUrl = await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(String(fr.result || ""));
+            fr.onerror = rej;
+            fr.readAsDataURL(blob);
+          });
+          if (dataUrl.startsWith("data:")) {
+            imgEl.setAttribute("src", dataUrl);
+            return;
+          }
+        }
+      } catch (_) {}
+      // Canvas fallback for already-loaded same-origin images
+      try {
+        const loaded = imgEl.complete && imgEl.naturalWidth > 0 ? imgEl : await _loadImgEl(src);
+        const c = document.createElement("canvas");
+        c.width = loaded.naturalWidth || 300;
+        c.height = loaded.naturalHeight || 300;
+        c.getContext("2d").drawImage(loaded, 0, 0);
+        imgEl.setAttribute("src", c.toDataURL("image/jpeg", 0.92));
+      } catch (_) {}
+    }
+
+    async function _rasterizeSvgToPngImg(svg, parentW, scale = 3) {
+      const vb = svg.getAttribute("viewBox");
+      let natW = Number(svg.getAttribute("width")) || 0;
+      let natH = Number(svg.getAttribute("height")) || 0;
+      if (vb) {
+        const parts = vb.trim().split(/[\s,]+/).map(Number);
+        if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+          natW = parts[2];
+          natH = parts[3];
+        }
+      }
+      if (!(natW > 0 && natH > 0)) {
+        const r = svg.getBoundingClientRect();
+        natW = Math.max(80, r.width || 160);
+        natH = Math.max(80, r.height || 160);
+      }
+      const rect = svg.getBoundingClientRect();
+      const dispW = Math.round(Math.min(parentW, rect.width > 24 ? rect.width : natW));
+      const dispH = Math.round(dispW * (natH / natW));
+
+      const cloneSvg = svg.cloneNode(true);
+      cloneSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      cloneSvg.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+      cloneSvg.setAttribute("width", String(natW));
+      cloneSvg.setAttribute("height", String(natH));
+      if (!vb) cloneSvg.setAttribute("viewBox", `0 0 ${natW} ${natH}`);
+      cloneSvg.style.fontFamily = "'Noto Sans Devanagari','Kohinoor Devanagari','Nirmala UI','Mangal',sans-serif";
+      const serialized = new XMLSerializer().serializeToString(cloneSvg);
+      const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(serialized);
+
+      const loaded = await _loadImgEl(svgUrl);
+      const c = document.createElement("canvas");
+      c.width = Math.max(2, Math.round(dispW * scale));
+      c.height = Math.max(2, Math.round(dispH * scale));
+      const ctx = c.getContext("2d");
+      ctx.drawImage(loaded, 0, 0, c.width, c.height);
+      const pngUrl = c.toDataURL("image/png");
+
+      const outImg = document.createElement("img");
+      outImg.src = pngUrl;
+      outImg.width = dispW;
+      outImg.height = dispH;
+      outImg.style.cssText = `display:block;margin:0 auto;width:${dispW}px;max-width:100%;height:auto;`;
+      outImg.alt = svg.getAttribute("aria-label") || "Report chart";
+      return outImg;
+    }
+
+    function _collectPdfStylesCss(pdfW) {
+      const rgCss = (document.getElementById("rg-styles") && document.getElementById("rg-styles").textContent) || "";
+      const advCss = (document.getElementById("adv-k-styles") && document.getElementById("adv-k-styles").textContent) || "";
+      const fontStack = "'Noto Sans Devanagari','Kohinoor Devanagari','Nirmala UI','Mangal','Noto Sans Gurmukhi',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
+      return `
+        :root {
+          --canvas:#fff; --paper:#f6f2ec; --espresso:#2b1810; --deep:#26160e; --brown:#5c3522;
+          --muted:#5d3e2e; --dim:#7d5a44; --border:#e5e1dc; --border-strong:#c4bdb6;
+          --gold:#d97706; --gold-bright:#ffd54f; --red:#c62828; --red-soft:#ffebee;
+          --green:#1b8a4e; --green-soft:#e3f7ec; --yellow:#f5a623; --yellow-soft:#fff6d6;
+          --orange:#e65100; --blue:#0288d1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body, .pdf-export-root { background: #ffffff; color: #2b1810; font-family: ${fontStack}; line-height: 1.45; font-variant-ligatures: normal; text-rendering: optimizeLegibility; width: ${pdfW}px; }
+        ${rgCss}
+        ${advCss}
+        .pdf-export-root, .pdf-export-root * { box-sizing: border-box !important; font-family: ${fontStack} !important; font-variant-ligatures: normal !important; letter-spacing: normal !important; }
+        .pdf-export-root .rg-doc, .pdf-export-root .adv-doc { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 10px !important; border: 1.5px solid #c4bdb6 !important; border-radius: 6px !important; overflow: visible !important; background: #fff !important; }
+        .pdf-export-root .rg-grid2, .pdf-export-root .adv-grid2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; align-items: start !important; width: 100% !important; }
+        .pdf-export-root .adv-grid3 { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important; }
+        .pdf-export-root .rg-grid4, .pdf-export-root .adv-grid4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
+        .pdf-export-root .rg-box, .pdf-export-root .adv-card, .pdf-export-root .rg-hdr, .pdf-export-root .rg-kpi, .pdf-export-root .adv-kpi, .pdf-export-root .rg-pill-red, .pdf-export-root .rg-pill-warn, .pdf-export-root .rg-pill-green, .pdf-export-root .rg-mount-chart-card, .pdf-export-root .rg-yr-details { width: 100% !important; max-width: 100% !important; min-width: 0 !important; overflow: visible !important; }
+        .pdf-export-root .rg-tbl-wrap, .pdf-export-root .adv-tbl-wrap, .pdf-export-root .rg-yr-body { overflow: visible !important; width: 100% !important; max-width: 100% !important; }
+        .pdf-export-root .rg-tbl, .pdf-export-root .adv-tbl { width: 100% !important; table-layout: fixed !important; overflow-wrap: anywhere !important; font-size: 0.7rem !important; border-collapse: collapse !important; }
+        .pdf-export-root .rg-yr-details > .rg-yr-body { display: block !important; }
+        .pdf-export-root img { max-width: 100% !important; height: auto !important; }
+        .pdf-export-root .rg-svg { display: block !important; margin: 0 auto !important; max-width: 100% !important; height: auto !important; }
+        .pdf-export-root .sticker-sheet { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+      `;
+    }
+
+    function _computeSmartPageSlices(wrapper, pageH) {
+      const totalH = Math.ceil(wrapper.scrollHeight || wrapper.getBoundingClientRect().height || 0);
+      if (totalH <= pageH) return [{ y0: 0, y1: Math.max(1, totalH) }];
+
+      const baseTop = wrapper.getBoundingClientRect().top;
+      const sel = ".rg-hdr, .rg-box, .adv-card, .adv-cover, .adv-ch-hdr, .rg-kpi, .adv-kpi, .rg-pill-red, .rg-pill-warn, .rg-pill-green, .rg-mount-chart-card, .rg-prod-item, .rg-tbl tr, .adv-tbl tr, .sticker-cell, img";
+      const blocks = [];
+      wrapper.querySelectorAll(sel).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.height < 6) return;
+        const top = Math.max(0, Math.floor(r.top - baseTop));
+        const bottom = Math.ceil(r.bottom - baseTop);
+        if (bottom > top) blocks.push({ top, bottom, h: bottom - top });
+      });
+
+      const slices = [];
+      let y0 = 0;
+      const SAFE_MARGIN = 6;
+      while (y0 < totalH - 2) {
+        let y1 = Math.min(totalH, y0 + pageH);
+        if (y1 < totalH) {
+          // Find the earliest top among atomic blocks that straddle y1 and fit cleanly on a new page
+          let bestCut = y1;
+          for (const b of blocks) {
+            if (b.top > y0 + 48 && b.top < y1 && b.bottom > y1 && b.h <= pageH - 20) {
+              const candidate = Math.max(y0 + 48, b.top - SAFE_MARGIN);
+              if (candidate < bestCut) bestCut = candidate;
+            }
+          }
+          y1 = bestCut;
+        }
+        if (y1 <= y0) y1 = Math.min(totalH, y0 + pageH);
+        slices.push({ y0, y1 });
+        y0 = y1;
+      }
+      return slices;
+    }
+
+    async function _renderSliceViaForeignObject(wrapper, cssText, pdfW, y0, sliceH, scale = 2) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const xhtmlNS = "http://www.w3.org/1999/xhtml";
+
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("xmlns", svgNS);
+      svg.setAttribute("width", String(pdfW));
+      svg.setAttribute("height", String(sliceH));
+      svg.setAttribute("viewBox", `0 0 ${pdfW} ${sliceH}`);
+
+      const fo = document.createElementNS(svgNS, "foreignObject");
+      fo.setAttribute("x", "0");
+      fo.setAttribute("y", "0");
+      fo.setAttribute("width", String(pdfW));
+      fo.setAttribute("height", String(sliceH));
+
+      const host = document.createElementNS(xhtmlNS, "div");
+      host.setAttribute("xmlns", xhtmlNS);
+      host.style.cssText = `width:${pdfW}px;height:${sliceH}px;overflow:hidden;background:#ffffff;position:relative;margin:0;padding:0;`;
+
+      const st = document.createElementNS(xhtmlNS, "style");
+      st.textContent = cssText;
+      host.appendChild(st);
+
+      const shifted = document.createElementNS(xhtmlNS, "div");
+      shifted.style.cssText = `width:${pdfW}px;margin:0;padding:0;position:relative;top:-${y0}px;`;
+      shifted.appendChild(wrapper.cloneNode(true));
+      host.appendChild(shifted);
+
+      fo.appendChild(host);
+      svg.appendChild(fo);
+
+      const serialized = new XMLSerializer().serializeToString(svg);
+      const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(serialized);
+      const loaded = await _loadImgEl(dataUrl);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(pdfW * scale);
+      canvas.height = Math.round(sliceH * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(loaded, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.94);
+    }
+
     window.handleModalPdfDownload = async () => {
       const fac = getActiveClientPackageFacilities();
       if (!isEffectiveAdmin() && !fac.canDownloadPdf) {
@@ -2592,45 +2817,29 @@
       let stage = null;
       let veil = null;
       try {
-        const h2p = await _ensureHtml2Pdf();
-        if (!h2p) {
-          toast("⚠ Direct PDF generator unavailable offline — opening Print dialog.");
-          window.print();
-          return;
-        }
         const rawTitle = ($("modalTitle")?.textContent || "Astrolabe-Report").trim();
         const safeName = rawTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || "Astrolabe-Report";
         const fileName = safeName.toLowerCase().endsWith(".pdf") ? safeName : `${safeName}.pdf`;
 
-        // Exact A4 portrait printable width: 210mm - 14mm (7mm left + 7mm right) = 196mm ≈ 740px at 96dpi
+        // Exact A4 portrait printable dimensions with 7mm margin on all sides: 196mm × 283mm
+        const MARGIN_MM = 7;
+        const PAGE_W_MM = 210 - MARGIN_MM * 2;
+        const PAGE_H_MM = 297 - MARGIN_MM * 2;
         const PDF_W = 720;
+        const PAGE_H_PX = Math.floor(PDF_W * (PAGE_H_MM / PAGE_W_MM));
 
-        // Clean full-screen white veil while capturing at origin (0,0) so user sees smooth progress
         veil = document.createElement("div");
-        veil.style.cssText = "position:fixed;inset:0;background:rgba(255,255,255,0.96);z-index:100001;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:1rem;font-weight:800;color:#2b1810;";
-        veil.textContent = "⏳ Aligning & saving A4 PDF...";
+        veil.style.cssText = "position:fixed;inset:0;background:rgba(255,255,255,0.96);z-index:100001;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:1rem;font-weight:800;color:#2b1810;text-align:center;padding:16px;";
+        veil.textContent = "⏳ Preparing crisp A4 PDF (Hindi & Charts)...";
         document.body.appendChild(veil);
 
-        // Clone modal report content, expand collapsible details & strip action/toolbar rows
+        const cssText = _collectPdfStylesCss(PDF_W);
         const wrapper = document.createElement("div");
         wrapper.className = "pdf-export-root";
-        wrapper.style.cssText = `box-sizing:border-box;background:#ffffff;color:#2b1810;padding:0;margin:0;width:${PDF_W}px;max-width:${PDF_W}px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible;`;
+        wrapper.style.cssText = `box-sizing:border-box;background:#ffffff;color:#2b1810;padding:0;margin:0;width:${PDF_W}px;max-width:${PDF_W}px;overflow:visible;`;
 
         const pdfStyle = document.createElement("style");
-        pdfStyle.textContent = `
-          .pdf-export-root, .pdf-export-root * { box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; transform: none !important; }
-          .pdf-export-root .rg-doc, .pdf-export-root .adv-doc { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 10px !important; border: 1.5px solid #c4bdb6 !important; border-radius: 6px !important; overflow: visible !important; background: #fff !important; }
-          .pdf-export-root .rg-grid2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; align-items: start !important; width: 100% !important; }
-          .pdf-export-root .rg-grid4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
-          .pdf-export-root .rg-box, .pdf-export-root .adv-card, .pdf-export-root .rg-hdr, .pdf-export-root .rg-kpi, .pdf-export-root .rg-pill-red, .pdf-export-root .rg-pill-warn, .pdf-export-root .rg-pill-green, .pdf-export-root .rg-mount-chart-card, .pdf-export-root .rg-yr-details { width: 100% !important; max-width: 100% !important; min-width: 0 !important; break-inside: avoid !important; page-break-inside: avoid !important; overflow: visible !important; }
-          .pdf-export-root .rg-tbl-wrap, .pdf-export-root .rg-yr-body { overflow: visible !important; width: 100% !important; max-width: 100% !important; }
-          .pdf-export-root .rg-tbl { width: 100% !important; table-layout: fixed !important; word-break: break-word !important; font-size: 0.7rem !important; border-collapse: collapse !important; }
-          .pdf-export-root .rg-tbl tr { break-inside: avoid !important; page-break-inside: avoid !important; }
-          .pdf-export-root .rg-yr-details > .rg-yr-body { display: block !important; }
-          .pdf-export-root img { max-width: 100% !important; height: auto !important; break-inside: avoid !important; page-break-inside: avoid !important; }
-          .pdf-export-root svg { max-width: 100% !important; height: auto !important; display: block !important; margin-left: auto !important; margin-right: auto !important; break-inside: avoid !important; page-break-inside: avoid !important; }
-        `;
-        wrapper.appendChild(pdfStyle);
+        pdfStyle.textContent = cssText;
 
         const clone = bodyEl.cloneNode(true);
         clone.style.cssText = "display:block;width:100%;max-width:100%;margin:0;padding:0;overflow:visible;";
@@ -2646,58 +2855,92 @@
         });
         wrapper.appendChild(clone);
 
-        // Place capture stage strictly at document origin (0,0) so html2canvas never drifts left/right
         stage = document.createElement("div");
         stage.style.cssText = `position:absolute;left:0;top:0;width:${PDF_W}px;margin:0;padding:0;background:#ffffff;z-index:100000;overflow:visible;`;
+        stage.appendChild(pdfStyle);
         stage.appendChild(wrapper);
         document.body.appendChild(stage);
         window.scrollTo(0, 0);
 
-        // Wait a frame for layout & images, then stamp explicit numeric pixel sizes on SVGs for crisp centered rendering
+        if (document.fonts && document.fonts.ready) {
+          try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]); } catch (_) {}
+        }
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        wrapper.querySelectorAll("svg").forEach((svg) => {
-          const vb = svg.getAttribute("viewBox");
-          const parentW = Math.max(120, Math.min(PDF_W - 24, (svg.parentElement && svg.parentElement.clientWidth) ? svg.parentElement.clientWidth - 8 : PDF_W - 40));
-          const rect = svg.getBoundingClientRect();
-          if (vb) {
-            const parts = vb.trim().split(/[\s,]+/).map(Number);
-            if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
-              const targetW = Math.min(parentW, rect.width > 40 ? rect.width : parts[2]);
-              const targetH = Math.round(targetW * (parts[3] / parts[2]));
-              svg.setAttribute("width", String(Math.round(targetW)));
-              svg.setAttribute("height", String(targetH));
-              svg.style.width = `${Math.round(targetW)}px`;
-              svg.style.height = `${targetH}px`;
+
+        // 1) Rasterize every SVG chart to crisp 3x PNG <img> so donuts/radars/diagrams never clip or strip transforms
+        const svgList = Array.from(wrapper.querySelectorAll("svg"));
+        for (const svg of svgList) {
+          try {
+            const parentW = Math.max(80, Math.min(PDF_W - 24, (svg.parentElement && svg.parentElement.clientWidth) ? svg.parentElement.clientWidth - 8 : PDF_W - 40));
+            const pngImg = await _rasterizeSvgToPngImg(svg, parentW, 3);
+            svg.replaceWith(pngImg);
+          } catch (_) {}
+        }
+
+        // 2) Inline all <img> sources as data URLs so SVG foreignObject never taints the canvas
+        const imgList = Array.from(wrapper.querySelectorAll("img"));
+        await Promise.all(imgList.map((img) => _inlineImgAsDataUrl(img)));
+
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        // 3) Compute non-splitting A4 page slices
+        const slices = _computeSmartPageSlices(wrapper, PAGE_H_PX);
+
+        // 4) Primary engine: Browser-native HarfBuzz rendering via SVG <foreignObject> -> jsPDF (PERFECT Hindi/Devanagari & Charts!)
+        let exported = false;
+        const JsPDFCtor = await _ensureJsPdf();
+        if (JsPDFCtor) {
+          try {
+            const pdf = new JsPDFCtor({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+            for (let i = 0; i < slices.length; i++) {
+              const s = slices[i];
+              const sliceH = Math.max(10, Math.round(s.y1 - s.y0));
+              if (veil) veil.textContent = `⏳ Saving crisp A4 PDF... page ${i + 1} of ${slices.length}`;
+              const jpegUrl = await _renderSliceViaForeignObject(wrapper, cssText, PDF_W, s.y0, sliceH, 2);
+              if (i > 0) pdf.addPage();
+              const imgH_mm = Math.min(PAGE_H_MM, (sliceH / PDF_W) * PAGE_W_MM);
+              pdf.addImage(jpegUrl, "JPEG", MARGIN_MM, MARGIN_MM, PAGE_W_MM, imgH_mm, undefined, "FAST");
             }
+            pdf.save(fileName);
+            exported = true;
+            toast(`✓ Downloaded ${fileName}`);
+          } catch (foErr) {
+            console.warn("foreignObject PDF path failed, falling back to html2pdf:", foErr);
           }
-        });
+        }
 
-        await new Promise((r) => setTimeout(r, 120));
-
-        await h2p().set({
-          margin: [7, 7, 7, 7],
-          filename: fileName,
-          image: { type: "jpeg", quality: 0.96 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            logging: false,
-            backgroundColor: "#ffffff",
-            x: 0,
-            y: 0,
-            scrollX: 0,
-            scrollY: 0,
-            width: PDF_W,
-            windowWidth: PDF_W
-          },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
-          pagebreak: {
-            mode: ["avoid-all", "css", "legacy"],
-            avoid: [".rg-box", ".rg-hdr", ".rg-kpi", ".rg-pill-red", ".rg-pill-warn", ".rg-pill-green", ".rg-mount-chart-card", ".adv-card", ".rg-tbl tr", "svg", "img"]
+        // 5) Fallback engine: html2pdf/html2canvas (already has PNG-rasterized SVG charts & no transform-stripping!)
+        if (!exported) {
+          const h2p = await _ensureHtml2Pdf();
+          if (!h2p) {
+            toast("⚠ Direct PDF generator unavailable offline — opening Print dialog.");
+            window.print();
+            return;
           }
-        }).from(wrapper).save();
-
-        toast(`✓ Downloaded ${fileName}`);
+          await h2p().set({
+            margin: [MARGIN_MM, MARGIN_MM, MARGIN_MM, MARGIN_MM],
+            filename: fileName,
+            image: { type: "jpeg", quality: 0.95 },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              logging: false,
+              backgroundColor: "#ffffff",
+              x: 0,
+              y: 0,
+              scrollX: 0,
+              scrollY: 0,
+              width: PDF_W,
+              windowWidth: PDF_W
+            },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
+            pagebreak: {
+              mode: ["avoid-all", "css", "legacy"],
+              avoid: [".rg-box", ".rg-hdr", ".rg-kpi", ".rg-pill-red", ".rg-pill-warn", ".rg-pill-green", ".rg-mount-chart-card", ".adv-card", ".rg-tbl tr", "img"]
+            }
+          }).from(wrapper).save();
+          toast(`✓ Downloaded ${fileName}`);
+        }
       } catch (err) {
         console.error("Direct PDF export failed:", err);
         toast("⚠ Could not auto-generate PDF — please try the Print button.");
