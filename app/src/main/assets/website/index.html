@@ -4922,11 +4922,13 @@
       return pushed;
     }
 
+    const _pubHost = String(location.hostname || "").toLowerCase();
+    const _pubSameOriginAuth = (_pubHost === "gen-lang-client-0521164729.web.app" || _pubHost === "gen-lang-client-0521164729.firebaseapp.com");
     try {
       if (location.protocol !== "file:") {
         const app = initializeApp({
           apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
-          authDomain: "gen-lang-client-0521164729.firebaseapp.com",
+          authDomain: _pubSameOriginAuth ? _pubHost : "gen-lang-client-0521164729.firebaseapp.com",
           projectId: "gen-lang-client-0521164729",
           storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
           messagingSenderId: "982144797901"
@@ -4963,8 +4965,16 @@
             const cred = await signInWithPopup(fbAuth, googleProvider);
             fbUser = cred.user;
           } catch (err) {
-            if (err && (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user")) {
+            if (err && err.code === "auth/popup-blocked" && _pubSameOriginAuth) {
               await signInWithRedirect(fbAuth, googleProvider);
+              return;
+            }
+            if (err && err.code === "auth/popup-closed-by-user") {
+              if (typeof showToast === "function") showToast("Sign-in window closed. Tap again to retry.");
+              return;
+            }
+            if (err && err.code === "auth/popup-blocked") {
+              if (typeof showToast === "function") showToast("Popup blocked — allow pop-ups or sign in from gen-lang-client-0521164729.web.app.");
               return;
             }
             throw err;

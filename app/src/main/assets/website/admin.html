@@ -1749,7 +1749,11 @@
     const D = window.AstrolabeData, R = window.AstrolabeReports, V = window.AstrolabeVideo;
     const PARENT_ADMIN_EMAIL = D.OWNER_EMAIL;
     const FIRESTORE_DB_ID = "ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f";
-    const app = initializeApp({ apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc", authDomain: "gen-lang-client-0521164729.firebaseapp.com", projectId: "gen-lang-client-0521164729", storageBucket: "gen-lang-client-0521164729.firebasestorage.app", messagingSenderId: "982144797901" });
+    const _host = String(location.hostname || "").toLowerCase();
+    const _authDomain = (_host === "gen-lang-client-0521164729.web.app" || _host === "gen-lang-client-0521164729.firebaseapp.com")
+      ? _host
+      : "gen-lang-client-0521164729.firebaseapp.com";
+    const app = initializeApp({ apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc", authDomain: _authDomain, projectId: "gen-lang-client-0521164729", storageBucket: "gen-lang-client-0521164729.firebasestorage.app", messagingSenderId: "982144797901" });
     const auth = getAuth(app), db = getFirestore(app, FIRESTORE_DB_ID);
     const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
 
@@ -1899,10 +1903,15 @@
       }
       try { await signInWithPopup(auth, provider); }
       catch (err) {
-        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user")) {
+        const sameOriginAuth = (_host === "gen-lang-client-0521164729.web.app" || _host === "gen-lang-client-0521164729.firebaseapp.com");
+        if (err && err.code === "auth/popup-blocked" && sameOriginAuth) {
           try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }
         }
-        if (err && err.code === "auth/unauthorized-domain") {
+        if (err && err.code === "auth/popup-closed-by-user") {
+          $("authError").textContent = "Sign-in window closed. Please tap Sign in with Google again to continue.";
+        } else if (err && err.code === "auth/popup-blocked") {
+          $("authError").textContent = "Browser blocked the Google Sign-In popup. Allow pop-ups for this site or open https://gen-lang-client-0521164729.web.app/admin to sign in cleanly.";
+        } else if (err && err.code === "auth/unauthorized-domain") {
           const host = location.hostname || "(offline file)";
           $("authError").textContent = location.hostname
             ? `Domain not yet authorized for Google Sign-In: add "${host}" inside Firebase Console → Authentication → Settings → Authorized domains.`
@@ -1914,7 +1923,12 @@
       }
     };
     $("signOutBtn").onclick = async () => { unsubList.forEach((u) => { try { u(); } catch (_) {} }); unsubList = []; viewAsAccount = "ADMIN"; await signOut(auth); };
-    getRedirectResult(auth).catch(() => {});
+    getRedirectResult(auth).catch((err) => {
+      if (err && /missing initial state|sessionStorage/i.test(String(err.message || ""))) {
+        $("authError").textContent = "Browser cleared sign-in state during redirect. Please tap Sign in with Google again.";
+        $("authError").classList.remove("hidden");
+      }
+    });
 
     refreshViewAsOptions();
     $("viewAsSelect").onchange = () => {
