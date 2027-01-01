@@ -18,6 +18,8 @@
   <script src="presentation-video.js"></script>
   <script src="report-generators.js"></script>
   <script src="advanced-kundli-report.js"></script>
+  <script src="kp-astro-software.js?v=20270101"></script>
+  <script src="sarva-bhadra-chakra.js?v=20270101"></script>
   <script src="master-pipeline-ui.js"></script>
   <script src="journey-flow.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -664,6 +666,7 @@
         <button class="tab-btn" data-tab="adddata" type="button">➕ Add Data</button>
         <button class="tab-btn" data-tab="masterdb" type="button">📋 Records</button>
         <button class="tab-btn" data-tab="utilities" type="button">📅 Panchang &amp; Tarot</button>
+        <button class="tab-btn admin-only-tab" data-tab="software" type="button">💻 Software</button>
         <button class="tab-btn" data-tab="income" type="button">💰 Income</button>
       </nav>
       <div class="jf-mob-quickbar no-print">
@@ -1693,6 +1696,30 @@
         </div>
       </section>
 
+      <!-- TAB: SOFTWARE SUITE (KP ASTRO & SARVA BHADRA CHAKRA — MASTER DB OWNER) -->
+      <section class="tab-panel" id="panel-software">
+        <div class="card" style="background:linear-gradient(135deg,#26160e,#4a2818);color:#fff;border:2.5px solid var(--gold);margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="badge" style="background:#ffd54f;color:#26160e;">MASTER WEBSITE DB · PRO ASTROLOGY SUITE</span>
+              <h2 style="font-size:1.3rem;color:#ffd54f;margin:6px 0 2px;">💻 Professional Astrology Software</h2>
+              <small style="color:#f3e8d8;font-weight:700;">Select a module below to launch the complete full-featured software right inside this tab.</small>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px;">
+            <button type="button" id="swBtnKp" class="btn btn-gold" style="min-height:54px;font-size:0.96rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2.5px solid #ffd54f;" onclick="openSoftwareModule('kp')">
+              <span>🔭 KP Astro</span>
+              <small style="font-size:0.7rem;font-weight:700;opacity:0.9;">Placidus · 249 Horary · RP · ABCD · Dasha</small>
+            </button>
+            <button type="button" id="swBtnSbc" class="btn btn-green" style="min-height:54px;font-size:0.96rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2.5px solid #a7f3d0;" onclick="openSoftwareModule('sbc')">
+              <span>☸ Sarva Bhadra Chakra</span>
+              <small style="font-size:0.7rem;font-weight:700;opacity:0.9;">9×9 Chakra · 28 Nak · Live Vedha Rays</small>
+            </button>
+          </div>
+        </div>
+        <div class="card" id="softwareAppHost" style="padding:12px;"></div>
+      </section>
+
       <!-- TAB: INCOME (SHOWN LAST IN NAV!) -->
       <section class="tab-panel" id="panel-income">
         <div class="card" style="background:linear-gradient(135deg,#26160e,#5c3522);color:#fff;border:2.5px solid var(--gold);">
@@ -2547,6 +2574,24 @@
     window._setAdmClientVcCat = (id) => { admClientVcCat = id; window.renderClientVastuProductsTab(); };
     window._setAdmClientVcSearch = (val) => { admClientVcSearch = val; window.renderClientVastuProductsTab(); };
 
+    let _activeSoftwareMod = "";
+    window.openSoftwareModule = (mod) => {
+      _activeSoftwareMod = mod === "sbc" ? "sbc" : "kp";
+      const btnKp = $("swBtnKp");
+      const btnSbc = $("swBtnSbc");
+      if (btnKp) btnKp.style.boxShadow = _activeSoftwareMod === "kp" ? "0 0 0 3px #ffd54f" : "none";
+      if (btnSbc) btnSbc.style.boxShadow = _activeSoftwareMod === "sbc" ? "0 0 0 3px #a7f3d0" : "none";
+      const host = $("softwareAppHost");
+      if (!host) return;
+      if (_activeSoftwareMod === "kp") {
+        if (window.AstrolabeKpSoft) window.AstrolabeKpSoft.mount("softwareAppHost");
+        else host.innerHTML = `<div class="notice err">KP Astro module could not load. Please refresh the page.</div>`;
+      } else {
+        if (window.AstrolabeSbcSoft) window.AstrolabeSbcSoft.mount("softwareAppHost");
+        else host.innerHTML = `<div class="notice err">Sarva Bhadra Chakra module could not load. Please refresh the page.</div>`;
+      }
+    };
+
     window.openTab = (tabId, cb) => {
       window.stopAllMedia(tabId, true);
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
@@ -2554,6 +2599,7 @@
       if (tabId === "adddata" && typeof renderAddDataTab === "function") renderAddDataTab();
       if (tabId === "masterdb" && typeof renderMasterDb === "function") renderMasterDb();
       if (tabId === "vastuproducts" && typeof window.renderClientVastuProductsTab === "function") window.renderClientVastuProductsTab();
+      if (tabId === "software" && typeof window.openSoftwareModule === "function") window.openSoftwareModule(_activeSoftwareMod || "kp");
       if (tabId === "about" && window.AstrolabJourney) window.AstrolabJourney.renderAboutExtras("admAboutExtras");
       if (cb) setTimeout(cb, 30);
     };
