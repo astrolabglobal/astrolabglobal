@@ -1736,7 +1736,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const D = window.AstrolabeData, R = window.AstrolabeReports, V = window.AstrolabeVideo;
     const PARENT_ADMIN_EMAIL = D.OWNER_EMAIL;
@@ -1849,8 +1849,27 @@
       const em = activeClientEmail();
       return full.filter((e) => [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em));
     };
-    const allUpi = () => [...cloudUpi, ...((isEffectiveAdmin() && appState?.upiRecords) ? appState.upiRecords : [])];
-    const allCharts = () => [...cloudCharts, ...((isEffectiveAdmin() && appState?.sharedCharts) ? appState.sharedCharts : [])];
+    function upiNormKey(u) {
+      return String(u?.normalizedRef || u?.upiReference || u?.referenceNumber || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+    function chartSyncKey(c) {
+      const nm = String(c?.name || c?.personName || "").trim().toLowerCase();
+      if (c?.year && c?.month && c?.day) return `${nm}|${c.year}|${c.month}|${c.day}|${c.hour || 0}|${c.minute || 0}`;
+      return `${nm}|${String(c?.birthDetails || "").trim().toLowerCase()}`;
+    }
+    function getLocalOnlyUpi() {
+      const cNorms = new Set(cloudUpi.map(upiNormKey).filter(Boolean));
+      return ((isEffectiveAdmin() && appState?.upiRecords) ? appState.upiRecords : []).filter((u) => {
+        const n = upiNormKey(u);
+        return !n || !cNorms.has(n);
+      });
+    }
+    const allUpi = () => [...cloudUpi, ...getLocalOnlyUpi()];
+    const allCharts = () => {
+      const cKeys = new Set(cloudCharts.map(chartSyncKey));
+      const localOnly = ((isEffectiveAdmin() && appState?.sharedCharts) ? appState.sharedCharts : []).filter((c) => !cKeys.has(chartSyncKey(c)));
+      return [...cloudCharts, ...localOnly];
+    };
 
     // ---- Auth ----
     $("googleSignInBtn").onclick = async () => {
@@ -1960,6 +1979,38 @@
     });
 
     let didAutoPushLocal = false;
+    let didAutoPushUpi = false;
+    function normalizeCloudChartDoc(id, raw) {
+      const d = raw || {};
+      const birthStr = d.birthDetails || (d.year ? `${d.year}-${String(d.month || 1).padStart(2, "0")}-${String(d.day || 1).padStart(2, "0")} ${String(d.hour || 0).padStart(2, "0")}:${String(d.minute || 0).padStart(2, "0")} · ${d.locationName || ""}` : "");
+      return {
+        id,
+        cloud: true,
+        ...d,
+        personName: d.personName || d.name || "Unnamed Chart",
+        birthDetails: birthStr.trim(),
+        seenByAdmin: Boolean(d.seenByParent ?? d.seenByAdmin),
+        seenByParent: Boolean(d.seenByParent ?? d.seenByAdmin),
+      };
+    }
+    function normalizeCloudUpiDoc(id, raw) {
+      const d = raw || {};
+      const ref = d.referenceNumber || d.upiReference || "";
+      const norm = d.normalizedRef || ref.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      return {
+        id,
+        cloud: true,
+        ...d,
+        referenceNumber: ref,
+        upiReference: ref,
+        normalizedRef: norm,
+        payerName: d.payerName || "Unknown",
+        amountText: d.amountText || d.amountLabel || "—",
+        amountLabel: d.amountLabel || d.amountText || "—",
+        sourceFile: d.sourceFile || d.sourcePdfName || "Cloud",
+        notes: d.notes || d.paymentDate || "",
+      };
+    }
     function subscribeCloud() {
       const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
       unsubList.push(onSnapshot(mQ, (snap) => {
@@ -1971,8 +2022,18 @@
         }
       }, (err) => { console.warn("master_db sync error:", err); toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection")); }));
       const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(cQ, (snap) => { cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, (err) => { console.warn("shared_charts sync error:", err); }));
-      if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => { cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, (err) => { console.warn("manual_upi_records sync error:", err); }));
+      unsubList.push(onSnapshot(cQ, (snap) => {
+        cloudCharts = snap.docs.map((d) => normalizeCloudChartDoc(d.id, d.data()));
+        renderAll();
+      }, (err) => { console.warn("shared_charts sync error:", err); }));
+      if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => {
+        cloudUpi = snap.docs.map((d) => normalizeCloudUpiDoc(d.id, d.data()));
+        renderAll();
+        if (!didAutoPushUpi) {
+          didAutoPushUpi = true;
+          setTimeout(() => { window.syncLocalUpiToCloud(false); }, 900);
+        }
+      }, (err) => { console.warn("manual_upi_records sync error:", err); }));
     }
 
     function renderAll() {
@@ -3590,6 +3651,37 @@
       if (pushed > 0 || failed > 0) {
         toast(`☁ Synced ${pushed} local record(s) to Cloud${failed ? ` (${failed} failed)` : ""}.`);
       }
+      if (includeSeeded) {
+        await window.syncLocalUpiToCloud(true);
+      }
+    };
+    window.syncLocalUpiToCloud = async (showEmptyToast = false) => {
+      if (!isAdmin || !currentUser) return;
+      const missingUpi = getLocalOnlyUpi().filter((u) => upiNormKey(u).length >= 4);
+      if (!missingUpi.length) {
+        if (showEmptyToast) toast(`✓ UPI Records already merged (${cloudUpi.length} cloud).`);
+        return;
+      }
+      let pushed = 0;
+      for (const u of missingUpi) {
+        const norm = upiNormKey(u);
+        const docId = `upi_${norm}`.replace(/[^a-zA-Z0-9_\-]/g, "_").slice(0, 120);
+        try {
+          await setDoc(doc(db, "manual_upi_records", docId), {
+            upiReference: String(u.referenceNumber || u.upiReference || norm).trim().slice(0, 120),
+            normalizedRef: norm.slice(0, 120),
+            payerName: String(u.payerName || "").trim().slice(0, 120),
+            amountLabel: String(u.amountText || u.amountLabel || "").trim().slice(0, 40),
+            paymentDate: String(u.notes || u.paymentDate || "").trim().slice(0, 120),
+            sourcePdfName: String(u.sourceFile || u.sourcePdfName || "Manual Entry").trim().slice(0, 200),
+            createdAt: serverTimestamp()
+          });
+          pushed++;
+        } catch (err) {
+          console.warn("syncLocalUpiToCloud failed:", norm, err);
+        }
+      }
+      if (pushed > 0) toast(`☁ Synced ${pushed} UPI record(s) to Cloud.`);
     };
 
     // ---- Add / Edit Entry with Compulsory PromoterIdSelectorCard ----
@@ -3860,8 +3952,16 @@
         title = "Fill UPI Reference Records (Manual Feed · Android Parity)";
         html = renderManualUpiRecordsHtml("modal");
       } else if (kind === "charts") {
-        title = "Shared Natal Charts";
-        html = allCharts().map((c) => `<div class="entry-card ${c.seenByAdmin?"confirmed":"paid"}"><div class="entry-top"><div><strong>${esc(c.personName)}</strong> · ${esc(c.birthDetails||"")}<br/><small>Asc: ${esc(c.ascendant||"—")} · Moon: ${esc(c.moonSign||"—")}</small></div><div class="entry-btns"><button class="btn btn-xs btn-green" onclick="toggleChartSeen('${esc(c.id)}')">${c.seenByAdmin?"Mark New":"✓ Mark Seen"}</button><button class="btn btn-xs btn-red" onclick="deleteChart('${esc(c.id)}')">Del</button></div></div></div>`).join("");
+        title = "Shared Natal Charts (Cloud + Local)";
+        html = allCharts().map((c) => {
+          const isSeen = Boolean(c.seenByParent ?? c.seenByAdmin);
+          const nm = c.name || c.personName || "Unnamed Chart";
+          const details = c.birthDetails || "";
+          const metaLine = c.cloud
+            ? `Synced from: ${esc(c.ownerName || c.ownerEmail || "User")}${c.ownerEmail ? ` (${esc(c.ownerEmail)})` : ""}`
+            : `Asc: ${esc(c.ascendant || "—")} · Moon: ${esc(c.moonSign || "—")}`;
+          return `<div class="entry-card ${isSeen ? "confirmed" : "paid"}"><div class="entry-top"><div><strong>${esc(nm)}</strong>${c.cloud ? ` <span class="badge b-green">☁ Cloud</span>` : ""} · ${esc(details)}<br/><small>${metaLine}</small></div><div class="entry-btns"><button class="btn btn-xs btn-green" onclick="toggleChartSeen('${esc(c.id)}')">${isSeen ? "Mark New" : "✓ Mark Seen"}</button><button class="btn btn-xs btn-red" onclick="deleteChart('${esc(c.id)}')">Del</button></div></div></div>`;
+        }).join("") || `<div class="notice">No shared charts yet.</div>`;
       } else if (kind === "compass") {
         title = "Test Energy — 16-Zone Smoothed Compass & 60s Timer";
         html = `<div class="notice">ℹ️ Browsers provide compass heading via <code>DeviceOrientation</code> with circular sin/cos smoothing &amp; ±2° calibration. Raw µT magnetic flux readings require the Android APK's native magnetometer.</div>
@@ -4633,7 +4733,7 @@
             <div class="entry-btns">
               ${isLocked ? `<span class="badge b-green">🔒 LOCKED</span>` : ""}
               <span class="badge ${u.matched ? "b-green" : "b-yellow"}">${u.matched ? "MATCHED" : "PENDING"}</span>
-              ${!u.cloud ? `<button class="btn btn-xs btn-outline" onclick="toggleUpiLock('${esc(u.id)}')">${u.locked ? "🔒" : "🔓"}</button><button class="btn btn-xs btn-red" onclick="deleteUpi('${esc(u.id)}')">Del</button>` : ""}
+              ${u.cloud ? `<span class="badge b-green">☁</span><button class="btn btn-xs btn-red" onclick="deleteUpi('${esc(u.id)}')">Del</button>` : `<button class="btn btn-xs btn-outline" onclick="toggleUpiLock('${esc(u.id)}')">${u.locked ? "🔒" : "🔓"}</button><button class="btn btn-xs btn-red" onclick="deleteUpi('${esc(u.id)}')">Del</button>`}
             </div>
           </div></div>`;
         }).join("") || `<div class="notice">No manual UPI records saved yet.</div>`}
@@ -4676,16 +4776,16 @@
       if (!Array.isArray(appState.upiRecords)) appState.upiRecords = [];
       appState.upiRecords.unshift(rec);
 
-      // Immediate FCFS match against Master DB (AstroViewModel.addManualUpiRecord parity)
+      // Immediate FCFS match against BOTH Cloud & Local Master DB
       const now = Date.now();
-      const fcfs = (appState.entries || []).slice().sort((a, b) => {
+      const fcfs = allEntries().slice().sort((a, b) => {
         const ta = Number(a.registeredAtMillis || a.createdAtMillis || 0);
         const tb = Number(b.registeredAtMillis || b.createdAtMillis || 0);
         return ta !== tb ? ta - tb : String(a.id || "").localeCompare(String(b.id || ""));
       });
       const lockedSet = ensureLockedRefSet();
       let alreadyClaimed = lockedSet.has(norm) || fcfs.some((e) => e.paymentConfirmed && pm.matchesReference(e.paymentReference, token));
-      let nextSerial = pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(appState.entries || []));
+      let nextSerial = pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(fcfs));
       const matchedNames = [];
       for (const e of fcfs) {
         if (!e.paymentConfirmed && pm.matchesReference(e.paymentReference, token)) {
@@ -4695,6 +4795,13 @@
             alreadyClaimed = true;
             const assigned = nextSerial++;
             _applyFcfsConfirmToEntry(e, assigned, "MANUAL_FEED", now);
+            if (e.cloud && isAdmin) {
+              updateDoc(doc(db, "master_db", e.id), {
+                paymentConfirmed: true,
+                paymentConfirmedAtMillis: now,
+                updatedAt: serverTimestamp()
+              }).catch((err) => console.warn("UPI cloud match update error:", err));
+            }
             rec.matched = true;
             rec.locked = true;
             rec.notes = `Matched #${assigned} → ${e.personName}`;
@@ -4703,10 +4810,25 @@
         }
       }
       persist();
+      if (isAdmin && currentUser) {
+        const docId = `upi_${norm}`.replace(/[^a-zA-Z0-9_\-]/g, "_").slice(0, 120);
+        setDoc(doc(db, "manual_upi_records", docId), {
+          upiReference: String(token).trim().slice(0, 120),
+          normalizedRef: norm.slice(0, 120),
+          payerName: String(rec.payerName || "").trim().slice(0, 120),
+          amountLabel: String(rec.amountText || "").trim().slice(0, 40),
+          paymentDate: String(rec.notes || "").trim().slice(0, 120),
+          sourcePdfName: String(rec.sourceFile || "Manual Entry").trim().slice(0, 200),
+          createdAt: serverTimestamp()
+        }).catch((err) => {
+          console.warn("saveManualUpi cloud error:", err);
+          toast("Saved locally; Cloud UPI sync error: " + (err?.code || err?.message));
+        });
+      }
       renderMasterDb();
       manualUpiFeedback = matchedNames.length
         ? { ok: true, text: `Match Found! Turned GREEN & locked ref for: ${matchedNames.join(", ")}` }
-        : { ok: false, text: `Saved record ${token}. It will automatically match when a purchaser enters this UPI reference.` };
+        : { ok: false, text: `Saved record ${token}. Synced to Cloud & will match purchasers automatically.` };
       openMasterModal("upi");
     };
 
@@ -4716,11 +4838,11 @@
       const pm = PM();
       if (!pm) return;
       const lockedSet = ensureLockedRefSet();
-      const manualNorms = (appState.upiRecords || [])
-        .map((u) => pm.normalizeForSearch(pm.extractReferenceToken(u.referenceNumber || "")))
+      const manualNorms = allUpi()
+        .map((u) => pm.normalizeForSearch(pm.extractReferenceToken(u.referenceNumber || u.upiReference || "")))
         .filter((n) => n.length >= 4 && !lockedSet.has(n));
       const claimedNorms = new Set(lockedSet);
-      const fcfs = (appState.entries || []).slice().sort((a, b) => {
+      const fcfs = allEntries().slice().sort((a, b) => {
         const ta = Number(a.registeredAtMillis || a.createdAtMillis || 0);
         const tb = Number(b.registeredAtMillis || b.createdAtMillis || 0);
         return ta !== tb ? ta - tb : String(a.id || "").localeCompare(String(b.id || ""));
@@ -4731,7 +4853,7 @@
           if (n.length >= 4) claimedNorms.add(n);
         }
       });
-      let nextSerial = pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(appState.entries || []));
+      let nextSerial = pm.nextGreenSerialNumber(pm.getMaxEntryGreenSerial(fcfs));
       const now = Date.now();
       const matchedNames = [];
       let dupMarked = 0;
@@ -4746,6 +4868,13 @@
           claimedNorms.add(matchedNorm);
           const assigned = nextSerial++;
           _applyFcfsConfirmToEntry(e, assigned, "MANUAL_FEED", now);
+          if (e.cloud && isAdmin) {
+            updateDoc(doc(db, "master_db", e.id), {
+              paymentConfirmed: true,
+              paymentConfirmedAtMillis: now,
+              updatedAt: serverTimestamp()
+            }).catch((err) => console.warn("autoMatchAllUpi cloud update error:", err));
+          }
           matchedNames.push(`${e.personName} (#${assigned})`);
         }
       }
@@ -4766,9 +4895,35 @@
       persist();
       openMasterModal("upi");
     };
-    window.deleteUpi = (id) => { appState.upiRecords = (appState.upiRecords || []).filter((x) => x.id !== id); persist(); openMasterModal("upi"); };
-    window.toggleChartSeen = (id) => { const c = appState.sharedCharts.find((x) => x.id === id); if (c) { c.seenByAdmin = !c.seenByAdmin; persist(); openMasterModal("charts"); } };
-    window.deleteChart = (id) => { appState.sharedCharts = appState.sharedCharts.filter((x) => x.id !== id); persist(); openMasterModal("charts"); };
+    window.deleteUpi = async (id) => {
+      const cloudDoc = cloudUpi.find((x) => x.id === id);
+      if (cloudDoc && isAdmin) {
+        await deleteDoc(doc(db, "manual_upi_records", id)).catch((err) => toast("Cloud UPI delete error: " + (err?.code || err?.message)));
+      }
+      appState.upiRecords = (appState.upiRecords || []).filter((x) => x.id !== id);
+      persist();
+      openMasterModal("upi");
+    };
+    window.toggleChartSeen = async (id) => {
+      const cloudDoc = cloudCharts.find((x) => x.id === id);
+      if (cloudDoc && isAdmin) {
+        const nextSeen = !Boolean(cloudDoc.seenByParent ?? cloudDoc.seenByAdmin);
+        await updateDoc(doc(db, "shared_charts", id), { seenByParent: nextSeen, updatedAt: serverTimestamp() }).catch((err) => toast("Chart update error: " + (err?.code || err?.message)));
+        return;
+      }
+      const c = (appState.sharedCharts || []).find((x) => x.id === id);
+      if (c) { c.seenByAdmin = !c.seenByAdmin; c.seenByParent = c.seenByAdmin; persist(); openMasterModal("charts"); }
+    };
+    window.deleteChart = async (id) => {
+      const cloudDoc = cloudCharts.find((x) => x.id === id);
+      if (cloudDoc) {
+        await deleteDoc(doc(db, "shared_charts", id)).catch((err) => toast("Chart delete error: " + (err?.code || err?.message)));
+        return;
+      }
+      appState.sharedCharts = (appState.sharedCharts || []).filter((x) => x.id !== id);
+      persist();
+      openMasterModal("charts");
+    };
 
     window.adjCompass = (d) => { compassOffset += d; if ($("cmpOff")) $("cmpOff").textContent = `${compassOffset}°`; };
     window.startCompass60s = () => {

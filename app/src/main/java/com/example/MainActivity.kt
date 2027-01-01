@@ -236,6 +236,7 @@ class MainActivity : ComponentActivity() {
           WebsiteScreen(
             isPrimaryHome = true,
             initialPage = "index.html",
+            startInLiveMode = true,
             onOpenNativeApp = { showWebsiteHome = false },
           )
         } else {

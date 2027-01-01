@@ -105,6 +105,9 @@ class AstroViewModel(
   private val searchQuery = MutableStateFlow("")
   private val sharedChartsFlow = MutableStateFlow<List<SharedChartDoc>>(emptyList())
   private val cloudMasterDbFlow = MutableStateFlow<List<com.example.cloud.MasterDbCloudDoc>>(emptyList())
+  private val cloudManualUpiFlow = MutableStateFlow<List<com.example.cloud.ManualUpiCloudDoc>>(emptyList())
+  private var didAutoPushMasterDb = false
+  private var didAutoPushManualUpi = false
   private val cloudErrorFlow = MutableStateFlow<String?>(null)
   private val syncStatusFlow = MutableStateFlow<String?>(null)
 
@@ -137,7 +140,40 @@ class AstroViewModel(
           }
           .collect { docs ->
             cloudMasterDbFlow.value = docs
+            if (isParentMode && !didAutoPushMasterDb) {
+              didAutoPushMasterDb = true
+              viewModelScope.launch {
+                val pushed = pushMissingLocalMasterDbToCloud(maxAutoBatch = 50)
+                if (pushed > 0) {
+                  syncStatusFlow.value = "Auto-synced $pushed local record(s) to Cloud Master DB."
+                }
+              }
+            }
           }
+      }
+      if (isParentMode) {
+        viewModelScope.launch {
+          cloudSync.observeManualUpiRecords(isParent = true)
+            .catch { error ->
+              val firestoreError = generateSequence(error) { it.cause }
+                .filterIsInstance<FirebaseFirestoreException>()
+                .firstOrNull()
+              if (firestoreError == null && error is CancellationException) throw error
+              Log.w("AstroVM", "Cloud manual_upi_records sync listener error", firestoreError ?: error)
+            }
+            .collect { docs ->
+              cloudManualUpiFlow.value = docs
+              if (!didAutoPushManualUpi) {
+                didAutoPushManualUpi = true
+                viewModelScope.launch {
+                  val pushed = pushMissingLocalManualUpiToCloud(maxAutoBatch = 50)
+                  if (pushed > 0) {
+                    syncStatusFlow.value = "Auto-synced $pushed UPI record(s) to Cloud."
+                  }
+                }
+              }
+            }
+        }
       }
     }
   }
@@ -219,6 +255,7 @@ class AstroViewModel(
     val lockedUpiRefs: Set<String>,
     val savedPredictiveReports: List<SavedPredictiveReport>,
     val cloudMasterDbDocs: List<com.example.cloud.MasterDbCloudDoc> = emptyList(),
+    val cloudManualUpiDocs: List<com.example.cloud.ManualUpiCloudDoc> = emptyList(),
   )
 
   val uiState: StateFlow<AstroUiState> = combine(
@@ -267,7 +304,7 @@ class AstroViewModel(
       ) { disc, refLink, tickets, lockedRefs, reports ->
         listOf(disc, refLink, tickets, lockedRefs, reports)
       },
-      combine(vastuRecordsFlow, cloudMasterDbFlow) { vr, cm -> vr to cm },
+      combine(vastuRecordsFlow, cloudMasterDbFlow, cloudManualUpiFlow) { vr, cm, cu -> Triple(vr, cm, cu) },
     ) { docs, err, msg, packed, vrAndCm ->
       @Suppress("UNCHECKED_CAST")
       CloudUiExtras(
@@ -281,6 +318,7 @@ class AstroViewModel(
         lockedUpiRefs = packed[3] as Set<String>,
         savedPredictiveReports = packed[4] as List<SavedPredictiveReport>,
         cloudMasterDbDocs = vrAndCm.second,
+        cloudManualUpiDocs = vrAndCm.third,
       )
     },
   ) { base, cloud ->
@@ -346,8 +384,29 @@ class AstroViewModel(
         myGroupId.isNotBlank() && r.groupId.equals(myGroupId, ignoreCase = true)
       }
     }
+    val localUpiNorms = base.manualUpiRecords
+      .mapTo(mutableSetOf()) { it.normalizedRef.trim().uppercase() }
+    val cloudOnlyUpi = if (isParentMode) {
+      cloud.cloudManualUpiDocs
+        .filter { doc ->
+          val norm = doc.normalizedRef.ifBlank {
+            doc.upiReference.uppercase().replace(Regex("[^A-Z0-9]"), "")
+          }.trim().uppercase()
+          norm.isNotBlank() && norm !in localUpiNorms
+        }
+        .map { doc ->
+          val stableId = -((doc.id.hashCode().toLong() and 0x7FFF_FFFFL) + 2_000_000L)
+          doc.toManualUpiRecordEntity(stableId)
+        }
+    } else {
+      emptyList()
+    }
+    val mergedManualUpiRecords = (base.manualUpiRecords + cloudOnlyUpi)
+      .sortedByDescending { it.createdAtMillis }
+
     base.copy(
       waitingListEntries = visibleWaitingEntries,
+      manualUpiRecords = mergedManualUpiRecords,
       isParentMode = isParentMode,
       currentUserEmail = currentUserEmail,
       sharedCharts = cloud.sharedCharts,
@@ -651,6 +710,22 @@ class AstroViewModel(
     return pushed
   }
 
+  private suspend fun pushMissingLocalManualUpiToCloud(maxAutoBatch: Int = 50): Int {
+    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) return 0
+    val localUpi = repository.manualUpiRecords.first()
+    val cloudNorms = cloudManualUpiFlow.value.mapTo(mutableSetOf()) {
+      it.normalizedRef.ifBlank { it.upiReference.uppercase().replace(Regex("[^A-Z0-9]"), "") }.trim().uppercase()
+    }
+    val missing = localUpi.filter { rec ->
+      rec.normalizedRef.trim().uppercase() !in cloudNorms
+    }.take(maxAutoBatch)
+    var pushed = 0
+    for (rec in missing) {
+      if (cloudSync.addManualUpiRecordCloud(rec).isSuccess) pushed++
+    }
+    return pushed
+  }
+
   fun syncUserChartsToParentDb() {
     if (!isParentMode || cloudSync == null) return
     viewModelScope.launch {
@@ -673,10 +748,11 @@ class AstroViewModel(
         cloudSync.markChartSeenByParent(doc.id)
       }
       val pushedEntries = pushMissingLocalMasterDbToCloud(maxAutoBatch = 100)
-      syncStatusFlow.value = if (importedCount == 0 && pushedEntries == 0) {
-        "Parent DB & PC Cloud are already merged (${uiState.value.waitingListEntries.size} records)."
+      val pushedUpi = pushMissingLocalManualUpiToCloud(maxAutoBatch = 100)
+      syncStatusFlow.value = if (importedCount == 0 && pushedEntries == 0 && pushedUpi == 0) {
+        "Parent DB & PC Cloud are already merged (${uiState.value.waitingListEntries.size} records, ${uiState.value.manualUpiRecords.size} UPI)."
       } else {
-        "Merged Cloud DB: $importedCount chart(s) imported, $pushedEntries local record(s) pushed to PC."
+        "Merged Cloud DB: $importedCount chart(s) imported, $pushedEntries record(s) & $pushedUpi UPI pushed to PC."
       }
     }
   }
@@ -814,6 +890,7 @@ class AstroViewModel(
     if (!isParentMode) return
     viewModelScope.launch {
       repository.addManualUpiRecord(record)
+      cloudSync?.addManualUpiRecordCloud(record)
       val matchedNames = mutableListOf<String>()
       val now = System.currentTimeMillis()
       val fcfsEntries = uiState.value.waitingListEntries.sortedWith(
@@ -834,11 +911,18 @@ class AstroViewModel(
           PdfStatementMatcher.matchesReference(entry.paymentReference, record.upiReference)
         ) {
           if (alreadyClaimed) {
-            repository.markPaymentDuplicate(entry.id)
+            if (entry.id > 0L) repository.markPaymentDuplicate(entry.id)
           } else {
             alreadyClaimed = true
             val assigned = nextSerial++
-            repository.confirmPaymentWithSerial(entry.id, now, assigned)
+            if (entry.id > 0L) repository.confirmPaymentWithSerial(entry.id, now, assigned)
+            findMatchingCloudDocId(entry.id)?.let { docId ->
+              cloudSync?.updateMasterDbConfirmation(
+                docId = docId,
+                paymentConfirmed = true,
+                paymentConfirmedAtMillis = now,
+              )
+            }
             repository.addLockedUpiRef(recordNorm)
             matchedNames.add("${entry.personName} (#$assigned)")
           }
@@ -851,7 +935,18 @@ class AstroViewModel(
   fun deleteManualUpiRecord(id: Long) {
     if (!isParentMode) return
     viewModelScope.launch {
-      repository.deleteManualUpiRecord(id)
+      val target = uiState.value.manualUpiRecords.firstOrNull { it.id == id }
+      if (id > 0L) {
+        repository.deleteManualUpiRecord(id)
+      }
+      val norm = target?.normalizedRef?.takeIf { it.isNotBlank() }
+        ?: cloudManualUpiFlow.value.firstOrNull { doc ->
+          val stableId = -((doc.id.hashCode().toLong() and 0x7FFF_FFFFL) + 2_000_000L)
+          stableId == id
+        }?.normalizedRef
+      if (!norm.isNullOrBlank()) {
+        cloudSync?.deleteManualUpiRecordCloud(norm)
+      }
     }
   }
 
@@ -882,11 +977,18 @@ class AstroViewModel(
         val matchedNorm = PdfStatementMatcher.findMatchingNormalizedRef(entry.paymentReference, manualNorms)
         if (matchedNorm != null) {
           if (claimedNorms.contains(matchedNorm)) {
-            repository.markPaymentDuplicate(entry.id)
+            if (entry.id > 0L) repository.markPaymentDuplicate(entry.id)
           } else {
             claimedNorms.add(matchedNorm)
             val assigned = nextSerial++
-            repository.confirmPaymentWithSerial(entry.id, now, assigned)
+            if (entry.id > 0L) repository.confirmPaymentWithSerial(entry.id, now, assigned)
+            findMatchingCloudDocId(entry.id)?.let { docId ->
+              cloudSync?.updateMasterDbConfirmation(
+                docId = docId,
+                paymentConfirmed = true,
+                paymentConfirmedAtMillis = now,
+              )
+            }
             repository.addLockedUpiRef(matchedNorm)
             matchedNames.add("${entry.personName} (#$assigned)")
           }
@@ -1025,6 +1127,7 @@ class AstroViewModel(
       for (rec in payload.manualUpiRecords) {
         if (rec.normalizedRef !in existingUpiNorms) {
           repository.addManualUpiRecord(rec)
+          cloudSync?.addManualUpiRecordCloud(rec)
           existingUpiNorms.add(rec.normalizedRef)
           addedUpi++
         }

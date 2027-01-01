@@ -189,4 +189,16 @@ data class ManualUpiCloudDoc(
   val paymentDate: String = "",
   val sourcePdfName: String = "",
   @ServerTimestamp val createdAt: Timestamp? = null,
-)
+) {
+  fun toManualUpiRecordEntity(syntheticId: Long): com.example.data.ManualUpiRecordEntity =
+    com.example.data.ManualUpiRecordEntity(
+      id = syntheticId,
+      upiReference = upiReference,
+      normalizedRef = normalizedRef.ifBlank { upiReference.uppercase().replace(Regex("[^A-Z0-9]"), "") },
+      payerName = payerName,
+      amountLabel = amountLabel,
+      paymentDate = paymentDate,
+      sourcePdfName = sourcePdfName,
+      createdAtMillis = createdAt?.toDate()?.time ?: System.currentTimeMillis(),
+    )
+}

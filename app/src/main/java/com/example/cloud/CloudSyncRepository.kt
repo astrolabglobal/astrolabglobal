@@ -302,6 +302,31 @@ class CloudSyncRepository(
     }
   }
 
+  fun observeManualUpiRecords(isParent: Boolean): Flow<List<ManualUpiCloudDoc>> = flow {
+    if (!isParent) {
+      emit(emptyList())
+      return@flow
+    }
+    emitAll(
+      db.collection(COLLECTION_MANUAL_UPI).snapshots()
+        .map { snapshot ->
+          snapshot.toObjects(ManualUpiCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            .sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
+        }
+        .catch { error ->
+          val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+          if (firestoreError == null && error is CancellationException) throw error
+          val exceptionToLog = firestoreError ?: (error as? Exception)
+          if (exceptionToLog != null && isCurrentUserParent()) {
+            handleFirestoreError(exceptionToLog, OperationType.LIST, COLLECTION_MANUAL_UPI)
+          }
+          throw error
+        },
+    )
+  }
+
   suspend fun addManualUpiRecordCloud(record: ManualUpiRecordEntity): Result<Unit> {
     if (!isCurrentUserParent()) return Result.success(Unit)
     val docId = sanitizeDocId("upi_${record.normalizedRef}")

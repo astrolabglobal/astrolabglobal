@@ -167,7 +167,7 @@ fun WebsiteScreen(
   onBackHome: (() -> Unit)? = null,
   onOpenNativeApp: (() -> Unit)? = null,
   initialPage: String = "index.html",
-  startInLiveMode: Boolean = false,
+  startInLiveMode: Boolean = true,
   isPrimaryHome: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
@@ -328,7 +328,7 @@ fun WebsiteScreen(
               overflow = TextOverflow.Ellipsis,
             )
             Text(
-              text = if (isLiveMode) "Live web · always synced" else "Same as website · works offline",
+              text = if (isLiveMode) "Auto Live · synced with website" else "Offline backup copy",
               style = MaterialTheme.typography.labelSmall,
               color = if (isLiveMode) PaymentGreen else StarlightMuted,
               maxLines = 1,
@@ -417,7 +417,7 @@ fun WebsiteScreen(
               }
             } else {
               OutlinedButton(
-                onClick = { loadTargetPage(qp.file, isLiveMode) },
+                onClick = { loadTargetPage(qp.file, if (qp.file == "admin.html") true else isLiveMode) },
                 border = BorderStroke(1.2.dp, AntiqueBrass),
                 shape = RoundedCornerShape(999.dp),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
@@ -452,7 +452,7 @@ fun WebsiteScreen(
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-              text = if (isLiveMode) "Live" else "Built-in",
+              text = if (isLiveMode) "Live" else "Offline",
               style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
               color = if (isLiveMode) PaymentGreen else Color(0xFF2B1810),
               maxLines = 1,
@@ -518,6 +518,8 @@ fun WebsiteScreen(
               ViewGroup.LayoutParams.MATCH_PARENT,
             )
             settings.javaScriptEnabled = true
+            settings.javaScriptCanOpenWindowsAutomatically = true
+            settings.setSupportMultipleWindows(false)
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
             settings.allowFileAccess = true
@@ -661,7 +663,7 @@ fun WebsiteScreen(
                   isLiveMode = false
                   Toast.makeText(
                     ctx,
-                    "Live website unavailable — opened Built-in copy.",
+                    "Live website unavailable — opened Offline backup copy.",
                     Toast.LENGTH_SHORT,
                   ).show()
                   view?.loadUrl(buildPageUrl(activePage, false))
@@ -679,7 +681,7 @@ fun WebsiteScreen(
                   isLiveMode = false
                   Toast.makeText(
                     ctx,
-                    "Live page not deployed yet ($code) — opened Built-in copy.",
+                    "Live page not deployed yet ($code) — opened Offline backup copy.",
                     Toast.LENGTH_SHORT,
                   ).show()
                   view?.loadUrl(buildPageUrl(activePage, false))
