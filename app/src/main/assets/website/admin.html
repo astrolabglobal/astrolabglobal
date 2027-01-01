@@ -1177,7 +1177,7 @@
                 <h2 style="font-size:1.18rem;">👑 Master DB Record Entry · 4 Direct Forms</h2>
                 <small style="color:var(--muted);">No Sr. No. slot needed — select any form below to fill the full client form. Every saved record is stored in <strong>Master DB</strong> with an auto <strong>Master DB Serial No. (MAS-1001+)</strong> and listed below.</small>
               </div>
-              <button class="btn btn-sm btn-outline" type="button" onclick="renderAddDataTab()">↻ Refresh List</button>
+              <button class="btn btn-sm btn-green" type="button" onclick="forceReconcileCloudDb()">☁ Sync &amp; Refresh</button>
             </div>
             <div class="grid-4" style="gap:10px;">
               <button type="button" class="btn btn-brown" style="min-height:56px;font-size:0.98rem;" onclick="openWeakKundliForm('', true)">🪔 Kundli</button>
@@ -2021,13 +2021,32 @@
         notes: d.notes || d.paymentDate || "",
       };
     }
+    function masCloudDocId(rec) {
+      const sr = String(rec?.srNo || rec?.id || "").trim().toLowerCase().replace(/[^a-z0-9_\-]/g, "_");
+      return `mas_${sr || "0"}`.slice(0, 120);
+    }
+    function getLocalOnlyMasterRecords() {
+      if (!isAdmin) return [];
+      const cloudIds = new Set(cloudEntries.map((c) => c.id));
+      const cloudSrs = new Set(cloudEntries.map((c) => {
+        const m = String(c.notes || "").match(/SrNo:\s*(MAS-\d+)/i);
+        return m ? m[1].toUpperCase() : "";
+      }).filter(Boolean));
+      return (appState?.masterRecordsDb || []).filter((r) => {
+        const id = masCloudDocId(r);
+        const sr = String(r?.srNo || "").toUpperCase();
+        return !cloudIds.has(id) && (!sr || !cloudSrs.has(sr));
+      });
+    }
     function updateCloudSyncBanner() {
       const bar = $("cloudSyncStatusBar");
       const cBar = $("clientCloudSyncStatus");
       const em = String(currentUser?.email || "").trim().toLowerCase();
-      const localCnt = isAdmin
+      const localEntryCnt = isAdmin
         ? getLocalOnlyEntries().length
         : getLocalOnlyEntries().filter((e) => em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").trim().toLowerCase() === em)).length;
+      const localMasCnt = isAdmin ? getLocalOnlyMasterRecords().length : 0;
+      const localCnt = localEntryCnt + localMasCnt;
       const timeStr = cloudLastSyncAt ? new Date(cloudLastSyncAt).toLocaleTimeString("en-IN") : "—";
       const emailStr = currentUser?.email || "Not signed in";
       const roleTag = isAdmin ? "OWNER" : "CLIENT";
@@ -2041,7 +2060,8 @@
           bar.style.background = localCnt > 0 ? "#fff8e1" : "#e8f5e9";
           bar.style.borderColor = localCnt > 0 ? "#f59e0b" : "#43a047";
           bar.style.color = localCnt > 0 ? "#78350f" : "#14532d";
-          bar.textContent = `🟢 Live Cloud Connected (${emailStr} · ${roleTag}) · ${cloudEntries.length} in Cloud · ${localCnt} Local-only · Last sync: ${timeStr}`;
+          const masNote = localMasCnt > 0 ? ` (${localMasCnt} from Add Data)` : "";
+          bar.textContent = `🟢 Live Cloud Connected (${emailStr} · ${roleTag}) · ${cloudEntries.length} in Cloud · ${localCnt} Local-only${masNote} · Last sync: ${timeStr}`;
         } else {
           bar.style.background = "#fff8e1";
           bar.style.borderColor = "#d97706";
@@ -2112,6 +2132,7 @@
         const byId = new Map();
         [...masterBuckets.uid, ...masterBuckets.ownerEmail, ...masterBuckets.emailAddress].forEach((d) => byId.set(d.id, d));
         cloudEntries = Array.from(byId.values()).sort((a, b) => Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0));
+        reconcileMasterRecordsFromCloud();
         cloudSyncState = "connected";
         cloudSyncError = "";
         cloudLastSyncAt = Date.now();
@@ -3810,11 +3831,13 @@
           }
         }
         cloudEntries = Array.from(byId.values()).sort((a, b) => Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0));
+        reconcileMasterRecordsFromCloud();
         cloudSyncState = "connected";
         cloudSyncError = "";
         cloudLastSyncAt = Date.now();
         if (isAdmin) {
           await backfillExistingCloudEmailRecords();
+          await window.syncAllLocalMasterRecordsToCloud(true);
         }
         await window.syncAllLocalToCloud(isAdmin);
         renderAll();
@@ -3827,8 +3850,169 @@
         toast("Cloud sync failed: " + (err?.code || err?.message || "check connection"));
       }
     };
+    function buildMasterRecCloudPayload(rec) {
+      const srNo = String(rec?.srNo || "").trim().toUpperCase() || "MAS-1000";
+      const recType = String(rec?.recordType || "KUNDLI").trim().toUpperCase();
+      const dob = String(rec?.dob || "").trim();
+      const tm = String(rec?.time || "").trim();
+      const place = String(rec?.place || rec?.city || "").trim();
+      const meta = {
+        id: String(rec?.id || ""),
+        srNo,
+        recordType: recType,
+        fullName: String(rec?.fullName || "Unnamed").trim().slice(0, 80),
+        phone: String(rec?.phone || "").trim().slice(0, 30),
+        dob,
+        time: tm,
+        place: place.slice(0, 80),
+        latitude: Number(rec?.latitude) || 30.7333,
+        longitude: Number(rec?.longitude) || 76.7794,
+        tzOffsetMin: Number(rec?.tzOffsetMin) || 330,
+        entryDegree: Number(rec?.entryDegree) || 90,
+        gender: String(rec?.gender || "Male"),
+        refName: String(rec?.refName || "SELF").slice(0, 40),
+        refPhone: String(rec?.refPhone || "SELF").slice(0, 20)
+      };
+      const packedNotes = `SrNo: ${srNo}\nType: ${recType}\nMASJSON:${JSON.stringify(meta)}`.slice(0, 1000);
+      const emailLow = String(rec?.email || currentUser?.email || "").trim().toLowerCase();
+      return buildMasterDbCloudPayload({
+        personName: rec?.fullName || "Unnamed",
+        birthDetails: `${recType} · ${dob} ${tm} · ${place}`.trim().slice(0, 400),
+        packageId: `direct_${recType.toLowerCase()}`.slice(0, 40),
+        packageTitle: `Master Direct · ${recType}`.slice(0, 100),
+        priceLabel: "Master Entry",
+        durationDays: 14,
+        phoneNumber: rec?.phone || "",
+        whatsappNumber: rec?.phone || "",
+        emailAddress: emailLow,
+        concernsSummary: `${recType} record (${srNo}) saved from Add Data tab`,
+        notes: packedNotes,
+        paymentReference: srNo,
+        registeredAtMillis: Math.max(0, Math.trunc(Number(rec?.createdAtMillis) || Date.now()))
+      }, { forcePending: true });
+    }
+    function reconcileMasterRecordsFromCloud() {
+      if (!isAdmin || !Array.isArray(cloudEntries) || !cloudEntries.length) return;
+      const st = D.ensureWebState();
+      if (!Array.isArray(st.masterRecordsDb)) st.masterRecordsDb = [];
+      const existingBySr = new Map(st.masterRecordsDb.map((r) => [String(r.srNo || "").toUpperCase(), r]));
+      let added = 0;
+      let maxNum = Number(st.serialCounters?.nextMasterSrNo || 1001);
+      for (const c of cloudEntries) {
+        const notes = String(c.notes || "");
+        const jMatch = notes.match(/MASJSON:(\{[^\n]*\})/);
+        let rec = null;
+        if (jMatch) {
+          try { rec = JSON.parse(jMatch[1]); } catch (_) {}
+        }
+        if (!rec) {
+          const srMatch = notes.match(/SrNo:\s*(MAS-\d+)/i);
+          if (!srMatch) continue;
+          const tMatch = notes.match(/Type:\s*([A-Z]+)/i);
+          rec = {
+            id: `MREC-CLD-${c.id}`,
+            srNo: srMatch[1].toUpperCase(),
+            recordType: tMatch ? tMatch[1].toUpperCase() : "KUNDLI",
+            fullName: c.personName || "Unnamed",
+            phone: c.phoneNumber || "",
+            dob: "",
+            time: "",
+            place: String(c.birthDetails || ""),
+            refName: "SELF",
+            refPhone: "SELF",
+            createdAtMillis: Number(c.registeredAtMillis || Date.now()),
+            updatedAtMillis: Number(c.registeredAtMillis || Date.now())
+          };
+        }
+        const srUp = String(rec.srNo || "").toUpperCase();
+        if (!srUp) continue;
+        const numMatch = srUp.match(/MAS-(\d+)/);
+        if (numMatch) {
+          const n = parseInt(numMatch[1], 10);
+          if (n >= maxNum) maxNum = n + 1;
+        }
+        if (!existingBySr.has(srUp)) {
+          const hydrated = {
+            ...rec,
+            id: rec.id || `MREC-CLD-${c.id}`,
+            srNo: srUp,
+            cloudDocId: c.id,
+            createdAtMillis: Number(c.registeredAtMillis || Date.now()),
+            updatedAtMillis: Date.now()
+          };
+          st.masterRecordsDb.push(hydrated);
+          existingBySr.set(srUp, hydrated);
+          added++;
+        }
+      }
+      if (added > 0) {
+        if (st.serialCounters) st.serialCounters.nextMasterSrNo = maxNum;
+        st.masterRecordsDb.sort((a, b) => Number(b.createdAtMillis || 0) - Number(a.createdAtMillis || 0));
+        D.saveAppState(st);
+        appState = st;
+      }
+    }
+    window.syncMasterDirectRecordToCloud = async (rec) => {
+      if (!isAdmin || !currentUser || !rec) return false;
+      const docId = masCloudDocId(rec);
+      const payload = buildMasterRecCloudPayload(rec);
+      try {
+        const exists = cloudEntries.some((c) => c.id === docId);
+        if (exists) {
+          await updateDoc(doc(db, "master_db", docId), {
+            phoneNumber: payload.phoneNumber,
+            whatsappNumber: payload.whatsappNumber,
+            emailAddress: payload.emailAddress,
+            paymentReference: payload.paymentReference,
+            notes: payload.notes,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          await setDoc(doc(db, "master_db", docId), payload);
+        }
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        updateCloudSyncBanner();
+        return true;
+      } catch (err) {
+        cloudSyncState = "error";
+        cloudSyncError = `${err?.code || "error"}: ${err?.message || "sync failed"}`;
+        updateCloudSyncBanner();
+        console.warn("syncMasterDirectRecordToCloud failed:", rec.srNo, err);
+        return false;
+      }
+    };
+    window.deleteMasterDirectRecordFromCloud = async (rec) => {
+      if (!isAdmin || !currentUser || !rec) return;
+      const docId = rec.cloudDocId || masCloudDocId(rec);
+      try { await deleteDoc(doc(db, "master_db", docId)); } catch (err) {
+        console.warn("deleteMasterDirectRecordFromCloud failed:", docId, err);
+      }
+    };
+    window.syncAllLocalMasterRecordsToCloud = async (showToastIfNone = false) => {
+      if (!isAdmin || !currentUser) return 0;
+      const missing = getLocalOnlyMasterRecords();
+      if (!missing.length) {
+        if (showToastIfNone) updateCloudSyncBanner();
+        return 0;
+      }
+      let pushed = 0, failed = 0;
+      for (const rec of missing) {
+        const ok = await window.syncMasterDirectRecordToCloud(rec);
+        if (ok) pushed++; else failed++;
+      }
+      updateCloudSyncBanner();
+      if (pushed > 0) {
+        toast(`☁ Synced ${pushed} Add Data (MAS) record(s) to Cloud Master DB${failed ? ` (${failed} failed)` : ""}!`);
+      }
+      return pushed;
+    };
     window.syncAllLocalToCloud = async (includeSeeded = false) => {
       if (!currentUser) return;
+      if (isAdmin) {
+        await window.syncAllLocalMasterRecordsToCloud(false);
+      }
       const myEmailLower = String(currentUser.email || "").trim().toLowerCase();
       const candidates = getLocalOnlyEntries().filter((e) => {
         if (!includeSeeded && e.seeded) return false;
@@ -5875,6 +6059,11 @@
     function saveToMasterDbRecord(recObj) {
       const saved = D.saveMasterDirectRecord(recObj);
       appState = D.ensureWebState();
+      if (window.syncMasterDirectRecordToCloud) {
+        window.syncMasterDirectRecordToCloud(saved).then((ok) => {
+          if (ok) toast(`☁ Saved & synced ${saved.srNo} (${saved.fullName}) to Cloud Master DB!`);
+        }).catch(() => {});
+      }
       renderAddDataTab();
       renderMasterDb();
       return saved;

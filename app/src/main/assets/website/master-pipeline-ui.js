@@ -535,6 +535,9 @@
         refName: document.getElementById("mrRefName").value.trim() || "SELF",
         refPhone: document.getElementById("mrRefPhone").value.trim() || "SELF"
       });
+      if (typeof global.syncMasterDirectRecordToCloud === "function") {
+        global.syncMasterDirectRecordToCloud(saved).catch(() => {});
+      }
       if (typeof global.refreshMdbView === "function") global.refreshMdbView();
       if (typeof global.renderAddDataTab === "function") global.renderAddDataTab();
       openMasterRecPdf(saved.id);
@@ -880,8 +883,12 @@
     deleteMasterRec: (id) => {
       if (!confirm("Delete this Master Record?")) return;
       const st = getD().ensureWebState();
+      const target = (st.masterRecordsDb || []).find((x) => x.id === id);
       st.masterRecordsDb = st.masterRecordsDb.filter((x) => x.id !== id);
       getD().saveAppState(st);
+      if (target && typeof global.deleteMasterDirectRecordFromCloud === "function") {
+        global.deleteMasterDirectRecordFromCloud(target).catch(() => {});
+      }
       if (typeof global.refreshMdbView === "function") global.refreshMdbView();
       if (typeof global.renderAddDataTab === "function") global.renderAddDataTab();
     },
