@@ -4394,6 +4394,7 @@
           <a class="btn btn-espresso" href="${solEsc(upiUrl)}">💳 Open UPI App (Enter ₹${c.totalAmount})</a>
         </div>
         <div class="btn-row" style="border-top:1.5px dashed var(--border-strong);padding-top:10px;">
+          <button type="button" class="btn btn-green" id="pubCloudSyncBtn" style="flex:1;min-height:46px;" onclick="window._astrolabeSignInAndSync && window._astrolabeSignInAndSync()">☁ Sync to Cloud (by Email)</button>
           <button type="button" class="btn btn-gold" style="flex:1;min-height:48px;" onclick="closeModal('solutionModal');openConfirmPayModal('${solEsc(res.ticketNumber)}')">✅ Paid? Confirm Payment Now →</button>
           <button type="button" class="btn btn-white" style="min-height:48px;" onclick="closeModal('solutionModal')">Done</button>
         </div>
@@ -4811,36 +4812,31 @@
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const FIRESTORE_DB_ID = "ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f";
+    const ADMIN_EMAIL = "888healthcaresystems@gmail.com";
+    const WEB_STORAGE_KEY = "astrolabe_web_state_v4";
     let fbUser = null;
     let fbDb = null;
-    try {
-      if (location.protocol !== "file:") {
-        const app = initializeApp({
-          apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
-          authDomain: "gen-lang-client-0521164729.firebaseapp.com",
-          projectId: "gen-lang-client-0521164729",
-          storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
-          messagingSenderId: "982144797901"
-        });
-        const auth = getAuth(app);
-        fbDb = getFirestore(app, FIRESTORE_DB_ID);
-        onAuthStateChanged(auth, (u) => { fbUser = u || null; });
-      }
-    } catch (_) {}
+    let fbAuth = null;
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
-    window._astrolabeCloudPushEntry = async (entry) => {
-      if (!fbDb || !fbUser || !entry) return false;
+    function buildPayload(entry, user) {
+      const signedInEmail = String(user.email || "").trim().toLowerCase();
+      const entryEmail = String(entry.emailAddress || "").trim().toLowerCase();
+      const rawOwner = String(entry.ownerEmail || "").trim().toLowerCase();
+      const emailAddr = (entryEmail || (!rawOwner.endsWith("@whatsapp.astrolabe") ? rawOwner : "") || signedInEmail).slice(0, 200);
+      const isOwner = signedInEmail === ADMIN_EMAIL;
+      const ownerEmail = (isOwner ? (signedInEmail || emailAddr) : (signedInEmail || emailAddr)).slice(0, 200);
       const noteParts = [String(entry.notes || "").trim()];
       if (entry.groupId && !noteParts[0].includes(entry.groupId)) noteParts.push(`Group: ${entry.groupId}`);
       if (entry.promoterRef && !noteParts[0].includes(entry.promoterRef)) noteParts.push(`Promoter: ${entry.promoterRef}`);
-      const notes = noteParts.filter(Boolean).join("\n").slice(0, 1000);
-      await addDoc(collection(fbDb, "master_db"), {
-        userId: String(fbUser.uid).slice(0, 128),
-        ownerEmail: String(fbUser.email || "").trim().slice(0, 200),
+      return {
+        userId: String(user.uid).slice(0, 128),
+        ownerEmail,
         personName: String(entry.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
         birthDetails: String(entry.birthDetails || "").slice(0, 400),
         packageId: String(entry.packageId || "starter").trim().slice(0, 40) || "starter",
@@ -4849,9 +4845,9 @@
         durationDays: Math.min(366, Math.max(1, Math.trunc(Number(entry.durationDays) || 14))),
         phoneNumber: String(entry.phoneNumber || "").slice(0, 40),
         whatsappNumber: String(entry.whatsappNumber || entry.phoneNumber || "").slice(0, 40),
-        emailAddress: String(entry.emailAddress || "").slice(0, 200),
+        emailAddress: emailAddr,
         concernsSummary: String(entry.concernsSummary || "").slice(0, 500),
-        notes,
+        notes: noteParts.filter(Boolean).join("\n").slice(0, 1000),
         paymentReference: String(entry.paymentReference || "").slice(0, 120),
         gpayNumber: String(entry.gpayNumber || "9855892912").slice(0, 40),
         paymentConfirmed: false,
@@ -4861,8 +4857,127 @@
         registeredAtMillis: Math.max(0, Math.trunc(Number(entry.registeredAtMillis) || Date.now())),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
+      };
+    }
+
+    function updatePubSyncBtn(text) {
+      const btn = document.getElementById("pubCloudSyncBtn");
+      if (btn) btn.textContent = text;
+    }
+
+    async function flushExistingLocalTickets(user) {
+      if (!fbDb || !user) return 0;
+      const myEmail = String(user.email || "").trim().toLowerCase();
+      const isOwner = myEmail === ADMIN_EMAIL;
+      let localEntries = [];
+      try {
+        const raw = localStorage.getItem(WEB_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          localEntries = Array.isArray(parsed?.entries) ? parsed.entries : [];
+        }
+      } catch (_) {}
+      const candidates = localEntries.filter((e) => {
+        if (!e || e.seeded) return false;
+        if (isOwner) return true;
+        return [e.emailAddress, e.ownerEmail, e.groupEmail].some((x) => String(x || "").trim().toLowerCase() === myEmail);
       });
+      if (!candidates.length) return 0;
+      const existingKeys = new Set();
+      const existingRefs = new Set();
+      try {
+        const queries = isOwner
+          ? [collection(fbDb, "master_db")]
+          : [
+              query(collection(fbDb, "master_db"), where("userId", "==", user.uid)),
+              query(collection(fbDb, "master_db"), where("ownerEmail", "==", myEmail)),
+              query(collection(fbDb, "master_db"), where("emailAddress", "==", myEmail)),
+            ];
+        for (const q of queries) {
+          try {
+            const snap = await getDocs(q);
+            snap.docs.forEach((d) => {
+              const data = d.data() || {};
+              existingKeys.add(`${String(data.personName || "").trim().toLowerCase()}|${Number(data.registeredAtMillis || 0)}`);
+              const r = String(data.paymentReference || "").trim().toUpperCase();
+              if (r) existingRefs.add(r);
+            });
+          } catch (_) {}
+        }
+      } catch (_) {}
+      let pushed = 0;
+      for (const e of candidates) {
+        const key = `${String(e.personName || "").trim().toLowerCase()}|${Number(e.registeredAtMillis || 0)}`;
+        const ref = String(e.paymentReference || "").trim().toUpperCase();
+        if (existingKeys.has(key) || (ref && existingRefs.has(ref))) continue;
+        try {
+          await addDoc(collection(fbDb, "master_db"), buildPayload(e, user));
+          existingKeys.add(key);
+          pushed++;
+        } catch (_) {}
+      }
+      if (pushed > 0 && typeof showToast === "function") {
+        showToast(`☁ Synced ${pushed} saved ticket(s) to Cloud for ${myEmail}!`);
+      }
+      return pushed;
+    }
+
+    try {
+      if (location.protocol !== "file:") {
+        const app = initializeApp({
+          apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
+          authDomain: "gen-lang-client-0521164729.firebaseapp.com",
+          projectId: "gen-lang-client-0521164729",
+          storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
+          messagingSenderId: "982144797901"
+        });
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app, FIRESTORE_DB_ID);
+        getRedirectResult(fbAuth).catch(() => {});
+        onAuthStateChanged(fbAuth, (u) => {
+          fbUser = u || null;
+          if (fbUser) {
+            updatePubSyncBtn(`✓ Syncing as ${fbUser.email}`);
+            flushExistingLocalTickets(fbUser).catch(() => {});
+          }
+        });
+      }
+    } catch (_) {}
+
+    window._astrolabeCloudPushEntry = async (entry) => {
+      if (!fbDb || !fbUser || !entry) return false;
+      await addDoc(collection(fbDb, "master_db"), buildPayload(entry, fbUser));
+      updatePubSyncBtn(`✓ Synced to Cloud (${fbUser.email})`);
       return true;
+    };
+
+    window._astrolabeSignInAndSync = async () => {
+      if (location.protocol === "file:") {
+        if (typeof showToast === "function") showToast("Open live website or Portal to sign in and sync to Cloud.");
+        return;
+      }
+      if (!fbAuth) return;
+      try {
+        if (!fbUser) {
+          try {
+            const cred = await signInWithPopup(fbAuth, googleProvider);
+            fbUser = cred.user;
+          } catch (err) {
+            if (err && (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user")) {
+              await signInWithRedirect(fbAuth, googleProvider);
+              return;
+            }
+            throw err;
+          }
+        }
+        const n = await flushExistingLocalTickets(fbUser);
+        updatePubSyncBtn(`✓ Synced (${fbUser.email})`);
+        if (typeof showToast === "function") {
+          showToast(n > 0 ? `✓ Synced ${n} record(s) to Cloud!` : `✓ All records for ${fbUser.email} are synced!`);
+        }
+      } catch (err) {
+        if (typeof showToast === "function") showToast("Cloud sync sign-in failed: " + (err?.code || err?.message || "try Portal"));
+      }
     };
   </script>
 </body>

@@ -111,10 +111,12 @@ class AstroViewModel(
   private val cloudErrorFlow = MutableStateFlow<String?>(null)
   private val syncStatusFlow = MutableStateFlow<String?>(null)
 
+  private var didBackfillCloudEmails = false
+
   init {
     if (cloudSync != null && currentUserId.isNotBlank()) {
       viewModelScope.launch {
-        cloudSync.observeSharedCharts(currentUserId, isParentMode)
+        cloudSync.observeSharedCharts(currentUserId, isParentMode, currentUserEmail)
           .catch { error ->
             val firestoreError = generateSequence(error) { it.cause }
               .filterIsInstance<FirebaseFirestoreException>()
@@ -127,10 +129,13 @@ class AstroViewModel(
           .collect { docs ->
             sharedChartsFlow.value = docs
             cloudErrorFlow.value = null
+            if (isParentMode) {
+              viewModelScope.launch { backfillExistingCloudChartEmails(docs) }
+            }
           }
       }
       viewModelScope.launch {
-        cloudSync.observeMasterDb(currentUserId, isParentMode)
+        cloudSync.observeMasterDb(currentUserId, isParentMode, currentUserEmail)
           .catch { error ->
             val firestoreError = generateSequence(error) { it.cause }
               .filterIsInstance<FirebaseFirestoreException>()
@@ -142,7 +147,7 @@ class AstroViewModel(
           }
           .collect { docs ->
             cloudMasterDbFlow.value = docs
-            if (isParentMode && !didAutoPushMasterDb) {
+            if (!didAutoPushMasterDb) {
               didAutoPushMasterDb = true
               viewModelScope.launch {
                 val (pushed, failed) = pushMissingLocalMasterDbToCloud(maxAutoBatch = 100)
@@ -151,6 +156,15 @@ class AstroViewModel(
                 }
                 if (failed > 0) {
                   cloudErrorFlow.value = "$failed local record(s) could not sync to Cloud. Tap Sync Now to retry."
+                }
+              }
+            }
+            if (isParentMode && !didBackfillCloudEmails && docs.isNotEmpty()) {
+              didBackfillCloudEmails = true
+              viewModelScope.launch {
+                val updated = backfillExistingCloudMasterDbEmails(docs)
+                if (updated > 0) {
+                  syncStatusFlow.value = "Normalized registered email on $updated existing Cloud record(s)."
                 }
               }
             }
@@ -393,7 +407,9 @@ class AstroViewModel(
       mergedWaitingEntries.filter { entry ->
         val entryGid = GroupPromoterEngine.resolveEntryGroupId(entry)
         val entryRef = GroupPromoterEngine.resolveEntryPromoterRef(entry)
-        (entry.chartId > 0L && entry.chartId in ownedChartIds) ||
+        val normMyEmail = currentUserEmail.trim().lowercase()
+        (normMyEmail.isNotBlank() && entry.emailAddress.trim().lowercase() == normMyEmail) ||
+          (entry.chartId > 0L && entry.chartId in ownedChartIds) ||
           (entry.vastuRecordId > 0L && entry.vastuRecordId in ownedVastuIds) ||
           (myGroupId.isNotBlank() && entryGid.equals(myGroupId, ignoreCase = true)) ||
           (myPromoterId.isNotBlank() && entryRef.equals(myPromoterId, ignoreCase = true))
@@ -723,9 +739,45 @@ class AstroViewModel(
     }?.id
   }
 
+  private suspend fun backfillExistingCloudMasterDbEmails(
+    docs: List<com.example.cloud.MasterDbCloudDoc>,
+  ): Int {
+    if (!isParentMode || cloudSync == null) return 0
+    var fixed = 0
+    for (doc in docs) {
+      val rawOwner = doc.ownerEmail
+      val rawAddr = doc.emailAddress
+      val lowerOwner = rawOwner.trim().lowercase()
+      val lowerAddr = rawAddr.trim().lowercase()
+      val nextAddr = lowerAddr.ifBlank {
+        if (lowerOwner.isNotBlank() && !lowerOwner.endsWith("@whatsapp.astrolabe")) lowerOwner else ""
+      }
+      val nextOwner = lowerOwner.ifBlank { nextAddr }
+      if (nextOwner != rawOwner || nextAddr != rawAddr) {
+        if (cloudSync.normalizeMasterDbEmailsCloud(doc.id, nextOwner, nextAddr).isSuccess) fixed++
+      }
+    }
+    return fixed
+  }
+
+  private suspend fun backfillExistingCloudChartEmails(docs: List<SharedChartDoc>): Int {
+    if (!isParentMode || cloudSync == null) return 0
+    var fixed = 0
+    for (doc in docs) {
+      val lower = doc.ownerEmail.trim().lowercase()
+      if (lower.isNotBlank() && lower != doc.ownerEmail) {
+        if (cloudSync.normalizeSharedChartEmailCloud(doc.id, lower).isSuccess) fixed++
+      }
+    }
+    return fixed
+  }
+
   private suspend fun pushMissingLocalMasterDbToCloud(maxAutoBatch: Int = 100): Pair<Int, Int> {
-    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) return 0 to 0
-    val localEntries = repository.waitingListEntries.first()
+    if (cloudSync == null || currentUserId.isBlank()) return 0 to 0
+    val normUserEmail = currentUserEmail.trim().lowercase()
+    val localEntries = repository.waitingListEntries.first().filter { entry ->
+      isParentMode || (normUserEmail.isNotBlank() && entry.emailAddress.trim().lowercase() == normUserEmail)
+    }
     val cloudDocs = cloudMasterDbFlow.value
     val cloudKeys = cloudDocs.mapTo(mutableSetOf()) {
       "${it.personName.trim().lowercase()}|${it.registeredAtMillis}"
@@ -765,36 +817,43 @@ class AstroViewModel(
   }
 
   fun syncUserChartsToParentDb() {
-    if (!isParentMode || cloudSync == null) return
+    if (cloudSync == null || currentUserId.isBlank()) return
     viewModelScope.launch {
       syncStatusFlow.value = "Syncing with Cloud Firestore..."
-      val serverFetch = cloudSync.fetchMasterDbOnce(currentUserId, isParentMode)
+      val serverFetch = cloudSync.fetchMasterDbOnce(currentUserId, isParentMode, currentUserEmail)
       if (serverFetch.isSuccess) {
-        cloudMasterDbFlow.value = serverFetch.getOrThrow()
+        val fetched = serverFetch.getOrThrow()
+        cloudMasterDbFlow.value = fetched
         cloudErrorFlow.value = null
+        if (isParentMode) {
+          backfillExistingCloudMasterDbEmails(fetched)
+          backfillExistingCloudChartEmails(sharedChartsFlow.value)
+        }
       } else {
         cloudErrorFlow.value = "Cloud pull failed: ${serverFetch.exceptionOrNull()?.message ?: "check network"}"
       }
-      val unseenDocs = sharedChartsFlow.value.filter { !it.seenByParent }
       var importedCount = 0
-      val existingCharts = uiState.value.savedCharts
-      for (doc in unseenDocs) {
-        val alreadyExists = existingCharts.any {
-          it.name.equals(doc.name, ignoreCase = true) &&
-            it.year == doc.year.toInt() &&
-            it.month == doc.month.toInt() &&
-            it.day == doc.day.toInt() &&
-            it.hour == doc.hour.toInt() &&
-            it.minute == doc.minute.toInt()
+      if (isParentMode) {
+        val unseenDocs = sharedChartsFlow.value.filter { !it.seenByParent }
+        val existingCharts = uiState.value.savedCharts
+        for (doc in unseenDocs) {
+          val alreadyExists = existingCharts.any {
+            it.name.equals(doc.name, ignoreCase = true) &&
+              it.year == doc.year.toInt() &&
+              it.month == doc.month.toInt() &&
+              it.day == doc.day.toInt() &&
+              it.hour == doc.hour.toInt() &&
+              it.minute == doc.minute.toInt()
+          }
+          if (!alreadyExists) {
+            repository.saveChart(doc.toBirthChartMeta(localId = 0L), ownerUserId = doc.userId)
+            importedCount++
+          }
+          cloudSync.markChartSeenByParent(doc.id)
         }
-        if (!alreadyExists) {
-          repository.saveChart(doc.toBirthChartMeta(localId = 0L), ownerUserId = doc.userId)
-          importedCount++
-        }
-        cloudSync.markChartSeenByParent(doc.id)
       }
       val (pushedEntries, failedEntries) = pushMissingLocalMasterDbToCloud(maxAutoBatch = 150)
-      val pushedUpi = pushMissingLocalManualUpiToCloud(maxAutoBatch = 100)
+      val pushedUpi = if (isParentMode) pushMissingLocalManualUpiToCloud(maxAutoBatch = 100) else 0
       if (failedEntries > 0) {
         cloudErrorFlow.value = "$failedEntries record(s) failed to push to Cloud."
       }

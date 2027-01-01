@@ -397,8 +397,8 @@ fun WaitingListScreen(
         }
       }
 
-      // Live user natal chart update card (Parent Mode)
-      if (uiState.isParentMode) {
+      // Live Cloud Sync status & one-tap sync banner (Parent & Client modes)
+      if (uiState.isParentMode || uiState.currentUserEmail.isNotBlank()) {
         item {
           ParentUpdateAvailableBanner(
             unseenCount = uiState.unseenUserChartsCount,

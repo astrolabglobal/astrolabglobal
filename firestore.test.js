@@ -208,6 +208,39 @@ test("Master DB isolates regular users from admin & other users", async () => {
   await assertSucceeds(adminDb.collection("master_db").doc("entry_1").delete());
 });
 
+test("Client reads admin-created record matching registered emailAddress across devices", async () => {
+  const adminDb = adminContext().firestore();
+  const aliceDb = userContext(ALICE_UID, ALICE_EMAIL).firestore();
+  const bobDb = userContext(BOB_UID, BOB_EMAIL).firestore();
+
+  await assertSucceeds(
+    adminDb.collection("master_db").doc("admin_for_alice").set(
+      sampleMasterDbEntry(ADMIN_UID, ADMIN_EMAIL, { emailAddress: ALICE_EMAIL })
+    )
+  );
+
+  // Alice can query & read her record by registered emailAddress even though admin created it
+  await assertSucceeds(
+    aliceDb.collection("master_db").where("emailAddress", "==", ALICE_EMAIL).get()
+  );
+  await assertSucceeds(aliceDb.collection("master_db").doc("admin_for_alice").get());
+
+  // Bob cannot read Alice's admin-created record
+  await assertFails(bobDb.collection("master_db").doc("admin_for_alice").get());
+  await assertFails(
+    bobDb.collection("master_db").where("emailAddress", "==", ALICE_EMAIL).get()
+  );
+
+  // Admin can backfill/normalize ownerEmail on existing records
+  await assertSucceeds(
+    adminDb.collection("master_db").doc("admin_for_alice").update({
+      ownerEmail: ALICE_EMAIL,
+      emailAddress: ALICE_EMAIL,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+});
+
 test("Manual UPI records are strictly Parent admin only", async () => {
   const aliceDb = userContext(ALICE_UID, ALICE_EMAIL).firestore();
   const adminDb = adminContext().firestore();

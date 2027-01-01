@@ -1269,8 +1269,9 @@
             <button class="btn btn-sm btn-green" id="waMasterToggleBtn" type="button" onclick="toggleWaMaster()">💬 WhatsApp: ACTIVE</button>
             <button class="btn btn-sm btn-outline" type="button" onclick="exportCsv()">📑 Export CSV</button>
           </div>
-          <div class="notice hidden" id="clientModeBanner">
-            Showing only your saved records &amp; PDFs. Owner account unlocks Master DB controls.
+          <div class="notice hidden" id="clientModeBanner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="clientCloudSyncStatus">Showing all cloud &amp; local records linked to your registered email ID.</span>
+            <button class="btn btn-sm btn-green" type="button" onclick="forceReconcileCloudDb()">☁ Sync My Records</button>
           </div>
         </div>
 
@@ -1840,16 +1841,16 @@
     const allEntriesFull = () => {
       const localOnly = getLocalOnlyEntries();
       const visibleLocal = isAdmin ? localOnly : localOnly.filter((e) => {
-        const em = String(currentUser?.email || "").toLowerCase();
-        return em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em);
+        const em = String(currentUser?.email || "").trim().toLowerCase();
+        return em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").trim().toLowerCase() === em);
       });
       return [...cloudEntries, ...visibleLocal];
     };
     const allEntries = () => {
       const full = allEntriesFull();
       if (isEffectiveAdmin()) return full;
-      const em = activeClientEmail();
-      return full.filter((e) => [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em));
+      const em = String(activeClientEmail() || "").trim().toLowerCase();
+      return full.filter((e) => em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").trim().toLowerCase() === em));
     };
     function upiNormKey(u) {
       return String(u?.normalizedRef || u?.upiReference || u?.referenceNumber || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -1869,7 +1870,12 @@
     const allUpi = () => [...cloudUpi, ...getLocalOnlyUpi()];
     const allCharts = () => {
       const cKeys = new Set(cloudCharts.map(chartSyncKey));
-      const localOnly = ((isEffectiveAdmin() && appState?.sharedCharts) ? appState.sharedCharts : []).filter((c) => !cKeys.has(chartSyncKey(c)));
+      const em = String(activeClientEmail() || "").trim().toLowerCase();
+      const localOnly = (appState?.sharedCharts || []).filter((c) => {
+        if (cKeys.has(chartSyncKey(c))) return false;
+        if (isEffectiveAdmin()) return true;
+        return em && String(c?.ownerEmail || "").trim().toLowerCase() === em;
+      });
       return [...cloudCharts, ...localOnly];
     };
 
@@ -1982,6 +1988,7 @@
 
     let didAutoPushLocal = false;
     let didAutoPushUpi = false;
+    let didBackfillCloudEmails = false;
     function normalizeCloudChartDoc(id, raw) {
       const d = raw || {};
       const birthStr = d.birthDetails || (d.year ? `${d.year}-${String(d.month || 1).padStart(2, "0")}-${String(d.day || 1).padStart(2, "0")} ${String(d.hour || 0).padStart(2, "0")}:${String(d.minute || 0).padStart(2, "0")} · ${d.locationName || ""}` : "");
@@ -1989,6 +1996,7 @@
         id,
         cloud: true,
         ...d,
+        ownerEmail: String(d.ownerEmail || "").trim().toLowerCase(),
         personName: d.personName || d.name || "Unnamed Chart",
         birthDetails: birthStr.trim(),
         seenByAdmin: Boolean(d.seenByParent ?? d.seenByAdmin),
@@ -2015,56 +2023,164 @@
     }
     function updateCloudSyncBanner() {
       const bar = $("cloudSyncStatusBar");
-      if (!bar) return;
-      const localCnt = isAdmin ? getLocalOnlyEntries().length : 0;
+      const cBar = $("clientCloudSyncStatus");
+      const em = String(currentUser?.email || "").trim().toLowerCase();
+      const localCnt = isAdmin
+        ? getLocalOnlyEntries().length
+        : getLocalOnlyEntries().filter((e) => em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").trim().toLowerCase() === em)).length;
       const timeStr = cloudLastSyncAt ? new Date(cloudLastSyncAt).toLocaleTimeString("en-IN") : "—";
       const emailStr = currentUser?.email || "Not signed in";
-      const roleTag = isAdmin ? "OWNER" : "USER";
-      if (cloudSyncState === "error") {
-        bar.style.background = "#fdecea";
-        bar.style.borderColor = "#e53935";
-        bar.style.color = "#8e1c1c";
-        bar.textContent = `🔴 Cloud Sync Error (${emailStr} · ${roleTag}): ${cloudSyncError || "Check internet & sign-in"} · Local only: ${localCnt}`;
-      } else if (cloudSyncState === "connected") {
-        bar.style.background = localCnt > 0 ? "#fff8e1" : "#e8f5e9";
-        bar.style.borderColor = localCnt > 0 ? "#f59e0b" : "#43a047";
-        bar.style.color = localCnt > 0 ? "#78350f" : "#14532d";
-        bar.textContent = `🟢 Live Cloud Connected (${emailStr} · ${roleTag}) · ${cloudEntries.length} in Cloud · ${localCnt} Local-only · Last sync: ${timeStr}`;
-      } else {
-        bar.style.background = "#fff8e1";
-        bar.style.borderColor = "#d97706";
-        bar.style.color = "#78350f";
-        bar.textContent = `🟡 Connecting to Cloud Master DB (${emailStr})...`;
+      const roleTag = isAdmin ? "OWNER" : "CLIENT";
+      if (bar) {
+        if (cloudSyncState === "error") {
+          bar.style.background = "#fdecea";
+          bar.style.borderColor = "#e53935";
+          bar.style.color = "#8e1c1c";
+          bar.textContent = `🔴 Cloud Sync Error (${emailStr} · ${roleTag}): ${cloudSyncError || "Check internet & sign-in"} · Local only: ${localCnt}`;
+        } else if (cloudSyncState === "connected") {
+          bar.style.background = localCnt > 0 ? "#fff8e1" : "#e8f5e9";
+          bar.style.borderColor = localCnt > 0 ? "#f59e0b" : "#43a047";
+          bar.style.color = localCnt > 0 ? "#78350f" : "#14532d";
+          bar.textContent = `🟢 Live Cloud Connected (${emailStr} · ${roleTag}) · ${cloudEntries.length} in Cloud · ${localCnt} Local-only · Last sync: ${timeStr}`;
+        } else {
+          bar.style.background = "#fff8e1";
+          bar.style.borderColor = "#d97706";
+          bar.style.color = "#78350f";
+          bar.textContent = `🟡 Connecting to Cloud Master DB (${emailStr})...`;
+        }
       }
+      if (cBar) {
+        if (cloudSyncState === "error") {
+          cBar.textContent = `🔴 Sync issue (${emailStr}): ${cloudSyncError || "Check connection"} · ${localCnt} local-only`;
+        } else if (cloudSyncState === "connected") {
+          cBar.textContent = `🟢 Synced for ${emailStr} · ${cloudEntries.length} Cloud record(s) · ${localCnt} Local-only · Last sync: ${timeStr}`;
+        } else {
+          cBar.textContent = `🟡 Connecting your registered email (${emailStr}) to Cloud...`;
+        }
+      }
+    }
+    async function backfillExistingCloudEmailRecords() {
+      if (!isAdmin || !currentUser) return 0;
+      let updated = 0;
+      for (const e of cloudEntries) {
+        const rawOwner = String(e.ownerEmail || "");
+        const rawAddr = String(e.emailAddress || "");
+        const lowOwner = rawOwner.trim().toLowerCase();
+        const lowAddr = rawAddr.trim().toLowerCase();
+        const nextAddr = lowAddr || (lowOwner && !lowOwner.endsWith("@whatsapp.astrolabe") ? lowOwner : "");
+        const nextOwner = lowOwner || nextAddr;
+        if (nextOwner !== rawOwner || nextAddr !== rawAddr) {
+          try {
+            await updateDoc(doc(db, "master_db", e.id), {
+              ownerEmail: nextOwner.slice(0, 200),
+              emailAddress: nextAddr.slice(0, 200),
+              updatedAt: serverTimestamp()
+            });
+            updated++;
+          } catch (err) {
+            console.warn("email backfill master_db failed:", e.id, err);
+          }
+        }
+      }
+      for (const c of cloudCharts) {
+        const rawOwner = String(c.ownerEmail || "");
+        const lowOwner = rawOwner.trim().toLowerCase();
+        if (lowOwner && lowOwner !== rawOwner) {
+          try {
+            await updateDoc(doc(db, "shared_charts", c.id), {
+              ownerEmail: lowOwner.slice(0, 200),
+              updatedAt: serverTimestamp()
+            });
+            updated++;
+          } catch (err) {
+            console.warn("email backfill shared_charts failed:", c.id, err);
+          }
+        }
+      }
+      if (updated > 0) toast(`✓ Normalized registered email on ${updated} existing Cloud record(s).`);
+      return updated;
     }
     function subscribeCloud() {
       cloudSyncState = "connecting";
       cloudSyncError = "";
       updateCloudSyncBanner();
-      const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(mQ, (snap) => {
-        cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+      const myEmailLower = String(currentUser?.email || "").trim().toLowerCase();
+      const emailVerified = Boolean(currentUser?.emailVerified || (currentUser?.providerData || []).some((p) => p && p.providerId === "google.com"));
+
+      const masterBuckets = { uid: [], ownerEmail: [], emailAddress: [] };
+      const applyMasterMerged = () => {
+        const byId = new Map();
+        [...masterBuckets.uid, ...masterBuckets.ownerEmail, ...masterBuckets.emailAddress].forEach((d) => byId.set(d.id, d));
+        cloudEntries = Array.from(byId.values()).sort((a, b) => Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0));
         cloudSyncState = "connected";
         cloudSyncError = "";
         cloudLastSyncAt = Date.now();
         updateCloudSyncBanner();
         renderAll();
-        if (isAdmin && !didAutoPushLocal) {
+        if (!didAutoPushLocal) {
           didAutoPushLocal = true;
           setTimeout(() => { window.syncAllLocalToCloud(false); }, 600);
         }
-      }, (err) => {
+        if (isAdmin && !didBackfillCloudEmails && cloudEntries.length > 0) {
+          didBackfillCloudEmails = true;
+          setTimeout(() => { backfillExistingCloudEmailRecords(); }, 1100);
+        }
+      };
+      const onMasterErr = (err) => {
         cloudSyncState = "error";
         cloudSyncError = `${err?.code || "error"}: ${err?.message || "check connection"}`;
         updateCloudSyncBanner();
         console.warn("master_db sync error:", err);
         toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection"));
-      }));
-      const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(cQ, (snap) => {
-        cloudCharts = snap.docs.map((d) => normalizeCloudChartDoc(d.id, d.data()));
+      };
+
+      if (isAdmin) {
+        unsubList.push(onSnapshot(collection(db, "master_db"), (snap) => {
+          masterBuckets.uid = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+          applyMasterMerged();
+        }, onMasterErr));
+      } else {
+        unsubList.push(onSnapshot(query(collection(db, "master_db"), where("userId", "==", currentUser.uid)), (snap) => {
+          masterBuckets.uid = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+          applyMasterMerged();
+        }, onMasterErr));
+        if (myEmailLower && emailVerified) {
+          unsubList.push(onSnapshot(query(collection(db, "master_db"), where("ownerEmail", "==", myEmailLower)), (snap) => {
+            masterBuckets.ownerEmail = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+            applyMasterMerged();
+          }, (err) => { console.warn("master_db ownerEmail query:", err); }));
+          unsubList.push(onSnapshot(query(collection(db, "master_db"), where("emailAddress", "==", myEmailLower)), (snap) => {
+            masterBuckets.emailAddress = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+            applyMasterMerged();
+          }, (err) => { console.warn("master_db emailAddress query:", err); }));
+        }
+      }
+
+      const chartBuckets = { uid: [], ownerEmail: [] };
+      const applyChartsMerged = () => {
+        const byId = new Map();
+        [...chartBuckets.uid, ...chartBuckets.ownerEmail].forEach((d) => byId.set(d.id, d));
+        cloudCharts = Array.from(byId.values());
         renderAll();
-      }, (err) => { console.warn("shared_charts sync error:", err); }));
+      };
+      if (isAdmin) {
+        unsubList.push(onSnapshot(collection(db, "shared_charts"), (snap) => {
+          chartBuckets.uid = snap.docs.map((d) => normalizeCloudChartDoc(d.id, d.data()));
+          applyChartsMerged();
+        }, (err) => { console.warn("shared_charts sync error:", err); }));
+      } else {
+        unsubList.push(onSnapshot(query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid)), (snap) => {
+          chartBuckets.uid = snap.docs.map((d) => normalizeCloudChartDoc(d.id, d.data()));
+          applyChartsMerged();
+        }, (err) => { console.warn("shared_charts sync error:", err); }));
+        if (myEmailLower && emailVerified) {
+          unsubList.push(onSnapshot(query(collection(db, "shared_charts"), where("ownerEmail", "==", myEmailLower)), (snap) => {
+            chartBuckets.ownerEmail = snap.docs.map((d) => normalizeCloudChartDoc(d.id, d.data()));
+            applyChartsMerged();
+          }, (err) => { console.warn("shared_charts ownerEmail query:", err); }));
+        }
+      }
+
       if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => {
         cloudUpi = snap.docs.map((d) => normalizeCloudUpiDoc(d.id, d.data()));
         renderAll();
@@ -3615,14 +3731,19 @@
     }
     function buildMasterDbCloudPayload(e, extraOpts = {}) {
       const safeUser = currentUser || {};
-      const gid = e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || safeUser.email || "");
+      const signedInEmail = String(safeUser.email || "").trim().toLowerCase();
+      const rawEntryEmail = String(e.emailAddress || "").trim().toLowerCase();
+      const rawOwner = String(e.ownerEmail || "").trim().toLowerCase();
+      const normalizedEmailAddress = (rawEntryEmail || (!rawOwner.endsWith("@whatsapp.astrolabe") ? rawOwner : "") || signedInEmail).slice(0, 200);
+      const normalizedOwnerEmail = (isAdmin ? (signedInEmail || normalizedEmailAddress) : (signedInEmail || rawOwner || normalizedEmailAddress)).slice(0, 200);
+      const gid = e.groupId || D.groupIdFromEmail(normalizedEmailAddress || normalizedOwnerEmail || "");
       const prm = e.promoterRef || "SELF";
       const regMs = Math.max(0, Math.trunc(Number(e.registeredAtMillis) || Date.now()));
       const payMs = Math.max(0, Math.trunc(Number(e.paymentConfirmedAtMillis) || 0));
       const confMs = Math.max(0, Math.trunc(Number(e.confirmedAtMillis) || 0));
       return {
         userId: String(safeUser.uid || "").slice(0, 128),
-        ownerEmail: String(safeUser.email || e.ownerEmail || "").trim().slice(0, 200),
+        ownerEmail: normalizedOwnerEmail,
         personName: String(e.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
         birthDetails: String(e.birthDetails || "").slice(0, 400),
         packageId: String(e.packageId || "starter").trim().slice(0, 40) || "starter",
@@ -3631,7 +3752,7 @@
         durationDays: Math.min(366, Math.max(1, Math.trunc(Number(e.durationDays) || 14))),
         phoneNumber: String(e.phoneNumber || "").slice(0, 40),
         whatsappNumber: String(e.whatsappNumber || e.phoneNumber || "").slice(0, 40),
-        emailAddress: String(e.emailAddress || "").slice(0, 200),
+        emailAddress: normalizedEmailAddress,
         concernsSummary: String(e.concernsSummary || "").slice(0, 500),
         notes: packMasterDbNotes(e.notes, { groupId: gid, promoterRef: prm, testimony: e.testimony, registryCode: e.registryCode }),
         paymentReference: String(e.paymentReference || "").slice(0, 120),
@@ -3667,17 +3788,37 @@
       cloudSyncState = "connecting";
       updateCloudSyncBanner();
       try {
-        const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
-        const snap = await getDocs(mQ);
-        cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+        const byId = new Map();
+        const myEmailLower = String(currentUser.email || "").trim().toLowerCase();
+        const emailVerified = Boolean(currentUser.emailVerified || (currentUser.providerData || []).some((p) => p && p.providerId === "google.com"));
+        if (isAdmin) {
+          const snap = await getDocs(collection(db, "master_db"));
+          snap.docs.forEach((d) => byId.set(d.id, { id: d.id, cloud: true, ...d.data() }));
+        } else {
+          const queries = [query(collection(db, "master_db"), where("userId", "==", currentUser.uid))];
+          if (myEmailLower && emailVerified) {
+            queries.push(query(collection(db, "master_db"), where("ownerEmail", "==", myEmailLower)));
+            queries.push(query(collection(db, "master_db"), where("emailAddress", "==", myEmailLower)));
+          }
+          for (const q of queries) {
+            try {
+              const snap = await getDocs(q);
+              snap.docs.forEach((d) => byId.set(d.id, { id: d.id, cloud: true, ...d.data() }));
+            } catch (qErr) {
+              console.warn("forceReconcileCloudDb sub-query skipped:", qErr);
+            }
+          }
+        }
+        cloudEntries = Array.from(byId.values()).sort((a, b) => Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0));
         cloudSyncState = "connected";
         cloudSyncError = "";
         cloudLastSyncAt = Date.now();
         if (isAdmin) {
-          await window.syncAllLocalToCloud(true);
+          await backfillExistingCloudEmailRecords();
         }
+        await window.syncAllLocalToCloud(isAdmin);
         renderAll();
-        toast(`✓ Cloud synced: ${cloudEntries.length} Master DB record(s) in Cloud.`);
+        toast(`✓ Cloud synced: ${cloudEntries.length} record(s) linked to your email.`);
       } catch (err) {
         cloudSyncState = "error";
         cloudSyncError = `${err?.code || "error"}: ${err?.message || "check connection"}`;
@@ -3687,8 +3828,13 @@
       }
     };
     window.syncAllLocalToCloud = async (includeSeeded = false) => {
-      if (!isAdmin || !currentUser) return;
-      const candidates = getLocalOnlyEntries().filter((e) => includeSeeded || !e.seeded);
+      if (!currentUser) return;
+      const myEmailLower = String(currentUser.email || "").trim().toLowerCase();
+      const candidates = getLocalOnlyEntries().filter((e) => {
+        if (!includeSeeded && e.seeded) return false;
+        if (isAdmin) return true;
+        return myEmailLower && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").trim().toLowerCase() === myEmailLower);
+      });
       if (!candidates.length) {
         updateCloudSyncBanner();
         if (includeSeeded) toast(`✓ PC & Mobile are already merged (${cloudEntries.length} cloud records).`);
@@ -3717,7 +3863,7 @@
       if (pushed > 0 || failed > 0) {
         toast(`☁ Synced ${pushed} local record(s) to Cloud${failed ? ` (${failed} failed: ${lastErr})` : ""}.`);
       }
-      if (includeSeeded) {
+      if (isAdmin && includeSeeded) {
         await window.syncLocalUpiToCloud(true);
       }
     };
@@ -3797,7 +3943,7 @@
       const pkg = D.SOLUTION_PACKAGES.find((p) => p.id === $("efPkg").value) || D.SOLUTION_PACKAGES[2];
       const disc = getActiveDiscountPct();
       const finalAmt = disc > 0 ? D.discountPrice(pkg.price, disc) : pkg.price;
-      const emailVal = $("efEmail").value.trim() || activeClientEmail() || currentUser.email;
+      const emailVal = String($("efEmail").value.trim() || activeClientEmail() || currentUser.email || "").trim().toLowerCase();
       const gidVal = $("efGroup").value.trim().toUpperCase() || D.groupIdFromEmail(emailVal);
       const base = {
         personName: $("efName").value.trim(), birthDetails: `${$("efDob").value} · ${$("efPlace").value.trim()}`,
@@ -3821,7 +3967,7 @@
           await updateDoc(doc(db, "master_db", editingEntry.id), {
             phoneNumber: String(base.phoneNumber || "").slice(0, 40),
             whatsappNumber: String(base.whatsappNumber || "").slice(0, 40),
-            emailAddress: String(base.emailAddress || "").slice(0, 200),
+            emailAddress: String(base.emailAddress || "").trim().toLowerCase().slice(0, 200),
             paymentReference: String(base.paymentReference || "").slice(0, 120),
             notes: packedNotes,
             updatedAt: serverTimestamp()

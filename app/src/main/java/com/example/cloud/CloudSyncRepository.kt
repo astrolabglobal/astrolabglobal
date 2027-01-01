@@ -16,6 +16,7 @@ import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -41,22 +42,45 @@ class CloudSyncRepository(
     return user.isEmailVerified && user.email.equals(PARENT_ADMIN_EMAIL, ignoreCase = true)
   }
 
-  fun observeSharedCharts(userId: String, isParent: Boolean): Flow<List<SharedChartDoc>> = flow {
+  fun observeSharedCharts(
+    userId: String,
+    isParent: Boolean,
+    userEmail: String = auth.currentUser?.email.orEmpty(),
+  ): Flow<List<SharedChartDoc>> = flow {
     if (userId.isBlank()) {
       emit(emptyList())
       return@flow
     }
-    val query = if (isParent) {
-      db.collection(COLLECTION_SHARED_CHARTS)
+    val normEmail = userEmail.trim().lowercase()
+    val mergedFlow: Flow<List<SharedChartDoc>> = if (isParent) {
+      db.collection(COLLECTION_SHARED_CHARTS).snapshots().map { snapshot ->
+        snapshot.toObjects(SharedChartDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+      }
     } else {
-      db.collection(COLLECTION_SHARED_CHARTS).whereEqualTo("userId", userId)
-    }
-    emitAll(
-      query.snapshots()
+      val uidFlow = db.collection(COLLECTION_SHARED_CHARTS)
+        .whereEqualTo("userId", userId)
+        .snapshots()
         .map { snapshot ->
           snapshot.toObjects(SharedChartDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-            .sortedByDescending { it.updatedAt?.toDate()?.time ?: 0L }
         }
+      if (normEmail.isNotBlank() && auth.currentUser?.isEmailVerified == true) {
+        val emailFlow = db.collection(COLLECTION_SHARED_CHARTS)
+          .whereEqualTo("ownerEmail", normEmail)
+          .snapshots()
+          .map { snapshot ->
+            snapshot.toObjects(SharedChartDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+          }
+          .catch { emit(emptyList()) }
+        combine(uidFlow, emailFlow) { byUid, byEmail ->
+          (byUid + byEmail).associateBy { it.id }.values.toList()
+        }
+      } else {
+        uidFlow
+      }
+    }
+    emitAll(
+      mergedFlow
+        .map { list -> list.sortedByDescending { it.updatedAt?.toDate()?.time ?: 0L } }
         .catch { error ->
           val firestoreError = generateSequence(error) { it.cause }
             .filterIsInstance<FirebaseFirestoreException>()
@@ -98,7 +122,7 @@ class CloudSyncRepository(
         }
       }.take(2000)
       val ownerName = (user.displayName ?: "").trim().take(120)
-      val ownerEmail = (user.email ?: "").trim().take(200)
+      val ownerEmail = (user.email ?: "").trim().lowercase().take(200)
 
       val existing = docRef.get().await()
       if (existing.exists()) {
@@ -189,22 +213,52 @@ class CloudSyncRepository(
     }
   }
 
-  fun observeMasterDb(userId: String, isParent: Boolean): Flow<List<MasterDbCloudDoc>> = flow {
+  fun observeMasterDb(
+    userId: String,
+    isParent: Boolean,
+    userEmail: String = auth.currentUser?.email.orEmpty(),
+  ): Flow<List<MasterDbCloudDoc>> = flow {
     if (userId.isBlank()) {
       emit(emptyList())
       return@flow
     }
-    val query = if (isParent) {
-      db.collection(COLLECTION_MASTER_DB)
+    val normEmail = userEmail.trim().lowercase()
+    val mergedFlow: Flow<List<MasterDbCloudDoc>> = if (isParent) {
+      db.collection(COLLECTION_MASTER_DB).snapshots().map { snapshot ->
+        snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+      }
     } else {
-      db.collection(COLLECTION_MASTER_DB).whereEqualTo("userId", userId)
-    }
-    emitAll(
-      query.snapshots()
+      val uidFlow = db.collection(COLLECTION_MASTER_DB)
+        .whereEqualTo("userId", userId)
+        .snapshots()
         .map { snapshot ->
           snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-            .sortedByDescending { it.registeredAtMillis }
         }
+      if (normEmail.isNotBlank() && auth.currentUser?.isEmailVerified == true) {
+        val ownerEmailFlow = db.collection(COLLECTION_MASTER_DB)
+          .whereEqualTo("ownerEmail", normEmail)
+          .snapshots()
+          .map { snapshot ->
+            snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+          }
+          .catch { emit(emptyList()) }
+        val regEmailFlow = db.collection(COLLECTION_MASTER_DB)
+          .whereEqualTo("emailAddress", normEmail)
+          .snapshots()
+          .map { snapshot ->
+            snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+          }
+          .catch { emit(emptyList()) }
+        combine(uidFlow, ownerEmailFlow, regEmailFlow) { byUid, byOwner, byReg ->
+          (byUid + byOwner + byReg).associateBy { it.id }.values.toList()
+        }
+      } else {
+        uidFlow
+      }
+    }
+    emitAll(
+      mergedFlow
+        .map { list -> list.sortedByDescending { it.registeredAtMillis } }
         .catch { error ->
           val firestoreError = generateSequence(error) { it.cause }
             .filterIsInstance<FirebaseFirestoreException>()
@@ -226,10 +280,14 @@ class CloudSyncRepository(
       val docRef = db.collection(COLLECTION_MASTER_DB).document()
       docPath = docRef.path
       val isAdmin = isCurrentUserParent()
+      val signedInEmail = (user.email ?: "").trim().lowercase()
+      val rawEntryEmail = entry.emailAddress.trim().lowercase()
+      val normalizedEmailAddress = rawEntryEmail.ifBlank { signedInEmail }.take(200)
+      val normalizedOwnerEmail = (if (isAdmin) signedInEmail else signedInEmail.ifBlank { rawEntryEmail }).take(200)
 
       val payload = mapOf(
         "userId" to user.uid,
-        "ownerEmail" to (user.email ?: "").trim().take(200),
+        "ownerEmail" to normalizedOwnerEmail,
         "personName" to entry.personName.trim().take(120).ifEmpty { "Unnamed" },
         "birthDetails" to entry.birthDetails.trim().take(400),
         "packageId" to entry.packageId.trim().take(40).ifEmpty { "starter" },
@@ -238,7 +296,7 @@ class CloudSyncRepository(
         "durationDays" to entry.durationDays.toLong().coerceIn(1L, 366L),
         "phoneNumber" to entry.phoneNumber.trim().take(40),
         "whatsappNumber" to entry.whatsappNumber.trim().take(40),
-        "emailAddress" to entry.emailAddress.trim().take(200),
+        "emailAddress" to normalizedEmailAddress,
         "concernsSummary" to entry.concernsSummary.trim().take(500),
         "notes" to entry.notes.trim().take(1000),
         "paymentReference" to entry.paymentReference.trim().take(120),
@@ -288,18 +346,36 @@ class CloudSyncRepository(
     }
   }
 
-  suspend fun fetchMasterDbOnce(userId: String, isParent: Boolean): Result<List<MasterDbCloudDoc>> {
+  suspend fun fetchMasterDbOnce(
+    userId: String,
+    isParent: Boolean,
+    userEmail: String = auth.currentUser?.email.orEmpty(),
+  ): Result<List<MasterDbCloudDoc>> {
     if (userId.isBlank()) return Result.success(emptyList())
-    val query = if (isParent) {
-      db.collection(COLLECTION_MASTER_DB)
-    } else {
-      db.collection(COLLECTION_MASTER_DB).whereEqualTo("userId", userId)
-    }
+    val normEmail = userEmail.trim().lowercase()
     return try {
-      val snapshot = query.get(com.google.firebase.firestore.Source.SERVER).await()
-      val docs = snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-        .sortedByDescending { it.registeredAtMillis }
-      Result.success(docs)
+      val docsById = linkedMapOf<String, MasterDbCloudDoc>()
+      if (isParent) {
+        val snapshot = db.collection(COLLECTION_MASTER_DB).get(com.google.firebase.firestore.Source.SERVER).await()
+        snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+          .forEach { docsById[it.id] = it }
+      } else {
+        val queries = mutableListOf(
+          db.collection(COLLECTION_MASTER_DB).whereEqualTo("userId", userId),
+        )
+        if (normEmail.isNotBlank() && auth.currentUser?.isEmailVerified == true) {
+          queries.add(db.collection(COLLECTION_MASTER_DB).whereEqualTo("ownerEmail", normEmail))
+          queries.add(db.collection(COLLECTION_MASTER_DB).whereEqualTo("emailAddress", normEmail))
+        }
+        for (q in queries) {
+          runCatching {
+            q.get(com.google.firebase.firestore.Source.SERVER).await()
+              .toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+              .forEach { docsById[it.id] = it }
+          }
+        }
+      }
+      Result.success(docsById.values.sortedByDescending { it.registeredAtMillis })
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -321,7 +397,53 @@ class CloudSyncRepository(
         mapOf(
           "phoneNumber" to phoneNumber.trim().take(40),
           "whatsappNumber" to whatsappNumber.trim().take(40),
-          "emailAddress" to emailAddress.trim().take(200),
+          "emailAddress" to emailAddress.trim().lowercase().take(200),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        ),
+      ).await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+      Result.failure(e)
+    }
+  }
+
+  suspend fun normalizeMasterDbEmailsCloud(
+    docId: String,
+    ownerEmail: String,
+    emailAddress: String,
+  ): Result<Unit> {
+    if (!isCurrentUserParent() || docId.isBlank()) return Result.success(Unit)
+    val docRef = db.collection(COLLECTION_MASTER_DB).document(docId)
+    return try {
+      docRef.update(
+        mapOf(
+          "ownerEmail" to ownerEmail.trim().lowercase().take(200),
+          "emailAddress" to emailAddress.trim().lowercase().take(200),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        ),
+      ).await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+      Result.failure(e)
+    }
+  }
+
+  suspend fun normalizeSharedChartEmailCloud(
+    docId: String,
+    ownerEmail: String,
+  ): Result<Unit> {
+    if (!isCurrentUserParent() || docId.isBlank()) return Result.success(Unit)
+    val docRef = db.collection(COLLECTION_SHARED_CHARTS).document(docId)
+    return try {
+      docRef.update(
+        mapOf(
+          "ownerEmail" to ownerEmail.trim().lowercase().take(200),
           "updatedAt" to FieldValue.serverTimestamp(),
         ),
       ).await()
