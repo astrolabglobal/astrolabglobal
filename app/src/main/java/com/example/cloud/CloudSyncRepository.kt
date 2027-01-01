@@ -261,6 +261,47 @@ class CloudSyncRepository(
     }
   }
 
+  suspend fun updateMasterDbConfirmation(
+    docId: String,
+    confirmed: Boolean? = null,
+    confirmedAtMillis: Long? = null,
+    paymentConfirmed: Boolean? = null,
+    paymentConfirmedAtMillis: Long? = null,
+  ): Result<Unit> {
+    if (!isCurrentUserParent() || docId.isBlank()) return Result.success(Unit)
+    val docRef = db.collection(COLLECTION_MASTER_DB).document(docId)
+    val patch = mutableMapOf<String, Any>(
+      "updatedAt" to FieldValue.serverTimestamp(),
+    )
+    if (confirmed != null) patch["confirmed"] = confirmed
+    if (confirmedAtMillis != null) patch["confirmedAtMillis"] = confirmedAtMillis.coerceAtLeast(0L)
+    if (paymentConfirmed != null) patch["paymentConfirmed"] = paymentConfirmed
+    if (paymentConfirmedAtMillis != null) patch["paymentConfirmedAtMillis"] = paymentConfirmedAtMillis.coerceAtLeast(0L)
+    return try {
+      docRef.update(patch).await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+      Result.failure(e)
+    }
+  }
+
+  suspend fun deleteMasterDbEntry(docId: String): Result<Unit> {
+    if (!isCurrentUserParent() || docId.isBlank()) return Result.success(Unit)
+    val docRef = db.collection(COLLECTION_MASTER_DB).document(docId)
+    return try {
+      docRef.delete().await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.DELETE, docRef.path)
+      Result.failure(e)
+    }
+  }
+
   suspend fun addManualUpiRecordCloud(record: ManualUpiRecordEntity): Result<Unit> {
     if (!isCurrentUserParent()) return Result.success(Unit)
     val docId = sanitizeDocId("upi_${record.normalizedRef}")

@@ -309,8 +309,8 @@ class AstroViewModel(
         val ref = doc.paymentReference.trim().uppercase()
         key !in localKeys && (ref.isBlank() || ref !in localRefs)
       }
-      .mapIndexed { idx, doc ->
-        val stableId = -(idx.toLong() + 1_000_000L + (doc.id.hashCode().toLong() and 0x7FFF_FFFFL))
+      .map { doc ->
+        val stableId = -((doc.id.hashCode().toLong() and 0x7FFF_FFFFL) + 1_000_000L)
         doc.toWaitingListEntity(stableId)
       }
     val mergedWaitingEntries = (base.waitingListEntries + cloudOnlyWaiting)
@@ -609,14 +609,52 @@ class AstroViewModel(
     }
   }
 
+  private fun findMatchingCloudDocId(id: Long): String? {
+    val docs = cloudMasterDbFlow.value
+    if (docs.isEmpty()) return null
+    if (id < 0L) {
+      return docs.firstOrNull { doc ->
+        val stableId = -((doc.id.hashCode().toLong() and 0x7FFF_FFFFL) + 1_000_000L)
+        stableId == id
+      }?.id
+    }
+    val entry = uiState.value.waitingListEntries.firstOrNull { it.id == id } ?: return null
+    val key = "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}"
+    val ref = entry.paymentReference.trim().uppercase()
+    return docs.firstOrNull { doc ->
+      "${doc.personName.trim().lowercase()}|${doc.registeredAtMillis}" == key ||
+        (ref.isNotBlank() && doc.paymentReference.trim().uppercase() == ref)
+    }?.id
+  }
+
+  private suspend fun pushMissingLocalMasterDbToCloud(maxAutoBatch: Int = 50): Int {
+    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) return 0
+    val localEntries = repository.waitingListEntries.first()
+    val cloudDocs = cloudMasterDbFlow.value
+    val cloudKeys = cloudDocs.mapTo(mutableSetOf()) {
+      "${it.personName.trim().lowercase()}|${it.registeredAtMillis}"
+    }
+    val cloudRefs = cloudDocs
+      .map { it.paymentReference.trim().uppercase() }
+      .filter { it.isNotBlank() }
+      .toSet()
+    val missing = localEntries.filter { entry ->
+      val key = "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}"
+      val ref = entry.paymentReference.trim().uppercase()
+      key !in cloudKeys && (ref.isBlank() || ref !in cloudRefs)
+    }.take(maxAutoBatch)
+    var pushed = 0
+    for (entry in missing) {
+      val res = cloudSync.submitMasterDbEntry(entry)
+      if (res.isSuccess) pushed++
+    }
+    return pushed
+  }
+
   fun syncUserChartsToParentDb() {
     if (!isParentMode || cloudSync == null) return
     viewModelScope.launch {
       val unseenDocs = sharedChartsFlow.value.filter { !it.seenByParent }
-      if (unseenDocs.isEmpty()) {
-        syncStatusFlow.value = "Parent database is already up to date."
-        return@launch
-      }
       var importedCount = 0
       val existingCharts = uiState.value.savedCharts
       for (doc in unseenDocs) {
@@ -634,7 +672,12 @@ class AstroViewModel(
         }
         cloudSync.markChartSeenByParent(doc.id)
       }
-      syncStatusFlow.value = "Updated Parent DB: $importedCount new user chart(s) saved."
+      val pushedEntries = pushMissingLocalMasterDbToCloud(maxAutoBatch = 100)
+      syncStatusFlow.value = if (importedCount == 0 && pushedEntries == 0) {
+        "Parent DB & PC Cloud are already merged (${uiState.value.waitingListEntries.size} records)."
+      } else {
+        "Merged Cloud DB: $importedCount chart(s) imported, $pushedEntries local record(s) pushed to PC."
+      }
     }
   }
 
@@ -648,7 +691,16 @@ class AstroViewModel(
     val alreadyConfirmed = uiState.value.waitingListEntries.any { it.id == id && it.isConfirmed }
     if (alreadyConfirmed && !confirmed) return
     viewModelScope.launch {
-      repository.setWaitingListConfirmation(id, confirmed, confirmedAtMillis)
+      if (id > 0L) {
+        repository.setWaitingListConfirmation(id, confirmed, confirmedAtMillis)
+      }
+      findMatchingCloudDocId(id)?.let { docId ->
+        cloudSync?.updateMasterDbConfirmation(
+          docId = docId,
+          confirmed = confirmed,
+          confirmedAtMillis = confirmedAtMillis ?: 0L,
+        )
+      }
     }
   }
 
@@ -657,7 +709,13 @@ class AstroViewModel(
     val hasConfirmedPayment = uiState.value.waitingListEntries.any { it.id == id && it.paymentConfirmed }
     if (hasConfirmedPayment) return
     viewModelScope.launch {
-      repository.deleteWaitingListEntry(id)
+      val cloudDocId = findMatchingCloudDocId(id)
+      if (id > 0L) {
+        repository.deleteWaitingListEntry(id)
+      }
+      if (cloudDocId != null) {
+        cloudSync?.deleteMasterDbEntry(cloudDocId)
+      }
     }
   }
 
@@ -692,11 +750,20 @@ class AstroViewModel(
     viewModelScope.launch {
       val assignedSerial = serialNumber
         ?: PdfStatementMatcher.nextGreenSerialNumber(repository.getMaxPackageSerialNumber())
-      repository.confirmPaymentWithSerial(
-        id = id,
-        confirmedAtMillis = confirmedAtMillis,
-        serialNumber = assignedSerial,
-      )
+      if (id > 0L) {
+        repository.confirmPaymentWithSerial(
+          id = id,
+          confirmedAtMillis = confirmedAtMillis,
+          serialNumber = assignedSerial,
+        )
+      }
+      findMatchingCloudDocId(id)?.let { docId ->
+        cloudSync?.updateMasterDbConfirmation(
+          docId = docId,
+          paymentConfirmed = true,
+          paymentConfirmedAtMillis = confirmedAtMillis,
+        )
+      }
       // Lock the 100%-matched UPI reference number against all future searches
       val entry = uiState.value.waitingListEntries.firstOrNull { it.id == id }
       if (entry != null) {
@@ -945,6 +1012,9 @@ class AstroViewModel(
         val key = "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}|${entry.paymentReference.trim()}"
         if (key !in entryKeys) {
           repository.addWaitingListEntry(entry)
+          if (cloudSync != null && currentUserId.isNotBlank()) {
+            cloudSync.submitMasterDbEntry(entry)
+          }
           entryKeys.add(key)
           addedEntries++
         }

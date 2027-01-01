@@ -1223,6 +1223,7 @@
             <span id="seedStatusNoteTop" style="font-size:0.74rem;font-weight:800;color:var(--dim);"></span>
           </div>
           <div class="mdb-actions">
+            <button class="btn btn-sm btn-green" id="syncAllCloudBtn" type="button" onclick="syncAllLocalToCloud(true)">☁ Sync PC ↔ Mobile</button>
             <button class="btn btn-sm btn-gold" id="backupDbTopBtn" type="button" onclick="exportBackupJson()">💾 Backup DB</button>
             <label class="btn btn-sm btn-blue" style="cursor:pointer;">📂 Restore DB<input type="file" id="restoreJsonInput" accept="application/json,.json,text/plain" class="hidden" /></label>
             <button class="btn btn-sm btn-outline" id="reconcileTopBtn" type="button" onclick="reconcileAllTicketsUi('masterdb')">⇄ Reconcile All</button>
@@ -1819,10 +1820,29 @@
     window.AstrolabeGetActiveDiscountPct = getActiveDiscountPct;
 
     function persist() { D.saveAppState(appState); }
-    const allEntriesFull = () => [...cloudEntries, ...((isAdmin && appState?.entries) ? appState.entries : (appState?.entries || []).filter((e) => {
-      const em = String(currentUser?.email || "").toLowerCase();
-      return em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em);
-    }))];
+    function entrySyncKey(e) {
+      return `${String(e?.personName || "").trim().toLowerCase()}|${Number(e?.registeredAtMillis || 0)}`;
+    }
+    function entryRefKey(e) {
+      return String(e?.paymentReference || "").trim().toUpperCase();
+    }
+    function getLocalOnlyEntries() {
+      const cKeys = new Set(cloudEntries.map(entrySyncKey));
+      const cRefs = new Set(cloudEntries.map(entryRefKey).filter(Boolean));
+      return (appState?.entries || []).filter((e) => {
+        const k = entrySyncKey(e);
+        const r = entryRefKey(e);
+        return !cKeys.has(k) && (!r || !cRefs.has(r));
+      });
+    }
+    const allEntriesFull = () => {
+      const localOnly = getLocalOnlyEntries();
+      const visibleLocal = isAdmin ? localOnly : localOnly.filter((e) => {
+        const em = String(currentUser?.email || "").toLowerCase();
+        return em && [e.ownerEmail, e.groupEmail, e.emailAddress].some((x) => String(x || "").toLowerCase() === em);
+      });
+      return [...cloudEntries, ...visibleLocal];
+    };
     const allEntries = () => {
       const full = allEntriesFull();
       if (isEffectiveAdmin()) return full;
@@ -1939,9 +1959,17 @@
       generateStudioReport(true);
     });
 
+    let didAutoPushLocal = false;
     function subscribeCloud() {
       const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(mQ, (snap) => { cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); renderAll(); }, (err) => { console.warn("master_db sync error:", err); toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection")); }));
+      unsubList.push(onSnapshot(mQ, (snap) => {
+        cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+        renderAll();
+        if (isAdmin && !didAutoPushLocal) {
+          didAutoPushLocal = true;
+          setTimeout(() => { window.syncAllLocalToCloud(false); }, 600);
+        }
+      }, (err) => { console.warn("master_db sync error:", err); toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection")); }));
       const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
       unsubList.push(onSnapshot(cQ, (snap) => { cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, (err) => { console.warn("shared_charts sync error:", err); }));
       if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => { cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, (err) => { console.warn("manual_upi_records sync error:", err); }));
@@ -2458,14 +2486,15 @@
 
     // ---- Clean / Reset / Optional Seed ----
     function renderSeedState() {
-      const n = (isAdmin && appState?.entries) ? appState.entries.length : 0;
-      const seededCount = (isAdmin && appState?.entries) ? appState.entries.filter((e) => e.seeded).length : 0;
+      const localOnly = isAdmin ? getLocalOnlyEntries() : [];
+      const n = localOnly.length;
+      const seededCount = localOnly.filter((e) => e.seeded).length;
       $("seedPill").classList.toggle("hidden", !isAdmin || seededCount <= 0);
       $("seedPill").textContent = seededCount > 0 ? `${seededCount} Seeded` : "";
       $("unseed100Btn").classList.toggle("hidden", !isAdmin);
       $("clearCloudDbBtn").classList.toggle("hidden", !isAdmin);
       $("seed100Btn").textContent = seededCount > 0 ? "🔄 Re-Seed 100 (Test)" : "🌱 Seed 100 (Test)";
-      const noteTxt = `${cloudEntries.length} Cloud + ${n} Local${seededCount ? ` (${seededCount} Seeded)` : " · Clean Live State"}`;
+      const noteTxt = `${cloudEntries.length} Cloud (Synced PC↔Mobile)${n ? ` + ${n} Local Only` : " · Fully Merged"}`;
       $("seedStatusNote").textContent = noteTxt;
       if ($("seedStatusNoteTop")) $("seedStatusNoteTop").textContent = noteTxt;
       refreshViewAsOptions();
@@ -3360,7 +3389,7 @@
               }).join("") : "";
             })()}
             ${e.phoneNumber || e.whatsappNumber ? `<button class="btn btn-xs btn-green" type="button" onclick="openEntryWhatsApp('${enc}')">📲 WA</button>` : ""}
-            ${isAdmin && e.seeded ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
+            ${isAdmin && !e.cloud ? `<button class="btn btn-xs btn-brown" type="button" onclick="syncSeedToCloud('${enc}')">☁ Sync</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-outline" type="button" onclick="editEntry('${enc}')">Edit</button>` : ""}
             ${isAdmin ? `<button class="btn btn-xs btn-red" type="button" onclick="deleteEntry('${enc}')">Del</button>` : ""}
           </div>
@@ -3514,6 +3543,52 @@
       } catch (err) {
         console.error("syncSeedToCloud failed:", err);
         toast("Cloud sync failed: " + (err?.code || err?.message || "unknown error"));
+      }
+    };
+    window.syncAllLocalToCloud = async (includeSeeded = false) => {
+      if (!isAdmin || !currentUser) return;
+      const candidates = getLocalOnlyEntries().filter((e) => includeSeeded || !e.seeded);
+      if (!candidates.length) {
+        if (includeSeeded) toast(`✓ PC & Mobile are already merged (${cloudEntries.length} cloud records).`);
+        return;
+      }
+      let pushed = 0, failed = 0;
+      for (const e of candidates) {
+        try {
+          const gid = e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || currentUser.email);
+          const prm = e.promoterRef || "SELF";
+          await addDoc(collection(db, "master_db"), {
+            userId: currentUser.uid,
+            ownerEmail: String(e.ownerEmail || currentUser.email || "").slice(0, 200),
+            personName: String(e.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
+            birthDetails: String(e.birthDetails || "").slice(0, 400),
+            packageId: String(e.packageId || "starter").slice(0, 40),
+            packageTitle: String(e.packageTitle || "Starter Pack").slice(0, 100),
+            priceLabel: String(e.priceLabel || "").slice(0, 40),
+            durationDays: Math.min(366, Math.max(1, Number(e.durationDays) || 14)),
+            phoneNumber: String(e.phoneNumber || "").slice(0, 40),
+            whatsappNumber: String(e.whatsappNumber || e.phoneNumber || "").slice(0, 40),
+            emailAddress: String(e.emailAddress || "").slice(0, 200),
+            concernsSummary: String(e.concernsSummary || "").slice(0, 500),
+            notes: packMasterDbNotes(e.notes, { groupId: gid, promoterRef: prm, testimony: e.testimony, registryCode: e.registryCode }),
+            paymentReference: String(e.paymentReference || "").slice(0, 120),
+            gpayNumber: String(D.GPAY_NUMBER || "9855892912").slice(0, 40),
+            paymentConfirmed: Boolean(e.paymentConfirmed),
+            paymentConfirmedAtMillis: Math.max(0, Number(e.paymentConfirmedAtMillis) || 0),
+            confirmed: Boolean(e.confirmed),
+            confirmedAtMillis: Math.max(0, Number(e.confirmedAtMillis) || 0),
+            registeredAtMillis: Math.max(0, Number(e.registeredAtMillis) || Date.now()),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          pushed++;
+        } catch (err) {
+          failed++;
+          console.warn("syncAllLocalToCloud entry failed:", e.personName, err);
+        }
+      }
+      if (pushed > 0 || failed > 0) {
+        toast(`☁ Synced ${pushed} local record(s) to Cloud${failed ? ` (${failed} failed)` : ""}.`);
       }
     };
 
