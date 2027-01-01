@@ -1941,10 +1941,10 @@
 
     function subscribeCloud() {
       const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(mQ, (snap) => { cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); renderAll(); }, () => {}));
+      unsubList.push(onSnapshot(mQ, (snap) => { cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); renderAll(); }, (err) => { console.warn("master_db sync error:", err); toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection")); }));
       const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
-      unsubList.push(onSnapshot(cQ, (snap) => { cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, () => {}));
-      if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => { cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, () => {}));
+      unsubList.push(onSnapshot(cQ, (snap) => { cloudCharts = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, (err) => { console.warn("shared_charts sync error:", err); }));
+      if (isAdmin) unsubList.push(onSnapshot(collection(db, "manual_upi_records"), (snap) => { cloudUpi = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() })); }, (err) => { console.warn("manual_upi_records sync error:", err); }));
     }
 
     function renderAll() {
@@ -3172,8 +3172,12 @@
     window.toggleCompletedRemedyStopped = (enc, checked) => {
       const e = findEntry(enc); if (!e) return;
       e.reportsStopped = Boolean(checked);
-      if (e.cloud) updateDoc(doc(db, "master_db", e.id), { reportsStopped: Boolean(checked), updatedAt: serverTimestamp() }).catch(() => {});
-      else persist();
+      if (e.cloud) {
+        const cleanNotes = String(e.notes || "").replace(/\n?\[REMEDY STOPPED\]/g, "").trim();
+        const nextNotes = (checked ? `${cleanNotes}${cleanNotes ? "\n" : ""}[REMEDY STOPPED]` : cleanNotes).slice(0, 1000);
+        e.notes = nextNotes;
+        updateDoc(doc(db, "master_db", e.id), { notes: nextNotes, updatedAt: serverTimestamp() }).catch((err) => { console.warn("update stopped error:", err); });
+      } else persist();
       renderMasterDb();
       if (checked) {
         const msg = window.AstrolabePipeline ? window.AstrolabePipeline.buildExpiredWaMsg(e) : `Namaste ${e.personName},\nYour Astrolab△E package (${e.packageBaseTitle || e.packageTitle}) has expired and in the next 1–3 days your remedy will be stopped. May God bless your future! 🙏`;
@@ -3390,16 +3394,14 @@
           if (!issuedCode) issuedCode = `REG-${Math.floor(100000 + Math.random() * 899999)}`;
           const baseSr = e.baseSrNo || D.nextClientBaseSrNo();
           const slots = (Array.isArray(e.reservedSlots) && e.reservedSlots.length) ? e.reservedSlots : D.allotSerialSlots(baseSr, e.totalPackages || 1);
-          patch.registryCode = issuedCode;
-          patch.baseSrNo = baseSr;
-          patch.reservedSlots = slots;
-          patch.leadStage = isRep ? "REPEAT_PAID" : "NEW_REGISTRY";
-          patch.status = isRep ? "REPEAT_PAID" : "NEW_REGISTRY";
+          const existingNotes = String(e.notes || "");
+          patch.notes = (existingNotes.includes(issuedCode) ? existingNotes : `${existingNotes}${existingNotes ? "\n" : ""}RegCode: ${issuedCode} · Slots: ${slots.join(",")}`).slice(0, 1000);
           e.registryCode = issuedCode;
           e.baseSrNo = baseSr;
           e.reservedSlots = slots;
           e.paymentConfirmed = true;
           e.paymentConfirmedAtMillis = ts;
+          e.notes = patch.notes;
           regRec = { registryCode: issuedCode, reservedSlots: slots, entryId: e.id };
         } else {
           patch.confirmed = false;
@@ -3469,21 +3471,50 @@
       else { appState.entries = appState.entries.filter((x) => x.id !== e.id); persist(); renderAll(); }
       toast("Deleted.");
     };
+    function packMasterDbNotes(rawNotes, extra = {}) {
+      const parts = [];
+      const n = String(rawNotes || "").trim();
+      if (n) parts.push(n);
+      if (extra.groupId && !n.includes(extra.groupId)) parts.push(`Group: ${extra.groupId}`);
+      if (extra.promoterRef && !n.includes(extra.promoterRef)) parts.push(`Promoter: ${extra.promoterRef}`);
+      if (extra.testimony && !n.includes(extra.testimony)) parts.push(`Testimony: ${extra.testimony}`);
+      if (extra.registryCode && !n.includes(extra.registryCode)) parts.push(`RegCode: ${extra.registryCode}`);
+      return parts.join("\n").slice(0, 1000);
+    }
     window.syncSeedToCloud = async (enc) => {
       const e = findEntry(enc); if (!e) return;
-      await addDoc(collection(db, "master_db"), {
-        userId: currentUser.uid, ownerEmail: e.ownerEmail || currentUser.email, personName: e.personName, birthDetails: e.birthDetails || "",
-        packageId: e.packageId, packageTitle: e.packageTitle, priceLabel: e.priceLabel, durationDays: e.durationDays,
-        phoneNumber: e.phoneNumber || "", whatsappNumber: e.whatsappNumber || "", emailAddress: e.emailAddress || "",
-        concernsSummary: e.concernsSummary || "", notes: e.notes || "", paymentReference: e.paymentReference || "", gpayNumber: D.GPAY_NUMBER,
-        groupId: e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || currentUser.email),
-        groupEmail: e.groupEmail || e.ownerEmail || e.emailAddress || currentUser.email,
-        promoterRef: e.promoterRef || "SELF", testimony: e.testimony || "",
-        paymentConfirmed: Boolean(e.paymentConfirmed), paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || 0,
-        confirmed: Boolean(e.confirmed), confirmedAtMillis: e.confirmedAtMillis || 0, registeredAtMillis: e.registeredAtMillis || Date.now(),
-        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-      });
-      toast(`☁ Synced ${e.personName} to Firestore Cloud!`);
+      try {
+        const gid = e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || currentUser.email);
+        const prm = e.promoterRef || "SELF";
+        await addDoc(collection(db, "master_db"), {
+          userId: currentUser.uid,
+          ownerEmail: String(e.ownerEmail || currentUser.email || "").slice(0, 200),
+          personName: String(e.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
+          birthDetails: String(e.birthDetails || "").slice(0, 400),
+          packageId: String(e.packageId || "starter").slice(0, 40),
+          packageTitle: String(e.packageTitle || "Starter Pack").slice(0, 100),
+          priceLabel: String(e.priceLabel || "").slice(0, 40),
+          durationDays: Math.min(366, Math.max(1, Number(e.durationDays) || 14)),
+          phoneNumber: String(e.phoneNumber || "").slice(0, 40),
+          whatsappNumber: String(e.whatsappNumber || e.phoneNumber || "").slice(0, 40),
+          emailAddress: String(e.emailAddress || "").slice(0, 200),
+          concernsSummary: String(e.concernsSummary || "").slice(0, 500),
+          notes: packMasterDbNotes(e.notes, { groupId: gid, promoterRef: prm, testimony: e.testimony, registryCode: e.registryCode }),
+          paymentReference: String(e.paymentReference || "").slice(0, 120),
+          gpayNumber: String(D.GPAY_NUMBER || "9855892912").slice(0, 40),
+          paymentConfirmed: Boolean(e.paymentConfirmed),
+          paymentConfirmedAtMillis: Math.max(0, Number(e.paymentConfirmedAtMillis) || 0),
+          confirmed: Boolean(e.confirmed),
+          confirmedAtMillis: Math.max(0, Number(e.confirmedAtMillis) || 0),
+          registeredAtMillis: Math.max(0, Number(e.registeredAtMillis) || Date.now()),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        toast(`☁ Synced ${e.personName} to Firestore Cloud!`);
+      } catch (err) {
+        console.error("syncSeedToCloud failed:", err);
+        toast("Cloud sync failed: " + (err?.code || err?.message || "unknown error"));
+      }
     };
 
     // ---- Add / Edit Entry with Compulsory PromoterIdSelectorCard ----
@@ -3551,14 +3582,51 @@
         if (editingEntry.registeredViaCode) base.registeredViaCode = true;
         if (editingEntry.clock24hStartMillis) base.clock24hStartMillis = editingEntry.clock24hStartMillis;
       }
-      if (editingEntry && editingEntry.cloud) await updateDoc(doc(db, "master_db", editingEntry.id), { ...base, updatedAt: serverTimestamp() });
-      else if (editingEntry && editingEntry.seeded) {
-        Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim() });
-        persist(); renderAll();
-      } else {
-        await addDoc(collection(db, "master_db"), { ...base, userId: currentUser.uid, ownerEmail: currentUser.email, paymentConfirmed: false, paymentConfirmedAtMillis: 0, confirmed: false, confirmedAtMillis: 0, registeredAtMillis: Date.now(), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      const packedNotes = packMasterDbNotes(base.notes, { groupId: gidVal, promoterRef: rawPrm, testimony: base.testimony, registryCode: editingEntry?.registryCode });
+      try {
+        if (editingEntry && editingEntry.cloud) {
+          await updateDoc(doc(db, "master_db", editingEntry.id), {
+            phoneNumber: String(base.phoneNumber || "").slice(0, 40),
+            whatsappNumber: String(base.whatsappNumber || "").slice(0, 40),
+            emailAddress: String(base.emailAddress || "").slice(0, 200),
+            paymentReference: String(base.paymentReference || "").slice(0, 120),
+            notes: packedNotes,
+            updatedAt: serverTimestamp()
+          });
+        } else if (editingEntry && editingEntry.seeded) {
+          Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim() });
+          persist(); renderAll();
+        } else {
+          await addDoc(collection(db, "master_db"), {
+            userId: currentUser.uid,
+            ownerEmail: String(currentUser.email || "").slice(0, 200),
+            personName: String(base.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
+            birthDetails: String(base.birthDetails || "").slice(0, 400),
+            packageId: String(base.packageId || "starter").slice(0, 40),
+            packageTitle: String(base.packageTitle || "Starter Pack").slice(0, 100),
+            priceLabel: String(base.priceLabel || "").slice(0, 40),
+            durationDays: Math.min(366, Math.max(1, Number(base.durationDays) || 14)),
+            phoneNumber: String(base.phoneNumber || "").slice(0, 40),
+            whatsappNumber: String(base.whatsappNumber || base.phoneNumber || "").slice(0, 40),
+            emailAddress: String(base.emailAddress || "").slice(0, 200),
+            concernsSummary: String(base.concernsSummary || "").slice(0, 500),
+            notes: packedNotes,
+            paymentReference: String(base.paymentReference || "").slice(0, 120),
+            gpayNumber: String(base.gpayNumber || D.GPAY_NUMBER || "9855892912").slice(0, 40),
+            paymentConfirmed: false,
+            paymentConfirmedAtMillis: 0,
+            confirmed: false,
+            confirmedAtMillis: 0,
+            registeredAtMillis: Date.now(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        }
+        closeEntryModal(); openTab("masterdb"); toast("✓ Saved to Cloud Master DB (synced across laptop & phone)!");
+      } catch (err) {
+        console.error("entryForm save failed:", err);
+        toast("Save failed: " + (err?.code || err?.message || "check connection"));
       }
-      closeEntryModal(); openTab("masterdb"); toast("✓ Saved with Promoter ID rule!");
     };
 
     // ---- 4 Client PDF Reports ----

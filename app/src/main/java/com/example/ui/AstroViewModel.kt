@@ -296,12 +296,32 @@ class AstroViewModel(
       GroupPromoterEngine.promoterIdForGroup(myGroupId)
     } else ""
 
+    val localKeys = base.waitingListEntries.mapTo(mutableSetOf()) { entry ->
+      "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}"
+    }
+    val localRefs = base.waitingListEntries
+      .map { it.paymentReference.trim().uppercase() }
+      .filter { it.isNotBlank() }
+      .toSet()
+    val cloudOnlyWaiting = cloud.cloudMasterDbDocs
+      .filter { doc ->
+        val key = "${doc.personName.trim().lowercase()}|${doc.registeredAtMillis}"
+        val ref = doc.paymentReference.trim().uppercase()
+        key !in localKeys && (ref.isBlank() || ref !in localRefs)
+      }
+      .mapIndexed { idx, doc ->
+        val stableId = -(idx.toLong() + 1_000_000L + (doc.id.hashCode().toLong() and 0x7FFF_FFFFL))
+        doc.toWaitingListEntity(stableId)
+      }
+    val mergedWaitingEntries = (base.waitingListEntries + cloudOnlyWaiting)
+      .sortedByDescending { it.registeredAtMillis }
+
     val visibleWaitingEntries = if (isParentMode) {
-      base.waitingListEntries
+      mergedWaitingEntries
     } else {
       val ownedChartIds = base.savedCharts.mapTo(mutableSetOf()) { it.id }
       val ownedVastuIds = cloud.vastuRecords.mapTo(mutableSetOf()) { it.id }
-      base.waitingListEntries.filter { entry ->
+      mergedWaitingEntries.filter { entry ->
         val entryGid = GroupPromoterEngine.resolveEntryGroupId(entry)
         val entryRef = GroupPromoterEngine.resolveEntryPromoterRef(entry)
         (entry.chartId > 0L && entry.chartId in ownedChartIds) ||

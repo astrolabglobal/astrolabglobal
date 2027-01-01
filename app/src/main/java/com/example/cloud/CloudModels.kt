@@ -3,6 +3,7 @@ package com.example.cloud
 import android.util.Log
 import androidx.annotation.Keep
 import com.example.astrology.BirthChartMeta
+import com.example.data.WaitingListEntity
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentId
@@ -149,7 +150,33 @@ data class MasterDbCloudDoc(
   val registeredAtMillis: Long = 0L,
   @ServerTimestamp val createdAt: Timestamp? = null,
   @ServerTimestamp val updatedAt: Timestamp? = null,
-)
+) {
+  fun toWaitingListEntity(syntheticId: Long): WaitingListEntity = WaitingListEntity(
+    id = syntheticId,
+    chartId = -1L,
+    personName = personName.ifBlank { "Unnamed" },
+    birthDetails = birthDetails,
+    packageId = packageId.ifBlank { "starter" },
+    packageTitle = packageTitle.ifBlank { "Starter Pack" },
+    priceLabel = priceLabel,
+    durationDays = durationDays.toInt().coerceIn(1, 366),
+    phoneNumber = phoneNumber,
+    whatsappNumber = whatsappNumber.ifBlank { phoneNumber },
+    emailAddress = emailAddress.ifBlank { ownerEmail },
+    registeredAtMillis = registeredAtMillis.takeIf { it > 0L } ?: (createdAt?.toDate()?.time ?: System.currentTimeMillis()),
+    isConfirmed = confirmed,
+    confirmedAtMillis = confirmedAtMillis.takeIf { it > 0L },
+    concernsSummary = concernsSummary,
+    notes = notes,
+    paymentConfirmed = paymentConfirmed,
+    paymentConfirmedAtMillis = paymentConfirmedAtMillis.takeIf { it > 0L },
+    paymentReference = paymentReference,
+    gpayNumber = gpayNumber.ifBlank { "9855892912" },
+    isDuplicateRef = false,
+    serialNumber = null,
+    vastuRecordId = -1L,
+  )
+}
 
 @Keep
 @IgnoreExtraProperties
