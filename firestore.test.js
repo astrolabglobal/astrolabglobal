@@ -261,3 +261,29 @@ test("Manual UPI records are strictly Parent admin only", async () => {
   await assertFails(aliceDb.collection("manual_upi_records").get());
   await assertSucceeds(adminDb.collection("manual_upi_records").get());
 });
+
+test("Master control commands are strictly Parent admin only and validated", async () => {
+  const aliceDb = userContext(ALICE_UID, ALICE_EMAIL).firestore();
+  const adminDb = adminContext().firestore();
+  const ts = new Date(Date.now() - 1000);
+
+  const cmd = {
+    commandId: "cmd_12345_test",
+    action: "CLEAR_ALL",
+    issuedBy: "WEBSITE",
+    issuedAtMillis: Date.now() - 1000,
+    note: "Cross-platform clear",
+    updatedAt: ts,
+  };
+
+  await assertFails(aliceDb.collection("master_control").doc("latest_command").set(cmd));
+  await assertFails(aliceDb.collection("master_control").doc("latest_command").get());
+  await assertSucceeds(adminDb.collection("master_control").doc("latest_command").set(cmd));
+  await assertSucceeds(adminDb.collection("master_control").doc("latest_command").get());
+  await assertFails(
+    adminDb.collection("master_control").doc("latest_command").set({
+      ...cmd,
+      action: "INVALID_CMD",
+    })
+  );
+});

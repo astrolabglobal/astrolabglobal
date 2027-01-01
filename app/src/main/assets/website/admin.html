@@ -1224,11 +1224,11 @@
           </div>
           <div id="cloudSyncStatusBar" style="font-size:0.75rem;font-weight:700;padding:7px 10px;border-radius:9px;background:#eef6f0;border:1px solid #9ecfa8;color:#14532d;word-break:break-word;">🟡 Connecting to Cloud Master DB...</div>
           <div class="mdb-actions">
-            <button class="btn btn-sm btn-green" id="syncAllCloudBtn" type="button" onclick="forceReconcileCloudDb()">☁ Sync PC ↔ Mobile</button>
+            <button class="btn btn-sm btn-green" id="syncAllCloudBtn" type="button" onclick="forceReconcileCloudDb(true)">☁ Sync PC ↔ Mobile</button>
             <button class="btn btn-sm btn-gold" id="backupDbTopBtn" type="button" onclick="exportBackupJson()">💾 Backup DB</button>
             <label class="btn btn-sm btn-blue" style="cursor:pointer;">📂 Restore DB<input type="file" id="restoreJsonInput" accept="application/json,.json,text/plain" class="hidden" /></label>
             <button class="btn btn-sm btn-outline" id="reconcileTopBtn" type="button" onclick="reconcileAllTicketsUi('masterdb')">⇄ Reconcile All</button>
-            <button class="btn btn-sm btn-red" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Clear All Local &amp; IDs</button>
+            <button class="btn btn-sm btn-red" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Clear All (Web + Cloud + Mobile)</button>
             <button class="btn btn-sm btn-red" id="clearCloudDbBtn" type="button" onclick="handleClearCloudDb()">☁ Clear Cloud DB</button>
           </div>
         </div>
@@ -2210,6 +2210,103 @@
           setTimeout(() => { window.syncLocalUpiToCloud(false); }, 900);
         }
       }, (err) => { console.warn("manual_upi_records sync error:", err); }));
+
+      if (isAdmin) unsubList.push(onSnapshot(doc(db, "master_control", "latest_command"), (snap) => {
+        if (snap.exists()) {
+          handleIncomingMasterCommand(snap.data());
+        }
+      }, (err) => { console.warn("master_control sync error:", err); }));
+    }
+
+    const LAST_CMD_KEY = "astrolabe_last_master_command_id";
+    let lastHandledCommandId = "";
+    try { lastHandledCommandId = localStorage.getItem(LAST_CMD_KEY) || ""; } catch (_) {}
+    function rememberHandledCommand(cmdId) {
+      lastHandledCommandId = String(cmdId || "");
+      try { localStorage.setItem(LAST_CMD_KEY, lastHandledCommandId); } catch (_) {}
+    }
+    async function publishMasterCommand(action, note = "") {
+      if (!isAdmin || !currentUser) return null;
+      const cmdId = `web_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      rememberHandledCommand(cmdId);
+      try {
+        await setDoc(doc(db, "master_control", "latest_command"), {
+          commandId: cmdId,
+          action: String(action || "").toUpperCase(),
+          issuedBy: "WEBSITE",
+          issuedAtMillis: Date.now(),
+          note: String(note || "").slice(0, 300),
+          updatedAt: serverTimestamp(),
+        });
+        return cmdId;
+      } catch (err) {
+        console.warn("publishMasterCommand failed:", err);
+        toast("Cloud command broadcast failed: " + (err?.code || err?.message || "check connection"));
+        return null;
+      }
+    }
+    async function clearAllLocalWebData() {
+      appState = D.clearAllLocalRecordsAndIds();
+      if (window.AstrolabePdfMatcher && typeof window.AstrolabePdfMatcher.clearAllPdfBlobs === "function") {
+        try { await window.AstrolabePdfMatcher.clearAllPdfBlobs(); } catch (_) {}
+      }
+      jCount = 0;
+      jMalas = 0;
+      urlLockedRef = "";
+      urlLockedName = "";
+      try {
+        localStorage.removeItem("astrolabe_locked_ref");
+        localStorage.removeItem("astrolabe_locked_ref_name");
+        localStorage.removeItem("astrolabe_jaap_count");
+        localStorage.removeItem("astrolabe_jaap_malas");
+      } catch (_) {}
+      viewAsAccount = "ADMIN";
+      refreshViewAsOptions();
+    }
+    async function wipeCloudCollections() {
+      let deleted = 0;
+      for (const colName of ["master_db", "shared_charts", "manual_upi_records"]) {
+        const snap = await getDocs(collection(db, colName));
+        for (const d of snap.docs) {
+          await deleteDoc(doc(db, colName, d.id));
+          deleted++;
+        }
+      }
+      cloudEntries = [];
+      cloudCharts = [];
+      cloudUpi = [];
+      return deleted;
+    }
+    async function handleIncomingMasterCommand(cmd) {
+      if (!isAdmin || !cmd) return;
+      const cmdId = String(cmd.commandId || "").trim();
+      const issuedBy = String(cmd.issuedBy || "").toUpperCase();
+      if (!cmdId || issuedBy === "WEBSITE") return;
+      if (cmdId === lastHandledCommandId) return;
+      rememberHandledCommand(cmdId);
+      const action = String(cmd.action || "").toUpperCase();
+      if (action === "CLEAR_ALL" || action === "CLEAR_CLOUD" || action === "RESEED_TEST_DATA") {
+        await clearAllLocalWebData();
+        if (action === "CLEAR_ALL" || action === "CLEAR_CLOUD") {
+          cloudEntries = [];
+          cloudCharts = [];
+          cloudUpi = [];
+        }
+        renderAll();
+        toast(action === "RESEED_TEST_DATA"
+          ? "☁ Master Command from Android: Reseeding records from Cloud..."
+          : "☁ Master Command from Android: Cleared all records & synced!");
+      } else if (action === "SYNC_NOW") {
+        await window.forceReconcileCloudDb(false);
+        toast("☁ Master Command from Android: Synced & reconciled!");
+      } else if (action === "TOGGLE_WHATSAPP") {
+        const next = String(cmd.note || "").toUpperCase() !== "OFF";
+        D.toggleWhatsAppActive(next);
+        appState = D.ensureWebState();
+        renderWaStatusPill();
+        renderMasterDb();
+        toast(next ? "☁ Master Command from Android: WhatsApp ACTIVE" : "☁ Master Command from Android: WhatsApp PAUSED");
+      }
     }
 
     function renderAll() {
@@ -2751,71 +2848,64 @@
         : `⏸ WhatsApp: PAUSED${readyCnt ? ` (${readyCnt})` : ""}`;
     }
     window.refreshWaStatus = () => { appState = D.ensureWebState(); renderWaStatusPill(); };
-    window.toggleWaMaster = () => {
+    window.toggleWaMaster = async () => {
       const ws = (appState && appState.whatsappSettings) || { enabled: true, autoLaunch: true };
       const next = !(ws.enabled && ws.autoLaunch);
       D.toggleWhatsAppActive(next);
       appState = D.ensureWebState();
       renderWaStatusPill();
       renderMasterDb();
+      if (isAdmin) await publishMasterCommand("TOGGLE_WHATSAPP", next ? "ON" : "OFF");
       toast(next ? "✓ WhatsApp Messages ACTIVATED (auto-launch ON)!" : "⏸ WhatsApp auto-launch paused (manual send).");
     };
     window.handleSeed100 = async () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("Load 100 test entries locally AND sync them to Cloud Master DB?")) return;
+      if (!confirm("Load 100 test entries locally AND sync them to Cloud Master DB & Android?")) return;
       appState = D.seed100FreshEntries();
       renderAll();
-      toast("🌱 Seeded 100 entries locally — syncing to Cloud...");
+      toast("🌱 Seeded 100 entries locally — syncing to Cloud & Android...");
       await window.syncAllLocalToCloud(true);
+      await publishMasterCommand("SYNC_NOW", "Seeded 100 entries from Website");
     };
     window.handleClearAllAndReseed100 = async () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("Clear ALL local records & IDs, seed 100 test entries, and sync them to Cloud Master DB?")) return;
+      if (!confirm("Clear ALL records on Website, Cloud & Android, seed 100 fresh test entries, and sync everywhere?")) return;
+      try {
+        await publishMasterCommand("RESEED_TEST_DATA", "Reseeding 100 entries from Website");
+        await wipeCloudCollections();
+      } catch (err) {
+        console.warn("Cloud wipe before reseed error:", err);
+      }
       appState = D.clearAllAndReseed100();
       renderAll();
-      toast("🔄 Seeded 100 entries locally — syncing to Cloud...");
+      toast("🔄 Seeded 100 entries locally — syncing to Cloud & Android...");
       await window.syncAllLocalToCloud(true);
+      await publishMasterCommand("SYNC_NOW", "Finished reseeding 100 entries from Website");
     };
     window.handleUnseed100 = async () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("Clear ALL local website records, seeded data, registered client/promoter IDs, locked UPI refs, tickets, Jaap logs, saved reports, and uploaded PDFs?")) return;
-      appState = D.clearAllLocalRecordsAndIds();
-      if (window.AstrolabePdfMatcher && typeof window.AstrolabePdfMatcher.clearAllPdfBlobs === "function") {
-        try { await window.AstrolabePdfMatcher.clearAllPdfBlobs(); } catch (_) {}
-      }
-      jCount = 0;
-      jMalas = 0;
-      urlLockedRef = "";
-      urlLockedName = "";
+      if (!confirm("Clear ALL records on Website, Cloud Firestore, AND Android (seeded data, registered IDs, locked UPI refs, tickets, Jaap logs, saved reports & uploaded PDFs)?")) return;
+      await clearAllLocalWebData();
+      let deleted = 0;
       try {
-        localStorage.removeItem("astrolabe_locked_ref");
-        localStorage.removeItem("astrolabe_locked_ref_name");
-        localStorage.removeItem("astrolabe_jaap_count");
-        localStorage.removeItem("astrolabe_jaap_malas");
-      } catch (_) {}
-      viewAsAccount = "ADMIN";
-      refreshViewAsOptions();
+        deleted = await wipeCloudCollections();
+      } catch (err) {
+        toast("Cloud wipe warning: " + (err?.message || err?.code || "Unknown error"));
+      }
+      await publishMasterCommand("CLEAR_ALL", `Cleared ${deleted} cloud docs from Website`);
       renderAll();
-      toast("🧹 All local records, seeded data, PDFs & registered IDs cleared for live testing.");
+      toast(`🧹 Cleared Website, Cloud (${deleted} docs) & sent Clear command to Android!`);
     };
     window.handleClearCloudDb = async () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("PERMANENTLY DELETE ALL Firestore Cloud documents in master_db, shared_charts, and manual_upi_records? This affects both Website and Android cloud sync.")) return;
-      if (!confirm("Final confirmation: wipe ALL cloud records now?")) return;
+      if (!confirm("PERMANENTLY DELETE ALL Firestore Cloud documents in master_db, shared_charts, and manual_upi_records AND clear Website & Android local records?")) return;
+      if (!confirm("Final confirmation: wipe ALL Cloud, Website & Android records now?")) return;
       try {
-        let deleted = 0;
-        for (const colName of ["master_db", "shared_charts", "manual_upi_records"]) {
-          const snap = await getDocs(collection(db, colName));
-          for (const d of snap.docs) {
-            await deleteDoc(doc(db, colName, d.id));
-            deleted++;
-          }
-        }
-        cloudEntries = [];
-        cloudCharts = [];
-        cloudUpi = [];
+        const deleted = await wipeCloudCollections();
+        await clearAllLocalWebData();
+        await publishMasterCommand("CLEAR_ALL", `Cleared ${deleted} cloud docs from Website`);
         renderAll();
-        toast(`☁ Cleared ${deleted} cloud Firestore document(s). Clean for live testing!`);
+        toast(`☁ Cleared ${deleted} cloud document(s), Website & sent Clear command to Android!`);
       } catch (err) {
         toast("Cloud wipe failed: " + (err?.message || err?.code || "Unknown error"));
       }
@@ -3736,9 +3826,26 @@
     };
     window.deleteEntry = async (enc) => {
       const e = findEntry(enc); if (!e || !confirm(`Delete ${e.personName}?`)) return;
-      if (e.cloud) await deleteDoc(doc(db, "master_db", e.id));
-      else { appState.entries = appState.entries.filter((x) => x.id !== e.id); persist(); renderAll(); }
-      toast("Deleted.");
+      if (e.cloud) {
+        await deleteDoc(doc(db, "master_db", e.id));
+        if (String(e.id || "").startsWith("mas_") || /SrNo:\s*MAS-\d+/i.test(String(e.notes || ""))) {
+          const st = D.ensureWebState();
+          const srMatch = String(e.notes || "").match(/SrNo:\s*(MAS-\d+)/i);
+          const srUp = srMatch ? srMatch[1].toUpperCase() : "";
+          st.masterRecordsDb = (st.masterRecordsDb || []).filter((r) => r.cloudDocId !== e.id && (!srUp || String(r.srNo || "").toUpperCase() !== srUp));
+          D.saveAppState(st);
+          appState = st;
+          if (srUp) {
+            const cDocId = `mas_chart_${srUp.toLowerCase().replace(/[^a-z0-9_\-]/g, "_")}`;
+            deleteDoc(doc(db, "shared_charts", cDocId)).catch(() => {});
+          }
+        }
+      } else {
+        appState.entries = appState.entries.filter((x) => x.id !== e.id);
+        persist();
+        renderAll();
+      }
+      toast("Deleted across Cloud & devices.");
     };
     function packMasterDbNotes(rawNotes, extra = {}) {
       const parts = [];
@@ -3804,7 +3911,7 @@
         toast("Cloud sync failed: " + (err?.code || err?.message || "unknown error"));
       }
     };
-    window.forceReconcileCloudDb = async () => {
+    window.forceReconcileCloudDb = async (broadcastToMobile = false) => {
       if (!currentUser) return toast("Please sign in with Google first.");
       cloudSyncState = "connecting";
       updateCloudSyncBanner();
@@ -3840,6 +3947,9 @@
           await window.syncAllLocalMasterRecordsToCloud(true);
         }
         await window.syncAllLocalToCloud(isAdmin);
+        if (isAdmin && broadcastToMobile) {
+          await publishMasterCommand("SYNC_NOW", "Manual sync triggered from Website");
+        }
         renderAll();
         toast(`✓ Cloud synced: ${cloudEntries.length} record(s) linked to your email.`);
       } catch (err) {
@@ -3945,12 +4055,54 @@
           added++;
         }
       }
-      if (added > 0) {
+      let changed = added > 0;
+      const cloudIdSet = new Set(cloudEntries.map((c) => c.id));
+      const beforeLen = st.masterRecordsDb.length;
+      st.masterRecordsDb = st.masterRecordsDb.filter((r) => !r.cloudDocId || cloudIdSet.has(r.cloudDocId));
+      if (st.masterRecordsDb.length !== beforeLen) changed = true;
+      if (changed) {
         if (st.serialCounters) st.serialCounters.nextMasterSrNo = maxNum;
         st.masterRecordsDb.sort((a, b) => Number(b.createdAtMillis || 0) - Number(a.createdAtMillis || 0));
         D.saveAppState(st);
         appState = st;
       }
+    }
+    function buildSharedChartPayloadFromMas(rec) {
+      const dob = String(rec?.dob || "").trim();
+      const m = dob.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!m) return null;
+      let hour = 12, minute = 0;
+      const tm = String(rec?.time || "").trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+      if (tm) {
+        hour = parseInt(tm[1], 10);
+        minute = parseInt(tm[2], 10);
+        const ap = (tm[3] || "").toUpperCase();
+        if (ap === "PM" && hour < 12) hour += 12;
+        if (ap === "AM" && hour === 12) hour = 0;
+      }
+      const srNum = parseInt(String(rec?.srNo || "0").replace(/\D/g, ""), 10) || 0;
+      const rawPhone = String(rec?.phone || "").trim().slice(0, 40);
+      const notes = [rawPhone ? `WhatsApp Phone: ${rawPhone}` : "", `Master SrNo: ${String(rec?.srNo || "").toUpperCase()}`].filter(Boolean).join("\n").slice(0, 2000);
+      return {
+        userId: String(currentUser?.uid || "").slice(0, 128),
+        ownerEmail: String(rec?.email || currentUser?.email || "").trim().toLowerCase().slice(0, 200),
+        ownerName: String(currentUser?.displayName || "Master Admin").trim().slice(0, 120),
+        localChartId: Math.max(0, Math.trunc(srNum)),
+        name: String(rec?.fullName || "Unnamed").trim().slice(0, 120) || "Unnamed",
+        year: Math.min(2200, Math.max(1800, parseInt(m[1], 10))),
+        month: Math.min(12, Math.max(1, parseInt(m[2], 10))),
+        day: Math.min(31, Math.max(1, parseInt(m[3], 10))),
+        hour: Math.min(23, Math.max(0, hour)),
+        minute: Math.min(59, Math.max(0, minute)),
+        utcOffsetMinutes: Math.min(840, Math.max(-840, Math.trunc(Number(rec?.tzOffsetMin) || 330))),
+        latitude: Math.min(90, Math.max(-90, Number(rec?.latitude) || 30.7333)),
+        longitude: Math.min(180, Math.max(-180, Number(rec?.longitude) || 76.7794)),
+        locationName: String(rec?.place || rec?.city || "India").trim().slice(0, 200) || "India",
+        notes,
+        seenByParent: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
     }
     window.syncMasterDirectRecordToCloud = async (rec) => {
       if (!isAdmin || !currentUser || !rec) return false;
@@ -3970,6 +4122,23 @@
         } else {
           await setDoc(doc(db, "master_db", docId), payload);
         }
+        // Also mirror KUNDLI MAS- records into shared_charts so Android Kundli sees them too
+        if (String(rec?.recordType || "").toUpperCase() === "KUNDLI") {
+          const chartPayload = buildSharedChartPayloadFromMas(rec);
+          if (chartPayload) {
+            const cDocId = `mas_chart_${String(rec?.srNo || docId).toLowerCase().replace(/[^a-z0-9_\-]/g, "_")}`.slice(0, 120);
+            const chartExists = cloudCharts.some((c) => c.id === cDocId);
+            if (chartExists) {
+              updateDoc(doc(db, "shared_charts", cDocId), {
+                ownerEmail: chartPayload.ownerEmail,
+                seenByParent: false,
+                updatedAt: serverTimestamp()
+              }).catch(() => {});
+            } else {
+              setDoc(doc(db, "shared_charts", cDocId), chartPayload).catch(() => {});
+            }
+          }
+        }
         cloudSyncState = "connected";
         cloudSyncError = "";
         cloudLastSyncAt = Date.now();
@@ -3988,6 +4157,10 @@
       const docId = rec.cloudDocId || masCloudDocId(rec);
       try { await deleteDoc(doc(db, "master_db", docId)); } catch (err) {
         console.warn("deleteMasterDirectRecordFromCloud failed:", docId, err);
+      }
+      const srLow = String(rec?.srNo || "").toLowerCase().replace(/[^a-z0-9_\-]/g, "_");
+      if (srLow) {
+        deleteDoc(doc(db, "shared_charts", `mas_chart_${srLow}`.slice(0, 120))).catch(() => {});
       }
     };
     window.syncAllLocalMasterRecordsToCloud = async (showToastIfNone = false) => {
@@ -5545,7 +5718,12 @@
           persist();
         }
         renderAll();
-        toast(`✓ Restored ${addedEntries} entries, ${addedUpi} UPI records, ${addedGifts} gift tickets, ${(appState.lockedRefs || []).length} locked refs, ${addedReports} reports!`);
+        if (isAdmin && currentUser) {
+          await window.syncAllLocalToCloud(false);
+          await window.syncLocalUpiToCloud(false);
+          await publishMasterCommand("SYNC_NOW", `Restored ${addedEntries} entries & ${addedUpi} UPI from Website backup`);
+        }
+        toast(`✓ Restored ${addedEntries} entries, ${addedUpi} UPI records, ${addedGifts} gift tickets, ${(appState.lockedRefs || []).length} locked refs, ${addedReports} reports & synced to Cloud!`);
       } catch (_) { toast("Invalid JSON file."); }
     };
     window.exportCsv = () => {

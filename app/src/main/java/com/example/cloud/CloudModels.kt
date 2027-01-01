@@ -202,3 +202,15 @@ data class ManualUpiCloudDoc(
       createdAtMillis = createdAt?.toDate()?.time ?: System.currentTimeMillis(),
     )
 }
+
+@Keep
+@IgnoreExtraProperties
+data class MasterCommandDoc(
+  @DocumentId val id: String = "",
+  val commandId: String = "",
+  val action: String = "",
+  val issuedBy: String = "",
+  val issuedAtMillis: Long = 0L,
+  val note: String = "",
+  @ServerTimestamp val updatedAt: Timestamp? = null,
+)

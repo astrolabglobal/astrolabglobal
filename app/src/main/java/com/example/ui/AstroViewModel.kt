@@ -112,6 +112,7 @@ class AstroViewModel(
   private val syncStatusFlow = MutableStateFlow<String?>(null)
 
   private var didBackfillCloudEmails = false
+  private var lastHandledCommandId = ""
 
   init {
     if (cloudSync != null && currentUserId.isNotBlank()) {
@@ -168,6 +169,9 @@ class AstroViewModel(
                 }
               }
             }
+            if (isParentMode && docs.isNotEmpty()) {
+              viewModelScope.launch { reconcileCloudUpdatesIntoLocalRoom(docs) }
+            }
           }
       }
       if (isParentMode) {
@@ -193,7 +197,78 @@ class AstroViewModel(
               }
             }
         }
+        viewModelScope.launch {
+          cloudSync.observeMasterCommand(isParent = true)
+            .catch { error ->
+              val firestoreError = generateSequence(error) { it.cause }
+                .filterIsInstance<FirebaseFirestoreException>()
+                .firstOrNull()
+              if (firestoreError == null && error is CancellationException) throw error
+              Log.w("AstroVM", "Cloud master_control sync listener error", firestoreError ?: error)
+            }
+            .collect { cmd ->
+              if (cmd != null) {
+                handleIncomingMasterCommand(cmd)
+              }
+            }
+        }
       }
+    }
+  }
+
+  private suspend fun handleIncomingMasterCommand(cmd: com.example.cloud.MasterCommandDoc) {
+    val cmdId = cmd.commandId.trim()
+    if (cmdId.isBlank() || cmd.issuedBy.equals("ANDROID", ignoreCase = true)) return
+    val persistedId = repository.lastMasterCommandId.first()
+    if (cmdId == persistedId || cmdId == lastHandledCommandId) return
+    lastHandledCommandId = cmdId
+    repository.setLastMasterCommandId(cmdId)
+
+    when (cmd.action.trim().uppercase()) {
+      "CLEAR_ALL", "CLEAR_CLOUD", "RESEED_TEST_DATA" -> {
+        if (isSeedingTestData.value) return
+        isSeedingTestData.value = true
+        try {
+          repository.clearAllMasterDbRecords()
+          synastryAId.value = -1L
+          synastryBId.value = -1L
+          selectedPlanet.value = null
+          selectedAspect.value = null
+          searchQuery.value = ""
+          postSavePromptName.value = null
+          if (cmd.action.equals("CLEAR_ALL", ignoreCase = true) || cmd.action.equals("CLEAR_CLOUD", ignoreCase = true)) {
+            cloudMasterDbFlow.value = emptyList()
+            sharedChartsFlow.value = emptyList()
+            cloudManualUpiFlow.value = emptyList()
+          }
+          val label = if (cmd.action.equals("RESEED_TEST_DATA", ignoreCase = true)) {
+            "Master Command from Website: Reseeding records from Cloud..."
+          } else {
+            "Master Command from Website: Cleared all records & synced!"
+          }
+          syncStatusFlow.value = label
+        } finally {
+          isSeedingTestData.value = false
+        }
+      }
+      "SYNC_NOW" -> {
+        syncUserChartsToParentDb()
+      }
+      "TOGGLE_WHATSAPP" -> {
+        val stateLabel = if (cmd.note.equals("OFF", ignoreCase = true)) "PAUSED" else "ACTIVE"
+        syncStatusFlow.value = "Master Command from Website: WhatsApp Auto-Launch $stateLabel."
+      }
+    }
+  }
+
+  private suspend fun publishMasterCommandSafe(action: String, note: String = "") {
+    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) return
+    val cmdId = "and_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}"
+    lastHandledCommandId = cmdId
+    repository.setLastMasterCommandId(cmdId)
+    val res = cloudSync.publishMasterCommand(action = action, note = note, commandId = cmdId)
+    if (res.isFailure) {
+      cloudErrorFlow.value = "Master command broadcast failed: ${res.exceptionOrNull()?.message ?: "check network"}"
     }
   }
 
@@ -624,6 +699,7 @@ class AstroViewModel(
     val hasConfirmedPayment = uiState.value.waitingListEntries.any { it.chartId == id && it.paymentConfirmed }
     if (hasConfirmedPayment) return
     viewModelScope.launch {
+      val target = uiState.value.savedCharts.firstOrNull { it.id == id }
       if (isParentMode) {
         repository.deleteChart(id)
       } else {
@@ -634,6 +710,20 @@ class AstroViewModel(
       }
       if (synastryAId.value == id) synastryAId.value = -1L
       if (synastryBId.value == id) synastryBId.value = -1L
+      if (cloudSync != null && currentUserId.isNotBlank()) {
+        cloudSync.deleteSharedChart(id)
+        if (target != null) {
+          sharedChartsFlow.value
+            .filter { doc ->
+              doc.name.equals(target.name, ignoreCase = true) &&
+                doc.year.toInt() == target.year &&
+                doc.month.toInt() == target.month &&
+                doc.day.toInt() == target.day &&
+                (isParentMode || doc.userId == currentUserId)
+            }
+            .forEach { doc -> cloudSync.deleteSharedChartByDocId(doc.id) }
+        }
+      }
     }
   }
 
@@ -772,6 +862,51 @@ class AstroViewModel(
     return fixed
   }
 
+  private suspend fun reconcileCloudUpdatesIntoLocalRoom(
+    docs: List<com.example.cloud.MasterDbCloudDoc>,
+  ) {
+    val localEntries = repository.waitingListEntries.first()
+    if (localEntries.isEmpty() || docs.isEmpty()) return
+    val byKey = docs.associateBy { "${it.personName.trim().lowercase()}|${it.registeredAtMillis}" }
+    val byRef = docs.filter { it.paymentReference.trim().isNotBlank() }
+      .associateBy { it.paymentReference.trim().uppercase() }
+    for (entry in localEntries) {
+      if (entry.id <= 0L) continue
+      val key = "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}"
+      val ref = entry.paymentReference.trim().uppercase()
+      val match = byKey[key] ?: (if (ref.isNotBlank()) byRef[ref] else null) ?: continue
+      if (match.confirmed != entry.isConfirmed && match.confirmed) {
+        repository.setWaitingListConfirmation(
+          entry.id,
+          true,
+          match.confirmedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis(),
+        )
+      }
+      if (match.paymentConfirmed && !entry.paymentConfirmed) {
+        val nextSerial = PdfStatementMatcher.nextGreenSerialNumber(repository.getMaxPackageSerialNumber())
+        repository.confirmPaymentWithSerial(
+          entry.id,
+          match.paymentConfirmedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis(),
+          nextSerial,
+        )
+      }
+      val nextPhone = match.phoneNumber.trim()
+      val nextWa = match.whatsappNumber.trim()
+      val nextEmail = match.emailAddress.trim().lowercase()
+      if ((nextPhone.isNotBlank() && nextPhone != entry.phoneNumber) ||
+        (nextWa.isNotBlank() && nextWa != entry.whatsappNumber) ||
+        (nextEmail.isNotBlank() && nextEmail != entry.emailAddress.lowercase())
+      ) {
+        repository.updateContactDetails(
+          entry.id,
+          nextPhone.ifBlank { entry.phoneNumber },
+          nextWa.ifBlank { entry.whatsappNumber },
+          nextEmail.ifBlank { entry.emailAddress },
+        )
+      }
+    }
+  }
+
   private suspend fun pushMissingLocalMasterDbToCloud(maxAutoBatch: Int = 100): Pair<Int, Int> {
     if (cloudSync == null || currentUserId.isBlank()) return 0 to 0
     val normUserEmail = currentUserEmail.trim().lowercase()
@@ -833,22 +968,21 @@ class AstroViewModel(
         cloudErrorFlow.value = "Cloud pull failed: ${serverFetch.exceptionOrNull()?.message ?: "check network"}"
       }
       var importedCount = 0
-      if (isParentMode) {
-        val unseenDocs = sharedChartsFlow.value.filter { !it.seenByParent }
-        val existingCharts = uiState.value.savedCharts
-        for (doc in unseenDocs) {
-          val alreadyExists = existingCharts.any {
-            it.name.equals(doc.name, ignoreCase = true) &&
-              it.year == doc.year.toInt() &&
-              it.month == doc.month.toInt() &&
-              it.day == doc.day.toInt() &&
-              it.hour == doc.hour.toInt() &&
-              it.minute == doc.minute.toInt()
-          }
-          if (!alreadyExists) {
-            repository.saveChart(doc.toBirthChartMeta(localId = 0L), ownerUserId = doc.userId)
-            importedCount++
-          }
+      val existingCharts = uiState.value.savedCharts
+      for (doc in sharedChartsFlow.value) {
+        val alreadyExists = existingCharts.any {
+          it.name.equals(doc.name, ignoreCase = true) &&
+            it.year == doc.year.toInt() &&
+            it.month == doc.month.toInt() &&
+            it.day == doc.day.toInt() &&
+            it.hour == doc.hour.toInt() &&
+            it.minute == doc.minute.toInt()
+        }
+        if (!alreadyExists) {
+          repository.saveChart(doc.toBirthChartMeta(localId = 0L), ownerUserId = doc.userId)
+          importedCount++
+        }
+        if (isParentMode && !doc.seenByParent) {
           cloudSync.markChartSeenByParent(doc.id)
         }
       }
@@ -880,11 +1014,14 @@ class AstroViewModel(
         repository.setWaitingListConfirmation(id, confirmed, confirmedAtMillis)
       }
       findMatchingCloudDocId(id)?.let { docId ->
-        cloudSync?.updateMasterDbConfirmation(
+        val res = cloudSync?.updateMasterDbConfirmation(
           docId = docId,
           confirmed = confirmed,
           confirmedAtMillis = confirmedAtMillis ?: 0L,
         )
+        if (res != null && res.isFailure) {
+          cloudErrorFlow.value = "Cloud confirmation update failed: ${res.exceptionOrNull()?.message ?: "check network"}"
+        }
       }
     }
   }
@@ -899,7 +1036,11 @@ class AstroViewModel(
         repository.deleteWaitingListEntry(id)
       }
       if (cloudDocId != null) {
-        cloudSync?.deleteMasterDbEntry(cloudDocId)
+        cloudMasterDbFlow.value = cloudMasterDbFlow.value.filterNot { it.id == cloudDocId }
+        val res = cloudSync?.deleteMasterDbEntry(cloudDocId)
+        if (res != null && res.isFailure) {
+          cloudErrorFlow.value = "Cloud delete failed: ${res.exceptionOrNull()?.message ?: "check network"}"
+        }
       }
     }
   }
@@ -1277,6 +1418,10 @@ class AstroViewModel(
       val mergedReports = existingReportsById.values.sortedByDescending { it.savedAtMillis }
       repository.savePredictiveReports(mergedReports)
 
+      if (addedEntries > 0 || addedUpi > 0) {
+        publishMasterCommandSafe("SYNC_NOW", "Restored $addedEntries records, $addedUpi UPI from Android backup")
+      }
+
       onResult(
         Result.success(
           "Restored $addedEntries record(s), $addedUpi UPI record(s), $addedTickets ticket(s), $addedReports report(s), ${payload.lockedUpiRefs.size} locked ref(s).",
@@ -1300,7 +1445,20 @@ class AstroViewModel(
         selectedAspect.value = null
         searchQuery.value = ""
         postSavePromptName.value = null
-        onDone("All Master DB records, registered IDs, referral links, charts, Vastu audits, PDFs, Jaap logs, tickets & reports cleared.")
+        var cloudDeleted = 0
+        if (cloudSync != null && currentUserId.isNotBlank()) {
+          val wipeRes = cloudSync.clearAllCloudData()
+          if (wipeRes.isSuccess) {
+            cloudDeleted = wipeRes.getOrThrow()
+            cloudMasterDbFlow.value = emptyList()
+            sharedChartsFlow.value = emptyList()
+            cloudManualUpiFlow.value = emptyList()
+          } else {
+            cloudErrorFlow.value = "Cloud clear failed: ${wipeRes.exceptionOrNull()?.message ?: "check network"}"
+          }
+          publishMasterCommandSafe("CLEAR_ALL", "Cleared $cloudDeleted cloud docs from Android")
+        }
+        onDone("All Master DB records, Cloud DB ($cloudDeleted docs), charts, Vastu audits, PDFs, Jaap logs, tickets & reports cleared on Android & Website.")
       } finally {
         isSeedingTestData.value = false
       }
@@ -1313,13 +1471,25 @@ class AstroViewModel(
     viewModelScope.launch {
       isSeedingTestData.value = true
       try {
+        if (cloudSync != null && currentUserId.isNotBlank()) {
+          publishMasterCommandSafe("RESEED_TEST_DATA", "Reseeding full test dataset from Android")
+          val wipeRes = cloudSync.clearAllCloudData()
+          if (wipeRes.isSuccess) {
+            cloudMasterDbFlow.value = emptyList()
+            sharedChartsFlow.value = emptyList()
+            cloudManualUpiFlow.value = emptyList()
+          }
+        }
         repository.clearAllMasterDbRecords()
         val dataset = MasterDbTestDataSeeder.buildFullDataset(adminOwnerUserId = currentUserId)
         for (entry in dataset.waitingListEntries) {
           repository.addWaitingListEntry(entry)
         }
+        val savedChartIds = mutableListOf<Pair<Long, BirthChartMeta>>()
         for (chart in dataset.birthCharts) {
-          repository.saveChart(chart.toMeta(), ownerUserId = currentUserId)
+          val meta = chart.toMeta()
+          val savedId = repository.saveChart(meta, ownerUserId = currentUserId)
+          savedChartIds.add(savedId to meta.copy(id = savedId))
         }
         for (vastu in dataset.vastuRecords) {
           repository.saveVastuRecord(vastu.copy(ownerUserId = currentUserId))
@@ -1341,6 +1511,7 @@ class AstroViewModel(
         repository.saveLockedUpiRefs(dataset.lockedUpiRefs)
         repository.savePredictiveReports(dataset.savedReports)
         var cloudPushed = 0
+        var chartsPushed = 0
         if (cloudSync != null && currentUserId.isNotBlank()) {
           for (entry in dataset.waitingListEntries) {
             if (cloudSync.submitMasterDbEntry(entry).isSuccess) cloudPushed++
@@ -1348,9 +1519,15 @@ class AstroViewModel(
           for (upi in dataset.manualUpiRecords) {
             cloudSync.addManualUpiRecordCloud(upi)
           }
+          for ((savedId, meta) in savedChartIds) {
+            if (cloudSync.upsertSharedChart(meta, localId = savedId).isSuccess) {
+              chartsPushed++
+            }
+          }
+          publishMasterCommandSafe("SYNC_NOW", "Seeded $cloudPushed records & $chartsPushed charts from Android")
         }
         onDone(
-          "Seeded ${dataset.waitingListEntries.size} records ($cloudPushed synced to Cloud), ${dataset.birthCharts.size} charts, " +
+          "Seeded ${dataset.waitingListEntries.size} records ($cloudPushed synced to Cloud), ${dataset.birthCharts.size} charts ($chartsPushed synced), " +
             "${dataset.vastuRecords.size} Vastu audits, ${dataset.manualUpiRecords.size} UPI rows, " +
             "${dataset.uploadedPdfs.size} PDFs, ${dataset.giftBonusTickets.size} tickets & " +
             "${dataset.savedReports.size} reports. Top rank: ${MasterDbTestDataSeeder.TEST_CLIENT_EMAIL} (Life Changer 30%).",

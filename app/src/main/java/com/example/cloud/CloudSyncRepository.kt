@@ -201,6 +201,11 @@ class CloudSyncRepository(
   suspend fun deleteSharedChart(localChartId: Long): Result<Unit> {
     val uid = auth.currentUser?.uid ?: return Result.failure(IllegalStateException("Not signed in"))
     val docId = sanitizeDocId("${uid}_${localChartId.coerceAtLeast(0L)}")
+    return deleteSharedChartByDocId(docId)
+  }
+
+  suspend fun deleteSharedChartByDocId(docId: String): Result<Unit> {
+    if (auth.currentUser?.uid == null || docId.isBlank()) return Result.success(Unit)
     val docRef = db.collection(COLLECTION_SHARED_CHARTS).document(docId)
     return try {
       docRef.delete().await()
@@ -535,6 +540,81 @@ class CloudSyncRepository(
     }
   }
 
+  fun observeMasterCommand(isParent: Boolean): Flow<MasterCommandDoc?> = flow {
+    if (!isParent) {
+      emit(null)
+      return@flow
+    }
+    emitAll(
+      db.collection(COLLECTION_MASTER_CONTROL).document(DOC_LATEST_COMMAND).snapshots()
+        .map { snapshot ->
+          if (snapshot.exists()) {
+            snapshot.toObject(MasterCommandDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+          } else {
+            null
+          }
+        }
+        .catch { error ->
+          val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+          if (firestoreError == null && error is CancellationException) throw error
+          val exceptionToLog = firestoreError ?: (error as? Exception)
+          if (exceptionToLog != null && isCurrentUserParent()) {
+            handleFirestoreError(exceptionToLog, OperationType.GET, "$COLLECTION_MASTER_CONTROL/$DOC_LATEST_COMMAND")
+          }
+          throw error
+        },
+    )
+  }
+
+  suspend fun publishMasterCommand(
+    action: String,
+    note: String = "",
+    commandId: String = "and_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}",
+  ): Result<String> {
+    if (!isCurrentUserParent()) return Result.failure(SecurityException("Parent admin access required."))
+    val docRef = db.collection(COLLECTION_MASTER_CONTROL).document(DOC_LATEST_COMMAND)
+    return try {
+      docRef.set(
+        mapOf(
+          "commandId" to commandId.take(128),
+          "action" to action.trim().uppercase(),
+          "issuedBy" to "ANDROID",
+          "issuedAtMillis" to System.currentTimeMillis(),
+          "note" to note.trim().take(300),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        ),
+      ).await()
+      Result.success(commandId)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.WRITE, docRef.path)
+      Result.failure(e)
+    }
+  }
+
+  suspend fun clearAllCloudData(): Result<Int> {
+    if (!isCurrentUserParent()) return Result.failure(SecurityException("Parent admin access required."))
+    return try {
+      var deleted = 0
+      for (colName in listOf(COLLECTION_MASTER_DB, COLLECTION_SHARED_CHARTS, COLLECTION_MANUAL_UPI)) {
+        val snap = db.collection(colName).get().await()
+        for (doc in snap.documents) {
+          doc.reference.delete().await()
+          deleted++
+        }
+      }
+      Result.success(deleted)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.DELETE, "clearAllCloudData")
+      Result.failure(e)
+    }
+  }
+
   private fun sanitizeDocId(raw: String): String {
     return raw.replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(120).ifBlank { "doc_0" }
   }
@@ -543,5 +623,7 @@ class CloudSyncRepository(
     const val COLLECTION_SHARED_CHARTS = "shared_charts"
     const val COLLECTION_MASTER_DB = "master_db"
     const val COLLECTION_MANUAL_UPI = "manual_upi_records"
+    const val COLLECTION_MASTER_CONTROL = "master_control"
+    const val DOC_LATEST_COMMAND = "latest_command"
   }
 }

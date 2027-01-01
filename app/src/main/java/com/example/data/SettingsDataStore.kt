@@ -53,6 +53,7 @@ class SettingsDataStore(private val context: Context) {
   private val keyVastuProductsCatalogueJson = stringPreferencesKey("vastu_products_catalogue_json")
   private val keyJaapSessionRecordsJson = stringPreferencesKey("jaap_session_records_json")
   private val keyDailyJaapRemindersEnabled = booleanPreferencesKey("daily_jaap_reminders_enabled")
+  private val keyLastMasterCommandId = stringPreferencesKey("last_master_command_id")
 
   val settingsFlow: Flow<AstroSettings> = context.astroDataStore.data.map { prefs ->
     val house = HouseSystem.entries.firstOrNull { it.name == prefs[keyHouseSystem] } ?: HouseSystem.WHOLE_SIGN
@@ -256,9 +257,19 @@ class SettingsDataStore(private val context: Context) {
     }
   }
 
+  val lastMasterCommandIdFlow: Flow<String> = context.astroDataStore.data.map { prefs ->
+    prefs[keyLastMasterCommandId].orEmpty()
+  }
+
   suspend fun setDailyJaapRemindersEnabled(enabled: Boolean) {
     context.astroDataStore.edit { prefs ->
       prefs[keyDailyJaapRemindersEnabled] = enabled
+    }
+  }
+
+  suspend fun setLastMasterCommandId(commandId: String) {
+    context.astroDataStore.edit { prefs ->
+      prefs[keyLastMasterCommandId] = commandId
     }
   }
 }

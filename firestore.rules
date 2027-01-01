@@ -206,5 +206,27 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update: if isAdmin() && isValidId(recordId) && isValidManualUpiRecord(incoming());
     }
+
+    function isValidMasterCommand(data) {
+      return data.keys().hasAll([
+               'commandId', 'action', 'issuedBy', 'issuedAtMillis', 'note', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'commandId', 'action', 'issuedBy', 'issuedAtMillis', 'note', 'updatedAt'
+             ]) &&
+             data.commandId is string && data.commandId.size() >= 4 && data.commandId.size() <= 128 &&
+             data.action in ['CLEAR_ALL', 'CLEAR_CLOUD', 'RESEED_TEST_DATA', 'SYNC_NOW', 'TOGGLE_WHATSAPP'] &&
+             data.issuedBy in ['ANDROID', 'WEBSITE'] &&
+             data.issuedAtMillis is int && data.issuedAtMillis >= 0 &&
+             data.note is string && data.note.size() <= 300 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Cross-platform master command channel (Android <-> Website): strictly Parent admin only
+    match /master_control/{controlDocId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(controlDocId) && isValidMasterCommand(incoming());
+      allow delete: if isAdmin() && isValidId(controlDocId);
+    }
   }
 }

@@ -41,6 +41,7 @@ class AstroRepository(
   val giftBonusTickets: Flow<List<GiftBonusTicket>> = settingsStore.giftBonusTicketsFlow
   val lockedUpiRefs: Flow<Set<String>> = settingsStore.lockedUpiRefsFlow
   val savedPredictiveReports: Flow<List<SavedPredictiveReport>> = settingsStore.savedPredictiveReportsFlow
+  val lastMasterCommandId: Flow<String> = settingsStore.lastMasterCommandIdFlow
 
   suspend fun saveChart(meta: BirthChartMeta, ownerUserId: String = ""): Long {
     return dao.upsertChart(BirthChartEntity.fromMeta(meta, ownerUserId))
@@ -144,6 +145,10 @@ class AstroRepository(
 
   suspend fun savePredictiveReports(reports: List<SavedPredictiveReport>) {
     settingsStore.savePredictiveReports(reports)
+  }
+
+  suspend fun setLastMasterCommandId(commandId: String) {
+    settingsStore.setLastMasterCommandId(commandId)
   }
 
   suspend fun clearAllMasterDbRecords() {
