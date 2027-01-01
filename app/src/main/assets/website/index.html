@@ -4922,13 +4922,11 @@
       return pushed;
     }
 
-    const _pubHost = String(location.hostname || "").toLowerCase();
-    const _pubSameOriginAuth = (_pubHost === "gen-lang-client-0521164729.web.app" || _pubHost === "gen-lang-client-0521164729.firebaseapp.com");
     try {
       if (location.protocol !== "file:") {
         const app = initializeApp({
           apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
-          authDomain: _pubSameOriginAuth ? _pubHost : "gen-lang-client-0521164729.firebaseapp.com",
+          authDomain: "gen-lang-client-0521164729.firebaseapp.com",
           projectId: "gen-lang-client-0521164729",
           storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
           messagingSenderId: "982144797901"
@@ -4954,6 +4952,10 @@
     };
 
     window._astrolabeSignInAndSync = async () => {
+      if (window.AstrolabeAndroid && typeof window.AstrolabeAndroid.openNativeApp === "function") {
+        window.AstrolabeAndroid.openNativeApp();
+        return;
+      }
       if (location.protocol === "file:") {
         if (typeof showToast === "function") showToast("Open live website or Portal to sign in and sync to Cloud.");
         return;
@@ -4965,16 +4967,12 @@
             const cred = await signInWithPopup(fbAuth, googleProvider);
             fbUser = cred.user;
           } catch (err) {
-            if (err && err.code === "auth/popup-blocked" && _pubSameOriginAuth) {
-              await signInWithRedirect(fbAuth, googleProvider);
-              return;
-            }
             if (err && err.code === "auth/popup-closed-by-user") {
               if (typeof showToast === "function") showToast("Sign-in window closed. Tap again to retry.");
               return;
             }
             if (err && err.code === "auth/popup-blocked") {
-              if (typeof showToast === "function") showToast("Popup blocked — allow pop-ups or sign in from gen-lang-client-0521164729.web.app.");
+              if (typeof showToast === "function") showToast("Popup blocked — please allow pop-ups for this site and tap again.");
               return;
             }
             throw err;

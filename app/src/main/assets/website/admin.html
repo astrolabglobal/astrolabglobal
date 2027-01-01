@@ -1749,11 +1749,7 @@
     const D = window.AstrolabeData, R = window.AstrolabeReports, V = window.AstrolabeVideo;
     const PARENT_ADMIN_EMAIL = D.OWNER_EMAIL;
     const FIRESTORE_DB_ID = "ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f";
-    const _host = String(location.hostname || "").toLowerCase();
-    const _authDomain = (_host === "gen-lang-client-0521164729.web.app" || _host === "gen-lang-client-0521164729.firebaseapp.com")
-      ? _host
-      : "gen-lang-client-0521164729.firebaseapp.com";
-    const app = initializeApp({ apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc", authDomain: _authDomain, projectId: "gen-lang-client-0521164729", storageBucket: "gen-lang-client-0521164729.firebasestorage.app", messagingSenderId: "982144797901" });
+    const app = initializeApp({ apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc", authDomain: "gen-lang-client-0521164729.firebaseapp.com", projectId: "gen-lang-client-0521164729", storageBucket: "gen-lang-client-0521164729.firebasestorage.app", messagingSenderId: "982144797901" });
     const auth = getAuth(app), db = getFirestore(app, FIRESTORE_DB_ID);
     const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
 
@@ -1892,25 +1888,23 @@
     // ---- Auth ----
     $("googleSignInBtn").onclick = async () => {
       $("authError").classList.add("hidden");
+      if (window.AstrolabeAndroid && typeof window.AstrolabeAndroid.openNativeApp === "function") {
+        window.AstrolabeAndroid.openNativeApp();
+        return;
+      }
       if (location.protocol === "file:" || !location.hostname) {
-        if (window.AstrolabeAndroid && typeof window.AstrolabeAndroid.openNativeApp === "function") {
-          window.AstrolabeAndroid.openNativeApp();
-          return;
-        }
         $("authError").textContent = "Google Sign-In needs a live HTTPS site (not an offline file). Tap Live at the top or open https://gen-lang-client-0521164729.web.app/admin to sign in.";
         $("authError").classList.remove("hidden");
         return;
       }
       try { await signInWithPopup(auth, provider); }
       catch (err) {
-        const sameOriginAuth = (_host === "gen-lang-client-0521164729.web.app" || _host === "gen-lang-client-0521164729.firebaseapp.com");
-        if (err && err.code === "auth/popup-blocked" && sameOriginAuth) {
-          try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }
-        }
         if (err && err.code === "auth/popup-closed-by-user") {
-          $("authError").textContent = "Sign-in window closed. Please tap Sign in with Google again to continue.";
+          $("authError").textContent = "Sign-in window closed. Please tap Continue with Google / Gmail again.";
         } else if (err && err.code === "auth/popup-blocked") {
-          $("authError").textContent = "Browser blocked the Google Sign-In popup. Allow pop-ups for this site or open https://gen-lang-client-0521164729.web.app/admin to sign in cleanly.";
+          $("authError").textContent = "Your browser blocked the Google Sign-In popup. Please allow pop-ups for this site and tap Continue with Google / Gmail again.";
+        } else if (err && err.code === "auth/network-request-failed") {
+          $("authError").textContent = "Network or browser blocked Google Sign-In. Check your internet connection, open in Chrome (not an in-app browser), or use the Astrolab△E Android app.";
         } else if (err && err.code === "auth/unauthorized-domain") {
           const host = location.hostname || "(offline file)";
           $("authError").textContent = location.hostname
