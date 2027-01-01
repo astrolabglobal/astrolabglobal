@@ -20,6 +20,7 @@
   <script src="advanced-kundli-report.js"></script>
   <script src="kp-astro-software.js?v=20270101"></script>
   <script src="sarva-bhadra-chakra.js?v=20270101"></script>
+  <script src="lal-kitab-palmistry.js?v=20270101"></script>
   <script src="master-pipeline-ui.js"></script>
   <script src="journey-flow.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1715,6 +1716,10 @@
               <span>☸ Sarva Bhadra Chakra</span>
               <small style="font-size:0.7rem;font-weight:700;opacity:0.9;">9×9 Chakra · 28 Nak · Live Vedha Rays</small>
             </button>
+            <button type="button" id="swBtnLk" class="btn btn-red" style="min-height:54px;font-size:0.96rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2.5px solid #fecaca;" onclick="openSoftwareModule('lk')">
+              <span>📕 Lal Kitab &amp; Palmistry</span>
+              <small style="font-size:0.7rem;font-weight:700;opacity:0.9;">Teva · Varshaphal · 9 Rins · Hand Photo Verify</small>
+            </button>
           </div>
         </div>
         <div class="card" id="softwareAppHost" style="padding:12px;"></div>
@@ -2576,19 +2581,24 @@
 
     let _activeSoftwareMod = "";
     window.openSoftwareModule = (mod) => {
-      _activeSoftwareMod = mod === "sbc" ? "sbc" : "kp";
+      _activeSoftwareMod = mod === "sbc" ? "sbc" : mod === "lk" ? "lk" : "kp";
       const btnKp = $("swBtnKp");
       const btnSbc = $("swBtnSbc");
+      const btnLk = $("swBtnLk");
       if (btnKp) btnKp.style.boxShadow = _activeSoftwareMod === "kp" ? "0 0 0 3px #ffd54f" : "none";
       if (btnSbc) btnSbc.style.boxShadow = _activeSoftwareMod === "sbc" ? "0 0 0 3px #a7f3d0" : "none";
+      if (btnLk) btnLk.style.boxShadow = _activeSoftwareMod === "lk" ? "0 0 0 3px #fecaca" : "none";
       const host = $("softwareAppHost");
       if (!host) return;
       if (_activeSoftwareMod === "kp") {
         if (window.AstrolabeKpSoft) window.AstrolabeKpSoft.mount("softwareAppHost");
         else host.innerHTML = `<div class="notice err">KP Astro module could not load. Please refresh the page.</div>`;
-      } else {
+      } else if (_activeSoftwareMod === "sbc") {
         if (window.AstrolabeSbcSoft) window.AstrolabeSbcSoft.mount("softwareAppHost");
         else host.innerHTML = `<div class="notice err">Sarva Bhadra Chakra module could not load. Please refresh the page.</div>`;
+      } else {
+        if (window.AstrolabeLkPalm) window.AstrolabeLkPalm.mount("softwareAppHost");
+        else host.innerHTML = `<div class="notice err">Lal Kitab &amp; Palmistry module could not load. Please refresh the page.</div>`;
       }
     };
 
