@@ -43,8 +43,26 @@ jobs:
         if: steps.check_secret.outputs.ready == 'true'
         uses: google-github-actions/auth@v2
         with:
+          project_id: gen-lang-client-0521164729
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
       - name: Deploy Firestore Rules
         if: steps.check_secret.outputs.ready == 'true'
-        run: npx --yes firebase-tools deploy --only firestore:rules --project gen-lang-client-0521164729
+        id: deploy_step
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set +e
+          npx --yes firebase-tools@latest deploy \
+            --only firestore:rules \
+            --project gen-lang-client-0521164729 \
+            --non-interactive 2>&1 | tee /tmp/firebase_rules_deploy.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$STATUS" -ne 0 ]; then
+            SA_EMAIL=$(python3 -c 'import json,os; print(json.loads(os.environ.get("FIREBASE_SA","{}")).get("client_email","(unknown)"))' 2>/dev/null || echo "(unknown)")
+            if grep -qiE "403|PERMISSION_DENIED|insufficient permissions|Caller does not have required permission|firebaserules\.|serviceusage" /tmp/firebase_rules_deploy.log; then
+              echo "::error title=Missing IAM Role for Rules Deploy::Service account ${SA_EMAIL} needs 'Firebase Rules Admin' (roles/firebaserules.admin) and 'Service Usage Consumer' (roles/serviceusage.serviceUsageConsumer) in Google Cloud IAM for project gen-lang-client-0521164729."
+            fi
+            exit "$STATUS"
+          fi
