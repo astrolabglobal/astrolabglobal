@@ -136,16 +136,21 @@ class AstroViewModel(
               .filterIsInstance<FirebaseFirestoreException>()
               .firstOrNull()
             if (firestoreError == null && error is CancellationException) throw error
-            Log.w("AstroVM", "Cloud master_db sync listener error", firestoreError ?: error)
+            val rootErr = firestoreError ?: error
+            Log.w("AstroVM", "Cloud master_db sync listener error", rootErr)
+            cloudErrorFlow.value = "Master DB sync error: ${rootErr.message ?: "check sign-in & network"}"
           }
           .collect { docs ->
             cloudMasterDbFlow.value = docs
             if (isParentMode && !didAutoPushMasterDb) {
               didAutoPushMasterDb = true
               viewModelScope.launch {
-                val pushed = pushMissingLocalMasterDbToCloud(maxAutoBatch = 50)
+                val (pushed, failed) = pushMissingLocalMasterDbToCloud(maxAutoBatch = 100)
                 if (pushed > 0) {
                   syncStatusFlow.value = "Auto-synced $pushed local record(s) to Cloud Master DB."
+                }
+                if (failed > 0) {
+                  cloudErrorFlow.value = "$failed local record(s) could not sync to Cloud. Tap Sync Now to retry."
                 }
               }
             }
@@ -334,6 +339,32 @@ class AstroViewModel(
       GroupPromoterEngine.promoterIdForGroup(myGroupId)
     } else ""
 
+    val cloudByKey = cloud.cloudMasterDbDocs.associateBy {
+      "${it.personName.trim().lowercase()}|${it.registeredAtMillis}"
+    }
+    val cloudByRef = cloud.cloudMasterDbDocs
+      .filter { it.paymentReference.trim().isNotBlank() }
+      .associateBy { it.paymentReference.trim().uppercase() }
+    val reconciledLocal = base.waitingListEntries.map { entry ->
+      val key = "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}"
+      val ref = entry.paymentReference.trim().uppercase()
+      val match = cloudByKey[key] ?: (if (ref.isNotBlank()) cloudByRef[ref] else null)
+      if (match != null) {
+        entry.copy(
+          paymentConfirmed = entry.paymentConfirmed || match.paymentConfirmed,
+          paymentConfirmedAtMillis = maxOf(entry.paymentConfirmedAtMillis ?: 0L, match.paymentConfirmedAtMillis).takeIf { it > 0L },
+          isConfirmed = entry.isConfirmed || match.confirmed,
+          confirmedAtMillis = maxOf(entry.confirmedAtMillis ?: 0L, match.confirmedAtMillis).takeIf { it > 0L },
+          phoneNumber = match.phoneNumber.ifBlank { entry.phoneNumber },
+          whatsappNumber = match.whatsappNumber.ifBlank { entry.whatsappNumber },
+          emailAddress = match.emailAddress.ifBlank { entry.emailAddress },
+          paymentReference = match.paymentReference.ifBlank { entry.paymentReference },
+          notes = match.notes.ifBlank { entry.notes },
+        )
+      } else {
+        entry
+      }
+    }
     val localKeys = base.waitingListEntries.mapTo(mutableSetOf()) { entry ->
       "${entry.personName.trim().lowercase()}|${entry.registeredAtMillis}"
     }
@@ -351,7 +382,7 @@ class AstroViewModel(
         val stableId = -((doc.id.hashCode().toLong() and 0x7FFF_FFFFL) + 1_000_000L)
         doc.toWaitingListEntity(stableId)
       }
-    val mergedWaitingEntries = (base.waitingListEntries + cloudOnlyWaiting)
+    val mergedWaitingEntries = (reconciledLocal + cloudOnlyWaiting)
       .sortedByDescending { it.registeredAtMillis }
 
     val visibleWaitingEntries = if (isParentMode) {
@@ -663,7 +694,13 @@ class AstroViewModel(
     viewModelScope.launch {
       repository.addWaitingListEntry(entry)
       if (cloudSync != null && currentUserId.isNotBlank()) {
-        cloudSync.submitMasterDbEntry(entry)
+        val res = cloudSync.submitMasterDbEntry(entry)
+        if (res.isSuccess) {
+          cloudErrorFlow.value = null
+          syncStatusFlow.value = "Saved & synced \"${entry.personName}\" to Cloud Master DB."
+        } else {
+          cloudErrorFlow.value = "Cloud save failed: ${res.exceptionOrNull()?.message ?: "check connection"}"
+        }
       }
     }
   }
@@ -686,8 +723,8 @@ class AstroViewModel(
     }?.id
   }
 
-  private suspend fun pushMissingLocalMasterDbToCloud(maxAutoBatch: Int = 50): Int {
-    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) return 0
+  private suspend fun pushMissingLocalMasterDbToCloud(maxAutoBatch: Int = 100): Pair<Int, Int> {
+    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) return 0 to 0
     val localEntries = repository.waitingListEntries.first()
     val cloudDocs = cloudMasterDbFlow.value
     val cloudKeys = cloudDocs.mapTo(mutableSetOf()) {
@@ -703,11 +740,12 @@ class AstroViewModel(
       key !in cloudKeys && (ref.isBlank() || ref !in cloudRefs)
     }.take(maxAutoBatch)
     var pushed = 0
+    var failed = 0
     for (entry in missing) {
       val res = cloudSync.submitMasterDbEntry(entry)
-      if (res.isSuccess) pushed++
+      if (res.isSuccess) pushed++ else failed++
     }
-    return pushed
+    return pushed to failed
   }
 
   private suspend fun pushMissingLocalManualUpiToCloud(maxAutoBatch: Int = 50): Int {
@@ -729,6 +767,14 @@ class AstroViewModel(
   fun syncUserChartsToParentDb() {
     if (!isParentMode || cloudSync == null) return
     viewModelScope.launch {
+      syncStatusFlow.value = "Syncing with Cloud Firestore..."
+      val serverFetch = cloudSync.fetchMasterDbOnce(currentUserId, isParentMode)
+      if (serverFetch.isSuccess) {
+        cloudMasterDbFlow.value = serverFetch.getOrThrow()
+        cloudErrorFlow.value = null
+      } else {
+        cloudErrorFlow.value = "Cloud pull failed: ${serverFetch.exceptionOrNull()?.message ?: "check network"}"
+      }
       val unseenDocs = sharedChartsFlow.value.filter { !it.seenByParent }
       var importedCount = 0
       val existingCharts = uiState.value.savedCharts
@@ -747,12 +793,16 @@ class AstroViewModel(
         }
         cloudSync.markChartSeenByParent(doc.id)
       }
-      val pushedEntries = pushMissingLocalMasterDbToCloud(maxAutoBatch = 100)
+      val (pushedEntries, failedEntries) = pushMissingLocalMasterDbToCloud(maxAutoBatch = 150)
       val pushedUpi = pushMissingLocalManualUpiToCloud(maxAutoBatch = 100)
+      if (failedEntries > 0) {
+        cloudErrorFlow.value = "$failedEntries record(s) failed to push to Cloud."
+      }
+      val cloudCount = cloudMasterDbFlow.value.size
       syncStatusFlow.value = if (importedCount == 0 && pushedEntries == 0 && pushedUpi == 0) {
-        "Parent DB & PC Cloud are already merged (${uiState.value.waitingListEntries.size} records, ${uiState.value.manualUpiRecords.size} UPI)."
+        "Synced with Cloud ($cloudCount Master DB · ${uiState.value.manualUpiRecords.size} UPI)."
       } else {
-        "Merged Cloud DB: $importedCount chart(s) imported, $pushedEntries record(s) & $pushedUpi UPI pushed to PC."
+        "Merged Cloud DB: $cloudCount total · $pushedEntries pushed · $importedCount charts · $pushedUpi UPI."
       }
     }
   }
@@ -879,7 +929,17 @@ class AstroViewModel(
   ) {
     if (!isParentMode) return
     viewModelScope.launch {
-      repository.updateContactDetails(id, phoneNumber, whatsappNumber, emailAddress)
+      if (id > 0L) {
+        repository.updateContactDetails(id, phoneNumber, whatsappNumber, emailAddress)
+      }
+      findMatchingCloudDocId(id)?.let { docId ->
+        cloudSync?.updateMasterDbContactDetails(
+          docId = docId,
+          phoneNumber = phoneNumber,
+          whatsappNumber = whatsappNumber,
+          emailAddress = emailAddress,
+        )
+      }
     }
   }
 
@@ -1221,8 +1281,17 @@ class AstroViewModel(
         repository.saveGiftBonusTickets(dataset.giftBonusTickets)
         repository.saveLockedUpiRefs(dataset.lockedUpiRefs)
         repository.savePredictiveReports(dataset.savedReports)
+        var cloudPushed = 0
+        if (cloudSync != null && currentUserId.isNotBlank()) {
+          for (entry in dataset.waitingListEntries) {
+            if (cloudSync.submitMasterDbEntry(entry).isSuccess) cloudPushed++
+          }
+          for (upi in dataset.manualUpiRecords) {
+            cloudSync.addManualUpiRecordCloud(upi)
+          }
+        }
         onDone(
-          "Seeded ${dataset.waitingListEntries.size} records, ${dataset.birthCharts.size} charts, " +
+          "Seeded ${dataset.waitingListEntries.size} records ($cloudPushed synced to Cloud), ${dataset.birthCharts.size} charts, " +
             "${dataset.vastuRecords.size} Vastu audits, ${dataset.manualUpiRecords.size} UPI rows, " +
             "${dataset.uploadedPdfs.size} PDFs, ${dataset.giftBonusTickets.size} tickets & " +
             "${dataset.savedReports.size} reports. Top rank: ${MasterDbTestDataSeeder.TEST_CLIENT_EMAIL} (Life Changer 30%).",

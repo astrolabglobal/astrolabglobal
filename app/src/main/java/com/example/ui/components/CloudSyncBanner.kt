@@ -112,15 +112,26 @@ fun ParentUpdateAvailableBanner(
   statusMessage: String?,
   onSyncNow: () -> Unit,
   modifier: Modifier = Modifier,
+  totalCloudMasterDb: Int = 0,
+  errorMessage: String? = null,
 ) {
   val hasUpdates = unseenCount > 0
-  val bg = if (hasUpdates) TrineTealContainer else IndigoElevated
-  val border = if (hasUpdates) TrineTeal else CelestialOutline
+  val hasError = !errorMessage.isNullOrBlank()
+  val bg = when {
+    hasError -> Color(0xFF4A1A1A)
+    hasUpdates -> TrineTealContainer
+    else -> IndigoElevated
+  }
+  val border = when {
+    hasError -> Color(0xFFEF5350)
+    hasUpdates -> TrineTeal
+    else -> CelestialOutline
+  }
 
   Surface(
     shape = RoundedCornerShape(14.dp),
     color = bg,
-    border = BorderStroke(if (hasUpdates) 1.6.dp else 1.dp, border),
+    border = BorderStroke(if (hasUpdates || hasError) 1.6.dp else 1.dp, border),
     modifier = modifier
       .fillMaxWidth()
       .testTag("parent_sync_banner"),
@@ -135,38 +146,45 @@ fun ParentUpdateAvailableBanner(
       Icon(
         imageVector = Icons.Default.CloudDownload,
         contentDescription = null,
-        tint = if (hasUpdates) TrineTeal else ChampagneGold,
+        tint = when {
+          hasError -> Color(0xFFFF8A80)
+          hasUpdates -> TrineTeal
+          else -> ChampagneGold
+        },
         modifier = Modifier.size(22.dp),
       )
       Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-          text = if (hasUpdates) {
-            "Update Active · $unseenCount New Chart${if (unseenCount == 1) "" else "s"} · नई कुंडली"
-          } else {
-            "Parent Cloud Sync ($totalSyncedCharts synced) · क्लाउड सिंक"
+          text = when {
+            hasError -> "Cloud Sync Issue · सिंक त्रुटि"
+            hasUpdates -> "Update Active · $unseenCount New Chart${if (unseenCount == 1) "" else "s"} · नई कुंडली"
+            else -> "Cloud Sync: $totalCloudMasterDb Master DB · $totalSyncedCharts Charts"
           },
           style = MaterialTheme.typography.titleSmall,
-          color = if (hasUpdates) TrineTeal else StarlightIvory,
+          color = when {
+            hasError -> Color(0xFFFFCDD2)
+            hasUpdates -> TrineTeal
+            else -> StarlightIvory
+          },
           fontWeight = FontWeight.Bold,
         )
         Text(
-          text = statusMessage ?: if (hasUpdates) {
-            "Tap Update to save all new user natal charts. / नई कुंडलियाँ सहेजने के लिए अपडेट दबाएँ।"
-          } else {
-            "All user charts are up to date. / सभी कुंडलियाँ अपडेट हैं।"
+          text = when {
+            hasError -> errorMessage
+            !statusMessage.isNullOrBlank() -> statusMessage
+            hasUpdates -> "Tap Sync to merge new charts & Master DB records with PC."
+            else -> "Live PC ↔ Mobile Firestore sync active. Tap Sync anytime to force refresh."
           },
           style = MaterialTheme.typography.labelSmall,
-          color = StarlightMuted,
+          color = if (hasError) Color(0xFFFFCDD2) else StarlightMuted,
         )
       }
       Button(
         onClick = onSyncNow,
-        enabled = hasUpdates,
+        enabled = true,
         colors = ButtonDefaults.buttonColors(
-          containerColor = TrineTeal,
+          containerColor = if (hasError) Color(0xFFD32F2F) else TrineTeal,
           contentColor = Color.White,
-          disabledContainerColor = CelestialOutline.copy(alpha = 0.35f),
-          disabledContentColor = StarlightMuted,
         ),
         shape = RoundedCornerShape(10.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -175,7 +193,7 @@ fun ParentUpdateAvailableBanner(
           .testTag("parent_update_now_button"),
       ) {
         Text(
-          text = if (hasUpdates) "Update\nअपडेट" else "Synced\nसिंक",
+          text = if (hasUpdates) "Update\nअपडेट" else "Sync Now\nसिंक करें",
           style = MaterialTheme.typography.labelMedium,
           maxLines = 2,
           textAlign = androidx.compose.ui.text.style.TextAlign.Center,

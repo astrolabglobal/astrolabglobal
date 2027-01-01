@@ -288,6 +288,52 @@ class CloudSyncRepository(
     }
   }
 
+  suspend fun fetchMasterDbOnce(userId: String, isParent: Boolean): Result<List<MasterDbCloudDoc>> {
+    if (userId.isBlank()) return Result.success(emptyList())
+    val query = if (isParent) {
+      db.collection(COLLECTION_MASTER_DB)
+    } else {
+      db.collection(COLLECTION_MASTER_DB).whereEqualTo("userId", userId)
+    }
+    return try {
+      val snapshot = query.get(com.google.firebase.firestore.Source.SERVER).await()
+      val docs = snapshot.toObjects(MasterDbCloudDoc::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        .sortedByDescending { it.registeredAtMillis }
+      Result.success(docs)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.LIST, COLLECTION_MASTER_DB)
+      Result.failure(e)
+    }
+  }
+
+  suspend fun updateMasterDbContactDetails(
+    docId: String,
+    phoneNumber: String,
+    whatsappNumber: String,
+    emailAddress: String,
+  ): Result<Unit> {
+    if (!isCurrentUserParent() || docId.isBlank()) return Result.success(Unit)
+    val docRef = db.collection(COLLECTION_MASTER_DB).document(docId)
+    return try {
+      docRef.update(
+        mapOf(
+          "phoneNumber" to phoneNumber.trim().take(40),
+          "whatsappNumber" to whatsappNumber.trim().take(40),
+          "emailAddress" to emailAddress.trim().take(200),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        ),
+      ).await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+      Result.failure(e)
+    }
+  }
+
   suspend fun deleteMasterDbEntry(docId: String): Result<Unit> {
     if (!isCurrentUserParent() || docId.isBlank()) return Result.success(Unit)
     val docRef = db.collection(COLLECTION_MASTER_DB).document(docId)

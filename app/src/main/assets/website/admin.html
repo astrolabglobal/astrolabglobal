@@ -1222,8 +1222,9 @@
             <strong style="font-size:0.86rem;color:#5c3522;letter-spacing:0.03em;">🛠 MASTER DB · BACKUP, RESTORE &amp; CLEAR</strong>
             <span id="seedStatusNoteTop" style="font-size:0.74rem;font-weight:800;color:var(--dim);"></span>
           </div>
+          <div id="cloudSyncStatusBar" style="font-size:0.75rem;font-weight:700;padding:7px 10px;border-radius:9px;background:#eef6f0;border:1px solid #9ecfa8;color:#14532d;word-break:break-word;">🟡 Connecting to Cloud Master DB...</div>
           <div class="mdb-actions">
-            <button class="btn btn-sm btn-green" id="syncAllCloudBtn" type="button" onclick="syncAllLocalToCloud(true)">☁ Sync PC ↔ Mobile</button>
+            <button class="btn btn-sm btn-green" id="syncAllCloudBtn" type="button" onclick="forceReconcileCloudDb()">☁ Sync PC ↔ Mobile</button>
             <button class="btn btn-sm btn-gold" id="backupDbTopBtn" type="button" onclick="exportBackupJson()">💾 Backup DB</button>
             <label class="btn btn-sm btn-blue" style="cursor:pointer;">📂 Restore DB<input type="file" id="restoreJsonInput" accept="application/json,.json,text/plain" class="hidden" /></label>
             <button class="btn btn-sm btn-outline" id="reconcileTopBtn" type="button" onclick="reconcileAllTicketsUi('masterdb')">⇄ Reconcile All</button>
@@ -1751,6 +1752,7 @@
     if (location.protocol === "file:") $("fileProtoNotice").classList.remove("hidden");
 
     let currentUser = null, isAdmin = false, viewAsAccount = "ADMIN", cloudEntries = [], cloudCharts = [], cloudUpi = [];
+    let cloudSyncState = "connecting", cloudSyncError = "", cloudLastSyncAt = 0;
     // One-time clean reset for live testing: wipe legacy seeded storage & PDF blobs without auto-seeding
     try {
       if (!localStorage.getItem("astrolabe_clean_reset_v4")) {
@@ -2011,16 +2013,53 @@
         notes: d.notes || d.paymentDate || "",
       };
     }
+    function updateCloudSyncBanner() {
+      const bar = $("cloudSyncStatusBar");
+      if (!bar) return;
+      const localCnt = isAdmin ? getLocalOnlyEntries().length : 0;
+      const timeStr = cloudLastSyncAt ? new Date(cloudLastSyncAt).toLocaleTimeString("en-IN") : "—";
+      const emailStr = currentUser?.email || "Not signed in";
+      const roleTag = isAdmin ? "OWNER" : "USER";
+      if (cloudSyncState === "error") {
+        bar.style.background = "#fdecea";
+        bar.style.borderColor = "#e53935";
+        bar.style.color = "#8e1c1c";
+        bar.textContent = `🔴 Cloud Sync Error (${emailStr} · ${roleTag}): ${cloudSyncError || "Check internet & sign-in"} · Local only: ${localCnt}`;
+      } else if (cloudSyncState === "connected") {
+        bar.style.background = localCnt > 0 ? "#fff8e1" : "#e8f5e9";
+        bar.style.borderColor = localCnt > 0 ? "#f59e0b" : "#43a047";
+        bar.style.color = localCnt > 0 ? "#78350f" : "#14532d";
+        bar.textContent = `🟢 Live Cloud Connected (${emailStr} · ${roleTag}) · ${cloudEntries.length} in Cloud · ${localCnt} Local-only · Last sync: ${timeStr}`;
+      } else {
+        bar.style.background = "#fff8e1";
+        bar.style.borderColor = "#d97706";
+        bar.style.color = "#78350f";
+        bar.textContent = `🟡 Connecting to Cloud Master DB (${emailStr})...`;
+      }
+    }
     function subscribeCloud() {
+      cloudSyncState = "connecting";
+      cloudSyncError = "";
+      updateCloudSyncBanner();
       const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
       unsubList.push(onSnapshot(mQ, (snap) => {
         cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        updateCloudSyncBanner();
         renderAll();
         if (isAdmin && !didAutoPushLocal) {
           didAutoPushLocal = true;
           setTimeout(() => { window.syncAllLocalToCloud(false); }, 600);
         }
-      }, (err) => { console.warn("master_db sync error:", err); toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection")); }));
+      }, (err) => {
+        cloudSyncState = "error";
+        cloudSyncError = `${err?.code || "error"}: ${err?.message || "check connection"}`;
+        updateCloudSyncBanner();
+        console.warn("master_db sync error:", err);
+        toast("Cloud Master DB sync error: " + (err?.code || err?.message || "check connection"));
+      }));
       const cQ = isAdmin ? collection(db, "shared_charts") : query(collection(db, "shared_charts"), where("userId", "==", currentUser.uid));
       unsubList.push(onSnapshot(cQ, (snap) => {
         cloudCharts = snap.docs.map((d) => normalizeCloudChartDoc(d.id, d.data()));
@@ -2558,6 +2597,7 @@
       const noteTxt = `${cloudEntries.length} Cloud (Synced PC↔Mobile)${n ? ` + ${n} Local Only` : " · Fully Merged"}`;
       $("seedStatusNote").textContent = noteTxt;
       if ($("seedStatusNoteTop")) $("seedStatusNoteTop").textContent = noteTxt;
+      updateCloudSyncBanner();
       refreshViewAsOptions();
       renderWaStatusPill();
     }
@@ -2583,19 +2623,21 @@
       renderMasterDb();
       toast(next ? "✓ WhatsApp Messages ACTIVATED (auto-launch ON)!" : "⏸ WhatsApp auto-launch paused (manual send).");
     };
-    window.handleSeed100 = () => {
+    window.handleSeed100 = async () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("Load 100 optional test entries into local browser storage?")) return;
+      if (!confirm("Load 100 test entries locally AND sync them to Cloud Master DB?")) return;
       appState = D.seed100FreshEntries();
       renderAll();
-      toast("✓ Optional 100 test entries seeded locally.");
+      toast("🌱 Seeded 100 entries locally — syncing to Cloud...");
+      await window.syncAllLocalToCloud(true);
     };
-    window.handleClearAllAndReseed100 = () => {
+    window.handleClearAllAndReseed100 = async () => {
       if (!isAdmin) return toast("Owner access required.");
-      if (!confirm("Clear ALL local records & IDs and seed 100 optional test entries?")) return;
+      if (!confirm("Clear ALL local records & IDs, seed 100 test entries, and sync them to Cloud Master DB?")) return;
       appState = D.clearAllAndReseed100();
       renderAll();
-      toast("✓ All old local records cleared & 100 test entries seeded.");
+      toast("🔄 Seeded 100 entries locally — syncing to Cloud...");
+      await window.syncAllLocalToCloud(true);
     };
     window.handleUnseed100 = async () => {
       if (!isAdmin) return toast("Owner access required.");
@@ -3386,7 +3428,7 @@
               ${Number(e.serialNumber) >= 1009 ? `<span class="badge b-green">#${esc(e.serialNumber)} · Green</span>` : ""}
               ${e.isDuplicateRef && !e.paymentConfirmed ? `<span class="badge b-red">DUP REF · RED</span>` : ""}
               ${e.registryCode ? `<span class="badge b-blue" style="cursor:pointer;" title="Click to copy Registration Code" onclick="copyText('${esc(e.registryCode)}')">🔑 Reg Code: ${esc(e.registryCode)} 📋</span>` : ""}
-              <span class="badge ${e.seeded ? "b-brown" : "b-green"}">${e.seeded ? "SEEDED" : (e.source === "PUBLIC_WEBSITE" ? "PUBLIC WEB" : "CLOUD")}</span>
+              <span class="badge ${e.cloud ? "b-green" : (e.seeded ? "b-brown" : "b-yellow")}">${e.cloud ? "☁ CLOUD" : (e.seeded ? "SEEDED · LOCAL" : "LOCAL ONLY")}</span>
               ${e.ticketNumber ? `<span class="badge b-blue">🎫 ${esc(e.ticketNumber)}</span>` : ""}
               ${e.clientType ? `<span class="badge b-brown">${esc(e.clientType)}</span>` : ""}
               ${e.phoneVerified ? `<span class="badge b-green">✓ Ph Verified</span>` : ""}
@@ -3538,7 +3580,7 @@
         }
       }
       const ts = val ? Date.now() : 0;
-      if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: val || e.paymentConfirmed, confirmed: val, confirmedAtMillis: ts, paymentConfirmedAtMillis: e.paymentConfirmedAtMillis || ts, updatedAt: serverTimestamp() });
+      if (e.cloud) await updateDoc(doc(db, "master_db", e.id), { paymentConfirmed: Boolean(val || e.paymentConfirmed), confirmed: Boolean(val), confirmedAtMillis: Math.max(0, Math.trunc(ts)), paymentConfirmedAtMillis: Math.max(0, Math.trunc(Number(e.paymentConfirmedAtMillis) || ts || 0)), updatedAt: serverTimestamp() });
       else { if (val) { e.paymentConfirmed = true; e.paymentConfirmedAtMillis = e.paymentConfirmedAtMillis || ts; e.leadStage = "CONFIRMED"; e.status = "CONFIRMED"; } e.confirmed = val; e.confirmedAtMillis = ts; persist(); renderAll(); }
       if (val) {
         const waMsg = window.AstrolabePipeline
@@ -3571,85 +3613,109 @@
       if (extra.registryCode && !n.includes(extra.registryCode)) parts.push(`RegCode: ${extra.registryCode}`);
       return parts.join("\n").slice(0, 1000);
     }
+    function buildMasterDbCloudPayload(e, extraOpts = {}) {
+      const safeUser = currentUser || {};
+      const gid = e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || safeUser.email || "");
+      const prm = e.promoterRef || "SELF";
+      const regMs = Math.max(0, Math.trunc(Number(e.registeredAtMillis) || Date.now()));
+      const payMs = Math.max(0, Math.trunc(Number(e.paymentConfirmedAtMillis) || 0));
+      const confMs = Math.max(0, Math.trunc(Number(e.confirmedAtMillis) || 0));
+      return {
+        userId: String(safeUser.uid || "").slice(0, 128),
+        ownerEmail: String(safeUser.email || e.ownerEmail || "").trim().slice(0, 200),
+        personName: String(e.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
+        birthDetails: String(e.birthDetails || "").slice(0, 400),
+        packageId: String(e.packageId || "starter").trim().slice(0, 40) || "starter",
+        packageTitle: String(e.packageTitle || "Starter Pack").trim().slice(0, 100) || "Starter Pack",
+        priceLabel: String(e.priceLabel || "").slice(0, 40),
+        durationDays: Math.min(366, Math.max(1, Math.trunc(Number(e.durationDays) || 14))),
+        phoneNumber: String(e.phoneNumber || "").slice(0, 40),
+        whatsappNumber: String(e.whatsappNumber || e.phoneNumber || "").slice(0, 40),
+        emailAddress: String(e.emailAddress || "").slice(0, 200),
+        concernsSummary: String(e.concernsSummary || "").slice(0, 500),
+        notes: packMasterDbNotes(e.notes, { groupId: gid, promoterRef: prm, testimony: e.testimony, registryCode: e.registryCode }),
+        paymentReference: String(e.paymentReference || "").slice(0, 120),
+        gpayNumber: String(e.gpayNumber || D.GPAY_NUMBER || "9855892912").slice(0, 40),
+        paymentConfirmed: isAdmin ? Boolean(extraOpts.forcePending ? false : e.paymentConfirmed) : false,
+        paymentConfirmedAtMillis: isAdmin ? (extraOpts.forcePending ? 0 : payMs) : 0,
+        confirmed: isAdmin ? Boolean(extraOpts.forcePending ? false : e.confirmed) : false,
+        confirmedAtMillis: isAdmin ? (extraOpts.forcePending ? 0 : confMs) : 0,
+        registeredAtMillis: regMs,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+    }
     window.syncSeedToCloud = async (enc) => {
       const e = findEntry(enc); if (!e) return;
       try {
-        const gid = e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || currentUser.email);
-        const prm = e.promoterRef || "SELF";
-        await addDoc(collection(db, "master_db"), {
-          userId: currentUser.uid,
-          ownerEmail: String(e.ownerEmail || currentUser.email || "").slice(0, 200),
-          personName: String(e.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
-          birthDetails: String(e.birthDetails || "").slice(0, 400),
-          packageId: String(e.packageId || "starter").slice(0, 40),
-          packageTitle: String(e.packageTitle || "Starter Pack").slice(0, 100),
-          priceLabel: String(e.priceLabel || "").slice(0, 40),
-          durationDays: Math.min(366, Math.max(1, Number(e.durationDays) || 14)),
-          phoneNumber: String(e.phoneNumber || "").slice(0, 40),
-          whatsappNumber: String(e.whatsappNumber || e.phoneNumber || "").slice(0, 40),
-          emailAddress: String(e.emailAddress || "").slice(0, 200),
-          concernsSummary: String(e.concernsSummary || "").slice(0, 500),
-          notes: packMasterDbNotes(e.notes, { groupId: gid, promoterRef: prm, testimony: e.testimony, registryCode: e.registryCode }),
-          paymentReference: String(e.paymentReference || "").slice(0, 120),
-          gpayNumber: String(D.GPAY_NUMBER || "9855892912").slice(0, 40),
-          paymentConfirmed: Boolean(e.paymentConfirmed),
-          paymentConfirmedAtMillis: Math.max(0, Number(e.paymentConfirmedAtMillis) || 0),
-          confirmed: Boolean(e.confirmed),
-          confirmedAtMillis: Math.max(0, Number(e.confirmedAtMillis) || 0),
-          registeredAtMillis: Math.max(0, Number(e.registeredAtMillis) || Date.now()),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "master_db"), buildMasterDbCloudPayload(e));
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        updateCloudSyncBanner();
         toast(`☁ Synced ${e.personName} to Firestore Cloud!`);
       } catch (err) {
+        cloudSyncState = "error";
+        cloudSyncError = `${err?.code || "error"}: ${err?.message || "unknown error"}`;
+        updateCloudSyncBanner();
         console.error("syncSeedToCloud failed:", err);
         toast("Cloud sync failed: " + (err?.code || err?.message || "unknown error"));
+      }
+    };
+    window.forceReconcileCloudDb = async () => {
+      if (!currentUser) return toast("Please sign in with Google first.");
+      cloudSyncState = "connecting";
+      updateCloudSyncBanner();
+      try {
+        const mQ = isAdmin ? collection(db, "master_db") : query(collection(db, "master_db"), where("userId", "==", currentUser.uid));
+        const snap = await getDocs(mQ);
+        cloudEntries = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        if (isAdmin) {
+          await window.syncAllLocalToCloud(true);
+        }
+        renderAll();
+        toast(`✓ Cloud synced: ${cloudEntries.length} Master DB record(s) in Cloud.`);
+      } catch (err) {
+        cloudSyncState = "error";
+        cloudSyncError = `${err?.code || "error"}: ${err?.message || "check connection"}`;
+        updateCloudSyncBanner();
+        console.error("forceReconcileCloudDb failed:", err);
+        toast("Cloud sync failed: " + (err?.code || err?.message || "check connection"));
       }
     };
     window.syncAllLocalToCloud = async (includeSeeded = false) => {
       if (!isAdmin || !currentUser) return;
       const candidates = getLocalOnlyEntries().filter((e) => includeSeeded || !e.seeded);
       if (!candidates.length) {
+        updateCloudSyncBanner();
         if (includeSeeded) toast(`✓ PC & Mobile are already merged (${cloudEntries.length} cloud records).`);
         return;
       }
-      let pushed = 0, failed = 0;
+      let pushed = 0, failed = 0, lastErr = "";
       for (const e of candidates) {
         try {
-          const gid = e.groupId || D.groupIdFromEmail(e.emailAddress || e.ownerEmail || currentUser.email);
-          const prm = e.promoterRef || "SELF";
-          await addDoc(collection(db, "master_db"), {
-            userId: currentUser.uid,
-            ownerEmail: String(e.ownerEmail || currentUser.email || "").slice(0, 200),
-            personName: String(e.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
-            birthDetails: String(e.birthDetails || "").slice(0, 400),
-            packageId: String(e.packageId || "starter").slice(0, 40),
-            packageTitle: String(e.packageTitle || "Starter Pack").slice(0, 100),
-            priceLabel: String(e.priceLabel || "").slice(0, 40),
-            durationDays: Math.min(366, Math.max(1, Number(e.durationDays) || 14)),
-            phoneNumber: String(e.phoneNumber || "").slice(0, 40),
-            whatsappNumber: String(e.whatsappNumber || e.phoneNumber || "").slice(0, 40),
-            emailAddress: String(e.emailAddress || "").slice(0, 200),
-            concernsSummary: String(e.concernsSummary || "").slice(0, 500),
-            notes: packMasterDbNotes(e.notes, { groupId: gid, promoterRef: prm, testimony: e.testimony, registryCode: e.registryCode }),
-            paymentReference: String(e.paymentReference || "").slice(0, 120),
-            gpayNumber: String(D.GPAY_NUMBER || "9855892912").slice(0, 40),
-            paymentConfirmed: Boolean(e.paymentConfirmed),
-            paymentConfirmedAtMillis: Math.max(0, Number(e.paymentConfirmedAtMillis) || 0),
-            confirmed: Boolean(e.confirmed),
-            confirmedAtMillis: Math.max(0, Number(e.confirmedAtMillis) || 0),
-            registeredAtMillis: Math.max(0, Number(e.registeredAtMillis) || Date.now()),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
+          await addDoc(collection(db, "master_db"), buildMasterDbCloudPayload(e));
           pushed++;
         } catch (err) {
           failed++;
+          lastErr = `${err?.code || "error"}: ${err?.message || "unknown"}`;
           console.warn("syncAllLocalToCloud entry failed:", e.personName, err);
         }
       }
+      if (failed > 0) {
+        cloudSyncState = "error";
+        cloudSyncError = `${failed} record(s) failed (${lastErr})`;
+      } else {
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+      }
+      updateCloudSyncBanner();
       if (pushed > 0 || failed > 0) {
-        toast(`☁ Synced ${pushed} local record(s) to Cloud${failed ? ` (${failed} failed)` : ""}.`);
+        toast(`☁ Synced ${pushed} local record(s) to Cloud${failed ? ` (${failed} failed: ${lastErr})` : ""}.`);
       }
       if (includeSeeded) {
         await window.syncLocalUpiToCloud(true);
@@ -3764,33 +3830,17 @@
           Object.assign(editingEntry, base, { priceValue: finalAmt, birthDate: $("efDob").value, birthPlace: $("efPlace").value.trim() });
           persist(); renderAll();
         } else {
-          await addDoc(collection(db, "master_db"), {
-            userId: currentUser.uid,
-            ownerEmail: String(currentUser.email || "").slice(0, 200),
-            personName: String(base.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
-            birthDetails: String(base.birthDetails || "").slice(0, 400),
-            packageId: String(base.packageId || "starter").slice(0, 40),
-            packageTitle: String(base.packageTitle || "Starter Pack").slice(0, 100),
-            priceLabel: String(base.priceLabel || "").slice(0, 40),
-            durationDays: Math.min(366, Math.max(1, Number(base.durationDays) || 14)),
-            phoneNumber: String(base.phoneNumber || "").slice(0, 40),
-            whatsappNumber: String(base.whatsappNumber || base.phoneNumber || "").slice(0, 40),
-            emailAddress: String(base.emailAddress || "").slice(0, 200),
-            concernsSummary: String(base.concernsSummary || "").slice(0, 500),
-            notes: packedNotes,
-            paymentReference: String(base.paymentReference || "").slice(0, 120),
-            gpayNumber: String(base.gpayNumber || D.GPAY_NUMBER || "9855892912").slice(0, 40),
-            paymentConfirmed: false,
-            paymentConfirmedAtMillis: 0,
-            confirmed: false,
-            confirmedAtMillis: 0,
-            registeredAtMillis: Date.now(),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
+          await addDoc(collection(db, "master_db"), buildMasterDbCloudPayload({ ...base, registeredAtMillis: Date.now() }, { forcePending: true }));
         }
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        updateCloudSyncBanner();
         closeEntryModal(); openTab("masterdb"); toast("✓ Saved to Cloud Master DB (synced across laptop & phone)!");
       } catch (err) {
+        cloudSyncState = "error";
+        cloudSyncError = `${err?.code || "error"}: ${err?.message || "check connection"}`;
+        updateCloudSyncBanner();
         console.error("entryForm save failed:", err);
         toast("Save failed: " + (err?.code || err?.message || "check connection"));
       }

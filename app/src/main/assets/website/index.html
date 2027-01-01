@@ -4276,7 +4276,17 @@
       solState.lastTicket = res;
       closeModal("disclaimerModal");
       renderSolutionTicketCreated(res);
-      showToast(`Ticket ${res.ticketNumber} created & saved as Fresher!`);
+      if (window._astrolabeCloudPushEntry && res.entry) {
+        window._astrolabeCloudPushEntry(res.entry).then((synced) => {
+          showToast(synced
+            ? `✓ Ticket ${res.ticketNumber} synced to Cloud Master DB!`
+            : `Ticket ${res.ticketNumber} saved locally — open Portal to sync to Cloud!`);
+        }).catch(() => {
+          showToast(`Ticket ${res.ticketNumber} saved locally — open Portal to sync to Cloud!`);
+        });
+      } else {
+        showToast(`Ticket ${res.ticketNumber} created & saved as Fresher!`);
+      }
     }
 
     function openSurprisePromoterPopup(res) {
@@ -4798,6 +4808,62 @@
         setTimeout(() => openPdfModal(_pdfParam), 250);
       }
     } catch (_) {}
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const FIRESTORE_DB_ID = "ai-studio-android-astrolab-189eb28e-e53b-44e3-944c-aa475e27279f";
+    let fbUser = null;
+    let fbDb = null;
+    try {
+      if (location.protocol !== "file:") {
+        const app = initializeApp({
+          apiKey: "AIzaSyA3HIQ3g3Vo4dIN0izTQYnsarmpa-gmmFc",
+          authDomain: "gen-lang-client-0521164729.firebaseapp.com",
+          projectId: "gen-lang-client-0521164729",
+          storageBucket: "gen-lang-client-0521164729.firebasestorage.app",
+          messagingSenderId: "982144797901"
+        });
+        const auth = getAuth(app);
+        fbDb = getFirestore(app, FIRESTORE_DB_ID);
+        onAuthStateChanged(auth, (u) => { fbUser = u || null; });
+      }
+    } catch (_) {}
+
+    window._astrolabeCloudPushEntry = async (entry) => {
+      if (!fbDb || !fbUser || !entry) return false;
+      const noteParts = [String(entry.notes || "").trim()];
+      if (entry.groupId && !noteParts[0].includes(entry.groupId)) noteParts.push(`Group: ${entry.groupId}`);
+      if (entry.promoterRef && !noteParts[0].includes(entry.promoterRef)) noteParts.push(`Promoter: ${entry.promoterRef}`);
+      const notes = noteParts.filter(Boolean).join("\n").slice(0, 1000);
+      await addDoc(collection(fbDb, "master_db"), {
+        userId: String(fbUser.uid).slice(0, 128),
+        ownerEmail: String(fbUser.email || "").trim().slice(0, 200),
+        personName: String(entry.personName || "Unnamed").trim().slice(0, 120) || "Unnamed",
+        birthDetails: String(entry.birthDetails || "").slice(0, 400),
+        packageId: String(entry.packageId || "starter").trim().slice(0, 40) || "starter",
+        packageTitle: String(entry.packageTitle || "Starter Pack").trim().slice(0, 100) || "Starter Pack",
+        priceLabel: String(entry.priceLabel || "").slice(0, 40),
+        durationDays: Math.min(366, Math.max(1, Math.trunc(Number(entry.durationDays) || 14))),
+        phoneNumber: String(entry.phoneNumber || "").slice(0, 40),
+        whatsappNumber: String(entry.whatsappNumber || entry.phoneNumber || "").slice(0, 40),
+        emailAddress: String(entry.emailAddress || "").slice(0, 200),
+        concernsSummary: String(entry.concernsSummary || "").slice(0, 500),
+        notes,
+        paymentReference: String(entry.paymentReference || "").slice(0, 120),
+        gpayNumber: String(entry.gpayNumber || "9855892912").slice(0, 40),
+        paymentConfirmed: false,
+        paymentConfirmedAtMillis: 0,
+        confirmed: false,
+        confirmedAtMillis: 0,
+        registeredAtMillis: Math.max(0, Math.trunc(Number(entry.registeredAtMillis) || Date.now())),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      return true;
+    };
   </script>
 </body>
 </html>

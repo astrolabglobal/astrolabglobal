@@ -403,6 +403,8 @@ fun WaitingListScreen(
           ParentUpdateAvailableBanner(
             unseenCount = uiState.unseenUserChartsCount,
             totalSyncedCharts = uiState.sharedCharts.size,
+            totalCloudMasterDb = uiState.cloudMasterDbDocs.size,
+            errorMessage = uiState.cloudError,
             statusMessage = uiState.syncStatusMessage,
             onSyncNow = onSyncParentDb,
           )
