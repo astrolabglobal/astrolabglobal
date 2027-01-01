@@ -1359,12 +1359,12 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
     }
     .tol-video-frame {
-      width: 100%; height: 610px; border: 1.5px solid rgba(245, 199, 107, 0.55);
-      border-radius: 12px; background: #1c050a; display: block;
+      width: 100%; height: 470px; border: 1.5px solid rgba(245, 199, 107, 0.55);
+      border-radius: 12px; background: #1c050a; display: block; overflow: hidden;
     }
     @media (max-width: 780px) {
       .tol-pair-grid { grid-template-columns: 1fr; }
-      .tol-video-frame { height: 520px; }
+      .tol-video-frame { height: 365px; }
     }
     .tol-trio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
     @media (max-width: 860px) { .tol-trio-grid { grid-template-columns: 1fr; } }
@@ -1460,12 +1460,9 @@
     <nav class="tab-bar-wrap" aria-label="Main website sections">
       <div class="tab-bar" id="topTabBar">
         <button type="button" class="nav-tab active" data-tab="home" onclick="switchTab('home')">△ <span>Triangle of Life</span><span class="tab-hi hi-only">त्रिकोण</span></button>
+        <button type="button" class="nav-tab" data-tab="whatwhyhow" onclick="switchTab('whatwhyhow')">❓ <span>What · Why · How</span><span class="tab-hi hi-only">क्या · क्यों · कैसे</span></button>
         <button type="button" class="nav-tab" data-tab="about" onclick="switchTab('about')">🙏 <span>About Us</span><span class="tab-hi hi-only">हमारे बारे में</span></button>
-        <button type="button" class="nav-tab" data-tab="pillars" onclick="switchTab('pillars')">🔺 <span>3 Pillars</span><span class="tab-hi hi-only">3 स्तंभ</span></button>
-        <button type="button" class="nav-tab" data-tab="video-jaap" onclick="switchTab('video-jaap')">🙏 <span>Jaap Guide</span><span class="tab-hi hi-only">जाप गाइड</span></button>
-        <button type="button" class="nav-tab" data-tab="packages" onclick="switchTab('packages')">💎 <span>Packages</span><span class="tab-hi hi-only">पैकेज</span></button>
         <button type="button" class="nav-tab" data-tab="utilities" onclick="switchTab('utilities')">🧰 <span>Utilities</span><span class="tab-hi hi-only">उपयोगिताएँ</span></button>
-        <button type="button" class="nav-tab" data-tab="reports" onclick="switchTab('reports')">📄 <span>Reports</span><span class="tab-hi hi-only">रिपोर्ट्स</span></button>
       </div>
     </nav>
   </header>
@@ -1512,8 +1509,6 @@
 
         <!-- Quick Action Strip -->
         <div class="btn-row" style="justify-content:center;padding:4px 0;">
-          <button type="button" class="btn btn-gold" onclick="openSolutionModal()">✨ I Want Solution</button>
-          <button type="button" class="btn btn-green" onclick="openConfirmPayModal('')">✅ Confirm Payment</button>
           <button type="button" class="btn btn-outline-white" style="color:#fff;background:#1565c0;border-color:#93c5fd;" onclick="openRegisterYourselfModal()">📝 Register Yourself</button>
           <button type="button" class="btn btn-outline-white" style="color:#fff;background:#4a0e1a;border-color:#f5c76b;" onclick="switchTab('video-jaap');startTutAuto();">How We Work</button>
         </div>
@@ -1567,18 +1562,18 @@
 
         <!-- Row 3a: 42s Scientific Hindi Video — Why Remedy · Why Recharge · Why Family Package -->
         <article class="tol-video-card" id="tolWhyRemedyVideoCard">
-          <div style="margin-bottom:8px;">
-            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">2. Why Remedy · Why Recharge · Why Family Package (42s Hindi)</h3>
+          <div style="margin-bottom:6px;">
+            <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">2. Why Remedy · Why Recharge · Why Family Package (42s Hindi)</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolWhyRemedyVideoFrame" style="height:540px;" src="why-remedy-video.html?embed=1" title="Why Remedy, Why Recharge, Why Family Package"></iframe>
+          <iframe class="tol-video-frame" id="tolWhyRemedyVideoFrame" scrolling="no" src="why-remedy-video.html?embed=1" title="Why Remedy, Why Recharge, Why Family Package"></iframe>
         </article>
 
         <!-- Row 3b: 5-Slide Solution Remedy Video (Kundli → 16-Dir Vastu → Daily Jaap → Weekly Havan → Positive Rays) -->
         <article class="tol-video-card" id="tolHavanVideoCard">
-          <div style="margin-bottom:8px;">
-            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">3. Solution Remedy · Astrolabe Process</h3>
+          <div style="margin-bottom:6px;">
+            <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">3. Solution Remedy · Astrolabe Process</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="3. Solution Remedy · Astrolabe Process"></iframe>
+          <iframe class="tol-video-frame" id="tolHavanVideoFrame" scrolling="no" src="positive-rays-video.html?embed=1" title="3. Solution Remedy · Astrolabe Process"></iframe>
         </article>
 
         <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -1627,8 +1622,9 @@
               <span class="tol-jaap-dot" aria-hidden="true"></span>
               <span class="tol-play-hint">🙏 Live Animated Jaap</span>
             </div>
-            <div class="tol-card-foot" style="font-size:0.76rem;color:#dcfce7;line-height:1.4;font-weight:700;">
-              We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise. We will record &amp; count your each jaap.
+            <div class="tol-card-foot" style="font-size:0.76rem;color:#dcfce7;line-height:1.4;font-weight:700;flex-direction:column;align-items:stretch;gap:8px;">
+              <span>We will arrange scientific jaap for you daily — 3 devtas of Rashi, Nakshatra, Sub-Lord wise &amp; religion wise. We will record &amp; count your each jaap.</span>
+              <button type="button" class="tol-check-btn" style="width:100%;background:linear-gradient(135deg,#10b981,#047857);color:#fff;border-color:#a7f3d0;" onclick="switchTab('video-jaap');startTutAuto();">🙏 Open Jaap Guide (जाप गाइड) →</button>
             </div>
           </article>
         </div>
@@ -1669,6 +1665,14 @@
           </article>
         </div>
 
+        <!-- Row 5b: 42s Hindi Video — Result · May God Bless U (Umbrella · Gun · ₹1000 Start Plan) -->
+        <article class="tol-video-card" id="tolResultVideoCard" style="border-color:#6ee7b7;">
+          <div style="margin-bottom:6px;">
+            <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">5. Result · May God Bless U (42s Hindi — Umbrella · Vastu Gun · ₹1,000 Start)</h3>
+          </div>
+          <iframe class="tol-video-frame" id="tolResultVideoFrame" scrolling="no" src="result-bless-video.html?embed=1" title="May God Bless U · Result"></iframe>
+        </article>
+
         <!-- Row 6: What We Offer (Blinking Hindi Play) | Full Uncropped Satellite Tower -->
         <div class="tol-pair-grid">
           <article class="tol-flow-card" style="border-color:#f5c76b;">
@@ -1693,17 +1697,45 @@
                 <small>दिव्य सकारात्मक सिग्नल टावर (पूर्ण चित्र)</small>
               </div>
             </div>
-            <div class="tol-sat-full">
-              <img src="images/god-signal.jpg" alt="Full uncropped GOD cosmic satellite and Astrolab tower sending protective rays to your family home" />
+            <div class="tol-sat-full" style="position:relative;">
+              <img src="images/god-signal.jpg" alt="Triangle signal flow between Client mobile, AstrolabE tower, and God Help satellite" style="width:100%;height:auto;display:block;border-radius:10px;" />
+              <svg viewBox="0 0 1000 562" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);pointer-events:none;border-radius:10px;">
+                <defs>
+                  <style>
+                    @keyframes tolTriDash { to { stroke-dashoffset: -36; } }
+                    .tri-leg-plan { stroke:#34d399; stroke-width:6; stroke-dasharray:14 10; fill:none; animation:tolTriDash 1.1s linear infinite; stroke-linecap:round; }
+                    .tri-leg-rem { stroke:#38bdf8; stroke-width:6; stroke-dasharray:14 10; fill:none; animation:tolTriDash 1.0s linear infinite; stroke-linecap:round; }
+                    .tri-leg-pos { stroke:#ffd54f; stroke-width:6; stroke-dasharray:14 10; fill:none; animation:tolTriDash 1.05s linear infinite; stroke-linecap:round; }
+                  </style>
+                </defs>
+                <line x1="542" y1="278" x2="258" y2="169" class="tri-leg-plan" />
+                <line x1="258" y1="169" x2="486" y2="82" class="tri-leg-rem" />
+                <line x1="486" y1="82" x2="542" y2="278" class="tri-leg-pos" />
+                <circle cx="542" cy="278" r="14" fill="none" stroke="#34d399" stroke-width="4" opacity="0.9" />
+                <circle cx="258" cy="169" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="4" />
+                <circle cx="486" cy="82" r="12" fill="#fffde7" stroke="#ffd54f" stroke-width="4" />
+                <rect x="612" y="34" width="182" height="44" rx="22" fill="#0b1f44" fill-opacity="0.92" stroke="#fff59d" stroke-width="3" />
+                <text x="703" y="54" text-anchor="middle" fill="#fffde7" font-size="18" font-weight="900">✦ God Help ✦</text>
+                <text x="703" y="70" text-anchor="middle" fill="#ffd54f" font-size="11" font-weight="700">ईश्वर की कृपा</text>
+                <rect x="28" y="232" width="174" height="52" rx="12" fill="#10203e" fill-opacity="0.94" stroke="#ffd54f" stroke-width="3" />
+                <text x="115" y="255" text-anchor="middle" fill="#fff8ee" font-size="16" font-weight="900">ASTROLAB△E</text>
+                <text x="115" y="274" text-anchor="middle" fill="#ffd54f" font-size="10.5" font-weight="800">Our Tower</text>
+                <rect x="292" y="220" width="186" height="28" rx="14" fill="#064e3b" fill-opacity="0.94" stroke="#34d399" stroke-width="2.2" />
+                <text x="385" y="239" text-anchor="middle" fill="#ecfdf5" font-size="12.5" font-weight="900">◀ UR RECHARGE PLAN</text>
+                <rect x="218" y="76" width="234" height="28" rx="14" fill="#0c4a6e" fill-opacity="0.94" stroke="#38bdf8" stroke-width="2.2" />
+                <text x="335" y="95" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="900">▲ OUR 3 TIER EFFECTIVE REMEDY</text>
+                <rect x="530" y="160" width="178" height="28" rx="14" fill="#451a03" fill-opacity="0.94" stroke="#ffd54f" stroke-width="2.2" />
+                <text x="619" y="179" text-anchor="middle" fill="#fffde7" font-size="12" font-weight="900">▼ POSITIVE CHANGES</text>
+              </svg>
             </div>
           </article>
         </div>
 
         <article class="tol-video-card" id="tolFlowVideoCard">
-          <div style="margin-bottom:8px;">
-            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">What We Offer · 1. Astrolabe</h3>
+          <div style="margin-bottom:6px;">
+            <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">What We Offer · 1. Astrolabe</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="What We Offer · 1. Astrolabe"></iframe>
+          <iframe class="tol-video-frame" id="tolFlowVideoFrame" scrolling="no" src="triangle-flow-video.html?embed=1" title="What We Offer · 1. Astrolabe"></iframe>
         </article>
       </div>
 
@@ -1767,98 +1799,30 @@
     </section>
 
     <!-- ================================================================
-         TAB 2: 3 PILLARS (KUNDLI · VASTU · KARMA DEEP DIVE)
+         TAB 2: WHAT · WHY · HOW (3 POINT VIDEOS)
          ================================================================ -->
-    <section class="tab-panel" id="tab-pillars">
+    <section class="tab-panel" id="tab-whatwhyhow">
       <div class="white-card">
         <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--gold);">🔺</div>
+          <div class="rhb-icon" style="background:var(--indigo);">❓</div>
           <div class="rhb-text">
-            <div class="rhb-en en-only">The 3 Pillars of Life — Deep Dive</div>
-            <div class="rhb-hi hi-only">जीवन के 3 स्तंभ — विस्तृत जानकारी</div>
+            <div class="rhb-en en-only">What · Why · How — Astrolab△E Video Guide</div>
+            <div class="rhb-hi hi-only">क्या · क्यों · कैसे — तीनों मुख्य वीडियो एक साथ</div>
           </div>
         </div>
-        <div class="pill-row">
-          <button type="button" class="filter-pill active" data-pillar-btn="all" onclick="filterPillar('all')">All 3 Pillars</button>
-          <button type="button" class="filter-pill" data-pillar-btn="kundli" onclick="filterPillar('kundli')">✨ 1. Kundli (Driver)</button>
-          <button type="button" class="filter-pill" data-pillar-btn="vastu" onclick="filterPillar('vastu')">🏠 2. Vastu (Vehicle)</button>
-          <button type="button" class="filter-pill" data-pillar-btn="karma" onclick="filterPillar('karma')">🧘 3. Karma Jaap (Road)</button>
+        <div class="pill-row" style="margin-top:8px;">
+          <button type="button" class="filter-pill active" id="wwhBtnWhat" onclick="selectPubWhatWhyHow('what')">1. What (1st Point Video)</button>
+          <button type="button" class="filter-pill" id="wwhBtnWhy" onclick="selectPubWhatWhyHow('why')">2. Why (2nd Point Video)</button>
+          <button type="button" class="filter-pill" id="wwhBtnHow" onclick="selectPubWhatWhyHow('how')">3. How (3rd Point Video)</button>
+        </div>
+        <div class="tol-video-card" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 id="wwhVideoTitle" style="color:#ffe28a;font-size:1.04rem;margin:0;">1. WHAT — What We Offer · 1. Astrolabe</h3>
+            <span id="wwhVideoSub" style="font-size:0.78rem;color:#e0f2fe;font-weight:700;">1st Point Video</span>
+          </div>
+          <iframe class="tol-video-frame" id="wwhVideoFrame" scrolling="no" src="triangle-flow-video.html?embed=1" title="What Why How Video"></iframe>
         </div>
       </div>
-
-      <!-- Pillar 1: Kundli -->
-      <article class="jewel-card jewel-indigo" data-pillar="kundli">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--indigo);">✨</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">Pillar 1 · Your Kundli (9 Planets × 12 Rashis × 108 Steps)</div>
-            <div class="rhb-hi hi-only">स्तंभ 1 · आपकी कुंडली (9 ग्रह × 12 राशियां × 108 कदम)</div>
-          </div>
-          <button type="button" class="check-btn" onclick="openPdfModal('kundli')">Sample PDF</button>
-        </div>
-        <p class="body-en en-only">Most readings stop at 12 signs. Astrolab△E examines your 9 planets across all 12 Rashis/Bhavas AND all 108 Nakshatra Padas (27 Nakshatras × 4 Padas), plus Vimshottari Dasha timing to pinpoint practical, non-superstitious remedies.</p>
-        <div class="three-col">
-          <div class="mini-card"><img src="images/rashi-chakra.jpg" alt="12 Rashi Chakra"/><div class="mini-card-body"><h4>12 Rashis &amp; Bhavas</h4><p>Houses of wealth, career, marriage, luck (9th), and health analyzed together.</p></div></div>
-          <div class="mini-card"><img src="images/nakshatra-108.jpg" alt="108 Nakshatra Padas"/><div class="mini-card-body"><h4>108 Nakshatra Padas</h4><p>Fine-grained micro-degree timing showing exact root triggers.</p></div></div>
-          <div class="mini-card"><img src="images/vimshottari-dasha.jpg" alt="Vimshottari Dasha"/><div class="mini-card-body"><h4>Vimshottari Dasha</h4><p>Balance planetary periods (Rahu, Shani Sade Sati, Manglik, Gandmool) calmly.</p></div></div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline-white" onclick="openPdfModal('kundli')">Preview Sample Kundli PDF</button>
-        </div>
-      </article>
-
-      <!-- Pillar 2: Vastu -->
-      <article class="jewel-card jewel-crimson" data-pillar="vastu">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--crimson);">🏠</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">Pillar 2 · MahaVastu (16 Zones · 32 Entrances · 45 Devtas)</div>
-            <div class="rhb-hi hi-only">स्तंभ 2 · महावास्तु (16 ज़ोन · 32 प्रवेश द्वार · 45 देवता)</div>
-          </div>
-          <button type="button" class="check-btn" onclick="openPdfModal('vastu')">Sample PDF</button>
-        </div>
-        <div class="three-col">
-          <div class="mini-card"><img src="images/vastu-chakra.jpg" alt="16-Zone Vastu Shakti Chakra"/><div class="mini-card-body"><h4>16-Zone Shakti Chakra</h4><p>Check Kitchen, Toilet, Bedroom, Cash Locker &amp; Temple zone alignment.</p></div></div>
-          <div class="mini-card"><img src="images/vastu-8-devtas.jpg" alt="Vastu 8 Devtas"/><div class="mini-card-body"><h4>8 &amp; 45 Energy Devtas</h4><p>Zone-wise energy fields governing opportunities, wealth retention &amp; harmony.</p></div></div>
-          <div class="mini-card"><img src="images/vastu-tirupati.jpg" alt="Tirupati Vastu Plan"/><div class="mini-card-body"><h4>Non-Demolition Balancing</h4><p>Color strips, metal elements, placement corrections — zero breaking walls!</p></div></div>
-        </div>
-        <h4 style="color:var(--gold-bright);margin-top:4px;">3 Simple Steps to Check Your Home Vastu:</h4>
-        <div class="three-col">
-          <div class="mini-card"><img src="images/vastu-step1.jpg" alt="Step 1 Home Entrance"/><div class="mini-card-body"><h4>Step 1: Mark Entry Wall</h4><p>Stand inside your main door facing outside to find exact compass direction.</p></div></div>
-          <div class="mini-card"><img src="images/vastu-step2.jpg" alt="Step 2 Gate Division"/><div class="mini-card-body"><h4>Step 2: 32-Gate Mapping</h4><p>Identify which of the 32 entrance slots (N1–W8) your main gate occupies.</p></div></div>
-          <div class="mini-card"><img src="images/vastu-step3.jpg" alt="Step 3 Balance Elements"/><div class="mini-card-body"><h4>Step 3: Balance Zones</h4><p>Align Earth, Water, Fire, Air &amp; Space without demolition.</p></div></div>
-        </div>
-        <!-- Interactive Quick Vastu Direction Checker -->
-        <div style="background:rgba(255,255,255,0.12);border:1.4px solid rgba(255,255,255,0.5);border-radius:14px;padding:12px;">
-          <strong style="display:block;color:var(--gold-bright);margin-bottom:8px;">Quick Interactive Vastu Check:</strong>
-          <div class="field-grid">
-            <div class="field"><label style="color:#fff;">Room / Item</label><select id="vqRoom" onchange="runQuickVastu()"><option value="kitchen">Kitchen / रसोई</option><option value="toilet">Toilet / शौचालय</option><option value="entrance">Main Entrance / मुख्य द्वार</option><option value="bedroom">Master Bedroom / शयनकक्ष</option><option value="locker">Cash / Locker / तिजोरी</option></select></div>
-            <div class="field"><label style="color:#fff;">Direction / दिशा</label><select id="vqDir" onchange="runQuickVastu()"><option value="SE">South-East (SE / अग्निकोण)</option><option value="NE">North-East (NE / ईशानकोण)</option><option value="SW">South-West (SW / नैऋत्यकोण)</option><option value="NW">North-West (NW / वायव्यकोण)</option><option value="N">North (N / उत्तर)</option><option value="E">East (E / पूर्व)</option><option value="S">South (S / दक्षिण)</option><option value="W">West (W / पश्चिम)</option></select></div>
-          </div>
-          <div id="vqResult" style="margin-top:10px;background:#fff;color:var(--espresso);border-radius:11px;padding:10px 12px;font-size:0.86rem;font-weight:700;"></div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline-white" onclick="openPdfModal('vastu')">Preview Sample Vastu PDF</button>
-        </div>
-      </article>
-
-      <!-- Pillar 3: Karma / Naam Jaap -->
-      <article class="jewel-card jewel-emerald" data-pillar="karma">
-        <div class="red-heading-box">
-          <div class="rhb-icon" style="background:var(--emerald);">🧘</div>
-          <div class="rhb-text">
-            <div class="rhb-en en-only">Pillar 3 · Karma Bandhan &amp; 108 Natural-Hand Naam Jaap</div>
-            <div class="rhb-hi hi-only">स्तंभ 3 · कर्म बंधन और 108 प्राकृतिक-हाथ नाम जाप</div>
-          </div>
-        </div>
-        <div class="media-16x9"><img src="images/sacred-jaap-banner.jpg" alt="Sacred Naam Jaap light" /></div>
-        <div class="gurbani-box">
-          <div class="gur">ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥ ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥</div>
-          <div class="tr">All religions lead to the One Ultimate Source — chant sincerely in your own faith.</div>
-        </div>
-        <p class="body-en en-only">Using our unique 18-point natural-hand counting technique (12 finger segments + 3 thumb parts + 3 wrist/forearm points × 2 hands × 3 cycles = <strong>108 chants</strong>), you don't even need to carry beads. Practice daily for calm clarity and karmic lightness.</p>
-        <button type="button" class="btn btn-gold" onclick="switchTab('video-jaap');scrollToEl('jaapCounterSection');">Open Live 108 Hand Jaap Counter →</button>
-      </article>
     </section>
 
     <!-- ================================================================
@@ -2353,7 +2317,7 @@
       <div>
         <h4>Explore Website</h4>
         <button type="button" class="flink" onclick="switchTab('home')">Home — Complete Flow</button>
-        <button type="button" class="flink" onclick="switchTab('pillars')">3 Pillars (Kundli, Vastu, Jaap)</button>
+        <button type="button" class="flink" onclick="switchTab('whatwhyhow')">What · Why · How Videos</button>
         <button type="button" class="flink" onclick="switchTab('video-jaap')">12-Language Video &amp; 108 Jaap</button>
         <button type="button" class="flink" onclick="switchTab('packages')">All 5 Solution Packages</button>
         <button type="button" class="flink" onclick="switchTab('utilities')">Live Utilities</button>
@@ -2378,8 +2342,7 @@
   <!-- Mobile Bottom Quick Navigation -->
   <nav class="bottom-nav" aria-label="Quick mobile navigation">
     <button type="button" class="bnav-btn active" data-btab="home" onclick="switchTab('home')"><span class="bi">🏠</span>Home</button>
-    <button type="button" class="bnav-btn" data-btab="video-jaap" onclick="switchTab('video-jaap')"><span class="bi">🎬</span>Video/Jaap</button>
-    <button type="button" class="bnav-btn" data-btab="packages" onclick="switchTab('packages')"><span class="bi">💎</span>Packages</button>
+    <button type="button" class="bnav-btn" data-btab="whatwhyhow" onclick="switchTab('whatwhyhow')"><span class="bi">❓</span>What·Why</button>
     <button type="button" class="bnav-btn" data-btab="utilities" onclick="switchTab('utilities')"><span class="bi">🧰</span>Utilities</button>
     <button type="button" class="bnav-btn" data-btab="about" onclick="switchTab('about')"><span class="bi">🙏</span>About</button>
   </nav>
@@ -2722,7 +2685,26 @@
     /* ================================================================
        TAB NAVIGATION & LANGUAGE SWITCHER
        ================================================================ */
-    const VALID_TABS = ["home", "pillars", "video-jaap", "packages", "utilities", "reports", "about"];
+    const VALID_TABS = ["home", "whatwhyhow", "video-jaap", "packages", "utilities", "reports", "about"];
+
+    window.selectPubWhatWhyHow = function(which) {
+      const map = {
+        what: { btn: "wwhBtnWhat", title: "1. WHAT — What We Offer · 1. Astrolabe", sub: "1st Point Video", src: "triangle-flow-video.html?embed=1" },
+        why:  { btn: "wwhBtnWhy",  title: "2. WHY — Why Remedy · Why Recharge · Why Family Package", sub: "2nd Point Video (42s Hindi)", src: "why-remedy-video.html?embed=1" },
+        how:  { btn: "wwhBtnHow",  title: "3. HOW — Solution Remedy · Our Unique System", sub: "3rd Point Video", src: "positive-rays-video.html?embed=1" }
+      };
+      const cfg = map[which] || map.what;
+      ["wwhBtnWhat", "wwhBtnWhy", "wwhBtnHow"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", id === cfg.btn);
+      });
+      const t = document.getElementById("wwhVideoTitle");
+      const s = document.getElementById("wwhVideoSub");
+      const f = document.getElementById("wwhVideoFrame");
+      if (t) t.textContent = cfg.title;
+      if (s) s.textContent = cfg.sub;
+      if (f && f.getAttribute("src") !== cfg.src) f.setAttribute("src", cfg.src);
+    };
 
     function stopAllPubMedia(nextTabId) {
       try {
@@ -3916,6 +3898,9 @@
     function openPubUniquePlanVideo() {
       openTolVideoSection("tolHavanVideoCard", "tolHavanVideoFrame");
     }
+    function openPubResultBlessVideo() {
+      openTolVideoSection("tolResultVideoCard", "tolResultVideoFrame");
+    }
 
     function openAnyQuestionModal() {
       let m = document.getElementById("anyQuestionModal");
@@ -4793,7 +4778,7 @@
           }
         });
       }, { threshold: [0, 0.25, 0.5] });
-      ["tolHavanVideoFrame", "tolWhyRemedyVideoFrame", "tolFlowVideoFrame"].forEach((id) => {
+      ["tolHavanVideoFrame", "tolWhyRemedyVideoFrame", "tolFlowVideoFrame", "tolResultVideoFrame"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) tolVidObs.observe(el);
       });
@@ -4811,6 +4796,8 @@
         onStep3: () => switchTab("about"),
         onStep4: () => switchTab("packages"),
         onStep5: () => openSolutionModal(),
+        onResult: () => openPubResultBlessVideo(),
+        onUtilities: () => switchTab("utilities"),
         onSurprisePdf: (kind) => openPdfModal(kind),
         onToast: (msg) => { if (typeof showToast === "function") showToast(msg); }
       });

@@ -22,6 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -78,6 +80,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1389,29 +1392,32 @@ private fun RemedyGreenTransformCard(
 
 @Composable
 private fun Scene4GodSatelliteSignal(progress: Float) {
-  // Full 1376x768 widescreen image fit without cropping so smiling sun, GOD satellite, tower, home & road are ALL visible
-  Box(
+  // Full 1376x768 widescreen image fit without cropping with animated 3-leg Triangle signal flow
+  BoxWithConstraints(
     modifier = Modifier
       .fillMaxWidth()
       .background(Color(0xFF0A1228))
       .aspectRatio(1376f / 768f)
       .testTag("tutorial_scene_3_signal_banner"),
   ) {
+    val w = maxWidth
+    val h = maxHeight
+
     Image(
       painter = painterResource(id = R.drawable.img_god_astrolabe_home_signal),
-      contentDescription = "Happy Home connected to GOD Satellite via Astrolab Tower with full smiling sun",
+      contentDescription = "Happy Home Triangle Signal Flow: Client sends UR RECHARGE PLAN to AstrolabE Tower, Tower sends OUR 3 TIER EFFECTIVE REMEDY to God Help Satellite, Satellite sends POSITIVE CHANGES to Client",
       contentScale = ContentScale.Fit,
       modifier = Modifier.fillMaxSize(),
     )
-    // Animated light & radio signal rays (no lone dots):
-    // 1) Smiling Sun shimmer rays at top-left
-    // 2) GOD Satellite -> Astrolab Tower sweeping light rays
-    // 3) Astrolab Tower -> Family head's raised mobile phone fanning signal rays & wave arcs
+
+    // Animated 3-leg Triangle signal flow overlay:
+    // 1) Client (Mobile) -> Our Tower: UR RECHARGE PLAN (emerald)
+    // 2) Our Tower -> Satellite (God Help): OUR 3 TIER EFFECTIVE REMEDY (sky blue)
+    // 3) Satellite (God Help) -> Client (Mobile): POSITIVE CHANGES (gold)
     Canvas(modifier = Modifier.fillMaxSize()) {
       val sunCenter = Offset(size.width * 0.10f, size.height * 0.21f)
       val satDish = Offset(size.width * 0.46f, size.height * 0.19f)
       val towerTop = Offset(size.width * 0.26f, size.height * 0.34f)
-      val towerEmitter = Offset(size.width * 0.26f, size.height * 0.39f)
       val phoneTip = Offset(size.width * 0.55f, size.height * 0.50f)
 
       val phase = (progress * 5f) % 1f
@@ -1436,99 +1442,36 @@ private fun Scene4GodSatelliteSignal(progress: Float) {
         style = Stroke(width = 2.6f),
       )
 
-      // Fanning light rays streaming from GOD Satellite -> Astrolab Tower
-      val satToTowerOffsets = listOf(-14f, -7f, 0f, 7f, 14f)
-      satToTowerOffsets.forEachIndexed { idx, spread ->
-        val end = Offset(towerTop.x + spread * 1.4f, towerTop.y + (idx - 2) * 3f)
-        val rayAlpha = (0.40f + 0.48f * sin((phase + idx * 0.16f) * 2f * PI).toFloat().coerceAtLeast(0f))
-        drawLine(
-          brush = Brush.linearGradient(
-            colors = listOf(
-              Color.White.copy(alpha = rayAlpha),
-              TutGold.copy(alpha = rayAlpha * 0.92f),
-              Color(0xFF69F0AE).copy(alpha = rayAlpha * 0.55f),
-            ),
-            start = satDish,
-            end = end,
-          ),
-          start = satDish,
-          end = end,
-          strokeWidth = if (idx == 2) 4.2f else 2.4f,
-          cap = StrokeCap.Round,
-        )
-      }
+      // Triangle Leg 1: Client (Mobile) -> Our Tower (emerald)
+      drawTriangleSignalLeg(
+        start = phoneTip,
+        end = towerTop,
+        color = Color(0xFF34D399),
+        phase = phase,
+      )
 
-      // Animated traveling light streaks (elongated rays, not dots) along Satellite -> Tower
-      for (k in 0..2) {
-        val t0 = ((phase + k * 0.33f) % 1f).coerceIn(0f, 0.84f)
-        val t1 = (t0 + 0.18f).coerceAtMost(1f)
-        val pStart = Offset(
-          satDish.x + (towerTop.x - satDish.x) * t0,
-          satDish.y + (towerTop.y - satDish.y) * t0,
-        )
-        val pEnd = Offset(
-          satDish.x + (towerTop.x - satDish.x) * t1,
-          satDish.y + (towerTop.y - satDish.y) * t1,
-        )
-        drawLine(
-          color = Color.White.copy(alpha = 0.92f),
-          start = pStart,
-          end = pEnd,
-          strokeWidth = 4.6f,
-          cap = StrokeCap.Round,
-        )
-      }
+      // Triangle Leg 2: Our Tower -> Satellite (sky blue)
+      drawTriangleSignalLeg(
+        start = towerTop,
+        end = satDish,
+        color = Color(0xFF38BDF8),
+        phase = (phase + 0.33f) % 1f,
+      )
 
-      // Continuous fanning energy rays streaming from Astrolab Tower -> Family head's raised mobile phone
-      val towerRaySpreads = listOf(-12f, -5f, 0f, 5f, 12f)
-      towerRaySpreads.forEachIndexed { idx, spreadY ->
-        val start = Offset(towerEmitter.x, towerEmitter.y + spreadY * 0.8f)
-        val end = Offset(phoneTip.x, phoneTip.y + spreadY * 0.25f)
-        val rayAlpha = (0.38f + 0.50f * sin((phase + idx * 0.18f) * 2f * PI).toFloat().coerceAtLeast(0f))
-        drawLine(
-          brush = Brush.linearGradient(
-            colors = listOf(
-              TutGold.copy(alpha = rayAlpha * 0.95f),
-              Color(0xFF00E676).copy(alpha = rayAlpha),
-              Color.White.copy(alpha = rayAlpha * 0.85f),
-            ),
-            start = start,
-            end = end,
-          ),
-          start = start,
-          end = end,
-          strokeWidth = if (idx == 2) 4.0f else 2.2f,
-          cap = StrokeCap.Round,
-        )
-      }
-
-      // Animated traveling signal rays (elongated pulses) flowing Tower -> Raised Mobile Phone
-      for (k in 0..2) {
-        val t0 = ((phase + k * 0.33f) % 1f).coerceIn(0f, 0.82f)
-        val t1 = (t0 + 0.20f).coerceAtMost(1f)
-        val pStart = Offset(
-          towerEmitter.x + (phoneTip.x - towerEmitter.x) * t0,
-          towerEmitter.y + (phoneTip.y - towerEmitter.y) * t0,
-        )
-        val pEnd = Offset(
-          towerEmitter.x + (phoneTip.x - towerEmitter.x) * t1,
-          towerEmitter.y + (phoneTip.y - towerEmitter.y) * t1,
-        )
-        drawLine(
-          color = Color(0xFF69F0AE).copy(alpha = 0.95f),
-          start = pStart,
-          end = pEnd,
-          strokeWidth = 5.0f,
-          cap = StrokeCap.Round,
-        )
-      }
+      // Triangle Leg 3: Satellite -> Client (gold)
+      drawTriangleSignalLeg(
+        start = satDish,
+        end = phoneTip,
+        color = Color(0xFFFFD54F),
+        phase = (phase + 0.66f) % 1f,
+      )
 
       // Soft pulsing reception wave arcs directly around the raised mobile phone
-      for (w in 0..1) {
-        val waveP = (phase + w * 0.5f) % 1f
+      for (waveIdx in 0..1) {
+        val waveP = (phase + waveIdx * 0.5f) % 1f
         val r = 10f + waveP * size.width * 0.045f
         drawArc(
-          color = Color(0xFF00E676).copy(alpha = (1f - waveP) * 0.88f),
+          color = Color(0xFFFFD54F).copy(alpha = (1f - waveP) * 0.88f),
           startAngle = 125f,
           sweepAngle = 110f,
           useCenter = false,
@@ -1538,6 +1481,72 @@ private fun Scene4GodSatelliteSignal(progress: Float) {
         )
       }
     }
+
+    // "✦ God Help ✦" badge on right side of satellite
+    Box(
+      modifier = Modifier
+        .align(Alignment.TopEnd)
+        .padding(top = h * 0.08f, end = w * 0.05f)
+        .clip(RoundedCornerShape(999.dp))
+        .background(Color(0xE80B1F44))
+        .padding(horizontal = 8.dp, vertical = 2.dp),
+    ) {
+      Text(
+        text = "✦ God Help ✦",
+        fontSize = 8.5.sp,
+        fontWeight = FontWeight.ExtraBold,
+        color = Color(0xFFFFFDE7),
+      )
+    }
+
+    // "ASTROLAB△E" badge on left side of tower
+    Surface(
+      color = Color(0xE810203E),
+      shape = RoundedCornerShape(7.dp),
+      border = BorderStroke(1.dp, TutGold),
+      modifier = Modifier
+        .align(Alignment.CenterStart)
+        .offset(x = w * 0.025f, y = h * 0.14f),
+    ) {
+      AstrolabTriangleBrandMark(
+        textColor = Color(0xFFFFF8EE),
+        triangleColor = TutRedBright,
+        letterInTriangleColor = Color.White,
+        sloganColor = TutGold,
+        wordFontSize = 8.sp,
+        triangleSize = 10.dp,
+        letterFontSize = 6.sp,
+        sloganFontSize = 6.sp,
+        uppercaseWord = true,
+        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+      )
+    }
+
+    // 3 Triangle Leg Labels
+    TriangleLegPill(
+      text = "▲ OUR 3 TIER EFFECTIVE REMEDY",
+      borderColor = Color(0xFF38BDF8),
+      textColor = Color(0xFFE0F2FE),
+      modifier = Modifier
+        .align(Alignment.TopStart)
+        .offset(x = w * 0.11f, y = h * 0.11f),
+    )
+    TriangleLegPill(
+      text = "◀ UR RECHARGE PLAN",
+      borderColor = Color(0xFF34D399),
+      textColor = Color(0xFFD1FAE5),
+      modifier = Modifier
+        .align(Alignment.TopStart)
+        .offset(x = w * 0.22f, y = h * 0.45f),
+    )
+    TriangleLegPill(
+      text = "▼ POSITIVE CHANGES",
+      borderColor = Color(0xFFFFD54F),
+      textColor = Color(0xFFFFF8E1),
+      modifier = Modifier
+        .align(Alignment.TopStart)
+        .offset(x = w * 0.56f, y = h * 0.30f),
+    )
   }
 }
 

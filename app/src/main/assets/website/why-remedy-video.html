@@ -15,7 +15,10 @@
       display:flex; flex-direction:column; align-items:center;
       padding:12px 10px 26px; gap:10px;
     }
-    body.embed { padding:8px; min-height:auto; background:#0e182e; }
+    body.embed { padding:4px 6px; min-height:auto; overflow:hidden; background:#0e182e; justify-content:center; }
+    body.embed .stage-wrap { max-width:560px; }
+    body.embed .controls { max-width:560px; gap:5px; }
+    body.embed .status { display:none; }
     .toolbar {
       width:100%; max-width:780px;
       background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.48);

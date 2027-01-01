@@ -26,6 +26,8 @@
     onStep3: () => {},
     onStep4: () => {},
     onStep5: () => {},
+    onResult: () => {},
+    onUtilities: () => {},
     onSurprisePdf: () => {},
     onToast: (msg) => { try { console.log(msg); } catch (_) {} }
   };
@@ -153,18 +155,18 @@
         box-sizing: border-box;
       }
       .jf-bar-grid {
-        max-width: 1400px;
+        max-width: 1380px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: repeat(9, minmax(122px, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(6, minmax(134px, 1fr));
+        gap: 7px;
         overflow-x: auto;
         padding-bottom: 2px;
         scrollbar-width: thin;
       }
-      @media (max-width: 1180px) {
+      @media (max-width: 900px) {
         .jf-bar-grid {
-          grid-template-columns: repeat(5, minmax(140px, 1fr));
+          grid-template-columns: repeat(3, minmax(145px, 1fr));
         }
       }
       @media (max-width: 640px) {
@@ -618,11 +620,8 @@
       { id: "s2why", heading: "Why Remedy · Why Recharge", label: "2. Why Family Package", cls: "jf-c2why", action: () => currentCfg.onWhyRemedy() },
       { id: "s2", heading: "Our Unique System", label: "3. Solution Remedy", cls: "jf-c2", action: () => currentCfg.onStep2() },
       { id: "s3", heading: "We Are Expert", label: "4. About Us", cls: "jf-c3", action: () => currentCfg.onStep3() },
-      { id: "s4", heading: "Life Changing Recharge Plans", label: "5. Our Packages", cls: "jf-c4", action: () => currentCfg.onStep4() },
-      { id: "s5", heading: "If U Now Ready to Better Life Press", label: "6. Yes, I Want Solution", cls: "jf-c5", action: () => currentCfg.onStep5() },
-      { id: "s6", heading: "We Are Not Stopping Here", label: "7. Surprise", cls: "jf-c6", action: () => openSurpriseDiscountModal() },
-      { id: "s7", heading: "Nanak Dukhiya Sabh Sansaar", label: "8. Conclusion", cls: "jf-c7", action: () => openConclusionModal() },
-      { id: "s8", heading: "Important Terms", label: "9. Disclaimer", cls: "jf-c8", action: () => openDisclaimerListModal() }
+      { id: "s5res", heading: "May God Bless U", label: "5. Result", cls: "jf-c5", action: () => currentCfg.onResult() },
+      { id: "s6", heading: "We Are Not Stopping Here", label: "6. Surprise Gifts", cls: "jf-c6", action: () => openSurpriseDiscountModal() }
     ];
   }
 
@@ -708,12 +707,15 @@
             📄 ${esc(b.label)}
           </button>`).join("")}
       </div>
+      <button type="button" id="jfSurpriseUtilitiesBtn" style="width:100%;min-height:48px;border-radius:12px;border:2px solid #ffd54f;background:linear-gradient(135deg,#00695c,#0f766e);color:#fff;font-size:0.94rem;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.22);">
+        🧰 Open Utilities (Palmistry, Tarot, Panchang, Numerology &amp; Suvichar) →
+      </button>
       <div style="background:#fff3e0;border:2px solid #ef6c00;border-radius:12px;padding:12px 14px;font-size:0.92rem;font-weight:800;color:#4e2a17;text-align:center;">
         ⭐ Note: If you follow these simple remedies with our remedies, results will be double or threefold.
         <div style="font-size:0.82rem;color:#6d4c41;margin-top:4px;font-weight:700;">नोट: यदि आप हमारे उपायों के साथ इन सरल उपायों का पालन करते हैं, तो परिणाम दोगुने या तिगुने हो सकते हैं।</div>
       </div>
     `;
-    const ov = getOrCreateOverlay("jfSurpriseModal", "🎁 Surprise — 50% Discount Card", bodyHtml);
+    const ov = getOrCreateOverlay("jfSurpriseModal", "🎁 Surprise Gifts — 50% Discount Card & Utilities", bodyHtml);
     ov.querySelectorAll("[data-surp-key]").forEach((btn) => {
       btn.onclick = () => {
         const key = btn.getAttribute("data-surp-key");
@@ -721,6 +723,13 @@
         currentCfg.onSurprisePdf(key);
       };
     });
+    const utilBtn = ov.querySelector("#jfSurpriseUtilitiesBtn");
+    if (utilBtn) {
+      utilBtn.onclick = () => {
+        closeJfModal("jfSurpriseModal");
+        if (typeof currentCfg.onUtilities === "function") currentCfg.onUtilities();
+      };
+    }
     if (surpBlinkTimer) clearInterval(surpBlinkTimer);
     surpBlinkTimer = setInterval(() => {
       const list = ov.querySelectorAll(".jf-surp-btn");

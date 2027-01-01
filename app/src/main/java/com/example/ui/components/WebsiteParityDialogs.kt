@@ -179,13 +179,6 @@ fun PackagesAnalogyParityDialog(
   onStartSolutionFlow: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val context = LocalContext.current
-  val towerBitmap = remember(context) {
-    runCatching {
-      context.assets.open("website/images/god-signal.jpg").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-    }.getOrNull()
-  }
-
   ParityModalFrame(title = "4. Our Packages · Life Changing Recharge Plans", onDismiss = onDismiss) {
     Column(
       modifier = Modifier
@@ -217,18 +210,9 @@ fun PackagesAnalogyParityDialog(
             color = Color(0xFFFFE28A),
             fontSize = 11.sp,
           )
-          if (towerBitmap != null) {
-            Image(
-              bitmap = towerBitmap,
-              contentDescription = "Divine Satellite Tower sending continuous positive rays",
-              contentScale = ContentScale.Fit,
-              modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 220.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.White),
-            )
-          }
+          GodAstrolabeHomeSignalBanner(
+            testTag = "packages_dialog_triangle_signal_banner",
+          )
         }
       }
 
@@ -253,6 +237,7 @@ fun PackagesAnalogyParityDialog(
 @Composable
 fun SurpriseDiscountParityDialog(
   onOpenSamplePdf: (OfficialSamplePdfKind) -> Unit,
+  onOpenUtilities: () -> Unit = {},
   onDismiss: () -> Unit,
 ) {
   val items = remember {
@@ -277,7 +262,7 @@ fun SurpriseDiscountParityDialog(
     label = "surp_scale",
   )
 
-  ParityModalFrame(title = "🎁 6. Surprise — 50% Discount Card", onDismiss = onDismiss) {
+  ParityModalFrame(title = "🎁 5. Surprise Gifts — 50% Discount Card & Utilities", onDismiss = onDismiss) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
@@ -319,6 +304,28 @@ fun SurpriseDiscountParityDialog(
         ) {
           Text("📄 $label", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp)
         }
+      }
+
+      Button(
+        onClick = {
+          onDismiss()
+          onOpenUtilities()
+        },
+        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D47A1), contentColor = Color.White),
+        border = BorderStroke(2.dp, Color(0xFFFFD54F)),
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 52.dp)
+          .testTag("surprise_open_utilities_btn"),
+      ) {
+        Text(
+          text = "🧰 Open Utilities (Palmistry, Tarot, Panchang, Numerology & Suvichar) →",
+          fontWeight = FontWeight.ExtraBold,
+          fontSize = 13.sp,
+          textAlign = TextAlign.Center,
+        )
       }
 
       Surface(

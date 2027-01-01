@@ -40,7 +40,9 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.WbSunny
@@ -135,9 +137,11 @@ import com.example.ui.components.OfficialSamplePdfDialog
 import com.example.ui.components.OfficialSamplePdfKind
 import com.example.ui.components.PackagesAnalogyParityDialog
 import com.example.ui.components.SurpriseDiscountParityDialog
+import com.example.ui.components.VastuProductsCatalogueDialog
 import com.example.ui.components.WebsitePageOverlayDialog
 import com.example.ui.components.WebsiteParityFlowBar
 import com.example.ui.theme.TrineTeal
+import com.example.vastu.VastuProductCatalogueDefaults
 
 @Composable
 fun FrontPageScreen(
@@ -194,6 +198,10 @@ fun FrontPageScreen(
   var activeOfficialPdf by remember { mutableStateOf<OfficialSamplePdfKind?>(null) }
   var showConclusionParity by remember { mutableStateOf(false) }
   var showDisclaimerParity by remember { mutableStateOf(false) }
+  var showVastuCatalogue by remember { mutableStateOf(false) }
+  val vastuCatalogueItems by videoDataStore.vastuProductsCatalogueFlow.collectAsState(
+    initial = remember { VastuProductCatalogueDefaults.buildDefaultCatalogue() },
+  )
   val isDurationFinished = remember(
     uiState.isParentMode,
     uiState.waitingListEntries,
@@ -269,6 +277,7 @@ fun FrontPageScreen(
           onStep3AboutUs = { showAboutParity = true },
           onStep4Packages = { showPackagesParity = true },
           onStep5WantSolution = onStartSolutionFlow,
+          onStep5Result = { overlayVideoPage = "May God Bless U · Result (42s)" to "result-bless-video.html" },
           onStep6Surprise = { showSurpriseParity = true },
           onStep7Conclusion = { showConclusionParity = true },
           onStep8Disclaimer = { showDisclaimerParity = true },
@@ -495,6 +504,35 @@ fun FrontPageScreen(
               badgeBg = Color.White,
               testTag = "home_tile_suvichar",
               onClick = onOpenSuvichar,
+              modifier = Modifier.weight(1f),
+            )
+          }
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            SquareHomeTile(
+              icon = Icons.Default.ShoppingBag,
+              titleEn = "Vastu Remedies Product",
+              titleHi = "वास्तु उपाय उत्पाद",
+              subtitle = "13 categories · full catalogue",
+              accentColor = Color(0xFF00695C),
+              badgeBg = Color.White,
+              testTag = "home_tile_vastu_products_catalogue",
+              onClick = { showVastuCatalogue = true },
+              modifier = Modifier.weight(1f),
+            )
+            SquareHomeTile(
+              icon = Icons.Default.PlayCircle,
+              titleEn = "Result · May God Bless U",
+              titleHi = "परिणाम · ईश्वरीय कृपा",
+              subtitle = "42s Hindi animated video",
+              accentColor = Color(0xFF1B5E20),
+              badgeBg = Color.White,
+              testTag = "home_tile_result_video",
+              onClick = {
+                overlayVideoPage = "May God Bless U · Result (42s)" to "result-bless-video.html"
+              },
               modifier = Modifier.weight(1f),
             )
           }
@@ -1036,6 +1074,12 @@ fun FrontPageScreen(
         showSurpriseParity = false
         activeOfficialPdf = kind
       },
+      onOpenUtilities = {
+        showSurpriseParity = false
+        coroutineScope.launch {
+          lazyListState.animateScrollToItem(8)
+        }
+      },
       onDismiss = { showSurpriseParity = false },
     )
   }
@@ -1054,6 +1098,23 @@ fun FrontPageScreen(
   if (showDisclaimerParity) {
     DisclaimerListParityDialog(onDismiss = { showDisclaimerParity = false })
   }
+
+  if (showVastuCatalogue) {
+    VastuProductsCatalogueDialog(
+      initialItems = vastuCatalogueItems,
+      onSaveCatalogue = { updated ->
+        if (uiState.isParentMode) {
+          coroutineScope.launch {
+            videoDataStore.saveVastuProductsCatalogue(updated)
+            Toast.makeText(context, "Vastu product catalogue saved!", Toast.LENGTH_SHORT).show()
+          }
+        } else {
+          Toast.makeText(context, "Catalogue is view-only for clients.", Toast.LENGTH_SHORT).show()
+        }
+      },
+      onDismiss = { showVastuCatalogue = false },
+    )
+  }
 }
 
 @Composable
@@ -1067,184 +1128,14 @@ private fun LifeJourneyTopBannerCard() {
     color = Color(0xFF2B1810),
     border = BorderStroke(1.2.dp, AntiqueBrass.copy(alpha = 0.65f)),
   ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-      // 16:9 labeled diagram: car shifted slightly back left on road; Road label sits clearly AFTER the car
-      Box(
-        modifier = Modifier
-          .fillMaxWidth()
-          .aspectRatio(16f / 9f)
-          .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
-      ) {
-        Image(
-          painter = painterResource(id = R.drawable.img_life_journey_success_1797874036967),
-          contentDescription = "Driver is Your Kundli, Your Vehicle is Vastu, Road is Your This Life / Past Karmas",
-          modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-              // Seamless shift slightly left/back so more sunlit winding road opens up after the car
-              scaleX = 1.09f
-              scaleY = 1.09f
-              translationX = -size.width * 0.045f
-            },
-          contentScale = ContentScale.Crop,
-        )
-
-        // Soft top scrim for crisp callout readability
-        Box(
-          modifier = Modifier
-            .fillMaxWidth()
-            .height(74.dp)
-            .align(Alignment.TopCenter)
-            .background(
-              Brush.verticalGradient(
-                colors = listOf(Color(0x9920140E), Color.Transparent),
-              ),
-            ),
-        )
-
-        Canvas(modifier = Modifier.fillMaxSize()) {
-          val w = size.width
-          val h = size.height
-
-          fun drawLabeledArrow(
-            start: Offset,
-            end: Offset,
-            color: Color,
-          ) {
-            drawLine(
-              color = Color(0xCC1E120B),
-              start = start,
-              end = end,
-              strokeWidth = 4.8.dp.toPx(),
-              cap = StrokeCap.Round,
-            )
-            drawLine(
-              color = color,
-              start = start,
-              end = end,
-              strokeWidth = 2.6.dp.toPx(),
-              cap = StrokeCap.Round,
-            )
-
-            val angle = atan2(end.y - start.y, end.x - start.x)
-            val headLen = 10.dp.toPx()
-            val spread = 0.52f
-            val p1 = Offset(
-              end.x - headLen * cos(angle - spread),
-              end.y - headLen * sin(angle - spread),
-            )
-            val p2 = Offset(
-              end.x - headLen * cos(angle + spread),
-              end.y - headLen * sin(angle + spread),
-            )
-            val headPath = Path().apply {
-              moveTo(end.x, end.y)
-              lineTo(p1.x, p1.y)
-              lineTo(p2.x, p2.y)
-              close()
-            }
-            drawPath(
-              path = headPath,
-              color = Color(0xCC1E120B),
-              style = Stroke(width = 2.4.dp.toPx()),
-            )
-            drawPath(path = headPath, color = color)
-            drawCircle(color = Color(0xDD1E120B), radius = 5.dp.toPx(), center = end)
-            drawCircle(color = color, radius = 3.2.dp.toPx(), center = end)
-          }
-
-          // 1. Arrow: Your Vehicle = Vastu (shifted car hood/body on left)
-          drawLabeledArrow(
-            start = Offset(w * 0.16f, h * 0.25f),
-            end = Offset(w * 0.22f, h * 0.62f),
-            color = Color(0xFF4BE0C8),
-          )
-
-          // 2. Arrow: Driver = Your Kundli (driver inside shifted car window)
-          drawLabeledArrow(
-            start = Offset(w * 0.45f, h * 0.20f),
-            end = Offset(w * 0.45f, h * 0.46f),
-            color = Color(0xFFFFD86B),
-          )
-
-          // 3. Arrow: Road = Your This Life / Past Karmas (winding road AFTER the car on right)
-          drawLabeledArrow(
-            start = Offset(w * 0.81f, h * 0.34f),
-            end = Offset(w * 0.79f, h * 0.60f),
-            color = Color(0xFFE7B8FF),
-          )
-        }
-
-        // Label 1: Your Vehicle = Vastu
-        DiagramCalloutPill(
-          label = "Your Vehicle = Vastu",
-          dotColor = Color(0xFF4BE0C8),
-          modifier = Modifier
-            .align(Alignment.TopStart)
-            .padding(start = 6.dp, top = 12.dp),
-        )
-
-        // Label 2: Driver = Your Kundli
-        DiagramCalloutPill(
-          label = "Driver = Your Kundli",
-          dotColor = Color(0xFFFFD86B),
-          modifier = Modifier
-            .align(Alignment.TopCenter)
-            .padding(top = 6.dp, end = 24.dp),
-        )
-
-        // Label 3: Road = Your This Life / Past Karmas (positioned clearly AFTER the car)
-        DiagramCalloutPill(
-          label = "Road = Your This Life\n/ Past Karmas",
-          dotColor = Color(0xFFE7B8FF),
-          modifier = Modifier
-            .align(Alignment.TopEnd)
-            .padding(end = 6.dp, top = 14.dp),
-        )
-      }
-
-      // Title footer below diagram (3 legend boxes removed per user request)
-      Column(
-        modifier = Modifier
-          .fillMaxWidth()
-          .background(
-            Brush.verticalGradient(
-              colors = listOf(Color(0xFF3A2216), Color(0xFF26160E)),
-            ),
-          )
-          .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-      ) {
-        Surface(
-          color = Color(0xFF26160E),
-          border = BorderStroke(1.dp, Color(0xFFFF3B30).copy(alpha = 0.7f)),
-          shape = RoundedCornerShape(12.dp),
-        ) {
-          AstrolabTriangleBrandMark(
-            textColor = Color(0xFFFFF8EE),
-            triangleColor = Color(0xFFFF4B45),
-            letterInTriangleColor = Color.White,
-            sloganColor = Color(0xFFFF6E66),
-            wordFontSize = 13.sp,
-            triangleSize = 19.dp,
-            letterFontSize = 9.5.sp,
-            sloganFontSize = 11.5.sp,
-            uppercaseWord = true,
-            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 3.dp),
-          )
-        }
-        Text(
-          text = "Your Life Journey Success",
-          style = MaterialTheme.typography.displayMedium,
-          color = Color(0xFFFFF8EE),
-        )
-        Text(
-          text = "आपकी जीवन यात्रा की सफलता का त्रिकोण",
-          style = MaterialTheme.typography.titleMedium,
-          color = Color(0xFFFFE7C2),
-        )
-      }
-    }
+    Image(
+      painter = painterResource(id = R.drawable.img_life_journey_success_1797874036967),
+      contentDescription = "Your Life Journey Success: Vehicle is Vastu, Driver is Your Kundli, Road is Your This Life / Past Karmas",
+      modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(24.dp)),
+      contentScale = ContentScale.FillWidth,
+    )
   }
 }
 

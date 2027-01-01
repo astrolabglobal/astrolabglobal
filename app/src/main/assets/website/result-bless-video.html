@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Astrolab△E — Result · May God Bless U (42s Hindi)</title>
+  <style>
+    :root { --gold:#ffd54f; --gold-dark:#c49030; --cream:#fff8e1; --green:#34d399; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { height:100%; }
+    body {
+      min-height:100vh;
+      background:radial-gradient(circle at top,#0d4732 0%,#071612 78%);
+      color:var(--cream);
+      font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+      display:flex; flex-direction:column; align-items:center;
+      padding:10px 10px 18px; gap:8px;
+    }
+    body.embed {
+      padding:6px; min-height:auto; overflow:hidden;
+      background:#091e17; justify-content:center;
+    }
+    .toolbar {
+      width:100%; max-width:760px;
+      background:rgba(255,248,225,0.08); border:1px solid rgba(255,213,79,0.5);
+      border-radius:12px; padding:6px 10px;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;
+    }
+    .brand { font-weight:900; color:var(--gold); font-size:0.84rem; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button, select {
+      min-height:36px; padding:0 11px; border-radius:9px;
+      border:1px solid var(--gold-dark); background:#0c2b21; color:var(--cream);
+      font-weight:800; font-size:0.76rem; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    }
+    button.primary { background:linear-gradient(135deg,#ffd54f,#e69d1e); color:#221307; border-color:#fff3b0; }
+    button:disabled { opacity:0.55; cursor:wait; }
+    .stage-wrap {
+      width:100%; max-width:680px; border-radius:14px; overflow:hidden;
+      box-shadow:0 16px 40px rgba(0,0,0,0.6),0 0 0 2px rgba(255,213,79,0.58);
+      background:#071913;
+    }
+    body.embed .stage-wrap { max-width:620px; }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:16 / 10; }
+    .controls { width:100%; max-width:680px; display:flex; flex-direction:column; gap:6px; }
+    body.embed .controls { max-width:620px; }
+    .prog-track { width:100%; height:6px; border-radius:99px; background:rgba(255,248,225,0.18); overflow:hidden; }
+    .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#34d399,#ffd54f,#f97316); transition:width 0.08s linear; }
+    .slide-pills { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .pill {
+      min-height:34px; padding:0 6px; font-size:0.71rem; border-radius:8px;
+      background:rgba(255,248,225,0.08); border:1px solid rgba(255,213,79,0.35);
+      color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .pill.active { background:linear-gradient(135deg,#10b981,#047857); color:#fff; border-color:#a7f3d0; }
+    .status { font-size:0.72rem; text-align:center; color:rgba(255,248,225,0.82); min-height:1em; }
+    body.embed .status { display:none; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">🙏 Result · May God Bless U (42s Hindi)</div>
+    <div class="btn-row">
+      <select id="langSel" aria-label="Language">
+        <option value="both">Bilingual (EN + हिन्दी)</option>
+        <option value="hi">हिन्दी केवल</option>
+        <option value="en">English Only</option>
+      </select>
+      <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="960" height="600"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="slide-pills">
+      <button type="button" class="pill active" data-slide="0">1. Umbrella Shield</button>
+      <button type="button" class="pill" data-slide="1">2. Vastu Gun Beam</button>
+      <button type="button" class="pill" data-slide="2">3. ₹1000 Start Plan</button>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button type="button" class="primary" id="playBtn">▶ Play 42s Video + Hindi Voice</button>
+      <button type="button" id="restartBtn">↻ Replay</button>
+      <button type="button" id="exportBtn">⬇ Save Video</button>
+    </div>
+    <div class="status" id="statusTxt">May God Bless U · Start small, experience real positive protection</div>
+  </div>
+
+  <script>
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) document.body.classList.add("embed");
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const W = 960, H = 600;
+
+    // Total: 14s + 14s + 14s = 42 seconds
+    const SLIDES = [
+      {
+        durMs: 14000,
+        enTitle: "May God Bless U · Remedial Umbrella Protection",
+        hiTitle: "ईश्वर आपको आशीर्वाद दें · सुरक्षात्मक उपाय-छाता",
+        enSub: "We aren't God, yet this plan is God-designed. You feel protected, strong & positive daily!",
+        hiSub: "हम बाहरी माहौल नहीं बदल सकते, पर आपको उपाय-छाता देते हैं जिससे आप हर कार्य में सकारात्मक व सुरक्षित रहें।",
+        voiceHi: "ईश्वर आपको आशीर्वाद दें। हम भगवान नहीं हैं, लेकिन यह योजना निश्चित ही ईश्वर की कृपा से बनाई गई है। हम आपके बाहर के माहौल को तो नहीं बदल सकते, लेकिन आपको एक मजबूत उपाय-छाता दे सकते हैं। इससे आपको सुरक्षा व स्पष्ट अंतर महसूस होगा, और आप अपने रोज़मर्रा के हर काम में मज़बूती और सकारात्मकता से आगे बढ़ पाएंगे।",
+        imgSrc: "images/sunlight-umbrella.jpg",
+        mode: "umbrella"
+      },
+      {
+        durMs: 14000,
+        enTitle: "2. Astrolabe Vastu Gun — Precision Energy Healing",
+        hiTitle: "२. एस्ट्रोलेब वास्तु गन — बिना तोड़फोड़ सटीक ऊर्जा संतुलन",
+        enSub: "Focused Astro + Vastu + Jaap beam shifts red defect zones into green positive harmony",
+        hiSub: "लक्षित ऊर्जा किरण लाल वास्तु दोषों व कमजोर ग्रह प्रभाव को बिना तोड़फोड़ हरे शुभ संतुलन में बदल देती है।",
+        voiceHi: "दूसरा दृश्य: हमारी एस्ट्रोलेब वास्तु गन। जिस तरह इस चित्र में सुनहरे एस्ट्रोलेब से निकली प्रकाश किरण बिना दीवार तोड़े लाल वास्तु दोषों को हरे सकारात्मक ऊर्जा चक्रों में बदल देती है, उसी तरह हमारे ज्योतिष, वास्तु और जाप उपायों की सटीक किरण आपके कमजोर ग्रहों व घर की दिशाओं से नकारात्मकता दूर करके शुभ प्रवाह बढ़ाती है।",
+        imgSrc: "images/astrolabe-vastu-gun.jpg",
+        mode: "gun"
+      },
+      {
+        durMs: 14000,
+        enTitle: "3. Start Small — 2 Weeks Family Package (50% OFF)",
+        hiTitle: "३. छोटे रिचार्ज से शुरुआत करें — 2 सप्ताह फैमिली पैकेज (50% छूट)",
+        enSub: "₹2,000 → Pay Only ₹1,000 (1 snacks bill / 1 shirt) · Add 1 Vastu · Upgrade anytime!",
+        hiSub: "सिर्फ ₹1,000 (एक बार के स्नैक्स बिल या एक शर्ट जितना) · 1 वास्तु पैकेज साथ जोड़ें · कभी भी अपग्रेड करें!",
+        voiceHi: "हमारी सलाह है कि अंतर खुद अनुभव करने के लिए छोटे रिचार्ज से शुरुआत करें। दो सप्ताह का फैमिली पैकेज दो हजार रुपये का है, लेकिन पचास प्रतिशत फैमिली डिस्काउंट के साथ आपको सिर्फ एक हजार रुपये देने हैं — यानी एक बार के स्नैक्स बिल या एक शर्ट के बराबर! इसके साथ एक वास्तु पैकेज ज़रूर शामिल करें। आप अपनी सुविधा से उपाय अवधि के दौरान कभी भी अपग्रेड कर सकते हैं। ईश्वर आपको आशीर्वाद दें।",
+        imgSrc: "",
+        mode: "offer"
+      }
+    ];
+
+    const SLIDE_STARTS = [];
+    let TOTAL_MS = 0;
+    SLIDES.forEach(s => { SLIDE_STARTS.push(TOTAL_MS); TOTAL_MS += s.durMs; });
+
+    const imgCache = {};
+    SLIDES.forEach(s => {
+      if (s.imgSrc) {
+        const im = new Image();
+        im.src = s.imgSrc;
+        imgCache[s.imgSrc] = im;
+      }
+    });
+
+    let playing = false, voiceOn = true, langMode = "both";
+    let elapsedMs = 0, lastFrameTs = 0, activeSlideIdx = 0, lastSpokenIdx = -1;
+    let rafId = null, mediaRecorder = null, recordedChunks = [];
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawHeaderBanner(slide, idx) {
+      const topGrad = ctx.createLinearGradient(0, 0, W, 0);
+      topGrad.addColorStop(0, "#0b2d22");
+      topGrad.addColorStop(0.5, "#154938");
+      topGrad.addColorStop(1, "#0b2d22");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, W, 86);
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 86); ctx.lineTo(W, 86); ctx.stroke();
+
+      ctx.textAlign = "center";
+      if (langMode === "hi") {
+        ctx.fillStyle = "#ffe57f";
+        ctx.font = "900 24px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.hiTitle, W / 2, 52);
+      } else if (langMode === "en") {
+        ctx.fillStyle = "#ffe57f";
+        ctx.font = "900 24px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.enTitle, W / 2, 52);
+      } else {
+        ctx.fillStyle = "#ffe57f";
+        ctx.font = "900 22px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.enTitle, W / 2, 36);
+        ctx.fillStyle = "#d1fae5";
+        ctx.font = "700 18px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.hiTitle, W / 2, 66);
+      }
+
+      // Slide counter pill
+      ctx.fillStyle = "rgba(255,213,79,0.22)";
+      roundRect(W - 102, 12, 86, 26, 13);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = "#fff8e1";
+      ctx.font = "800 13px system-ui, sans-serif";
+      ctx.fillText(`${idx + 1} / ${SLIDES.length}`, W - 59, 30);
+    }
+
+    function drawFooterCaptions(slide) {
+      ctx.fillStyle = "rgba(6,22,16,0.92)";
+      ctx.fillRect(0, H - 84, W, 84);
+      ctx.strokeStyle = "rgba(255,213,79,0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, H - 84); ctx.lineTo(W, H - 84); ctx.stroke();
+
+      ctx.textAlign = "center";
+      if (langMode === "hi") {
+        ctx.fillStyle = "#fff8e1";
+        ctx.font = "700 17px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.hiSub, W / 2, H - 36, W - 44);
+      } else if (langMode === "en") {
+        ctx.fillStyle = "#fff8e1";
+        ctx.font = "700 18px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.enSub, W / 2, H - 36, W - 44);
+      } else {
+        ctx.fillStyle = "#ffd54f";
+        ctx.font = "800 16px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.enSub, W / 2, H - 52, W - 40);
+        ctx.fillStyle = "#e6fffa";
+        ctx.font = "700 15px system-ui, Segoe UI, sans-serif";
+        ctx.fillText(slide.hiSub, W / 2, H - 24, W - 40);
+      }
+    }
+
+    function drawImgContained(im, x, y, w, h) {
+      if (!im || !im.complete || !im.naturalWidth) return;
+      const ir = im.naturalWidth / im.naturalHeight;
+      const br = w / h;
+      let dw = w, dh = h, dx = x, dy = y;
+      if (ir > br) { dh = w / ir; dy = y + (h - dh) / 2; }
+      else { dw = h * ir; dx = x + (w - dw) / 2; }
+      ctx.drawImage(im, dx, dy, dw, dh);
+    }
+
+    function renderFrame(ms) {
+      let idx = 0;
+      for (let i = 0; i < SLIDES.length; i++) {
+        if (ms >= SLIDE_STARTS[i]) idx = i;
+      }
+      activeSlideIdx = idx;
+      const slide = SLIDES[idx];
+      const localMs = Math.max(0, ms - SLIDE_STARTS[idx]);
+      const t = localMs / slide.durMs;
+      const pulse = 0.5 + 0.5 * Math.sin(ms * 0.005);
+
+      // Background
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 620);
+      bg.addColorStop(0, "#123e2f");
+      bg.addColorStop(1, "#06140f");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      drawHeaderBanner(slide, idx);
+
+      if (slide.mode === "umbrella") {
+        const im = imgCache[slide.imgSrc];
+        // Slight calm zoom
+        const zoom = 1.0 + 0.03 * Math.sin(t * Math.PI);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(28, 98, W - 56, 406); ctx.clip();
+        ctx.fillStyle = "#fff8dc";
+        ctx.fillRect(28, 98, W - 56, 406);
+        ctx.translate(W / 2, 301);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-W / 2, -301);
+        drawImgContained(im, 28, 98, W - 56, 406);
+        ctx.restore();
+
+        // Glowing golden protective shield arc over right (umbrella) side
+        ctx.save();
+        ctx.strokeStyle = `rgba(52,211,153,${0.48 + 0.42 * pulse})`;
+        ctx.lineWidth = 4.5 + 2 * pulse;
+        ctx.setLineDash([12, 8]);
+        ctx.lineDashOffset = -ms * 0.04;
+        ctx.beginPath();
+        ctx.arc(690, 290, 155, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+        ctx.restore();
+
+        // Left & Right badges
+        ctx.fillStyle = "rgba(185,28,28,0.92)";
+        roundRect(62, 114, 240, 38, 19); ctx.fill();
+        ctx.strokeStyle = "#fecaca"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "800 14px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Without Remedy Umbrella", 182, 138);
+
+        ctx.fillStyle = "rgba(6,95,70,0.94)";
+        roundRect(584, 114, 292, 38, 19); ctx.fill();
+        ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.font = "900 14px system-ui, sans-serif";
+        ctx.fillText("✦ Protected · Positive · Strong ✦", 730, 138);
+
+        // Trust ribbon at bottom of stage
+        ctx.fillStyle = "rgba(11,31,68,0.92)";
+        roundRect(140, 452, 680, 40, 20); ctx.fill();
+        ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#fffde7"; ctx.font = "800 15px system-ui, sans-serif";
+        ctx.fillText("We Are Not God — Yet This Plan Is Surely Designed By God ✦", W / 2, 477);
+      } else if (slide.mode === "gun") {
+        const im = imgCache[slide.imgSrc];
+        ctx.save();
+        ctx.beginPath(); ctx.rect(28, 98, W - 56, 406); ctx.clip();
+        ctx.fillStyle = "#08141c";
+        ctx.fillRect(28, 98, W - 56, 406);
+        drawImgContained(im, 28, 98, W - 56, 406);
+
+        // Sweeping animated Vastu Gun energy laser beam from golden Astrolabe across home rooms
+        const gunOrigin = { x: 392, y: 345 };
+        const targets = [
+          { x: 645, y: 215, label: "Bedroom Zone ✓" },
+          { x: 545, y: 265, label: "Energy Block Cleared ✓" },
+          { x: 615, y: 318, label: "Kitchen Balance ✓" }
+        ];
+        const beamSweep = (ms * 0.00055) % targets.length;
+        const tgtIdx = Math.floor(beamSweep);
+        const tgt = targets[tgtIdx];
+        const subT = beamSweep - tgtIdx;
+
+        // Outer soft glow beam
+        ctx.strokeStyle = `rgba(52,211,153,${0.42 + 0.35 * pulse})`;
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(gunOrigin.x, gunOrigin.y); ctx.lineTo(tgt.x, tgt.y); ctx.stroke();
+
+        // Core bright laser beam
+        ctx.strokeStyle = "#a7f3d0";
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(gunOrigin.x, gunOrigin.y); ctx.lineTo(tgt.x, tgt.y); ctx.stroke();
+
+        // Traveling pulse bolt
+        const bx = gunOrigin.x + (tgt.x - gunOrigin.x) * subT;
+        const by = gunOrigin.y + (tgt.y - gunOrigin.y) * subT;
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(bx, by, 10 + 4 * pulse, 0, Math.PI * 2); ctx.fill();
+
+        // Expanding green harmony rings at target
+        for (let r = 0; r < 2; r++) {
+          const rp = (subT + r * 0.5) % 1;
+          ctx.strokeStyle = `rgba(52,211,153,${1 - rp})`;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(tgt.x, tgt.y, 12 + rp * 48, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Labels
+        ctx.fillStyle = "rgba(6,78,59,0.94)";
+        roundRect(58, 114, 290, 38, 19); ctx.fill();
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#ecfdf5"; ctx.font = "900 13.5px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🔴 Red Defect → 🟢 Green Harmony", 203, 138);
+
+        ctx.fillStyle = "rgba(69,26,3,0.94)";
+        roundRect(580, 114, 316, 38, 19); ctx.fill();
+        ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#fffde7"; ctx.font = "900 13.5px system-ui, sans-serif";
+        ctx.fillText("⚡ Zero Demolition · " + tgt.label, 738, 138);
+      } else {
+        // Slide 3: Recommended Start — 2 Weeks Family Package (₹2000 -> 50% OFF -> ₹1000)
+        // Outer golden card
+        const cardGrad = ctx.createLinearGradient(56, 112, W - 56, 488);
+        cardGrad.addColorStop(0, "#134e4a");
+        cardGrad.addColorStop(0.5, "#065f46");
+        cardGrad.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = cardGrad;
+        roundRect(56, 110, W - 112, 378, 24); ctx.fill();
+        ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 3.5; ctx.stroke();
+
+        ctx.textAlign = "center";
+        // Top recommended badge
+        ctx.fillStyle = "#ffd54f";
+        roundRect(W / 2 - 190, 128, 380, 38, 19); ctx.fill();
+        ctx.fillStyle = "#26160e"; ctx.font = "900 15px system-ui, sans-serif";
+        ctx.fillText("★ RECOMMENDED START · अनुभव के लिए शुरू करें ★", W / 2, 152);
+
+        // Title
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 32px system-ui, sans-serif";
+        ctx.fillText("2 Weeks Family Package", W / 2, 206);
+
+        // Price comparison box
+        const pScale = 1 + 0.03 * pulse;
+        ctx.save();
+        ctx.translate(W / 2, 276);
+        ctx.scale(pScale, pScale);
+        ctx.fillStyle = "rgba(8,26,20,0.86)";
+        roundRect(-300, -50, 600, 102, 18); ctx.fill();
+        ctx.strokeStyle = "#6ee7b7"; ctx.lineWidth = 2.5; ctx.stroke();
+
+        // Crossed ₹2,000
+        ctx.fillStyle = "#fca5a5";
+        ctx.font = "800 28px system-ui, sans-serif";
+        ctx.fillText("₹2,000", -175, 8);
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-228, 0); ctx.lineTo(-122, -4); ctx.stroke();
+
+        // Arrow + 50% badge
+        ctx.fillStyle = "#ea580c";
+        roundRect(-86, -26, 172, 52, 14); ctx.fill();
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "900 17px system-ui, sans-serif";
+        ctx.fillText("50% OFF →", 0, 6);
+
+        // Only ₹1,000
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 42px system-ui, sans-serif";
+        ctx.fillText("₹1,000", 185, 13);
+        ctx.restore();
+
+        // Analogy note
+        ctx.fillStyle = "#d1fae5";
+        ctx.font = "800 20px system-ui, sans-serif";
+        ctx.fillText("Just 1-time Snacks Bill or 1 Shirt! (एक स्नैक्स बिल / एक शर्ट जितना)", W / 2, 366);
+
+        // 2 Bottom highlight pills
+        ctx.fillStyle = "rgba(255,213,79,0.18)";
+        roundRect(96, 392, 368, 72, 14); ctx.fill();
+        ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.font = "900 16px system-ui, sans-serif";
+        ctx.fillText("🏠 Include 1 Vastu Package", 280, 422);
+        ctx.fillStyle = "#fff"; ctx.font = "700 13.5px system-ui, sans-serif";
+        ctx.fillText("साथ में 1 वास्तु पैकेज ज़रूर शामिल करें", 280, 446);
+
+        ctx.fillStyle = "rgba(56,189,248,0.18)";
+        roundRect(496, 392, 368, 72, 14); ctx.fill();
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#bae6fd"; ctx.font = "900 16px system-ui, sans-serif";
+        ctx.fillText("⬆ Upgrade Anytime During Duration", 680, 422);
+        ctx.fillStyle = "#fff"; ctx.font = "700 13.5px system-ui, sans-serif";
+        ctx.fillText("उपाय अवधि के दौरान कभी भी अपग्रेड करें", 680, 446);
+      }
+
+      drawFooterCaptions(slide);
+
+      // Update UI
+      document.getElementById("progFill").style.width = `${Math.min(100, (ms / TOTAL_MS) * 100)}%`;
+      document.querySelectorAll(".pill").forEach((b, i) => b.classList.toggle("active", i === idx));
+    }
+
+    function speakSlide(idx) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(SLIDES[idx].voiceHi);
+        u.lang = "hi-IN";
+        u.rate = 1.0;
+        const voices = window.speechSynthesis.getVoices();
+        const hiV = voices.find(v => /hi(-|_)/i.test(v.lang)) || voices.find(v => /india|hindi/i.test(v.name));
+        if (hiV) u.voice = hiV;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function stopVoice() {
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+    }
+
+    function tick(ts) {
+      if (!playing) return;
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dt = Math.min(80, ts - lastFrameTs);
+      lastFrameTs = ts;
+      elapsedMs += dt;
+      if (elapsedMs >= TOTAL_MS) {
+        elapsedMs = TOTAL_MS;
+        renderFrame(elapsedMs);
+        playing = false;
+        document.getElementById("playBtn").textContent = "▶ Play 42s Video + Hindi Voice";
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          try { mediaRecorder.stop(); } catch (_) {}
+        }
+        return;
+      }
+      renderFrame(elapsedMs);
+      if (activeSlideIdx !== lastSpokenIdx) {
+        lastSpokenIdx = activeSlideIdx;
+        speakSlide(activeSlideIdx);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function togglePlay() {
+      if (playing) {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        stopVoice();
+        document.getElementById("playBtn").textContent = "▶ Resume Video";
+      } else {
+        if (elapsedMs >= TOTAL_MS) { elapsedMs = 0; lastSpokenIdx = -1; }
+        playing = true;
+        lastFrameTs = 0;
+        document.getElementById("playBtn").textContent = "⏸ Pause Video";
+        if (lastSpokenIdx !== activeSlideIdx) {
+          lastSpokenIdx = activeSlideIdx;
+          speakSlide(activeSlideIdx);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    document.getElementById("playBtn").onclick = togglePlay;
+    document.getElementById("restartBtn").onclick = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      elapsedMs = 0; lastSpokenIdx = -1; lastFrameTs = 0; playing = true;
+      document.getElementById("playBtn").textContent = "⏸ Pause Video";
+      lastSpokenIdx = 0; speakSlide(0);
+      rafId = requestAnimationFrame(tick);
+    };
+    document.getElementById("voiceBtn").onclick = (e) => {
+      voiceOn = !voiceOn;
+      e.target.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
+      if (!voiceOn) stopVoice();
+    };
+    document.getElementById("langSel").onchange = (e) => {
+      langMode = e.target.value;
+      renderFrame(elapsedMs);
+    };
+    document.querySelectorAll(".pill").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.slide || 0);
+        elapsedMs = SLIDE_STARTS[idx] || 0;
+        lastSpokenIdx = idx;
+        renderFrame(elapsedMs);
+        if (playing) speakSlide(idx);
+      };
+    });
+    document.getElementById("exportBtn").onclick = () => {
+      const btn = document.getElementById("exportBtn");
+      try {
+        if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+          alert("Video recording is not supported in this browser.");
+          return;
+        }
+        recordedChunks = [];
+        const stream = canvas.captureStream(24);
+        mediaRecorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) recordedChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          btn.disabled = false; btn.textContent = "⬇ Save Video";
+          const blob = new Blob(recordedChunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "astrolabe-result-may-god-bless-u.webm";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        };
+        btn.disabled = true; btn.textContent = "● Recording...";
+        elapsedMs = 0; lastSpokenIdx = 0; lastFrameTs = 0; playing = true;
+        document.getElementById("playBtn").textContent = "⏸ Pause Video";
+        mediaRecorder.start();
+        speakSlide(0);
+        rafId = requestAnimationFrame(tick);
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "⬇ Save Video";
+        alert("Could not start recording: " + (err?.message || err));
+      }
+    };
+
+    window.addEventListener("message", (ev) => {
+      if (ev && ev.data && ev.data.type === "ASTROLAB_VIDEO_PAUSE") {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        stopVoice();
+        document.getElementById("playBtn").textContent = "▶ Play 42s Video + Hindi Voice";
+      }
+    });
+
+    // Wait for images to paint crisp first frame
+    let initTries = 0;
+    const drawInit = () => {
+      renderFrame(0);
+      if (++initTries < 8) setTimeout(drawInit, 250);
+    };
+    drawInit();
+  </script>
+</body>
+</html>

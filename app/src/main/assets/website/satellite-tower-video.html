@@ -390,13 +390,25 @@
       const hlTowerToSat = idx === 0;
       const hlSatToMob = idx === 1 || idx === 2;
 
-      // 1) Animated signal UP: Astrolab△E Tower -> Satellite
+      // TRIANGLE SIGNAL FLOW:
+      // 1) Client (Raised-Hand Mobile) -> Our Tower: "UR RECHARGE PLAN"
+      drawAnimatedBeam(
+        phoneTip.x, phoneTip.y,
+        towerTop.x, towerTop.y,
+        t,
+        "#34d399", "#059669",
+        0.92,
+        4,
+        idx === 0
+      );
+
+      // 2) Our Tower -> Satellite (God Help): "OUR 3 TIER EFFECTIVE REMEDY"
       drawAnimatedBeam(
         towerTop.x, towerTop.y,
         satDish.x, satDish.y,
-        t,
+        t + 0.25,
         "#38bdf8", "#0284c7",
-        hlTowerToSat ? 1.05 : 0.72,
+        hlTowerToSat ? 1.05 : 0.78,
         4,
         hlTowerToSat
       );
@@ -420,13 +432,13 @@
       ctx.beginPath(); ctx.arc(towerTop.x, towerTop.y, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // 2) Animated signal DOWN: Satellite -> Raised-Hand Mobile Phone
+      // 3) Satellite (God Help) -> Client (Raised-Hand Mobile): "POSITIVE CHANGES"
       drawAnimatedBeam(
         satDish.x, satDish.y,
         phoneTip.x, phoneTip.y,
-        t + 0.35,
+        t + 0.5,
         "#ffd54f", "#f59e0b",
-        hlSatToMob ? 1.12 : 0.75,
+        hlSatToMob ? 1.12 : 0.78,
         4,
         hlSatToMob
       );
@@ -451,27 +463,20 @@
         ctx.restore();
       }
 
-      // Connector arrow label: "UP" on Tower -> Sat and "BLESSINGS" on Sat -> Mobile
+      // 3 Triangle Leg Pills
       ctx.save();
-      const mid1x = (towerTop.x + satDish.x) / 2 - 22;
-      const mid1y = (towerTop.y + satDish.y) / 2 - 14;
-      ctx.fillStyle = "rgba(11,31,68,0.88)";
-      rr(mid1x - 42, mid1y - 12, 84, 24, 12); ctx.fill();
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.6;
-      rr(mid1x - 42, mid1y - 12, 84, 24, 12); ctx.stroke();
-      ctx.fillStyle = "#e0f2fe";
-      ctx.font = "800 11px 'Segoe UI', sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("▲ SIGNAL UP", mid1x, mid1y);
-
-      const mid2x = (satDish.x + phoneTip.x) / 2 + 54;
-      const mid2y = (satDish.y + phoneTip.y) / 2;
-      ctx.fillStyle = "rgba(11,31,68,0.88)";
-      rr(mid2x - 52, mid2y - 12, 104, 24, 12); ctx.fill();
-      ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.6;
-      rr(mid2x - 52, mid2y - 12, 104, 24, 12); ctx.stroke();
-      ctx.fillStyle = "#fffde7";
-      ctx.fillText("▼ TO MOBILE", mid2x, mid2y);
+      const drawPill = (cx, cy, w, text, bg, border, fg, fs) => {
+        ctx.fillStyle = bg;
+        rr(cx - w / 2, cy - 12, w, 24, 12); ctx.fill();
+        ctx.strokeStyle = border; ctx.lineWidth = 1.6;
+        rr(cx - w / 2, cy - 12, w, 24, 12); ctx.stroke();
+        ctx.fillStyle = fg; ctx.font = `900 ${fs || 10.2}px 'Segoe UI', sans-serif`;
+        ctx.fillText(text, cx, cy);
+      };
+      drawPill((phoneTip.x + towerTop.x) / 2 - 4, (phoneTip.y + towerTop.y) / 2 + 24, 148, "◀ UR RECHARGE PLAN", "rgba(6,78,59,0.92)", "#34d399", "#ecfdf5", 10);
+      drawPill((towerTop.x + satDish.x) / 2 - 14, (towerTop.y + satDish.y) / 2 - 18, 192, "▲ OUR 3 TIER EFFECTIVE REMEDY", "rgba(12,74,110,0.92)", "#38bdf8", "#e0f2fe", 9.6);
+      drawPill((satDish.x + phoneTip.x) / 2 + 64, (satDish.y + phoneTip.y) / 2 + 2, 144, "▼ POSITIVE CHANGES", "rgba(69,26,3,0.92)", "#ffd54f", "#fffde7", 9.8);
       ctx.restore();
 
       // Right side of Satellite: "God Help" badge
