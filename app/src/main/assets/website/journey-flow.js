@@ -616,9 +616,9 @@
 
   function buildFlowSteps() {
     return [
-      { id: "s1", heading: "What We Offer", label: "1. Astrolabe", cls: "jf-c1", action: () => currentCfg.onStep1() },
-      { id: "s2why", heading: "Why Remedy · Why Recharge", label: "2. Why Family Package", cls: "jf-c2why", action: () => currentCfg.onWhyRemedy() },
-      { id: "s2", heading: "Our Unique System", label: "3. Solution Remedy", cls: "jf-c2", action: () => currentCfg.onStep2() },
+      { id: "s1", heading: "What We Offer", label: "1. Astrolabe Satellite", cls: "jf-c1", action: () => currentCfg.onStep1() },
+      { id: "s2why", heading: "Why We Offer", label: "2. Why Remedy, Why Recharge, Why Family Package", cls: "jf-c2why", action: () => currentCfg.onWhyRemedy() },
+      { id: "s2", heading: "How We Offer", label: "3. Our Unique System of Recharge Plans", cls: "jf-c2", action: () => currentCfg.onStep2() },
       { id: "s3", heading: "We Are Expert", label: "4. About Us", cls: "jf-c3", action: () => currentCfg.onStep3() },
       { id: "s5res", heading: "May God Bless U", label: "5. Result", cls: "jf-c5", action: () => currentCfg.onResult() },
       { id: "s6", heading: "We Are Not Stopping Here", label: "6. Surprise Gifts", cls: "jf-c6", action: () => openSurpriseDiscountModal() }

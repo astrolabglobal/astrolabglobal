@@ -605,7 +605,13 @@
           </div>
           <select class="apv-lang" id="${root.id}_lang" aria-label="Presentation language"></select>
         </div>
-        <div class="apv-canvas-wrap"><canvas id="${root.id}_canvas" width="900" height="420"></canvas></div>
+        <div class="apv-canvas-wrap">
+          <canvas id="${root.id}_canvas" width="900" height="420"></canvas>
+          <div class="apv-center-play" id="${root.id}_center_wrap">
+            <button type="button" class="apv-center-btn" id="${root.id}_center_play" aria-label="Play Video">▶</button>
+          </div>
+          <button type="button" class="apv-top-right-btn" id="${root.id}_top_toggle" aria-label="Play or Stop Video">▶ Play</button>
+        </div>
         <div class="apv-progress-track" id="${root.id}_track" title="Click to scrub"><div class="apv-progress-fill" id="${root.id}_fill"></div></div>
         <div class="apv-script">
           <h3 id="${root.id}_title"></h3>
@@ -635,6 +641,12 @@
         .apv-lang { background:#3B2217; color:#FFD54F; border:1.5px solid #D97706; border-radius:10px; padding:6px 10px; font-weight:800; font-size:0.82rem; min-height:40px; }
         .apv-canvas-wrap { position:relative; width:100%; aspect-ratio:16/7.6; border-radius:14px; overflow:hidden; border:1.5px solid rgba(255,213,79,0.5); background:#0B0604; }
         .apv-canvas-wrap canvas { width:100%; height:100%; display:block; }
+        .apv-center-play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:5; transition:opacity 0.2s ease; }
+        .apv-center-play.hidden { opacity:0; pointer-events:none; }
+        .apv-center-btn { pointer-events:auto; width:74px; height:74px; border-radius:50%; border:3px solid #FFF8E1; background:radial-gradient(circle at 32% 30%, #FFE57F, #E69D1E 72%, #B45309 100%); color:#1F1206; font-size:1.9rem; line-height:1; display:flex; align-items:center; justify-content:center; padding:0 0 0 5px; cursor:pointer; animation:apvCenterBlink 1.05s ease-in-out infinite; }
+        .apv-top-right-btn { position:absolute; top:10px; right:10px; z-index:6; min-height:36px; padding:0 13px; border-radius:999px; border:2px solid #FFF3C4; background:linear-gradient(135deg,#047857,#10B981); color:#FFF; font-weight:900; font-size:0.78rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.48); }
+        .apv-top-right-btn.is-playing { background:linear-gradient(135deg,#B91C1C,#EF4444); border-color:#FECACA; }
+        @keyframes apvCenterBlink { 0%,100% { transform:scale(1); opacity:0.96; box-shadow:0 0 0 0 rgba(255,213,79,0.9),0 8px 24px rgba(0,0,0,0.5); } 50% { transform:scale(1.12); opacity:1; box-shadow:0 0 0 16px rgba(255,213,79,0),0 12px 32px rgba(255,213,79,0.6); } }
         .apv-progress-track { width:100%; height:8px; background:rgba(255,255,255,0.14); border-radius:999px; overflow:hidden; cursor:pointer; }
         .apv-progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#FFD54F,#FF9800,#4CAF50); transition:width 0.08s linear; }
         .apv-script { background:rgba(255,255,255,0.06); border:1px solid rgba(255,213,79,0.3); border-radius:12px; padding:11px 13px; }
@@ -725,7 +737,14 @@
       q("subtitle").textContent = s.subtitle;
       q("bullets").innerHTML = (s.bullets || []).map((b) => `<li>${b}</li>`).join("");
       q("footer").textContent = s.footer || "";
-      q("play").textContent = isPlaying ? `⏸ ${pack.pause}` : `▶ ${pack.play}`;
+      q("play").textContent = isPlaying ? `■ ${pack.pause}` : `▶ ${pack.play}`;
+      const topToggle = q("top_toggle");
+      if (topToggle) {
+        topToggle.textContent = isPlaying ? `■ Stop` : `▶ Play`;
+        topToggle.classList.toggle("is-playing", isPlaying);
+      }
+      const centerWrap = q("center_wrap");
+      if (centerWrap) centerWrap.classList.toggle("hidden", isPlaying);
       q("prev").textContent = `← ${pack.prev}`;
       q("next").textContent = `${pack.next} →`;
       q("replay").textContent = `↻ ${pack.replay}`;
@@ -792,7 +811,7 @@
       rafId = requestAnimationFrame(drawFrame);
     }
 
-    q("play").onclick = () => {
+    function toggleApvPlay() {
       isPlaying = !isPlaying;
       if (isPlaying) {
         sceneStartTs = performance.now() - elapsedInScene;
@@ -803,7 +822,10 @@
         q("status").textContent = "Paused.";
       }
       syncText();
-    };
+    }
+    q("play").onclick = toggleApvPlay;
+    if (q("center_play")) q("center_play").onclick = toggleApvPlay;
+    if (q("top_toggle")) q("top_toggle").onclick = toggleApvPlay;
     q("prev").onclick = () => goScene(sceneIdx - 1, true);
     q("next").onclick = () => goScene(sceneIdx + 1, true);
     q("replay").onclick = () => { isPlaying = true; goScene(0, true); };

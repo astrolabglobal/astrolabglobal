@@ -1,22 +1,29 @@
 package com.example.ui.components
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
@@ -34,11 +41,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,21 +75,17 @@ import com.example.ui.theme.SquareCopper
 import com.example.ui.theme.StarlightIvory
 import com.example.ui.theme.StarlightMuted
 import com.example.ui.theme.TrineTeal
+import kotlinx.coroutines.launch
 
 private val PdfPaperWhite = Color(0xFFFFFEFA)
-private val PdfInkDark = Color(0xFF1F2433)
-private val PdfInkMuted = Color(0xFF535B6E)
 private val PdfCrimson = Color(0xFFC62828)
 private val PdfBorderGray = Color(0xFFD5D9E2)
-private val PdfSectionBg = Color(0xFFF3F5FA)
-private val PdfGreenBg = Color(0xFFE8F5E9)
-private val PdfGreenText = Color(0xFF1B5E20)
 private val PdfRedBg = Color(0xFFFFEBEE)
 
 /**
- * Bilingual realistic PDF "SAMPLE FILE" preview popup shown when a non-qualified user clicks
- * 1st pt (Weak Kundli), 2nd pt (Weak Vastu), Palmistry, or Numerology. Displays a formatted
- * document sheet mimicking an actually generated PDF output with prominent SAMPLE FILE header.
+ * Bilingual real multi-page PDF "SAMPLE FILE" preview popup shown when a non-qualified user clicks
+ * Kundli, Vastu, Palmistry, or Numerology. Displays the exact newly uploaded sample PDF pages
+ * rendered from `app/src/main/assets/website/images/<prefix>-sample-<page>.jpg`.
  * No download button is included.
  */
 @Composable
@@ -87,6 +96,10 @@ fun SampleReportPopupDialog(
   onOpenFullTool: () -> Unit,
   onDismiss: () -> Unit,
 ) {
+  val context = LocalContext.current
+  val listState = rememberLazyListState()
+  val scope = rememberCoroutineScope()
+
   val accentColor = when (type) {
     SampleReportType.KUNDLI -> ChampagneGold
     SampleReportType.VASTU -> TrineTeal
@@ -99,17 +112,30 @@ fun SampleReportPopupDialog(
     SampleReportType.PALMISTRY -> "sample_report_dialog_palmistry"
     SampleReportType.NUMEROLOGY -> "sample_report_dialog_numerology"
   }
+  val assetPrefix = when (type) {
+    SampleReportType.KUNDLI -> "kundli"
+    SampleReportType.VASTU -> "vastu"
+    SampleReportType.PALMISTRY -> "palmistry"
+    SampleReportType.NUMEROLOGY -> "numerology"
+  }
+  val pageCount = when (type) {
+    SampleReportType.KUNDLI -> 6
+    SampleReportType.VASTU -> 17
+    SampleReportType.PALMISTRY -> 9
+    SampleReportType.NUMEROLOGY -> 38
+  }
   val fileName = when (type) {
-    SampleReportType.KUNDLI -> "SAMPLE_Weak_Kundli_Report.pdf"
-    SampleReportType.VASTU -> "SAMPLE_Weak_Vastu_16_32_Audit.pdf"
-    SampleReportType.PALMISTRY -> "SAMPLE_Palmistry_Lal_Kitab.pdf"
-    SampleReportType.NUMEROLOGY -> "SAMPLE_Numerology_LoShu_Grid.pdf"
+    SampleReportType.KUNDLI -> "sample_kundli.pdf"
+    SampleReportType.VASTU -> "sample_vastu.pdf"
+    SampleReportType.PALMISTRY -> "samplepalmistry.pdf"
+    SampleReportType.NUMEROLOGY -> "samplenumerology.pdf"
   }
   val headerIcon = when (type) {
     SampleReportType.PALMISTRY -> Icons.Default.PanTool
     SampleReportType.NUMEROLOGY -> Icons.Default.Calculate
     else -> Icons.Default.AutoAwesome
   }
+  val pages = remember(assetPrefix, pageCount) { (1..pageCount).toList() }
 
   Dialog(
     onDismissRequest = onDismiss,
@@ -120,16 +146,16 @@ fun SampleReportPopupDialog(
       color = ObsidianNight,
       border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.85f)),
       modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 12.dp, vertical = 18.dp)
+        .fillMaxWidth(0.95f)
+        .heightIn(max = 760.dp)
+        .padding(vertical = 12.dp)
         .testTag(dialogTag),
     ) {
       Column(
         modifier = Modifier
           .fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+          .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         // Viewer chrome header bar
         Row(
@@ -157,7 +183,7 @@ fun SampleReportPopupDialog(
                 overflow = TextOverflow.Ellipsis,
               )
               Text(
-                text = type.titleHi,
+                text = "${type.titleHi} · $pageCount Pages",
                 style = MaterialTheme.typography.bodySmall,
                 color = accentColor,
                 maxLines = 1,
@@ -183,36 +209,29 @@ fun SampleReportPopupDialog(
             .testTag("sample_report_eligibility_banner"),
         ) {
           Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
           ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-              Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFFAB91), modifier = Modifier.size(16.dp))
+              Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFFAB91), modifier = Modifier.size(15.dp))
               Text(
                 text = "SAMPLE PREVIEW · Actual PDF Locked Until Qualified",
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                 color = Color(0xFFFFCCBC),
               )
             }
             Text(
-              text = FamilyPackageEngine.ELIGIBILITY_MESSAGE_EN,
+              text = "${FamilyPackageEngine.ELIGIBILITY_MESSAGE_EN} (${eligibility.bestWindowCount}/${FamilyPackageEngine.REQUIRED_PACKAGE_COUNT})",
               style = MaterialTheme.typography.bodySmall,
+              fontSize = 11.sp,
               color = Color(0xFFFFE0D6),
-            )
-            Text(
-              text = FamilyPackageEngine.ELIGIBILITY_MESSAGE_HI,
-              style = MaterialTheme.typography.bodySmall,
-              color = Color(0xFFFFCCBC),
-            )
-            Text(
-              text = "Your Progress (3M+ within 24h): ${eligibility.bestWindowCount} / ${FamilyPackageEngine.REQUIRED_PACKAGE_COUNT} packages",
-              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-              color = if (eligibility.isQualified) PaymentGreen else ChampagneGold,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
             )
           }
         }
 
-        // Realistic generated PDF document viewer sheet
+        // Real multi-page uploaded PDF viewer sheet
         Surface(
           shape = RoundedCornerShape(14.dp),
           color = PdfPaperWhite,
@@ -220,15 +239,17 @@ fun SampleReportPopupDialog(
           shadowElevation = 6.dp,
           modifier = Modifier
             .fillMaxWidth()
+            .weight(1f, fill = false)
+            .heightIn(min = 240.dp, max = 460.dp)
             .testTag("sample_pdf_document_sheet"),
         ) {
-          Column(modifier = Modifier.fillMaxWidth()) {
+          Column(modifier = Modifier.fillMaxSize()) {
             // Top PDF file toolbar strip
             Row(
               modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0xFF263238))
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 7.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -237,7 +258,7 @@ fun SampleReportPopupDialog(
                 color = PdfCrimson,
               ) {
                 Row(
-                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
@@ -267,114 +288,117 @@ fun SampleReportPopupDialog(
                 modifier = Modifier.weight(1f),
               )
               Text(
-                text = "Pg 1",
+                text = "$pageCount Pages",
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = 10.sp,
                 color = Color(0xFFB0BEC5),
               )
             }
 
-            // Prominent "SAMPLE FILE" stamp heading directly on the document
+            // Prominent "SAMPLE FILE" stamp heading
             Box(
               modifier = Modifier
                 .fillMaxWidth()
                 .background(PdfRedBg)
                 .border(BorderStroke(1.dp, PdfCrimson.copy(alpha = 0.55f)))
-                .padding(vertical = 7.dp, horizontal = 12.dp)
+                .padding(vertical = 5.dp, horizontal = 10.dp)
                 .testTag("sample_pdf_file_heading"),
               contentAlignment = Alignment.Center,
             ) {
               Text(
                 text = "★  SAMPLE FILE · नमूना फ़ाइल  ★",
                 fontFamily = JetBrainsMonoFamily,
-                fontSize = 13.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = PdfCrimson,
-                letterSpacing = 1.1.sp,
+                letterSpacing = 0.8.sp,
                 textAlign = TextAlign.Center,
               )
             }
 
-            // White PDF page content body
-            Column(
+            // Quick page-jump chips
+            LazyRow(
               modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-              verticalArrangement = Arrangement.spacedBy(9.dp),
+                .background(Color(0xFFF3EFE8))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-              // Official Astrolab△E PDF letterhead
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                AstrolabTriangleBrandMark(
-                  textColor = Color(0xFF2B1810),
-                  triangleColor = PdfCrimson,
-                  letterInTriangleColor = Color.White,
-                  sloganColor = Color(0xFF7B4A12),
-                  wordFontSize = 16.sp,
-                  triangleSize = 20.dp,
-                  letterFontSize = 9.5.sp,
-                  sloganFontSize = 9.sp,
-                )
-                Column(horizontalAlignment = Alignment.End) {
+              items(pages) { p ->
+                Box(
+                  contentAlignment = Alignment.Center,
+                  modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.White)
+                    .border(1.dp, Color(0xFFC4BDB6), RoundedCornerShape(8.dp))
+                    .clickable { scope.launch { listState.animateScrollToItem(p - 1) } }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
                   Text(
-                    text = "REF: ASTRO-SAMPLE-001",
-                    fontFamily = JetBrainsMonoFamily,
-                    fontSize = 8.5.sp,
+                    text = "$p",
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PdfInkMuted,
-                  )
-                  Text(
-                    text = "STATUS: DEMO OUTPUT",
-                    fontFamily = JetBrainsMonoFamily,
-                    fontSize = 8.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PdfCrimson,
+                    color = Color(0xFF2B1810),
                   )
                 }
               }
-              HorizontalDivider(color = accentColor, thickness = 1.5.dp)
+            }
 
-              // Report document title & metadata strip
-              PdfMetaBox(
-                reportHeading = when (type) {
-                  SampleReportType.KUNDLI -> "WEAK KUNDLI & REMEDIAL REPORT (SAMPLE)"
-                  SampleReportType.VASTU -> "WEAK VASTU 16-DIRECTION & 32-ENTRY AUDIT (SAMPLE)"
-                  SampleReportType.PALMISTRY -> "PALMISTRY & LAL KITAB HASTA SHASTRA REPORT (SAMPLE)"
-                  SampleReportType.NUMEROLOGY -> "NUMEROLOGY, LIFE PATH & LO SHU GRID REPORT (SAMPLE)"
-                },
-                clientLine = "Client: Sample Family Record  |  Output: Generated PDF Format",
-              )
-
-              // Detailed formatted PDF body matching each report type
-              when (type) {
-                SampleReportType.KUNDLI -> KundliSamplePreviewBody()
-                SampleReportType.VASTU -> VastuSamplePreviewBody()
-                SampleReportType.PALMISTRY -> PalmistrySamplePreviewBody()
-                SampleReportType.NUMEROLOGY -> NumerologySamplePreviewBody()
-              }
-
-              // PDF page footer
-              HorizontalDivider(color = PdfBorderGray, thickness = 1.dp)
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = "Astrolab△E Official Output · SAMPLE FILE",
-                  fontSize = 8.5.sp,
-                  fontWeight = FontWeight.SemiBold,
-                  color = PdfInkMuted,
-                )
-                Text(
-                  text = "Page 1 of 4",
-                  fontFamily = JetBrainsMonoFamily,
-                  fontSize = 8.5.sp,
-                  color = PdfInkMuted,
-                )
+            // Scrollable rendered PDF pages
+            LazyColumn(
+              state = listState,
+              modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .background(Color(0xFFEDE6DA)),
+              contentPadding = PaddingValues(8.dp),
+              verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+              items(pages) { pageNum ->
+                val bmp = remember(assetPrefix, pageNum) {
+                  runCatching {
+                    context.assets.open("website/images/$assetPrefix-sample-$pageNum.jpg").use {
+                      BitmapFactory.decodeStream(it)?.asImageBitmap()
+                    }
+                  }.getOrNull()
+                }
+                Surface(
+                  shape = RoundedCornerShape(10.dp),
+                  color = Color.White,
+                  shadowElevation = 2.dp,
+                  modifier = Modifier.fillMaxWidth(),
+                ) {
+                  Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (bmp != null) {
+                      Image(
+                        bitmap = bmp,
+                        contentDescription = "${type.titleEn} page $pageNum",
+                        contentScale = ContentScale.FillWidth,
+                        modifier = Modifier.fillMaxWidth(),
+                      )
+                    } else {
+                      Box(
+                        modifier = Modifier
+                          .fillMaxWidth()
+                          .height(120.dp),
+                        contentAlignment = Alignment.Center,
+                      ) {
+                        Text(
+                          text = "Page $pageNum preview unavailable",
+                          color = Color(0xFF6D4C41),
+                          fontSize = 12.sp,
+                        )
+                      }
+                    }
+                    Text(
+                      text = "Page $pageNum of $pageCount",
+                      style = MaterialTheme.typography.labelSmall,
+                      color = Color(0xFF6D4C41),
+                      modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                  }
+                }
               }
             }
           }
@@ -414,349 +438,6 @@ fun SampleReportPopupDialog(
           Text("Close Sample File", color = ChampagneGold, fontWeight = FontWeight.SemiBold)
         }
       }
-    }
-  }
-}
-
-@Composable
-private fun PdfMetaBox(
-  reportHeading: String,
-  clientLine: String,
-) {
-  Column(
-    modifier = Modifier
-      .fillMaxWidth()
-      .clip(RoundedCornerShape(8.dp))
-      .background(PdfSectionBg)
-      .border(1.dp, PdfBorderGray, RoundedCornerShape(8.dp))
-      .padding(horizontal = 10.dp, vertical = 7.dp),
-    verticalArrangement = Arrangement.spacedBy(2.dp),
-  ) {
-    Text(
-      text = reportHeading,
-      fontSize = 11.sp,
-      fontWeight = FontWeight.ExtraBold,
-      color = PdfInkDark,
-    )
-    Text(
-      text = clientLine,
-      fontSize = 9.5.sp,
-      fontWeight = FontWeight.Medium,
-      color = PdfInkMuted,
-    )
-  }
-}
-
-@Composable
-private fun PdfTableRow(
-  col1: String,
-  col2: String,
-  status: String,
-  isGood: Boolean,
-) {
-  Row(
-    modifier = Modifier
-      .fillMaxWidth()
-      .background(if (isGood) PdfGreenBg else PdfRedBg)
-      .padding(horizontal = 8.dp, vertical = 5.dp),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Column(modifier = Modifier.weight(1f)) {
-      Text(col1, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PdfInkDark)
-      Text(col2, fontSize = 9.sp, color = PdfInkMuted)
-    }
-    Spacer(modifier = Modifier.width(6.dp))
-    Text(
-      text = status,
-      fontFamily = JetBrainsMonoFamily,
-      fontSize = 9.sp,
-      fontWeight = FontWeight.ExtraBold,
-      color = if (isGood) PdfGreenText else PdfCrimson,
-    )
-  }
-}
-
-@Composable
-private fun KundliSamplePreviewBody() {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    PdfSectionCard(
-      title = "1. 9 Planets · Bhavas · Nakshatra Sub-Lord Table",
-      badge = "SAMPLE FILE",
-    ) {
-      PdfTableRow(
-        col1 = "Jupiter (Guru) · 9th Bhava",
-        col2 = "Rohini Nakshatra · Sub-Lord: Moon",
-        status = "GREEN",
-        isGood = true,
-      )
-      PdfTableRow(
-        col1 = "Saturn (Shani) · 6th Bhava",
-        col2 = "Pushya Nakshatra · Sub-Lord: Rahu",
-        status = "RED",
-        isGood = false,
-      )
-      PdfTableRow(
-        col1 = "Rahu · 1st Bhava (Lagna)",
-        col2 = "Ardra Nakshatra · Overthinking & swings",
-        status = "RED",
-        isGood = false,
-      )
-    }
-    PdfTextSectionCard(
-      title = "2. Vimshottari Dasha · Varshaphal · Transits",
-      badge = "SAMPLE",
-      lines = listOf(
-        "• Current Dasha: Jupiter–Saturn–Mercury–Venus (Shukshma) — disciplined cashflow required.",
-        "• Varshaphal Muntha in 8th House — avoid risky short-term debt this year.",
-        "• Transit Saturn over 10th House — heavy effort followed by stable growth.",
-      ),
-    )
-    PdfTextSectionCard(
-      title = "3. Suggested Lal Kitab Remedies / लाल किताब उपाय",
-      badge = "SAMPLE",
-      lines = listOf(
-        "• Shani (शनि): Shadow donation (chhaya daan) in mustard oil bowl on Saturday.",
-        "• Rahu (राहु): Keep a solid square silver piece in wallet & feed birds bajra.",
-      ),
-    )
-  }
-}
-
-@Composable
-private fun VastuSamplePreviewBody() {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    PdfSectionCard(
-      title = "1. 16 Directions & 32 Entry Compass Audit",
-      badge = "SAMPLE FILE",
-    ) {
-      PdfTableRow(
-        col1 = "Main Entry (182° · S5 Yama)",
-        col2 = "Financial outflow & restlessness",
-        status = "RED",
-        isGood = false,
-      )
-      PdfTableRow(
-        col1 = "Toilet Seat (42° · NE Ishanya)",
-        col2 = "Clarity & health defect zone",
-        status = "RED",
-        isGood = false,
-      )
-      PdfTableRow(
-        col1 = "Kitchen Burner (136° · SE Agneya)",
-        col2 = "Optimal digestive & wealth fire",
-        status = "GREEN",
-        isGood = true,
-      )
-      PdfTableRow(
-        col1 = "Bed Placement (224° · SW Nairutya)",
-        col2 = "Deep rest & family stability",
-        status = "GREEN",
-        isGood = true,
-      )
-    }
-    PdfTextSectionCard(
-      title = "2. Remedies List (Vedic · MahaVastu · Feng Shui)",
-      badge = "SAMPLE",
-      lines = listOf(
-        "• Entry S5: 2 pcs brass/copper Vastu strip + Virtual Entry Opener + Brass Swastik.",
-        "• Toilet NE: 2 pcs 9-Triangle Pyramid plate (zone color) + Metal Helix.",
-        "• Best Compass Zones → Entry: N4/E4 | Burner: SE/SSE | Toilet: SSW/WNW.",
-      ),
-    )
-  }
-}
-
-@Composable
-private fun PalmistrySamplePreviewBody() {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    PdfSectionCard(
-      title = "1. Major Lines & Lal Kitab Khane 1–12 Mapping",
-      badge = "SAMPLE FILE",
-    ) {
-      PdfTableRow(
-        col1 = "Jupiter Mount (Khana 1 & 9)",
-        col2 = "Raised mount · Leadership & blessings",
-        status = "GREEN",
-        isGood = true,
-      )
-      PdfTableRow(
-        col1 = "Saturn Zone (Khana 8 & 10)",
-        col2 = "Mild vertical break · Patience advised",
-        status = "RED",
-        isGood = false,
-      )
-      PdfTableRow(
-        col1 = "Life & Heart Lines",
-        col2 = "Steady arc wrapping Venus · Loyal bonds",
-        status = "GREEN",
-        isGood = true,
-      )
-    }
-    PdfTextSectionCard(
-      title = "2. Manibandh (Wrist Bracelets) & Remedies",
-      badge = "SAMPLE",
-      lines = listOf(
-        "• 1st unbroken bracelet signals strong stamina; 2nd line shows steady income growth.",
-        "• Remedy / उपाय: Saffron tilak on Thursday & water plants in North-East.",
-      ),
-    )
-  }
-}
-
-@Composable
-private fun NumerologySamplePreviewBody() {
-  val loShuCells = listOf(
-    listOf("4" to "✓", "9" to "✓", "2" to "—"),
-    listOf("3" to "✓", "5" to "—", "7" to "✓"),
-    listOf("8" to "✓", "1" to "✓", "6" to "✓"),
-  )
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      PdfNumberBadge("DRIVER", "3", Color(0xFF6A1B9A), Modifier.weight(1f))
-      PdfNumberBadge("CONDUCTOR", "6", Color(0xFF00695C), Modifier.weight(1f))
-      PdfNumberBadge("KUA NO.", "8", Color(0xFFC62828), Modifier.weight(1f))
-    }
-
-    PdfSectionCard(
-      title = "1. Sample Lo Shu Grid (3 × 3 Energy Matrix)",
-      badge = "SAMPLE FILE",
-    ) {
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        loShuCells.forEach { row ->
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            row.forEach { (num, mark) ->
-              val present = mark == "✓"
-              Box(
-                modifier = Modifier
-                  .weight(1f)
-                  .clip(RoundedCornerShape(6.dp))
-                  .background(if (present) PdfGreenBg else PdfRedBg)
-                  .border(1.dp, if (present) Color(0xFF81C784) else Color(0xFFEF9A9A), RoundedCornerShape(6.dp))
-                  .padding(vertical = 7.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                Text(
-                  text = if (present) "$num  ✓" else "$num  (Missing)",
-                  fontFamily = JetBrainsMonoFamily,
-                  fontSize = 10.sp,
-                  fontWeight = FontWeight.ExtraBold,
-                  color = if (present) PdfGreenText else PdfCrimson,
-                )
-              }
-            }
-          }
-        }
-      }
-    }
-
-    PdfTextSectionCard(
-      title = "2. Name, Mobile Number & Remedies Preview",
-      badge = "SAMPLE",
-      lines = listOf(
-        "• Missing Numbers (2, 5): Emotional balance & stability remedies recommended.",
-        "• Lucky Name Total: 23 / 32 / 41 (Mercury vibration) · Lucky Colors: Yellow & Green.",
-        "• Mobile Ending Harmony: Prefer digits totaling 5 or 6; avoid 8–4 clashes.",
-      ),
-    )
-  }
-}
-
-@Composable
-private fun PdfNumberBadge(
-  label: String,
-  value: String,
-  tint: Color,
-  modifier: Modifier = Modifier,
-) {
-  Column(
-    modifier = modifier
-      .clip(RoundedCornerShape(8.dp))
-      .background(tint.copy(alpha = 0.10f))
-      .border(1.dp, tint.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
-      .padding(vertical = 6.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(label, fontSize = 8.5.sp, fontWeight = FontWeight.Bold, color = tint)
-    Text(
-      value,
-      fontFamily = JetBrainsMonoFamily,
-      fontSize = 16.sp,
-      fontWeight = FontWeight.ExtraBold,
-      color = PdfInkDark,
-    )
-  }
-}
-
-@Composable
-private fun PdfSectionCard(
-  title: String,
-  badge: String,
-  content: @Composable () -> Unit,
-) {
-  Column(
-    modifier = Modifier
-      .fillMaxWidth()
-      .clip(RoundedCornerShape(10.dp))
-      .border(1.dp, PdfBorderGray, RoundedCornerShape(10.dp))
-      .background(PdfPaperWhite),
-  ) {
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .background(PdfSectionBg)
-        .padding(horizontal = 8.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      Text(
-        text = title,
-        fontSize = 10.sp,
-        fontWeight = FontWeight.ExtraBold,
-        color = PdfInkDark,
-        modifier = Modifier.weight(1f),
-      )
-      Spacer(modifier = Modifier.width(6.dp))
-      Surface(shape = RoundedCornerShape(5.dp), color = PdfCrimson.copy(alpha = 0.12f)) {
-        Text(
-          text = badge,
-          fontSize = 8.sp,
-          fontWeight = FontWeight.ExtraBold,
-          color = PdfCrimson,
-          modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-        )
-      }
-    }
-    Column(
-      modifier = Modifier.padding(6.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      content()
-    }
-  }
-}
-
-@Composable
-private fun PdfTextSectionCard(
-  title: String,
-  badge: String,
-  lines: List<String>,
-) {
-  PdfSectionCard(title = title, badge = badge) {
-    lines.forEach { line ->
-      Text(
-        text = line,
-        fontSize = 9.5.sp,
-        lineHeight = 13.5.sp,
-        color = PdfInkDark,
-        modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp),
-      )
     }
   }
 }

@@ -756,16 +756,16 @@
 
           <article class="tol-video-card" id="tolWhyRemedyVideoCard">
             <div style="margin-bottom:6px;">
-              <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">2. Why Remedy · Why Recharge · Why Family Package (42s Hindi)</h3>
+              <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">Why We Offer · 2. Why Remedy, Why Recharge, Why Family Package (42s Hindi)</h3>
             </div>
-            <iframe class="tol-video-frame" id="tolWhyRemedyVideoFrame" scrolling="no" src="why-remedy-video.html?embed=1" title="Why Remedy, Why Recharge, Why Family Package"></iframe>
+            <iframe class="tol-video-frame" id="tolWhyRemedyVideoFrame" scrolling="no" src="why-remedy-video.html?embed=1" title="Why We Offer · Why Remedy, Why Recharge, Why Family Package"></iframe>
           </article>
 
           <article class="tol-video-card" id="tolHavanVideoCard">
             <div style="margin-bottom:6px;">
-              <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">3. Solution Remedy · Astrolabe Process</h3>
+              <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">How We Offer · 3. Our Unique System of Recharge Plans</h3>
             </div>
-            <iframe class="tol-video-frame" id="tolHavanVideoFrame" scrolling="no" src="positive-rays-video.html?embed=1" title="3. Solution Remedy · Astrolabe Process"></iframe>
+            <iframe class="tol-video-frame" id="tolHavanVideoFrame" scrolling="no" src="positive-rays-video.html?embed=1" title="How We Offer · 3. Our Unique System of Recharge Plans"></iframe>
           </article>
 
           <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -925,9 +925,9 @@
 
           <article class="tol-video-card" id="tolFlowVideoCard">
             <div style="margin-bottom:6px;">
-              <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">What We Offer · 1. Astrolabe</h3>
+              <h3 style="color:#ffe28a;font-size:1.02rem;margin:0;">What We Offer · 1. Astrolabe Satellite</h3>
             </div>
-            <iframe class="tol-video-frame" id="tolFlowVideoFrame" scrolling="no" src="triangle-flow-video.html?embed=1" title="What We Offer · 1. Astrolabe"></iframe>
+            <iframe class="tol-video-frame" id="tolFlowVideoFrame" scrolling="no" src="triangle-flow-video.html?embed=1" title="What We Offer · 1. Astrolabe Satellite"></iframe>
           </article>
         </div>
 
@@ -1671,7 +1671,7 @@
           </div>
           <div class="tol-video-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-              <h3 id="admWwhTitle" style="color:#ffe28a;font-size:1.02rem;margin:0;">1. WHAT — What We Offer · 1. Astrolabe</h3>
+              <h3 id="admWwhTitle" style="color:#ffe28a;font-size:1.02rem;margin:0;">1. WHAT — What We Offer · 1. Astrolabe Satellite</h3>
               <span id="admWwhSub" style="font-size:0.78rem;color:#e0f2fe;font-weight:700;">1st Point Video</span>
             </div>
             <iframe class="tol-video-frame" id="admWwhFrame" scrolling="no" src="triangle-flow-video.html?embed=1" title="What Why How Video"></iframe>
@@ -2479,9 +2479,9 @@
 
     window.selectAdmWhatWhyHow = (which) => {
       const map = {
-        what: { btn: "admWwhBtnWhat", title: "1. WHAT — What We Offer · 1. Astrolabe", sub: "1st Point Video", src: "triangle-flow-video.html?embed=1" },
-        why:  { btn: "admWwhBtnWhy",  title: "2. WHY — Why Remedy · Why Recharge · Why Family Package", sub: "2nd Point Video (42s Hindi)", src: "why-remedy-video.html?embed=1" },
-        how:  { btn: "admWwhBtnHow",  title: "3. HOW — Solution Remedy · Our Unique System", sub: "3rd Point Video", src: "positive-rays-video.html?embed=1" }
+        what: { btn: "admWwhBtnWhat", title: "1. WHAT — What We Offer · 1. Astrolabe Satellite", sub: "1st Point Video", src: "triangle-flow-video.html?embed=1" },
+        why:  { btn: "admWwhBtnWhy",  title: "2. WHY — Why We Offer · Why Remedy, Why Recharge, Why Family Package", sub: "2nd Point Video (42s Hindi)", src: "why-remedy-video.html?embed=1" },
+        how:  { btn: "admWwhBtnHow",  title: "3. HOW — How We Offer · Our Unique System of Recharge Plans", sub: "3rd Point Video", src: "positive-rays-video.html?embed=1" }
       };
       const cfg = map[which] || map.what;
       ["admWwhBtnWhat", "admWwhBtnWhy", "admWwhBtnHow"].forEach(id => {
@@ -3535,6 +3535,7 @@
       $("universalModal").classList.remove("hidden");
     };
 
+    const SAMPLE_PDF_VER = "20270101";
     const SAMPLE_PDF_COUNTS = { kundli: 6, vastu: 17, palmistry: 9, numerology: 38 };
     const SAMPLE_PDF_LABELS = {
       kundli: "Sample Kundli Report (6 Pages)",
@@ -3551,7 +3552,7 @@
         const p = i + 1;
         return `<figure id="admSmp_${k}_${p}" style="margin:0;border:1.5px solid #c4bdb6;border-radius:12px;overflow:hidden;background:#faf7f3;">
           <figcaption style="background:#26160e;color:#ffd54f;padding:6px 10px;font-size:0.75rem;font-weight:800;">Page ${p} of ${total}</figcaption>
-          <img src="images/${k}-sample-${p}.jpg" alt="${SAMPLE_PDF_LABELS[k]} page ${p}" style="width:100%;max-width:600px;margin:0 auto;display:block;background:#fff;" loading="lazy" />
+          <img src="images/${k}-sample-${p}.jpg?v=${SAMPLE_PDF_VER}" alt="${SAMPLE_PDF_LABELS[k]} page ${p}" style="width:100%;max-width:600px;margin:0 auto;display:block;background:#fff;" loading="${i < 2 ? "eager" : "lazy"}" />
         </figure>`;
       }).join("");
       const pills = Array.from({ length: total }, (_, i) => {
@@ -3561,6 +3562,7 @@
       $("modalBody").innerHTML = `<div class="notice"><strong>🔒 ${esc(fac.sampleOnlyMsgEn || "Official Sample PDF Preview Only")}</strong><br/>${esc(fac.sampleOnlyMsgHi || "")}</div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0;">${pills}</div>
         <div style="display:flex;flex-direction:column;gap:12px;">${imgs}</div>`;
+      $("modalBody").scrollTop = 0;
       $("modalPrintBtn").classList.add("hidden");
       $("universalModal").classList.remove("hidden");
     };

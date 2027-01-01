@@ -6,8 +6,12 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -52,6 +56,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -174,7 +179,7 @@ fun HowItWorksTutorialDialog(
   var selectedLanguage by remember { mutableStateOf(HowItWorksTutorialContent.DEFAULT_LANGUAGE) }
   var currentScene by remember { mutableIntStateOf(0) }
   var sceneProgress by remember { mutableFloatStateOf(0f) }
-  var isPlaying by remember { mutableStateOf(true) }
+  var isPlaying by remember { mutableStateOf(false) }
   var isVoiceEnabled by remember { mutableStateOf(true) }
 
   val pack = remember(selectedLanguage) { HowItWorksTutorialContent.packFor(selectedLanguage) }
@@ -446,30 +451,98 @@ fun HowItWorksTutorialDialog(
           }
         }
 
-        // Animated Stage Frame
+        // Animated Stage Frame with Center Blinking Play & Top-Right Stop/Play controls
+        val playBlinkTransition = rememberInfiniteTransition(label = "tutorial_center_play_blink")
+        val playBlinkScale by playBlinkTransition.animateFloat(
+          initialValue = 1f,
+          targetValue = 1.12f,
+          animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 520),
+            repeatMode = RepeatMode.Reverse,
+          ),
+          label = "tutorial_play_blink_scale",
+        )
         Surface(
           shape = RoundedCornerShape(18.dp),
           color = Color(0xFF0A0F24),
           border = BorderStroke(1.4.dp, ChampagneGold.copy(alpha = 0.65f)),
           modifier = Modifier.fillMaxWidth(),
         ) {
-          AnimatedContent(
-            targetState = currentScene,
-            transitionSpec = {
-              (fadeIn(tween(320)) + scaleIn(initialScale = 0.96f, animationSpec = tween(320))) togetherWith
-                fadeOut(tween(220))
-            },
-            label = "tutorial_scene_transition",
-          ) { targetIdx ->
-            when (targetIdx) {
-              0 -> Scene1Zodiac108Canvas(progress = sceneProgress)
-              1 -> Scene2ScientificTimingAndLandlord(pack = pack, progress = sceneProgress)
-              2 -> Scene3AstrolabHeroEntry(progress = sceneProgress)
-              3 -> Scene4GodSatelliteSignal(progress = sceneProgress)
-              else -> Scene5RecommendedPlans(
-                selectedLanguage = selectedLanguage,
-                progress = sceneProgress,
-              )
+          Box(modifier = Modifier.fillMaxWidth()) {
+            AnimatedContent(
+              targetState = currentScene,
+              transitionSpec = {
+                (fadeIn(tween(320)) + scaleIn(initialScale = 0.96f, animationSpec = tween(320))) togetherWith
+                  fadeOut(tween(220))
+              },
+              label = "tutorial_scene_transition",
+            ) { targetIdx ->
+              when (targetIdx) {
+                0 -> Scene1Zodiac108Canvas(progress = sceneProgress)
+                1 -> Scene2ScientificTimingAndLandlord(pack = pack, progress = sceneProgress)
+                2 -> Scene3AstrolabHeroEntry(progress = sceneProgress)
+                3 -> Scene4GodSatelliteSignal(progress = sceneProgress)
+                else -> Scene5RecommendedPlans(
+                  selectedLanguage = selectedLanguage,
+                  progress = sceneProgress,
+                )
+              }
+            }
+            if (!isPlaying) {
+              Surface(
+                onClick = { isPlaying = true },
+                shape = CircleShape,
+                color = TutGold,
+                border = BorderStroke(3.dp, Color(0xFFFFF8E1)),
+                shadowElevation = 10.dp,
+                modifier = Modifier
+                  .align(Alignment.Center)
+                  .size(72.dp)
+                  .graphicsLayer {
+                    scaleX = playBlinkScale
+                    scaleY = playBlinkScale
+                  }
+                  .testTag("tutorial_center_play_btn"),
+              ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                  Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "Play video",
+                    tint = Color(0xFF1F1206),
+                    modifier = Modifier.size(40.dp),
+                  )
+                }
+              }
+            }
+            Surface(
+              onClick = { isPlaying = !isPlaying },
+              shape = CircleShape,
+              color = if (isPlaying) Color(0xFFC62828) else Color(0xFF047857),
+              border = BorderStroke(1.5.dp, Color(0xFFFFF3C4)),
+              shadowElevation = 6.dp,
+              modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .heightIn(min = 48.dp)
+                .testTag("tutorial_top_right_toggle_btn"),
+            ) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+              ) {
+                Icon(
+                  imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                  contentDescription = if (isPlaying) "Stop video" else "Play video",
+                  tint = Color.White,
+                  modifier = Modifier.size(18.dp),
+                )
+                Text(
+                  text = if (isPlaying) "Stop" else "Play",
+                  color = Color.White,
+                  style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                )
+              }
             }
           }
         }

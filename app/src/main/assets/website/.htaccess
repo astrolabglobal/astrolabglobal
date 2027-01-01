@@ -21,7 +21,10 @@ DirectoryIndex index.html
   <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  <FilesMatch "-sample-[0-9]+\.jpg$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
   <FilesMatch "\.(js|css|jpg|jpeg|png|svg|webp|webmanifest)$">
-    Header set Cache-Control "public, max-age=86400"
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
   </FilesMatch>
 </IfModule>

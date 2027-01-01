@@ -271,9 +271,9 @@ fun FrontPageScreen(
       // Exact Website 8-Step Sequential Blinking Flow Bar
       item {
         WebsiteParityFlowBar(
-          onStep1ProblemReason = { overlayVideoPage = "What We Offer · 1. Astrolabe" to "triangle-flow-video.html" },
-          onStep2WhyRemedy = { overlayVideoPage = "Why Remedy · Recharge · Family (42s)" to "why-remedy-video.html" },
-          onStep2SolutionRemedy = { overlayVideoPage = "3. Solution Remedy" to "positive-rays-video.html" },
+          onStep1ProblemReason = { overlayVideoPage = "What We Offer · 1. Astrolabe Satellite" to "triangle-flow-video.html" },
+          onStep2WhyRemedy = { overlayVideoPage = "Why We Offer · Why Remedy, Why Recharge, Why Family Package" to "why-remedy-video.html" },
+          onStep2SolutionRemedy = { overlayVideoPage = "How We Offer · Our Unique System of Recharge Plans" to "positive-rays-video.html" },
           onStep3AboutUs = { showAboutParity = true },
           onStep4Packages = { showPackagesParity = true },
           onStep5WantSolution = onStartSolutionFlow,

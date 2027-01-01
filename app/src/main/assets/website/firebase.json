@@ -19,9 +19,15 @@
     ],
     "headers": [
       {
+        "source": "images/*-sample-*.jpg",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        ]
+      },
+      {
         "source": "**/*.@(js|css|jpg|jpeg|png|svg|webp|webmanifest)",
         "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=86400" }
+          { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
         ]
       },
       {

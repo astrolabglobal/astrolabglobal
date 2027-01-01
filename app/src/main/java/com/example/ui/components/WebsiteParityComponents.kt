@@ -95,9 +95,9 @@ fun WebsiteParityFlowBar(
     onStep6Surprise,
   ) {
     listOf(
-      FlowStep("What We Offer", "1. Astrolabe", Color(0xFFC62828), Color(0xFFEF5350), Color.White, "flow_step_1", onStep1ProblemReason),
-      FlowStep("Why Remedy · Why Recharge", "2. Why Family Package", Color(0xFF0284C7), Color(0xFF1D4ED8), Color.White, "flow_step_2_why", onStep2WhyRemedy),
-      FlowStep("Our Unique System", "3. Solution Remedy", Color(0xFF6A1B9A), Color(0xFFAB47BC), Color.White, "flow_step_2", onStep2SolutionRemedy),
+      FlowStep("What We Offer", "1. Astrolabe Satellite", Color(0xFFC62828), Color(0xFFEF5350), Color.White, "flow_step_1", onStep1ProblemReason),
+      FlowStep("Why We Offer", "2. Why Remedy, Why Recharge, Why Family Package", Color(0xFF0284C7), Color(0xFF1D4ED8), Color.White, "flow_step_2_why", onStep2WhyRemedy),
+      FlowStep("How We Offer", "3. Our Unique System of Recharge Plans", Color(0xFF6A1B9A), Color(0xFFAB47BC), Color.White, "flow_step_2", onStep2SolutionRemedy),
       FlowStep("We Are Expert", "4. About Us", Color(0xFF283593), Color(0xFF5C6BC0), Color.White, "flow_step_3", onStep3AboutUs),
       FlowStep("May God Bless U", "5. Result", Color(0xFF1B5E20), Color(0xFF43A047), Color.White, "flow_step_result", onStep5Result),
       FlowStep("We Are Not Stopping Here", "6. Surprise Gifts", Color(0xFFE65100), Color(0xFFFFB300), Color(0xFF26160E), "flow_step_6", onStep6Surprise),
@@ -150,7 +150,7 @@ fun WebsiteParityFlowBar(
             width = if (isActive) 1.6.dp else 1.dp,
             color = if (isActive) Color(0xFFFFD54F) else Color(0x47FFD54F),
           ),
-          modifier = Modifier.width(154.dp),
+          modifier = Modifier.width(176.dp),
         ) {
           Column(
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 5.dp),
@@ -180,7 +180,7 @@ fun WebsiteParityFlowBar(
               shape = RoundedCornerShape(9.dp),
               modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 52.dp)
                 .scale(if (isActive) pulseScale else 1f)
                 .background(
                   brush = Brush.linearGradient(colors = listOf(step.startColor, step.endColor)),
@@ -192,12 +192,13 @@ fun WebsiteParityFlowBar(
                 text = step.label,
                 style = MaterialTheme.typography.labelMedium.copy(
                   fontWeight = FontWeight.ExtraBold,
-                  fontSize = 11.5.sp,
-                  lineHeight = 14.sp,
+                  fontSize = 10.8.sp,
+                  lineHeight = 13.sp,
                 ),
                 color = step.textColor,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
               )
             }
