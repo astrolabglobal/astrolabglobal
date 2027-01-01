@@ -81,6 +81,34 @@ jobs:
       - name: Run unit & Compose Robolectric tests
         run: ./gradlew :app:testDebugUnitTest --console=plain
 
+      - name: Print failing test details
+        if: failure()
+        run: |
+          if [ -d app/build/test-results/testDebugUnitTest ]; then
+            python3 - <<'EOF' || true
+          import glob, xml.etree.ElementTree as ET
+          for p in sorted(glob.glob("app/build/test-results/testDebugUnitTest/TEST-*.xml")):
+              root = ET.parse(p).getroot()
+              for tc in root.findall("testcase"):
+                  for bad in list(tc.findall("failure")) + list(tc.findall("error")):
+                      cls = tc.attrib.get("classname", "")
+                      name = tc.attrib.get("name", "")
+                      print(f"FAIL: {cls}.{name}")
+                      print((bad.attrib.get("message") or "").strip())
+                      print((bad.text or "").strip()[:800])
+                      print("---")
+          EOF
+          fi
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Check signing & Play secrets
         id: check_secrets
         env:
