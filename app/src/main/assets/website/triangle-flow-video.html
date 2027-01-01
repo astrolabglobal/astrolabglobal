@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Astrolab△E — Complete Triangle of Life Flowchart Tutorial (57s)</title>
+  <title>Astrolab△E — What We Offer · 1. Astrolabe</title>
   <style>
     :root { --gold:#f5c76b; --gold-dark:#c49030; --cream:#fff6e0; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -51,7 +51,7 @@
 </head>
 <body>
   <div class="toolbar">
-    <div class="brand">Astrolabe Solution Remedy</div>
+    <div class="brand">What We Offer · 1. Astrolabe</div>
     <div class="btn-row">
       <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
     </div>
@@ -77,7 +77,7 @@
     const ctx = canvas.getContext("2d");
     const W = 960, H = 600;
 
-    // Voice-aligned per-slide durations (+8s extra breathing room → 57s total, still < 1 minute!)
+    // Slides 1–3 (up through Weak Kundli & Weak Vastu) + Slide 4 (attached animated Satellite Tower explanation)
     const SLIDES = [
       {
         durMs: 8000,
@@ -107,46 +107,19 @@
         mode: "pair"
       },
       {
-        durMs: 8200,
-        title: "4. Printed Kundli, 16-Dir Vastu, Daily Jaap & Weekly Havan",
-        hi: "12 राशि कुंडली · 16 दिशा वास्तु · दैनिक जाप · साप्ताहिक हवन",
-        sub: "Planetary & Vastu print remedies + weekly Havan with Samgri & precious metals",
-        voice: "प्रिंटेड कुंडली व सोलह दिशात्मक वास्तु पर उपाय, दैनिक जाप और सामग्री व धातुओं सहित साप्ताहिक हवन किया जाता है।",
-        imgs: [],
-        mode: "rituals"
-      },
-      {
-        durMs: 10000,
-        title: "5. Karma Bandhan → Nanak Dukhiya → Scientific Jaap",
-        hi: "कर्म बंधन → समाधान: नाम आधार → 3 देवता, सुबह 4 + शाम 4 माला जाप",
-        sub: "Daily Rashi/Nakshatra/Sub-Lord & religion-wise Jaap — recorded & counted",
-        voice: "कर्म बंधन का समाधान नाम जाप है। हम आपके लिए राशि, नक्षत्र, सब लॉर्ड व धर्म अनुसार रोज़ सुबह-शाम चार-चार माला जाप करवाकर गिनती रखते हैं।",
-        imgs: ["images/karma-luggage.jpg", "images/natural-palm-jaap.jpg"],
-        mode: "trio"
-      },
-      {
-        durMs: 7600,
-        title: "6. Result: Umbrella Protection & Vastu Energy Gun",
-        hi: "परिणाम: ग्रह सुरक्षा छाता + लाल वास्तु दोषों का हरा संतुलन",
-        sub: "Same 50°C challenges feel protected · Red Vastu defects turn Green",
-        voice: "परिणामस्वरूप ग्रहों की तेज़ ऊर्जा से सुरक्षा कवच मिलता है और वास्तु के लाल दोष हरे होकर संतुलित होते हैं।",
-        imgs: ["images/sunlight-umbrella.jpg", "images/astrolabe-vastu-gun.jpg"],
-        mode: "pair-result"
-      },
-      {
-        durMs: 8400,
-        title: "7. What We Offer & Cosmic Satellite Tower Signal",
-        hi: "हम क्या देते हैं · ईमानदारी ही सर्वोत्तम नीति · दिव्य सिग्नल टावर",
-        sub: "Rechargeable honest remedy packages blessed by cosmic positive signals",
-        voice: "हम ईमानदार रिचार्जेबल समाधान पैकेज देते हैं जो दिव्य सकारात्मक किरणों को आपके घर और परिवार तक पहुँचाने का प्रयास करते हैं।",
+        durMs: 22000,
+        title: "4. What We Offer · Astrolab△E Tower → God Help Satellite → Mobile",
+        hi: "हम क्या प्रदान करते हैं · टावर से सैटेलाइट (ईश्वर की कृपा) → मोबाइल तक सिग्नल",
+        sub: "Honesty is the best policy · Rechargeable Astro, Vastu & Scientific Jaap packages",
+        voice: "हम क्या प्रदान करते हैं: जिस प्रकार आप बिजली बिल, लोन की किस्त, मोबाइल और टीवी रिचार्ज तथा स्कूल फीस भरते हैं, उसी प्रकार हमने एस्ट्रोलेब ट्रायंगल ऑफ लाइफ के समय-आधारित रिचार्जेबल उपाय पैकेज बनाए हैं — पहला ज्योतिष, दूसरा वास्तु, और तीसरा अद्वितीय वैज्ञानिक नाम जाप। एस्ट्रोलेब टावर से सिग्नल दिव्य सैटेलाइट ईश्वर की कृपा तक पहुँचता है और वहाँ से सकारात्मक आशीर्वाद आपके मोबाइल व परिवार तक आता है। ईमानदारी ही सर्वोत्तम नीति है। ईश्वर आपको आशीर्वाद दें।",
         imgs: ["images/god-signal.jpg"],
-        mode: "offer-tower"
+        mode: "satellite-tower"
       }
     ];
     const SLIDE_STARTS = [];
     let _acc = 0;
     for (const s of SLIDES) { SLIDE_STARTS.push(_acc); _acc += s.durMs; }
-    const TOTAL_MS = _acc; // 57000ms (57s)
+    const TOTAL_MS = _acc; // 44800ms (~45s)
 
     const imgCache = {};
     function loadImg(src) {
@@ -170,7 +143,7 @@
     const pills = Array.from(document.querySelectorAll(".pill"));
 
     function updatePlayBtn() {
-      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play 57s Tutorial + Hindi Voice";
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
     }
     function stopSpeech() {
       speechActive = false;
@@ -260,6 +233,258 @@
       rr(x, y, w, h, 12); ctx.stroke();
     }
 
+    function drawAnimatedBeam(x0, y0, x1, y1, t, primaryColor, glowColor, speed, phaseCount, highlight) {
+      const dx = x1 - x0, dy = y1 - y0;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist, ny = dx / dist;
+
+      ctx.save();
+      ctx.strokeStyle = glowColor;
+      ctx.globalAlpha = highlight ? 0.42 : 0.26;
+      ctx.lineWidth = highlight ? 17 : 12;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+      [-13, -6.5, 0, 6.5, 13].forEach((spread) => {
+        ctx.strokeStyle = primaryColor;
+        ctx.globalAlpha = highlight ? (spread === 0 ? 0.78 : 0.4) : 0.22;
+        ctx.lineWidth = spread === 0 ? 3.2 : 1.6;
+        ctx.setLineDash([11, 9]);
+        ctx.lineDashOffset = -(t * 72 * speed);
+        ctx.beginPath();
+        ctx.moveTo(x0 + nx * (spread * 0.4), y0 + ny * (spread * 0.4));
+        ctx.lineTo(x1 + nx * (spread * 1.12), y1 + ny * (spread * 1.12));
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < phaseCount; i++) {
+        const p = (t * speed + i / phaseCount) % 1;
+        const t0 = Math.max(0, p - 0.12);
+        const t1 = Math.min(1, p + 0.02);
+        const sx = x0 + dx * t0, sy = y0 + dy * t0;
+        const ex = x0 + dx * t1, ey = y0 + dy * t1;
+        const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(0.65, primaryColor);
+        grad.addColorStop(1, "#ffffff");
+        ctx.globalAlpha = 0.96;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = highlight ? 7 : 5;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ex, ey, highlight ? 5 : 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSignalArcs(cx, cy, t, baseAngle, spreadAngle, color, count, maxR) {
+      ctx.save();
+      for (let i = 0; i < count; i++) {
+        const p = (t * 0.85 + i / count) % 1;
+        const r = 10 + p * maxR;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = (1 - Math.abs(p * 2 - 1)) * 0.88;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, baseAngle - spreadAngle, baseAngle + spreadAngle);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGodHelpBadge(x, y, t, highlight) {
+      const w = 152, h = 46;
+      const pulse = 1 + (highlight ? 0.045 : 0.02) * Math.sin(t * 4.5);
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.scale(pulse, pulse);
+      ctx.translate(-w / 2, -h / 2);
+
+      ctx.shadowColor = highlight ? "#ffd54f" : "#93c5fd";
+      ctx.shadowBlur = highlight ? 20 : 12;
+      const bg = ctx.createLinearGradient(0, 0, w, 0);
+      bg.addColorStop(0, "#0b1f44");
+      bg.addColorStop(0.5, "#1a3a7a");
+      bg.addColorStop(1, "#0b1f44");
+      ctx.fillStyle = bg;
+      rr(0, 0, w, h, 23); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#fff59d";
+      ctx.lineWidth = highlight ? 2.8 : 2.2;
+      rr(0, 0, w, h, 23); ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fffde7";
+      ctx.font = "900 17px 'Segoe UI', sans-serif";
+      ctx.fillText("✦ God Help ✦", w / 2, 17);
+      ctx.fillStyle = "#ffd54f";
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      ctx.fillText("ईश्वर की कृपा", w / 2, 34);
+      ctx.restore();
+    }
+
+    function drawAstrolabeLogoBadge(x, y, t, highlight) {
+      const w = 150, h = 54;
+      const pulse = 1 + (highlight ? 0.04 : 0.015) * Math.sin(t * 4.2 + 0.8);
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.scale(pulse, pulse);
+      ctx.translate(-w / 2, -h / 2);
+
+      ctx.shadowColor = highlight ? "#38bdf8" : "#f5c76b";
+      ctx.shadowBlur = highlight ? 18 : 10;
+      ctx.fillStyle = "rgba(16, 32, 62, 0.94)";
+      rr(0, 0, w, h, 11); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = highlight ? 2.6 : 2;
+      rr(0, 0, w, h, 11); ctx.stroke();
+
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fff8ee";
+      ctx.font = "900 15px 'Segoe UI', sans-serif";
+      ctx.fillText("ASTROLAB", 11, 21);
+
+      const tx = 100, ty = 20;
+      ctx.fillStyle = "#ff4b45";
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - 10);
+      ctx.lineTo(tx + 11, ty + 8);
+      ctx.lineTo(tx - 11, ty + 8);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 1.1; ctx.stroke();
+
+      ctx.fillStyle = "#fff8ee";
+      ctx.font = "900 15.5px 'Segoe UI', sans-serif";
+      ctx.fillText("E", 116, 21);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd54f";
+      ctx.font = "800 10px 'Segoe UI', sans-serif";
+      ctx.fillText("Triangle of Life Tower", w / 2, 40);
+      ctx.restore();
+    }
+
+    function drawSatelliteTowerScene(src, t, localP) {
+      const im = loadImg(src);
+      const bx = 36, by = 66, bw = W - 72, bh = 390;
+      let dx = bx, dy = by, dw = bw, dh = bh;
+      ctx.save();
+      ctx.fillStyle = "#08142b";
+      rr(bx, by, bw, bh, 14); ctx.fill(); ctx.clip();
+
+      if (im.complete && im.naturalWidth > 0) {
+        const ir = im.naturalWidth / im.naturalHeight;
+        const br = bw / bh;
+        if (ir > br) { dw = bw; dh = bw / ir; dx = bx; dy = by + (bh - dh) / 2; }
+        else { dh = bh; dw = bh * ir; dx = bx + (bw - dw) / 2; dy = by; }
+        ctx.drawImage(im, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#ffe6a8";
+        ctx.font = "700 18px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Loading Satellite Tower scene...", bx + bw / 2, by + bh / 2);
+      }
+
+      // Exact coordinates relative to drawn god-signal.jpg (16:9)
+      const towerTop = { x: dx + dw * 0.258, y: dy + dh * 0.30 };
+      const satDish = { x: dx + dw * 0.486, y: dy + dh * 0.145 };
+      const phoneTip = { x: dx + dw * 0.542, y: dy + dh * 0.495 };
+
+      const phaseTower = localP < 0.35;
+      const phaseSat = localP >= 0.35 && localP < 0.72;
+      const phaseMob = localP >= 0.72;
+
+      // 1) Animated signal UP: Astrolab△E Tower -> Satellite
+      drawAnimatedBeam(towerTop.x, towerTop.y, satDish.x, satDish.y, t, "#38bdf8", "#0284c7", phaseTower ? 1.08 : 0.76, 4, phaseTower);
+      drawSignalArcs(towerTop.x, towerTop.y, t, Math.atan2(satDish.y - towerTop.y, satDish.x - towerTop.x), 0.5, "#7dd3fc", 3, 42);
+
+      // Tower emitter pulsing orb
+      const towerPulse = 8 + 4 * Math.sin(t * 7.5);
+      ctx.fillStyle = "rgba(56,189,248,0.48)";
+      ctx.beginPath(); ctx.arc(towerTop.x, towerTop.y, towerPulse + 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(towerTop.x, towerTop.y, 5, 0, Math.PI * 2); ctx.fill();
+
+      // 2) Animated signal DOWN: Satellite -> Raised-Hand Mobile Phone
+      drawAnimatedBeam(satDish.x, satDish.y, phoneTip.x, phoneTip.y, t + 0.35, "#ffd54f", "#f59e0b", (phaseSat || phaseMob) ? 1.12 : 0.78, 4, phaseSat || phaseMob);
+
+      // Satellite twinkle halo
+      const satGlow = ctx.createRadialGradient(satDish.x, satDish.y, 4, satDish.x, satDish.y, 48);
+      satGlow.addColorStop(0, "rgba(255,245,157,0.82)");
+      satGlow.addColorStop(1, "rgba(255,213,79,0)");
+      ctx.fillStyle = satGlow;
+      ctx.beginPath(); ctx.arc(satDish.x, satDish.y, 48, 0, Math.PI * 2); ctx.fill();
+
+      // Expanding signal reception ripples around raised mobile phone
+      for (let k = 0; k < 3; k++) {
+        const rp = (t * 0.9 + k / 3) % 1;
+        ctx.save();
+        ctx.strokeStyle = k % 2 === 0 ? "#4ade80" : "#ffd54f";
+        ctx.globalAlpha = (1 - rp) * (phaseMob ? 0.96 : 0.68);
+        ctx.lineWidth = phaseMob ? 3.6 : 2.5;
+        ctx.beginPath();
+        ctx.arc(phoneTip.x, phoneTip.y, 9 + rp * 48, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Direction pills
+      ctx.save();
+      const mid1x = (towerTop.x + satDish.x) / 2 - 20;
+      const mid1y = (towerTop.y + satDish.y) / 2 - 14;
+      ctx.fillStyle = "rgba(11,31,68,0.88)";
+      rr(mid1x - 40, mid1y - 11, 80, 22, 11); ctx.fill();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+      rr(mid1x - 40, mid1y - 11, 80, 22, 11); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "800 10.5px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("▲ SIGNAL UP", mid1x, mid1y);
+
+      const mid2x = (satDish.x + phoneTip.x) / 2 + 52;
+      const mid2y = (satDish.y + phoneTip.y) / 2;
+      ctx.fillStyle = "rgba(11,31,68,0.88)";
+      rr(mid2x - 48, mid2y - 11, 96, 22, 11); ctx.fill();
+      ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.5;
+      rr(mid2x - 48, mid2y - 11, 96, 22, 11); ctx.stroke();
+      ctx.fillStyle = "#fffde7";
+      ctx.fillText("▼ TO MOBILE", mid2x, mid2y);
+      ctx.restore();
+
+      // Right side of Satellite: "God Help" badge
+      const satBadgeX = Math.min(dx + dw - 160, dx + dw * 0.61);
+      const satBadgeY = Math.max(dy + 10, dy + dh * 0.065);
+      drawGodHelpBadge(satBadgeX, satBadgeY, t, phaseSat);
+
+      // Left side of Tower: "ASTROLAB△E" logo badge + dotted connector
+      const twrBadgeX = Math.max(dx + 10, dx + dw * 0.032);
+      const twrBadgeY = Math.min(dy + dh - 64, dy + dh * 0.43);
+      drawAstrolabeLogoBadge(twrBadgeX, twrBadgeY, t, phaseTower);
+
+      ctx.save();
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(twrBadgeX + 150, twrBadgeY + 27);
+      ctx.lineTo(dx + dw * 0.252, twrBadgeY + 27);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.restore();
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2.6;
+      rr(bx, by, bw, bh, 14); ctx.stroke();
+    }
+
     function renderSlide(idx, localMs, t) {
       const s = SLIDES[idx];
       const dur = s.durMs;
@@ -285,64 +510,11 @@
         drawImgFit(s.imgs[0], 110, 66, 740, 392, false);
       } else if (s.mode === "single-contain") {
         drawImgFit(s.imgs[0], 140, 66, 680, 392, true);
-      } else if (s.mode === "pair" || s.mode === "pair-result") {
+      } else if (s.mode === "pair") {
         drawImgFit(s.imgs[0], 36, 72, 434, 380, true);
         drawImgFit(s.imgs[1], 490, 72, 434, 380, true);
-        if (s.mode === "pair-result") {
-          const bx = 560 + ((t * 140) % 240);
-          ctx.fillStyle = "rgba(0,230,118,0.65)";
-          ctx.beginPath(); ctx.arc(bx, 250 + Math.sin(t * 5) * 20, 14, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (s.mode === "rituals") {
-        const cards = [
-          ["12 RASHIS", "Printed Kundli", "#fbbf24"],
-          ["16 ZONES", "Printed Vastu", "#34d399"],
-          ["DAILY JAAP", "Before Prints", "#f9a8d4"],
-          ["HAVAN", "Samgri & Metals", "#fb923c"]
-        ];
-        cards.forEach(([h, sub, col], i) => {
-          const cx = 42 + i * 224;
-          ctx.fillStyle = "rgba(35,6,12,0.85)"; ctx.strokeStyle = col; ctx.lineWidth = 3;
-          rr(cx, 125, 206, 260, 16); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + 103, 215, 42 + Math.sin(t * 3 + i) * 4, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#1c050a"; ctx.font = "900 15px 'Segoe UI', sans-serif";
-          ctx.fillText(h, cx + 103, 215);
-          ctx.fillStyle = "#fff6e0"; ctx.font = "800 18px 'Segoe UI', sans-serif";
-          ctx.fillText(sub, cx + 103, 305);
-          ctx.fillStyle = "#ffe6a8"; ctx.font = "700 14px 'Segoe UI', sans-serif";
-          ctx.fillText("Step " + (i + 1), cx + 103, 336);
-        });
-      } else if (s.mode === "trio") {
-        drawImgFit(s.imgs[0], 34, 78, 286, 366, true);
-        ctx.fillStyle = "#4a148c"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 3;
-        rr(338, 78, 284, 366, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ffd54f"; ctx.font = "900 18px 'Segoe UI', sans-serif";
-        ctx.fillText("SOLUTION · समाधान", 480, 130);
-        ctx.fillStyle = "#fff"; ctx.font = "800 17px 'Segoe UI', sans-serif";
-        ctx.fillText("ਨਾਨਕ ਦੁਖੀਆ ਸਭੁ ਸੰਸਾਰੁ ॥", 480, 218);
-        ctx.fillText("ਸੋ ਸੁਖੀਆ ਜਿਸੁ ਨਾਮੁ ਅਧਾਰੁ ॥", 480, 250);
-        ctx.fillStyle = "#ffe6a8"; ctx.font = "600 13px 'Segoe UI', sans-serif";
-        ctx.fillText("Supported by God's Naam", 480, 305);
-        ctx.fillText("is truly peaceful & happy", 480, 328);
-        drawImgFit(s.imgs[1], 640, 78, 286, 366, true);
-        const dotX = 783 + Math.cos(t * 2.6) * 58;
-        const dotY = 250 + Math.sin(t * 2.6) * 65;
-        ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(dotX, dotY, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#c62828"; ctx.lineWidth = 3; ctx.stroke();
-      } else if (s.mode === "offer-tower") {
-        ctx.fillStyle = "#1b2852"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 3;
-        rr(36, 70, 444, 386, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ffe28a"; ctx.font = "900 22px 'Segoe UI', sans-serif";
-        ctx.fillText("WHAT WE OFFER", 258, 128);
-        ctx.fillStyle = "#fff"; ctx.font = "800 17px 'Segoe UI', sans-serif";
-        ctx.fillText("HONESTY IS THE BEST POLICY", 258, 190);
-        ctx.fillStyle = "#d9ecff"; ctx.font = "600 15px 'Segoe UI', sans-serif";
-        ctx.fillText("Rechargeable Remedy Packages:", 258, 245);
-        ctx.fillText("1. Astro (Kundli) · 2. Vastu (16 Zones)", 258, 274);
-        ctx.fillText("3. Scientific 2× Daily Naam Jaap", 258, 303);
-        ctx.fillStyle = "#6ee7b7"; ctx.font = "800 18px 'Segoe UI', sans-serif";
-        ctx.fillText("MAY GOD BLESS YOU", 258, 378);
-        drawImgFit(s.imgs[0], 500, 70, 424, 386, true);
+      } else if (s.mode === "satellite-tower") {
+        drawSatelliteTowerScene(s.imgs[0], t, localP);
       }
       ctx.restore();
 
@@ -460,11 +632,11 @@
       rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       rec.onstop = () => {
         const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-        const a = document.createElement("a"); a.href = url; a.download = "astrolabe-triangle-of-life-flow-57s.webm";
+        const a = document.createElement("a"); a.href = url; a.download = "astrolabe-what-we-offer.webm";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         exporting = false; exportBtn.disabled = false; exportBtn.textContent = "⬇ Download Video";
-        statusTxt.textContent = "✓ 57-second complete flowchart video downloaded!";
+        if (statusTxt) statusTxt.textContent = "✓ Video downloaded!";
       };
       const st = performance.now();
       rec.start();
@@ -472,7 +644,7 @@
         const cur = performance.now() - st;
         if (cur >= TOTAL_MS) { render(TOTAL_MS - 10); rec.stop(); return; }
         render(cur);
-        if (statusTxt) statusTxt.textContent = `Recording 57s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
+        if (statusTxt) statusTxt.textContent = `Recording video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
         requestAnimationFrame(step);
       })();
     });

@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Astrolab△E — Why Remedy · Why Recharge · Why Family Package (42s Hindi)</title>
+  <style>
+    :root { --gold:#f5c76b; --gold-dark:#c49030; --cream:#fff6e0; --sky:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh;
+      background:radial-gradient(circle at top,#173264 0%,#0b1426 78%);
+      color:var(--cream);
+      font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+      display:flex; flex-direction:column; align-items:center;
+      padding:12px 10px 26px; gap:10px;
+    }
+    body.embed { padding:8px; min-height:auto; background:#0e182e; }
+    .toolbar {
+      width:100%; max-width:780px;
+      background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.48);
+      border-radius:14px; padding:8px 10px;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px;
+    }
+    .brand { font-weight:800; color:var(--gold); font-size:0.86rem; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button, select {
+      min-height:38px; padding:0 11px; border-radius:10px;
+      border:1px solid var(--gold-dark); background:#112344; color:var(--cream);
+      font-weight:700; font-size:0.79rem; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    }
+    button.primary { background:linear-gradient(135deg,#f5c76b,#d89b2d); color:#2b090f; border-color:#ffe39e; }
+    button:disabled { opacity:0.55; cursor:wait; }
+    .stage-wrap {
+      width:100%; max-width:700px; border-radius:16px; overflow:hidden;
+      box-shadow:0 18px 46px rgba(0,0,0,0.65),0 0 0 2px rgba(245,199,107,0.58);
+      background:#091326;
+    }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:16 / 10; }
+    .controls { width:100%; max-width:700px; display:flex; flex-direction:column; gap:8px; }
+    .prog-track { width:100%; height:7px; border-radius:99px; background:rgba(255,246,224,0.16); overflow:hidden; }
+    .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#f5c76b,#22c55e); transition:width 0.08s linear; }
+    .slide-pills { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .pill {
+      min-height:36px; padding:0 6px; font-size:0.73rem; border-radius:8px;
+      background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.35);
+      color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .pill.active { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; border-color:#bae6fd; }
+    .status { font-size:0.76rem; text-align:center; color:rgba(255,246,224,0.82); min-height:1.1em; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">Why Remedy · Why Recharge · Why Family Package (42s)</div>
+    <div class="btn-row">
+      <select id="langSel" aria-label="Language">
+        <option value="both">Bilingual (EN + हिन्दी)</option>
+        <option value="hi">हिन्दी केवल</option>
+        <option value="en">English Only</option>
+      </select>
+      <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="960" height="600"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="slide-pills">
+      <button type="button" class="pill active" data-slide="0">1. Why Remedy?</button>
+      <button type="button" class="pill" data-slide="1">2. Why Recharge?</button>
+      <button type="button" class="pill" data-slide="2">3. Why Family Pkg?</button>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button type="button" class="primary" id="playBtn">▶ Play 42s Video + Hindi Voice</button>
+      <button type="button" id="restartBtn">↻ Replay</button>
+      <button type="button" id="exportBtn">⬇ Download Video</button>
+    </div>
+    <div class="status" id="statusTxt">All scientific energy logic · Not superstition · Click Play to watch with Hindi voice</div>
+  </div>
+
+  <script>
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) document.body.classList.add("embed");
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const W = 960, H = 600;
+
+    // Total duration: 13s + 14s + 15s = 42 seconds (< 1 minute)
+    const SLIDES = [
+      {
+        durMs: 13000,
+        enTitle: "1. Why Remedy? Don't Take Fate Casually (Example 1)",
+        hiTitle: "१. उपाय क्यों? भाग्य को हल्के में न लें — कैंपस प्लेसमेंट उदाहरण",
+        enSub: "700 hard-working students → only 3 selected · Mars + Mercury + 9th House dominate",
+        hiSub: "700 मेहनती छात्रों में से केवल 3 चुने गए · बुध (बुद्धि) + मंगल (आत्मविश्वास) + 9वाँ भाव (भाग्य)",
+        voiceHi: "पहला विषय: उपाय क्यों? अपने जीवन के भाग्य वाले हिस्से को हल्के में न लें। उदाहरण एक: मान लीजिए एक प्रतिष्ठित कॉलेज के सात सौ मेहनती छात्रों में से कंपनियाँ केवल तीन को चुनती हैं। सभी मेहनती हैं, पर चुने गए छात्रों में बुद्धि के लिए बुध, आत्मविश्वास के लिए मंगल और भाग्य का नौवाँ भाव अधिक प्रबल होता है।"
+      },
+      {
+        durMs: 14000,
+        enTitle: "2. Why Recharge? Daily Food & Daily 360° House Cleaning",
+        hiTitle: "२. रिचार्ज क्यों? क्या आप रोज़ भोजन व सफाई करते हैं या केवल एक बार?",
+        enSub: "Planets need daily energy food · 9 cycles × 12 Rashis (360°) need effective daily cleaning",
+        hiSub: "ग्रहों को रोज़ ऊर्जा भोजन व 360° कुंडली के 12 राशियों में 9 ग्रह चक्रों की रोज़ प्रभावी सफाई चाहिए",
+        voiceHi: "दूसरा विषय: रिचार्ज क्यों? क्या आप भोजन और घर की सफाई रोज़ करते हैं या केवल एक बार? उसी प्रकार हमारे ग्रहों को भी रोज़ ऊर्जा रूपी भोजन, और तीन सौ साठ डिग्री कुंडली चक्र की बारह राशियों में नौ ग्रह चक्रों को रोज़ प्रभावी सफाई की ज़रूरत होती है। और इस प्रभावी सफाई में हम विशेषज्ञ हैं।"
+      },
+      {
+        durMs: 15000,
+        enTitle: "3. Why Family Package? Collective Fate & Home Vastu",
+        hiTitle: "३. फैमिली पैकेज क्यों? आप अकेले नहीं, परिवार और वास्तु भी जिम्मेदार",
+        enSub: "7th House (partner) & weak Home Money Direction affect even an excellent chart · All scientific",
+        hiSub: "7वाँ भाव (जीवनसाथी) व कमजोर धन दिशा अच्छी कुंडली भी बिगाड़ देते हैं · यह वैज्ञानिक है",
+        voiceHi: "तीसरा विषय: फैमिली पैकेज क्यों? आपके भाग्य के लिए केवल आप अकेले नहीं, बल्कि आपका परिवार और घर का वास्तु भी जिम्मेदार है। उदाहरण एक: कुंडली का सातवाँ भाव पत्नी या जीवनसाथी का है; यदि आपका समय श्रेष्ठ हो पर साथी का सातवाँ भाव बहुत कमजोर हो, तो आपकी अच्छी कुंडली भी कमजोर पड़ जाएगी। उदाहरण दो: यदि घर की धन दिशा कमजोर हो, तो कमाई कठिन होगी और जो पैसा आएगा वह ज़्यादा समय टिकेगा नहीं। ये सब पूरी तरह वैज्ञानिक है, अंधविश्वास नहीं।"
+      }
+    ];
+    const SLIDE_STARTS = [];
+    let _acc = 0;
+    for (const s of SLIDES) { SLIDE_STARTS.push(_acc); _acc += s.durMs; }
+    const TOTAL_MS = _acc; // 42000ms (42s)
+
+    let currentSlide = 0, slideElapsed = 0, playing = !isEmbed, exporting = false, voiceOn = true;
+    let lastSpoken = -1, lastTs = 0, userInteracted = false;
+    let speechActive = false, speechFinished = false, speechEndedAt = 0, activeUtterance = null;
+
+    const langSel = document.getElementById("langSel");
+    const progFill = document.getElementById("progFill");
+    const playBtn = document.getElementById("playBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const statusTxt = document.getElementById("statusTxt");
+    const pills = Array.from(document.querySelectorAll(".pill"));
+
+    function updatePlayBtn() {
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play 42s Video + Hindi Voice";
+    }
+    updatePlayBtn();
+
+    function stopSpeech() {
+      speechActive = false; speechFinished = false; activeUtterance = null;
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+    function pauseAll() { playing = false; stopSpeech(); updatePlayBtn(); }
+    function startOrResume(restart) {
+      userInteracted = true;
+      if (restart) { currentSlide = 0; slideElapsed = 0; }
+      playing = true; lastSpoken = -1; speechActive = false; speechFinished = false;
+      updatePlayBtn();
+      renderSlide(currentSlide, slideElapsed, performance.now() / 1000);
+    }
+
+    function pickHindiFemaleVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const vs = window.speechSynthesis.getVoices() || [];
+      const hi = vs.filter((v) => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      return hi.find((v) => /female|swara|lekha|kalpana|heera|aditi|neerja|woman|google/i.test(v.name)) || hi[0] || null;
+    }
+    function speak(idx) {
+      if (!voiceOn || exporting || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        speechActive = true; speechFinished = false; speechEndedAt = 0;
+        const u = new SpeechSynthesisUtterance(SLIDES[idx].voiceHi);
+        u.lang = "hi-IN"; u.rate = 1.05; u.pitch = 1.05;
+        const v = pickHindiFemaleVoice();
+        if (v) u.voice = v;
+        activeUtterance = u;
+        const done = () => {
+          if (activeUtterance === u) {
+            speechActive = false; speechFinished = true; speechEndedAt = performance.now();
+          }
+        };
+        u.onend = done; u.onerror = done;
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        speechActive = false; speechFinished = true; speechEndedAt = performance.now();
+      }
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = pickHindiFemaleVoice;
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function drawHeader(t, slideIdx) {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.3, 40, W / 2, H * 0.5, 650);
+      if (slideIdx === 0) {
+        bg.addColorStop(0, "#5c1324"); bg.addColorStop(0.55, "#240814"); bg.addColorStop(1, "#0d040c");
+      } else if (slideIdx === 1) {
+        bg.addColorStop(0, "#0b4657"); bg.addColorStop(0.55, "#0a253a"); bg.addColorStop(1, "#060e1f");
+      } else {
+        bg.addColorStop(0, "#3b1762"); bg.addColorStop(0.55, "#190c36"); bg.addColorStop(1, "#09061a");
+      }
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // Subtle floating scientific stars
+      for (let i = 0; i < 28; i++) {
+        const sx = (i * 131 + 29) % W;
+        const sy = (i * 97 + 17) % 455;
+        const tw = 0.18 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.7));
+        ctx.fillStyle = `rgba(255,236,179,${tw.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, (i % 3) + 0.9, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 3.2; ctx.strokeRect(10, 10, W - 20, H - 20);
+
+      // Top bar badges
+      ctx.fillStyle = "#f5c76b"; rr(28, 20, 188, 30, 15); ctx.fill();
+      ctx.fillStyle = "#26080f"; ctx.font = "900 14px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("ASTROLAB△E · LOGIC", 122, 35);
+
+      ctx.fillStyle = "rgba(16,185,129,0.22)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 1.6;
+      rr(W - 318, 20, 290, 30, 15); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#a7f3d0"; ctx.font = "800 12.5px 'Segoe UI', sans-serif";
+      ctx.fillText("✓ SCIENTIFIC · NOT SUPERSTITION", W - 173, 35);
+    }
+
+    /* ===== SLIDE 1: WHY REMEDY — 700 STUDENTS → 3 SELECTED ===== */
+    function drawSlide1WhyRemedy(t, localP) {
+      // Big alert headline
+      ctx.fillStyle = "rgba(198,40,40,0.88)"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2;
+      rr(36, 62, W - 72, 46, 12); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff"; ctx.font = "900 19px 'Segoe UI', sans-serif";
+      ctx.fillText("DON'T TAKE FATE CASUALLY — CONSIDER SERIOUSLY", W / 2, 85);
+
+      // Left Card: 700 Hard-Working Students Grid
+      ctx.fillStyle = "rgba(18,12,28,0.85)"; ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 2.4;
+      rr(36, 122, 368, 326, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffe399"; ctx.font = "900 18px 'Segoe UI', sans-serif";
+      ctx.fillText("CAMPUS PLACEMENT (EX. 1)", 220, 150);
+      ctx.fillStyle = "#bfdbfe"; ctx.font = "700 14px 'Segoe UI', sans-serif";
+      ctx.fillText("700 Hard-Working Engineering Students", 220, 174);
+
+      // Draw animated dot grid representing 700 students (14x10 = 140 dots, 1 dot = 5 students)
+      const cols = 14, rows = 10;
+      const startX = 72, startY = 200, gapX = 22.8, gapY = 17.5;
+      const pick = [32, 75, 118]; // 3 highlighted gold winners
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const x = startX + c * gapX;
+          const y = startY + r * gapY;
+          const isWin = pick.includes(i);
+          if (isWin) {
+            const pulse = 7 + 2.5 * Math.sin(t * 6 + i);
+            ctx.fillStyle = "rgba(255,213,79,0.35)";
+            ctx.beginPath(); ctx.arc(x, y, pulse + 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath(); ctx.arc(x, y, 6.2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.stroke();
+          } else {
+            ctx.fillStyle = "rgba(147,197,253,0.48)";
+            ctx.beginPath(); ctx.arc(x, y, 4.1, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      ctx.fillStyle = "rgba(255,213,79,0.16)"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.4;
+      rr(64, 384, 312, 46, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "800 14.5px 'Segoe UI', sans-serif";
+      ctx.fillText("All 700 Worked Hard — Only 3 Selected!", 220, 407);
+
+      // Center animated arrow
+      const arrowShift = Math.sin(t * 5) * 6;
+      ctx.fillStyle = "#ffd54f";
+      ctx.beginPath();
+      ctx.moveTo(418 + arrowShift, 266);
+      ctx.lineTo(462 + arrowShift, 266);
+      ctx.lineTo(462 + arrowShift, 250);
+      ctx.lineTo(494 + arrowShift, 285);
+      ctx.lineTo(462 + arrowShift, 320);
+      ctx.lineTo(462 + arrowShift, 304);
+      ctx.lineTo(418 + arrowShift, 304);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#26080f"; ctx.font = "900 11.5px 'Segoe UI', sans-serif";
+      ctx.fillText("WHY?", 446 + arrowShift, 285);
+
+      // Right Card: 3 Dominant Planetary Factors
+      ctx.fillStyle = "rgba(18,12,28,0.85)"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2.4;
+      rr(506, 122, 418, 326, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 17.5px 'Segoe UI', sans-serif";
+      ctx.fillText("DOES LUCK MATTER? → YES!", 715, 152);
+      ctx.fillStyle = "#fff6e0"; ctx.font = "700 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("In Those 3 Students, These Were Dominant:", 715, 176);
+
+      const factors = [
+        ["MERCURY · बुध", "Intelligence & Sharp Mind (बुद्धि)", "#10b981", "#d1fae5"],
+        ["MARS · मंगल", "Confidence & Action Energy (आत्मविश्वास)", "#ef4444", "#fee2e2"],
+        ["9th HOUSE · 9वाँ भाव", "Luck & Favourable Timing (भाग्य)", "#f59e0b", "#fef3c7"]
+      ];
+      factors.forEach(([title, desc, col, soft], idx) => {
+        const y = 202 + idx * 78;
+        const glow = Math.floor(localP * 3.2) === idx || idx === 2;
+        ctx.fillStyle = glow ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.06)";
+        ctx.strokeStyle = col; ctx.lineWidth = glow ? 2.8 : 1.8;
+        rr(528, y, 374, 62, 12); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(566, y + 31, 18 + Math.sin(t * 4 + idx) * 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "900 15px 'Segoe UI', sans-serif";
+        ctx.fillText(String(idx + 1), 566, y + 31);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffe399"; ctx.font = "900 16px 'Segoe UI', sans-serif";
+        ctx.fillText(title, 602, y + 21);
+        ctx.fillStyle = soft; ctx.font = "700 13.5px 'Segoe UI', sans-serif";
+        ctx.fillText(desc, 602, y + 43);
+        ctx.textAlign = "center";
+      });
+    }
+
+    /* ===== SLIDE 2: WHY RECHARGE — DAILY FOOD + 360° CLEANING ===== */
+    function drawSlide2WhyRecharge(t) {
+      // Big question banner
+      ctx.fillStyle = "rgba(2,132,199,0.88)"; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2.2;
+      rr(36, 62, W - 72, 54, 13); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff"; ctx.font = "900 18px 'Segoe UI', sans-serif";
+      ctx.fillText("Q: Do you take FOOD & CLEAN your home DAILY — or only ONCE?", W / 2, 80);
+      ctx.fillStyle = "#fef08a"; ctx.font = "800 14.5px 'Segoe UI', sans-serif";
+      ctx.fillText("क्या आप भोजन और घर की सफाई रोज़ करते हैं — या केवल एक बार?", W / 2, 102);
+
+      // Left Card: Daily Food (Planets need Daily Energy Food)
+      ctx.fillStyle = "rgba(9,24,46,0.88)"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.4;
+      rr(36, 130, 396, 318, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.font = "900 18px 'Segoe UI', sans-serif";
+      ctx.fillText("1. DAILY FOOD FOR PLANETS", 234, 158);
+      ctx.fillStyle = "#bae6fd"; ctx.font = "700 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("ग्रहों को प्रतिदिन सकारात्मक ऊर्जा भोजन चाहिए", 234, 180);
+
+      // Central animated energy orb feeding 9 orbiting planets
+      const cx = 234, cy = 286;
+      const halo = ctx.createRadialGradient(cx, cy, 8, cx, cy, 92);
+      halo.addColorStop(0, "rgba(255,213,79,0.65)");
+      halo.addColorStop(1, "rgba(255,213,79,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, 92, 0, Math.PI * 2); ctx.fill();
+
+      const pColors = ["#fbbf24","#f8fafc","#ef4444","#34d399","#f59e0b","#f9a8d4","#60a5fa","#a78bfa","#fb923c"];
+      const pNames = ["Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke"];
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2 + t * 0.65;
+        const px = cx + Math.cos(a) * 80;
+        const py = cy + Math.sin(a) * 66;
+        // Energy pulse ray from center -> planet
+        ctx.strokeStyle = "rgba(255,213,79,0.55)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+        const dotP = (t * 1.4 + i * 0.14) % 1;
+        ctx.fillStyle = "#fffde7";
+        ctx.beginPath(); ctx.arc(cx + (px - cx) * dotP, cy + (py - cy) * dotP, 3.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = pColors[i]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.font = "900 10.5px 'Segoe UI', sans-serif";
+        ctx.fillText(pNames[i], px, py);
+      }
+
+      ctx.fillStyle = "#f59e0b"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, cy, 30 + Math.sin(t * 5) * 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1c050a"; ctx.font = "900 11px 'Segoe UI', sans-serif";
+      ctx.fillText("DAILY", cx, cy - 6);
+      ctx.fillText("ENERGY", cx, cy + 8);
+
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "800 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Not Once in Life → Every Single Day!", 234, 418);
+
+      // Right Card: 360° Kundli Circle (9 Cycles × 12 Rashis) Daily Cleaning
+      ctx.fillStyle = "rgba(9,24,46,0.88)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.4;
+      rr(450, 130, 474, 318, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 17.5px 'Segoe UI', sans-serif";
+      ctx.fillText("2. 360° KUNDLI HOUSE CLEANING", 687, 158);
+      ctx.fillStyle = "#bae6fd"; ctx.font = "700 13px 'Segoe UI', sans-serif";
+      ctx.fillText("9 Cycles × 12 Rashis = 108 Daily Steps", 687, 180);
+
+      const wx = 602, wy = 304, rOut = 98, rIn = 64;
+      const cleanIdx = Math.floor(t * 4) % 12;
+      for (let i = 0; i < 12; i++) {
+        const a0 = (-105 + i * 30) * Math.PI / 180;
+        const a1 = (-75 + i * 30) * Math.PI / 180;
+        const am = (-90 + i * 30) * Math.PI / 180;
+        const isClean = i === cleanIdx || (i === (cleanIdx + 11) % 12);
+        ctx.beginPath();
+        ctx.arc(wx, wy, rOut, a0, a1);
+        ctx.arc(wx, wy, rIn, a1, a0, true);
+        ctx.closePath();
+        ctx.fillStyle = isClean ? "#10b981" : (i % 2 === 0 ? "#1e3a5f" : "#152b48");
+        ctx.fill();
+        ctx.strokeStyle = isClean ? "#fef08a" : "#64748b";
+        ctx.lineWidth = isClean ? 2.4 : 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = isClean ? "#fff" : "#cbd5e1";
+        ctx.font = "800 12px 'Segoe UI', sans-serif";
+        ctx.fillText("R" + (i + 1), wx + 81 * Math.cos(am), wy + 81 * Math.sin(am));
+      }
+      // Rotating radar cleaning sweep
+      const sweepA = (t * 2.1) % (Math.PI * 2);
+      ctx.strokeStyle = "rgba(56,189,248,0.85)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + rOut * Math.cos(sweepA), wy + rOut * Math.sin(sweepA)); ctx.stroke();
+
+      ctx.fillStyle = "#0b1f3a"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(wx, wy, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffe399"; ctx.font = "900 15px 'Segoe UI', sans-serif";
+      ctx.fillText("360°", wx, wy - 8);
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "800 11px 'Segoe UI', sans-serif";
+      ctx.fillText("9×12=108", wx, wy + 11);
+
+      // Right side bullet box inside Card 2
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fde68a"; ctx.font = "900 15px 'Segoe UI', sans-serif";
+      ctx.fillText("Daily Cleaning Alone", 726, 232);
+      ctx.fillText("Is Not Enough!", 726, 252);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "700 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("✓ Must Be EFFECTIVE", 726, 286);
+      ctx.fillText("✓ All 12 Rashis", 726, 310);
+      ctx.fillText("✓ All 9 Cycles", 726, 334);
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 14px 'Segoe UI', sans-serif";
+      ctx.fillText("WE ARE EXPERT", 726, 368);
+      ctx.fillText("IN IT! ★", 726, 388);
+      ctx.textAlign = "center";
+
+      ctx.fillStyle = "rgba(16,185,129,0.22)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 1.6;
+      rr(476, 408, 422, 28, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ecfdf5"; ctx.font = "800 12.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Recharge Keeps Your Planetary Energy Clean & Strong Every Day", 687, 422);
+    }
+
+    /* ===== SLIDE 3: WHY FAMILY PACKAGE — 7th HOUSE + HOME MONEY DIRECTION ===== */
+    function drawSlide3WhyFamily(t) {
+      // Banner
+      ctx.fillStyle = "rgba(106,27,154,0.9)"; ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2;
+      rr(36, 62, W - 72, 46, 12); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff"; ctx.font = "900 16.5px 'Segoe UI', sans-serif";
+      ctx.fillText("1 ALONE IS NOT RESPONSIBLE FOR YOUR FATE — FAMILY & HOME VASTU ALSO!", W / 2, 85);
+
+      // Left Card: Example 1 — 7th House (Wife / Partner)
+      ctx.fillStyle = "rgba(18,10,36,0.9)"; ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 2.4;
+      rr(36, 122, 434, 326, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fbcfe8"; ctx.font = "900 16.5px 'Segoe UI', sans-serif";
+      ctx.fillText("EX 1: 7th HOUSE (WIFE / PARTNER)", 253, 150);
+
+      // Two boxes: Your Kundli (Excellent) <--> Wife's 7th House (Very Bad)
+      ctx.fillStyle = "rgba(16,185,129,0.22)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2;
+      rr(58, 178, 168, 92, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 14px 'Segoe UI', sans-serif";
+      ctx.fillText("YOUR KUNDLI", 142, 204);
+      ctx.fillStyle = "#fff"; ctx.font = "800 15px 'Segoe UI', sans-serif";
+      ctx.fillText("EXCELLENT ✓", 142, 232);
+      ctx.fillStyle = "#a7f3d0"; ctx.font = "600 11.5px 'Segoe UI', sans-serif";
+      ctx.fillText("7th = Partner", 142, 254);
+
+      const badPulse = 0.65 + 0.35 * Math.sin(t * 7);
+      ctx.fillStyle = `rgba(239,68,68,${(0.18 + 0.14 * badPulse).toFixed(2)})`;
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.4;
+      rr(280, 178, 168, 92, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fca5a5"; ctx.font = "900 14px 'Segoe UI', sans-serif";
+      ctx.fillText("WIFE / PARTNER", 364, 204);
+      ctx.fillStyle = "#fff"; ctx.font = "800 15px 'Segoe UI', sans-serif";
+      ctx.fillText("7th BAD ✗", 364, 232);
+      ctx.fillStyle = "#fecaca"; ctx.font = "600 11.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Very Weak Time", 364, 254);
+
+      // Animated red drain link pulling left to right
+      const ax = 280 - ((t * 50) % 54);
+      ctx.strokeStyle = "#f87171"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(226, 224); ctx.lineTo(280, 224); ctx.stroke();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath(); ctx.arc(ax, 224, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Collapsing bar chart animation
+      const drop = (0.5 + 0.5 * Math.sin(t * 2.2)) * 52;
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; rr(66, 290, 374, 100, 10); ctx.fill();
+      ctx.fillStyle = "#10b981"; rr(94, 306, 92, 68, 6); ctx.fill();
+      ctx.fillStyle = "#ef4444"; rr(318, 306 + drop, 92, Math.max(16, 68 - drop), 6); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "800 12px 'Segoe UI', sans-serif";
+      ctx.fillText("BEFORE", 140, 382);
+      ctx.fillText("COLLAPSES ↓", 364, 382);
+      ctx.fillStyle = "#ffd54f"; ctx.font = "900 22px 'Segoe UI', sans-serif";
+      ctx.fillText("→", 253, 340);
+
+      ctx.fillStyle = "#ffe6a8"; ctx.font = "800 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Even a Good Kundli Collapses Without Family!", 253, 418);
+
+      // Right Card: Example 2 — Home Vastu Money Direction
+      ctx.fillStyle = "rgba(18,10,36,0.9)"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.4;
+      rr(490, 122, 434, 326, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.font = "900 16.5px 'Segoe UI', sans-serif";
+      ctx.fillText("EX 2: HOME MONEY DIRECTION", 707, 150);
+
+      // Simple house diagram with weak glowing red money zone
+      const hx = 528, hy = 180, hw = 148, hh = 132;
+      ctx.fillStyle = "rgba(255,248,220,0.12)"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2.4;
+      ctx.strokeRect(hx, hy + 34, hw, hh - 34);
+      ctx.beginPath(); ctx.moveTo(hx - 12, hy + 34); ctx.lineTo(hx + hw / 2, hy - 4); ctx.lineTo(hx + hw + 12, hy + 34); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Weak Money Zone
+      ctx.fillStyle = `rgba(239,68,68,${(0.32 + 0.25 * badPulse).toFixed(2)})`;
+      ctx.fillRect(hx + 8, hy + 42, 66, 82);
+      ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 1.8; ctx.strokeRect(hx + 8, hy + 42, 66, 82);
+      ctx.fillStyle = "#fff"; ctx.font = "900 11px 'Segoe UI', sans-serif";
+      ctx.fillText("MONEY", hx + 41, hy + 72);
+      ctx.fillText("ZONE", hx + 41, hy + 87);
+      ctx.fillStyle = "#fef08a"; ctx.fillText("WEAK ✗", hx + 41, hy + 106);
+
+      // Flow arrows on right of house
+      const steps = [
+        ["1. Hard / Little Earning", "कमाई बहुत कठिन या कम", "#fb923c"],
+        ["2. Money Comes Home", "किसी तरह घर पैसा आता है", "#60a5fa"],
+        ["3. Won't Stay Long!", "जल्दी बाहर चला जाता है", "#ef4444"]
+      ];
+      steps.forEach(([en, hi, col], i) => {
+        const y = 178 + i * 52;
+        ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+        rr(694, y, 208, 42, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "800 12.5px 'Segoe UI', sans-serif";
+        ctx.fillText(en, 798, y + 14);
+        ctx.fillStyle = "#fde68a"; ctx.font = "700 11px 'Segoe UI', sans-serif";
+        ctx.fillText(hi, 798, y + 31);
+      });
+
+      // Money slipping out animation bar
+      const slipX = 528 + ((t * 95) % 330);
+      ctx.fillStyle = "rgba(239,68,68,0.2)"; rr(528, 344, 374, 44, 10); ctx.fill();
+      ctx.strokeStyle = "#f87171"; ctx.lineWidth = 1.6; rr(528, 344, 374, 44, 10); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "900 13px 'Segoe UI', sans-serif";
+      ctx.fillText("₹ IN  ───────────────  ₹ OUT FAST →", 715, 366);
+      ctx.fillStyle = "#ffd54f";
+      ctx.beginPath(); ctx.arc(slipX, 366, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#26080f"; ctx.font = "900 11px 'Segoe UI', sans-serif";
+      ctx.fillText("₹", slipX, 366);
+
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "800 13.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Family + Home Vastu Package = Complete Shield!", 707, 418);
+    }
+
+    function drawCaptionCard(idx) {
+      const s = SLIDES[idx];
+      const lang = langSel.value;
+      ctx.save();
+      ctx.fillStyle = "rgba(8,14,28,0.92)"; ctx.strokeStyle = "#f5c76b"; ctx.lineWidth = 2.2;
+      rr(32, 462, W - 64, 114, 14); ctx.fill(); ctx.stroke();
+
+      // 3 centered progress dots
+      for (let i = 0; i < SLIDES.length; i++) {
+        ctx.fillStyle = i === idx ? "#ffd54f" : "rgba(255,213,79,0.28)";
+        ctx.beginPath(); ctx.arc(W / 2 - 24 + i * 24, 478, i === idx ? 5.5 : 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if (lang === "en") {
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 20px 'Segoe UI', sans-serif"; ctx.fillText(s.enTitle, W / 2, 514);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "600 15px 'Segoe UI', sans-serif"; ctx.fillText(s.enSub, W / 2, 548);
+      } else if (lang === "hi") {
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 19px 'Segoe UI', sans-serif"; ctx.fillText(s.hiTitle, W / 2, 514);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "700 14.5px 'Segoe UI', sans-serif"; ctx.fillText(s.hiSub, W / 2, 548);
+      } else {
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 18.5px 'Segoe UI', sans-serif"; ctx.fillText(s.enTitle, W / 2, 502);
+        ctx.fillStyle = "#ffd580"; ctx.font = "700 15.5px 'Segoe UI', sans-serif"; ctx.fillText(s.hiTitle, W / 2, 526);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "600 13px 'Segoe UI', sans-serif"; ctx.fillText(s.enSub, W / 2, 550);
+        ctx.fillStyle = "#e0f2fe"; ctx.font = "600 12.5px 'Segoe UI', sans-serif"; ctx.fillText(s.hiSub, W / 2, 567);
+      }
+      ctx.restore();
+    }
+
+    function renderSlide(idx, localMs, t) {
+      const dur = SLIDES[idx].durMs;
+      const localP = Math.max(0, Math.min(1, localMs / dur));
+      drawHeader(t, idx);
+
+      let alpha = 1;
+      if (localMs < 320) alpha = localMs / 320;
+      else if ((!voiceOn || !speechActive) && localP > 0.94) alpha = (1 - localP) / 0.06;
+
+      ctx.save(); ctx.globalAlpha = Math.max(0.2, Math.min(1, alpha));
+      if (idx === 0) drawSlide1WhyRemedy(t, localP);
+      else if (idx === 1) drawSlide2WhyRecharge(t);
+      else drawSlide3WhyFamily(t);
+      ctx.restore();
+
+      drawCaptionCard(idx);
+
+      const overallMs = SLIDE_STARTS[idx] + Math.min(localMs, dur);
+      progFill.style.width = `${(overallMs / TOTAL_MS) * 100}%`;
+      pills.forEach((p, i) => p.classList.toggle("active", i === idx));
+
+      if (idx !== lastSpoken && playing && !exporting && userInteracted) {
+        lastSpoken = idx;
+        speak(idx);
+      }
+    }
+
+    function renderAtMs(ms) {
+      const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
+      let idx = 0;
+      for (let i = SLIDES.length - 1; i >= 0; i--) {
+        if (clamped >= SLIDE_STARTS[i]) { idx = i; break; }
+      }
+      renderSlide(idx, clamped - SLIDE_STARTS[idx], ms / 1000);
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(80, ts - lastTs);
+      lastTs = ts;
+
+      if (playing && !exporting) {
+        slideElapsed += dt;
+        const dur = SLIDES[currentSlide].durMs;
+        const useVoiceSync = voiceOn && userInteracted && ("speechSynthesis" in window);
+        let shouldAdvance = false;
+
+        if (useVoiceSync) {
+          const minHold = Math.min(6000, dur * 0.65);
+          const safetyCap = dur + 10000;
+          if (speechFinished && slideElapsed >= minHold && (performance.now() - speechEndedAt) >= 400) {
+            shouldAdvance = true;
+          } else if (!speechActive && !speechFinished && slideElapsed >= dur) {
+            shouldAdvance = true;
+          } else if (slideElapsed >= safetyCap) {
+            shouldAdvance = true;
+          }
+        } else if (slideElapsed >= dur) {
+          shouldAdvance = true;
+        }
+
+        if (shouldAdvance) {
+          currentSlide = (currentSlide + 1) % SLIDES.length;
+          slideElapsed = 0;
+          speechActive = false;
+          speechFinished = false;
+          lastSpoken = -1;
+        }
+      }
+
+      if (!exporting) renderSlide(currentSlide, slideElapsed, ts / 1000);
+      requestAnimationFrame(loop);
+    }
+
+    playBtn.addEventListener("click", () => {
+      userInteracted = true;
+      if (playing) pauseAll();
+      else startOrResume(false);
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => startOrResume(true));
+    pills.forEach((b) => b.addEventListener("click", () => {
+      userInteracted = true;
+      currentSlide = Number(b.dataset.slide) || 0;
+      slideElapsed = 0; lastSpoken = -1; speechActive = false; speechFinished = false;
+      playing = true; updatePlayBtn();
+      renderSlide(currentSlide, 0, performance.now() / 1000);
+    }));
+    voiceBtn.addEventListener("click", () => {
+      userInteracted = true; voiceOn = !voiceOn;
+      voiceBtn.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
+      lastSpoken = -1;
+      if (!voiceOn) stopSpeech();
+    });
+
+    window.addEventListener("message", (ev) => {
+      const d = ev && ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "ASTROLAB_VIDEO_PAUSE") pauseAll();
+      else if (d.type === "ASTROLAB_VIDEO_PLAY") { if (!playing) startOrResume(false); }
+      else if (d.type === "ASTROLAB_VIDEO_RESTART") startOrResume(true);
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && playing) pauseAll(); });
+
+    exportBtn.addEventListener("click", () => {
+      if (exporting) return;
+      if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+        statusTxt.textContent = "Video download not supported in this browser — please use Screen Record.";
+        return;
+      }
+      stopSpeech();
+      exporting = true; exportBtn.disabled = true; exportBtn.textContent = "⏳ Recording...";
+      statusTxt.textContent = "Recording 42-second video (keep tab open)...";
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : (MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "");
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+        const a = document.createElement("a"); a.href = url; a.download = "astrolabe-why-remedy-recharge-family-42s.webm";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        exporting = false; exportBtn.disabled = false; exportBtn.textContent = "⬇ Download Video";
+        statusTxt.textContent = "✓ 42-second video downloaded! Ready to share.";
+      };
+      const st = performance.now();
+      rec.start();
+      (function step() {
+        const cur = performance.now() - st;
+        if (cur >= TOTAL_MS) { renderAtMs(TOTAL_MS - 10); rec.stop(); return; }
+        renderAtMs(cur);
+        statusTxt.textContent = `Recording 42s video... ${Math.round((cur / TOTAL_MS) * 100)}%`;
+        requestAnimationFrame(step);
+      })();
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

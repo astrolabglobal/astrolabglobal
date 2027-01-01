@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>2. Solution Remedy — Astrolab△E Satellite Tower Signal Explanation</title>
+  <style>
+    :root { --gold:#f5c76b; --gold-dark:#c49030; --cream:#fff6e0; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh;
+      background:radial-gradient(circle at top,#102a5c 0%,#081126 78%);
+      color:var(--cream);
+      font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+      display:flex; flex-direction:column; align-items:center;
+      padding:12px 10px 26px; gap:10px;
+    }
+    body.embed { padding:8px; min-height:auto; background:#091529; }
+    .toolbar {
+      width:100%; max-width:740px;
+      background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.48);
+      border-radius:14px; padding:8px 10px;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px;
+    }
+    .brand { font-weight:800; color:var(--gold); font-size:0.88rem; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button, select {
+      min-height:38px; padding:0 12px; border-radius:10px;
+      border:1px solid var(--gold-dark); background:#11244a; color:var(--cream);
+      font-weight:700; font-size:0.8rem; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    }
+    button.primary { background:linear-gradient(135deg,#f5c76b,#d89b2d); color:#1f1206; border-color:#ffe39e; }
+    .stage-wrap {
+      width:100%; max-width:720px; border-radius:16px; overflow:hidden;
+      box-shadow:0 18px 46px rgba(0,0,0,0.65),0 0 0 2px rgba(245,199,107,0.58);
+      background:#091529;
+    }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:16 / 10; }
+    .controls { width:100%; max-width:720px; display:flex; flex-direction:column; gap:8px; }
+    .prog-track { width:100%; height:7px; border-radius:99px; background:rgba(255,246,224,0.16); overflow:hidden; }
+    .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#f5c76b,#22c55e); transition:width 0.08s linear; }
+    .slide-pills { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .pill {
+      min-height:34px; padding:0 6px; font-size:0.74rem; border-radius:8px;
+      background:rgba(255,246,224,0.08); border:1px solid rgba(245,199,107,0.35);
+      color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .pill.active { background:linear-gradient(135deg,#f5c76b,#d89b2d); color:#1f1206; border-color:#ffe39e; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">2. Solution Remedy · Satellite Tower Signal</div>
+    <div class="btn-row">
+      <select id="langSel" aria-label="Language">
+        <option value="both">Bilingual (EN + हिन्दी)</option>
+        <option value="hi">हिन्दी केवल</option>
+        <option value="en">English Only</option>
+      </select>
+      <button type="button" id="voiceBtn">🔊 Hindi Voice: On</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="960" height="600"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="slide-pills">
+      <button type="button" class="pill active" data-slide="0">1. Tower → Satellite</button>
+      <button type="button" class="pill" data-slide="1">2. God Help Signal</button>
+      <button type="button" class="pill" data-slide="2">3. Mobile &amp; Home</button>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button type="button" class="primary" id="playBtn">▶ Play Video + Hindi Voice</button>
+      <button type="button" id="restartBtn">↻ Replay</button>
+    </div>
+  </div>
+
+  <script>
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) document.body.classList.add("embed");
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const W = 960, H = 600;
+
+    const satImg = new Image();
+    satImg.src = "images/god-signal.jpg";
+
+    const SCENES = [
+      {
+        durMs: 8500,
+        enTitle: "1. Astrolab△E Tower Sends Signal UP to Satellite",
+        hiTitle: "१. एस्ट्रोलेब टावर से ऊपर सैटेलाइट तक सकारात्मक सिग्नल",
+        enSub: "Your Kundli, Vastu & Daily Scientific Jaap efforts power the Astrolab△E Tower",
+        hiSub: "आपकी कुंडली, वास्तु और दैनिक जाप के प्रयास एस्ट्रोलेब टावर से सिग्नल भेजते हैं",
+        voiceHi: "पहला चरण: आपकी कुंडली, सोलह दिशात्मक वास्तु और दैनिक जाप के ईमानदार प्रयास एस्ट्रोलेब टावर से सकारात्मक सिग्नल ऊपर सैटेलाइट की ओर भेजते हैं।"
+      },
+      {
+        durMs: 9500,
+        enTitle: "2. God Help Satellite Blesses & Amplifies the Signal",
+        hiTitle: "२. गॉड हेल्प सैटेलाइट सिग्नल को दिव्य आशीर्वाद से बढ़ाता है",
+        enSub: "Astrolab△E is not God — it is an honest effort under the blessing of the Ultimate",
+        hiSub: "एस्ट्रोलेब ईश्वर नहीं है, बल्कि परम शक्ति की कृपा से किया गया एक ईमानदार प्रयास है",
+        voiceHi: "दूसरा चरण: ऊपर स्थित गॉड हेल्प सैटेलाइट इस सिग्नल को दिव्य आशीर्वाद और सकारात्मक ऊर्जा से शक्तिशाली बनाकर वापस नीचे भेजता है। एस्ट्रोलेब ईश्वर नहीं, बल्कि ईश्वर की कृपा से बनाया गया एक प्रयास है।"
+      },
+      {
+        durMs: 9500,
+        enTitle: "3. Signal Reaches Your Raised Mobile Phone & Family Home",
+        hiTitle: "३. सैटेलाइट से सिग्नल आपके हाथ के मोबाइल और परिवार तक",
+        enSub: "Honesty is the best policy · Rechargeable Astro, Vastu & Naam Jaap packages",
+        hiSub: "ईमानदारी ही सर्वोत्तम नीति है · धन, स्वास्थ्य, सद्भाव व शांति के लिए रिचार्जेबल पैकेज",
+        voiceHi: "तीसरा चरण: गॉड हेल्प सैटेलाइट से यह सकारात्मक सिग्नल सीधे आपके हाथ में उठाए मोबाइल फोन, आपके परिवार और आपके घर तक पहुँचता है। ईश्वर आपको सदैव आशीर्वाद दें।"
+      }
+    ];
+
+    const STARTS = [];
+    let _acc = 0;
+    for (const s of SCENES) { STARTS.push(_acc); _acc += s.durMs; }
+    const TOTAL_MS = _acc;
+
+    let currentSlide = 0, slideElapsed = 0, playing = !isEmbed, voiceOn = true;
+    let lastSpoken = -1, lastTs = 0, userInteracted = !isEmbed;
+    let speechActive = false, speechFinished = false, speechEndedAt = 0, activeUtterance = null;
+
+    const langSel = document.getElementById("langSel");
+    const progFill = document.getElementById("progFill");
+    const playBtn = document.getElementById("playBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const pills = Array.from(document.querySelectorAll(".pill"));
+
+    function updatePlayBtn() {
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play Video + Hindi Voice";
+    }
+    updatePlayBtn();
+
+    function stopSpeech() {
+      speechActive = false; speechFinished = false; activeUtterance = null;
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+    function pauseAll() { playing = false; stopSpeech(); updatePlayBtn(); }
+    function startOrResume(restart) {
+      userInteracted = true;
+      if (restart) { currentSlide = 0; slideElapsed = 0; }
+      playing = true; lastSpoken = -1; speechActive = false; speechFinished = false;
+      updatePlayBtn();
+      renderScene(currentSlide, slideElapsed, performance.now() / 1000);
+    }
+
+    function pickHindiVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const vs = window.speechSynthesis.getVoices() || [];
+      const hi = vs.filter((v) => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      return hi.find((v) => /female|swara|lekha|kalpana|heera|aditi|neerja|woman|google/i.test(v.name)) || hi[0] || null;
+    }
+    function speak(idx) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        speechActive = true; speechFinished = false; speechEndedAt = 0;
+        const u = new SpeechSynthesisUtterance(SCENES[idx].voiceHi);
+        u.lang = "hi-IN"; u.rate = 1.02; u.pitch = 1.05;
+        const v = pickHindiVoice();
+        if (v) u.voice = v;
+        activeUtterance = u;
+        const done = () => {
+          if (activeUtterance === u) {
+            speechActive = false; speechFinished = true; speechEndedAt = performance.now();
+          }
+        };
+        u.onend = done; u.onerror = done;
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        speechActive = false; speechFinished = true; speechEndedAt = performance.now();
+      }
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = pickHindiVoice;
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function drawAnimatedBeam(x0, y0, x1, y1, t, primaryColor, glowColor, speed, phaseCount, highlight) {
+      const dx = x1 - x0, dy = y1 - y0;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist, ny = dx / dist;
+
+      // Soft wide cone/corridor glow
+      ctx.save();
+      ctx.strokeStyle = glowColor;
+      ctx.globalAlpha = highlight ? 0.42 : 0.24;
+      ctx.lineWidth = highlight ? 18 : 11;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+      // Fanning signal rays
+      [-14, -7, 0, 7, 14].forEach((spread) => {
+        ctx.strokeStyle = primaryColor;
+        ctx.globalAlpha = highlight ? (spread === 0 ? 0.72 : 0.36) : 0.18;
+        ctx.lineWidth = spread === 0 ? 3.2 : 1.6;
+        ctx.setLineDash([12, 10]);
+        ctx.lineDashOffset = -(t * 72 * speed);
+        ctx.beginPath();
+        ctx.moveTo(x0 + nx * (spread * 0.4), y0 + ny * (spread * 0.4));
+        ctx.lineTo(x1 + nx * (spread * 1.15), y1 + ny * (spread * 1.15));
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Bright traveling elongated signal pulses
+      for (let i = 0; i < phaseCount; i++) {
+        const p = (t * speed + i / phaseCount) % 1;
+        const t0 = Math.max(0, p - 0.11);
+        const t1 = Math.min(1, p + 0.02);
+        const sx = x0 + dx * t0, sy = y0 + dy * t0;
+        const ex = x0 + dx * t1, ey = y0 + dy * t1;
+
+        const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(0.65, primaryColor);
+        grad.addColorStop(1, "#ffffff");
+        ctx.globalAlpha = highlight ? 0.98 : 0.72;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = highlight ? 7 : 5;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+
+        // Spark head
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ex, ey, highlight ? 5.2 : 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSignalArcs(cx, cy, t, baseAngle, spreadAngle, color, count, maxR, outward) {
+      ctx.save();
+      for (let i = 0; i < count; i++) {
+        const p = (t * 0.85 + i / count) % 1;
+        const progress = outward ? p : 1 - p;
+        const r = 12 + progress * maxR;
+        const alpha = (1 - Math.abs(p * 2 - 1)) * 0.85;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, baseAngle - spreadAngle, baseAngle + spreadAngle);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGodHelpBadge(x, y, t, highlight) {
+      const w = 158, h = 48;
+      const pulse = 1 + (highlight ? 0.045 : 0.02) * Math.sin(t * 4.5);
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.scale(pulse, pulse);
+      ctx.translate(-w / 2, -h / 2);
+
+      // Soft halo
+      ctx.shadowColor = highlight ? "#ffd54f" : "#93c5fd";
+      ctx.shadowBlur = highlight ? 22 : 12;
+
+      const bg = ctx.createLinearGradient(0, 0, w, 0);
+      bg.addColorStop(0, "#0b1f44");
+      bg.addColorStop(0.5, "#1a3a7a");
+      bg.addColorStop(1, "#0b1f44");
+      ctx.fillStyle = bg;
+      rr(0, 0, w, h, 24);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#fff59d";
+      ctx.lineWidth = highlight ? 3 : 2.2;
+      rr(0, 0, w, h, 24);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fffde7";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "900 18px 'Segoe UI', sans-serif";
+      ctx.fillText("✦ God Help ✦", w / 2, 18);
+      ctx.fillStyle = "#ffd54f";
+      ctx.font = "700 11.5px 'Segoe UI', sans-serif";
+      ctx.fillText("ईश्वर की कृपा", w / 2, 35);
+      ctx.restore();
+    }
+
+    function drawAstrolabeLogoBadge(x, y, t, highlight) {
+      const w = 156, h = 58;
+      const pulse = 1 + (highlight ? 0.04 : 0.015) * Math.sin(t * 4.2 + 0.8);
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.scale(pulse, pulse);
+      ctx.translate(-w / 2, -h / 2);
+
+      ctx.shadowColor = highlight ? "#38bdf8" : "#f5c76b";
+      ctx.shadowBlur = highlight ? 20 : 10;
+
+      ctx.fillStyle = "rgba(16, 32, 62, 0.94)";
+      rr(0, 0, w, h, 12);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = highlight ? 2.8 : 2;
+      rr(0, 0, w, h, 12);
+      ctx.stroke();
+
+      // Brand wordmark: ASTROLAB + red triangle △ + E
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fff8ee";
+      ctx.font = "900 15.5px 'Segoe UI', sans-serif";
+      ctx.fillText("ASTROLAB", 12, 23);
+
+      // Red triangle icon
+      const tx = 103, ty = 22;
+      ctx.fillStyle = "#ff4b45";
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - 11);
+      ctx.lineTo(tx + 12, ty + 9);
+      ctx.lineTo(tx - 12, ty + 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fff8ee";
+      ctx.font = "900 16px 'Segoe UI', sans-serif";
+      ctx.fillText("E", 120, 23);
+
+      // Subtitle
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd54f";
+      ctx.font = "800 10.5px 'Segoe UI', sans-serif";
+      ctx.fillText("Triangle of Life Tower", w / 2, 43);
+      ctx.restore();
+    }
+
+    function renderScene(idx, localMs, t) {
+      const s = SCENES[idx];
+      const dur = s.durMs;
+      const localP = Math.max(0, Math.min(1, localMs / dur));
+
+      // Background
+      const bg = ctx.createRadialGradient(W / 2, H * 0.25, 40, W / 2, H * 0.5, 650);
+      bg.addColorStop(0, "#173c7a");
+      bg.addColorStop(0.58, "#0c1d3d");
+      bg.addColorStop(1, "#060e20");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#f5c76b";
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(10, 10, W - 20, H - 20);
+
+      // Image container (full uncropped fit)
+      const bx = 26, by = 22, bw = W - 52, bh = 434;
+      let dx = bx, dy = by, dw = bw, dh = bh;
+      ctx.save();
+      ctx.fillStyle = "#08142b";
+      rr(bx, by, bw, bh, 14);
+      ctx.fill();
+      ctx.clip();
+
+      if (satImg.complete && satImg.naturalWidth > 0) {
+        const ir = satImg.naturalWidth / satImg.naturalHeight;
+        const br = bw / bh;
+        if (ir > br) { dw = bw; dh = bw / ir; dx = bx; dy = by + (bh - dh) / 2; }
+        else { dh = bh; dw = bh * ir; dx = bx + (bw - dw) / 2; dy = by; }
+        ctx.drawImage(satImg, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#ffe6a8";
+        ctx.font = "700 20px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Loading Satellite Tower scene...", bx + bw / 2, by + bh / 2);
+      }
+
+      // Exact anchors relative to drawn god-signal.jpg (16:9)
+      const towerTop = { x: dx + dw * 0.258, y: dy + dh * 0.30 };
+      const satDish = { x: dx + dw * 0.486, y: dy + dh * 0.145 };
+      const phoneTip = { x: dx + dw * 0.542, y: dy + dh * 0.495 };
+
+      const hlTowerToSat = idx === 0;
+      const hlSatToMob = idx === 1 || idx === 2;
+
+      // 1) Animated signal UP: Astrolab△E Tower -> Satellite
+      drawAnimatedBeam(
+        towerTop.x, towerTop.y,
+        satDish.x, satDish.y,
+        t,
+        "#38bdf8", "#0284c7",
+        hlTowerToSat ? 1.05 : 0.72,
+        4,
+        hlTowerToSat
+      );
+      drawSignalArcs(
+        towerTop.x, towerTop.y,
+        t,
+        Math.atan2(satDish.y - towerTop.y, satDish.x - towerTop.x),
+        0.52,
+        "#7dd3fc",
+        3,
+        46,
+        true
+      );
+
+      // Tower emitter pulsing orb
+      const towerPulse = 10 + 5 * Math.sin(t * 7.5);
+      ctx.save();
+      ctx.fillStyle = "rgba(56,189,248,0.45)";
+      ctx.beginPath(); ctx.arc(towerTop.x, towerTop.y, towerPulse + 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(towerTop.x, towerTop.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 2) Animated signal DOWN: Satellite -> Raised-Hand Mobile Phone
+      drawAnimatedBeam(
+        satDish.x, satDish.y,
+        phoneTip.x, phoneTip.y,
+        t + 0.35,
+        "#ffd54f", "#f59e0b",
+        hlSatToMob ? 1.12 : 0.75,
+        4,
+        hlSatToMob
+      );
+
+      // Satellite twinkle halo
+      const satGlow = ctx.createRadialGradient(satDish.x, satDish.y, 4, satDish.x, satDish.y, 54);
+      satGlow.addColorStop(0, "rgba(255,245,157,0.8)");
+      satGlow.addColorStop(1, "rgba(255,213,79,0)");
+      ctx.fillStyle = satGlow;
+      ctx.beginPath(); ctx.arc(satDish.x, satDish.y, 54, 0, Math.PI * 2); ctx.fill();
+
+      // Expanding signal reception ripples around raised mobile phone
+      for (let k = 0; k < 3; k++) {
+        const rp = (t * 0.9 + k / 3) % 1;
+        ctx.save();
+        ctx.strokeStyle = k % 2 === 0 ? "#4ade80" : "#ffd54f";
+        ctx.globalAlpha = (1 - rp) * (idx === 2 ? 0.95 : 0.65);
+        ctx.lineWidth = idx === 2 ? 3.8 : 2.6;
+        ctx.beginPath();
+        ctx.arc(phoneTip.x, phoneTip.y, 10 + rp * 54, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Connector arrow label: "UP" on Tower -> Sat and "BLESSINGS" on Sat -> Mobile
+      ctx.save();
+      const mid1x = (towerTop.x + satDish.x) / 2 - 22;
+      const mid1y = (towerTop.y + satDish.y) / 2 - 14;
+      ctx.fillStyle = "rgba(11,31,68,0.88)";
+      rr(mid1x - 42, mid1y - 12, 84, 24, 12); ctx.fill();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.6;
+      rr(mid1x - 42, mid1y - 12, 84, 24, 12); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "800 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("▲ SIGNAL UP", mid1x, mid1y);
+
+      const mid2x = (satDish.x + phoneTip.x) / 2 + 54;
+      const mid2y = (satDish.y + phoneTip.y) / 2;
+      ctx.fillStyle = "rgba(11,31,68,0.88)";
+      rr(mid2x - 52, mid2y - 12, 104, 24, 12); ctx.fill();
+      ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.6;
+      rr(mid2x - 52, mid2y - 12, 104, 24, 12); ctx.stroke();
+      ctx.fillStyle = "#fffde7";
+      ctx.fillText("▼ TO MOBILE", mid2x, mid2y);
+      ctx.restore();
+
+      // Right side of Satellite: "God Help" badge
+      const satBadgeX = Math.min(dx + dw - 172, dx + dw * 0.61);
+      const satBadgeY = Math.max(dy + 12, dy + dh * 0.065);
+      drawGodHelpBadge(satBadgeX, satBadgeY, t, idx === 1);
+
+      // Left side of Tower: "ASTROLAB△E" logo badge
+      const twrBadgeX = Math.max(dx + 12, dx + dw * 0.035);
+      const twrBadgeY = Math.min(dy + dh - 72, dy + dh * 0.44);
+      drawAstrolabeLogoBadge(twrBadgeX, twrBadgeY, t, idx === 0);
+
+      // Dotted connector from Astrolab△E logo badge to Tower
+      ctx.save();
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(twrBadgeX + 156, twrBadgeY + 29);
+      ctx.lineTo(dx + dw * 0.242, twrBadgeY + 29);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2.6;
+      rr(bx, by, bw, bh, 14);
+      ctx.stroke();
+
+      // Caption card
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 21, 41, 0.94)";
+      ctx.strokeStyle = "#f5c76b";
+      ctx.lineWidth = 2.2;
+      rr(26, 468, W - 52, 114, 14);
+      ctx.fill(); ctx.stroke();
+
+      const lang = langSel.value;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (lang === "en") {
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 22px 'Segoe UI', sans-serif";
+        ctx.fillText(s.enTitle, W / 2, 506);
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "600 16px 'Segoe UI', sans-serif";
+        ctx.fillText(s.enSub, W / 2, 544);
+      } else if (lang === "hi") {
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 22px 'Segoe UI', sans-serif";
+        ctx.fillText(s.hiTitle, W / 2, 506);
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "600 16px 'Segoe UI', sans-serif";
+        ctx.fillText(s.hiSub, W / 2, 544);
+      } else {
+        ctx.fillStyle = "#ffe399"; ctx.font = "800 19.5px 'Segoe UI', sans-serif";
+        ctx.fillText(s.enTitle, W / 2, 495);
+        ctx.fillStyle = "#ffd580"; ctx.font = "700 17.5px 'Segoe UI', sans-serif";
+        ctx.fillText(s.hiTitle, W / 2, 523);
+        ctx.fillStyle = "#7dd3fc"; ctx.font = "600 13.5px 'Segoe UI', sans-serif";
+        ctx.fillText(s.enSub, W / 2, 549);
+        ctx.fillStyle = "#a7f3d0"; ctx.font = "600 13.5px 'Segoe UI', sans-serif";
+        ctx.fillText(s.hiSub, W / 2, 569);
+      }
+      ctx.restore();
+
+      const overallMs = STARTS[idx] + Math.min(localMs, dur);
+      progFill.style.width = `${(overallMs / TOTAL_MS) * 100}%`;
+      pills.forEach((p, i) => p.classList.toggle("active", i === idx));
+
+      if (idx !== lastSpoken && playing && userInteracted) {
+        lastSpoken = idx;
+        speak(idx);
+      }
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(80, ts - lastTs);
+      lastTs = ts;
+
+      if (playing) {
+        slideElapsed += dt;
+        const dur = SCENES[currentSlide].durMs;
+        const useVoiceSync = voiceOn && userInteracted && ("speechSynthesis" in window);
+        let shouldAdvance = false;
+        if (useVoiceSync) {
+          const minHold = Math.min(5200, dur * 0.72);
+          const safetyCap = dur + 8000;
+          if (speechFinished && slideElapsed >= minHold && (performance.now() - speechEndedAt) >= 420) {
+            shouldAdvance = true;
+          } else if (!speechActive && !speechFinished && slideElapsed >= dur) {
+            shouldAdvance = true;
+          } else if (slideElapsed >= safetyCap) {
+            shouldAdvance = true;
+          }
+        } else if (slideElapsed >= dur) {
+          shouldAdvance = true;
+        }
+        if (shouldAdvance) {
+          currentSlide = (currentSlide + 1) % SCENES.length;
+          slideElapsed = 0;
+          speechActive = false;
+          speechFinished = false;
+          lastSpoken = -1;
+        }
+      }
+
+      renderScene(currentSlide, slideElapsed, ts / 1000);
+      requestAnimationFrame(loop);
+    }
+
+    playBtn.addEventListener("click", () => {
+      userInteracted = true;
+      if (playing) pauseAll();
+      else startOrResume(false);
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => startOrResume(true));
+    pills.forEach((b) => b.addEventListener("click", () => {
+      userInteracted = true;
+      currentSlide = Number(b.dataset.slide) || 0;
+      slideElapsed = 0;
+      lastSpoken = -1;
+      speechActive = false;
+      speechFinished = false;
+      playing = true;
+      updatePlayBtn();
+      renderScene(currentSlide, 0, performance.now() / 1000);
+    }));
+    voiceBtn.addEventListener("click", () => {
+      userInteracted = true;
+      voiceOn = !voiceOn;
+      voiceBtn.textContent = voiceOn ? "🔊 Hindi Voice: On" : "🔇 Hindi Voice: Off";
+      lastSpoken = -1;
+      if (!voiceOn) stopSpeech();
+    });
+
+    window.addEventListener("message", (ev) => {
+      const d = ev && ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "ASTROLAB_VIDEO_PAUSE") pauseAll();
+      else if (d.type === "ASTROLAB_VIDEO_PLAY") { if (!playing) startOrResume(false); }
+      else if (d.type === "ASTROLAB_VIDEO_RESTART") startOrResume(true);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && playing) pauseAll();
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

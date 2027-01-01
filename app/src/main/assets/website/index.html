@@ -1565,12 +1565,20 @@
           </article>
         </div>
 
-        <!-- Row 3: Upgraded 6-Slide Vedic Process Video (Kundli → 16-Dir Vastu → Daily Jaap → Weekly Havan → Positive Rays → What We Offer + Satellite Tower) -->
+        <!-- Row 3a: 42s Scientific Hindi Video — Why Remedy · Why Recharge · Why Family Package -->
+        <article class="tol-video-card" id="tolWhyRemedyVideoCard">
+          <div style="margin-bottom:8px;">
+            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">2. Why Remedy · Why Recharge · Why Family Package (42s Hindi)</h3>
+          </div>
+          <iframe class="tol-video-frame" id="tolWhyRemedyVideoFrame" style="height:540px;" src="why-remedy-video.html?embed=1" title="Why Remedy, Why Recharge, Why Family Package"></iframe>
+        </article>
+
+        <!-- Row 3b: 5-Slide Solution Remedy Video (Kundli → 16-Dir Vastu → Daily Jaap → Weekly Havan → Positive Rays) -->
         <article class="tol-video-card" id="tolHavanVideoCard">
           <div style="margin-bottom:8px;">
-            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">Astrolabe Solution Remedy</h3>
+            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">3. Solution Remedy · Astrolabe Process</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="Astrolabe Solution Remedy"></iframe>
+          <iframe class="tol-video-frame" id="tolHavanVideoFrame" src="positive-rays-video.html?embed=1" title="3. Solution Remedy · Astrolabe Process"></iframe>
         </article>
 
         <!-- Row 4: 3 Pictures in a Row — Karma Luggage | Solution (Nanak Dukhiya) | Astrolabe Role Here (Animated Naam Jaap) -->
@@ -1693,9 +1701,9 @@
 
         <article class="tol-video-card" id="tolFlowVideoCard">
           <div style="margin-bottom:8px;">
-            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">Astrolabe Solution Remedy</h3>
+            <h3 style="color:#ffe28a;font-size:1.05rem;margin:0;">What We Offer · 1. Astrolabe</h3>
           </div>
-          <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="Astrolabe Solution Remedy"></iframe>
+          <iframe class="tol-video-frame" id="tolFlowVideoFrame" style="height:540px;" src="triangle-flow-video.html?embed=1" title="What We Offer · 1. Astrolabe"></iframe>
         </article>
       </div>
 
@@ -3884,7 +3892,7 @@
       }
     }
     function pauseAllTolVideos(exceptId) {
-      ["tolFlowVideoFrame", "tolHavanVideoFrame"].forEach((id) => {
+      ["tolFlowVideoFrame", "tolWhyRemedyVideoFrame", "tolHavanVideoFrame"].forEach((id) => {
         if (id !== exceptId) sendTolVideoCmd(id, "ASTROLAB_VIDEO_PAUSE");
       });
     }
@@ -3901,6 +3909,9 @@
     }
     function openPubHowItWorksModal() {
       openTolVideoSection("tolFlowVideoCard", "tolFlowVideoFrame");
+    }
+    function openPubWhyRemedyVideo() {
+      openTolVideoSection("tolWhyRemedyVideoCard", "tolWhyRemedyVideoFrame");
     }
     function openPubUniquePlanVideo() {
       openTolVideoSection("tolHavanVideoCard", "tolHavanVideoFrame");
@@ -4782,7 +4793,7 @@
           }
         });
       }, { threshold: [0, 0.25, 0.5] });
-      ["tolHavanVideoFrame", "tolFlowVideoFrame"].forEach((id) => {
+      ["tolHavanVideoFrame", "tolWhyRemedyVideoFrame", "tolFlowVideoFrame"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) tolVidObs.observe(el);
       });
@@ -4795,6 +4806,7 @@
         pkgAnalogyId: "pubPkgAnalogyBanner",
         isAdminFn: () => false,
         onStep1: () => openPubHowItWorksModal(),
+        onWhyRemedy: () => openPubWhyRemedyVideo(),
         onStep2: () => openPubUniquePlanVideo(),
         onStep3: () => switchTab("about"),
         onStep4: () => switchTab("packages"),

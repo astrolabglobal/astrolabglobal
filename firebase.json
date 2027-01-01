@@ -36,7 +36,7 @@
     ],
     "headers": [
       {
-        "source": "/@(index.html|admin.html|privacy.html|terms.html|delete-account.html|compass-check.html|palm-capture.html|positive-rays-video.html|triangle-flow-video.html|manifest.webmanifest|journey-flow.js|cities-data.js|web-app-data.js|payment-pdf-matcher.js|presentation-video.js|report-generators.js|advanced-kundli-report.js|master-pipeline-ui.js)",
+        "source": "/@(index.html|admin.html|privacy.html|terms.html|delete-account.html|compass-check.html|palm-capture.html|positive-rays-video.html|triangle-flow-video.html|satellite-tower-video.html|why-remedy-video.html|manifest.webmanifest|journey-flow.js|cities-data.js|web-app-data.js|payment-pdf-matcher.js|presentation-video.js|report-generators.js|advanced-kundli-report.js|master-pipeline-ui.js)",
         "headers": [
           {
             "key": "Cache-Control",

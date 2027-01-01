@@ -65,6 +65,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun WebsiteParityFlowBar(
   onStep1ProblemReason: () -> Unit,
+  onStep2WhyRemedy: () -> Unit = {},
   onStep2SolutionRemedy: () -> Unit,
   onStep3AboutUs: () -> Unit,
   onStep4Packages: () -> Unit,
@@ -86,6 +87,7 @@ fun WebsiteParityFlowBar(
 
   val steps = remember(
     onStep1ProblemReason,
+    onStep2WhyRemedy,
     onStep2SolutionRemedy,
     onStep3AboutUs,
     onStep4Packages,
@@ -95,14 +97,15 @@ fun WebsiteParityFlowBar(
     onStep8Disclaimer,
   ) {
     listOf(
-      FlowStep("Introduction", "1. Your Problem Reason", Color(0xFFC62828), Color(0xFFEF5350), Color.White, "flow_step_1", onStep1ProblemReason),
-      FlowStep("Our Unique System", "2. Solution Remedy", Color(0xFF6A1B9A), Color(0xFFAB47BC), Color.White, "flow_step_2", onStep2SolutionRemedy),
-      FlowStep("We Are Expert", "3. About Us", Color(0xFF283593), Color(0xFF5C6BC0), Color.White, "flow_step_3", onStep3AboutUs),
-      FlowStep("Life Changing Recharge Plans", "4. Our Packages", Color(0xFF00695C), Color(0xFF26A69A), Color.White, "flow_step_4", onStep4Packages),
-      FlowStep("If U Now Ready to Better Life Press", "5. Yes, I Want Solution", Color(0xFF1B5E20), Color(0xFF43A047), Color.White, "flow_step_5", onStep5WantSolution),
-      FlowStep("We Are Not Stopping Here", "6. Surprise", Color(0xFFE65100), Color(0xFFFFB300), Color(0xFF26160E), "flow_step_6", onStep6Surprise),
-      FlowStep("Nanak Dukhiya Sabh Sansaar", "7. Conclusion", Color(0xFF4E342E), Color(0xFF8D6E63), Color.White, "flow_step_7", onStep7Conclusion),
-      FlowStep("Important Terms", "8. Disclaimer", Color(0xFF37474F), Color(0xFF607D8B), Color.White, "flow_step_8", onStep8Disclaimer),
+      FlowStep("What We Offer", "1. Astrolabe", Color(0xFFC62828), Color(0xFFEF5350), Color.White, "flow_step_1", onStep1ProblemReason),
+      FlowStep("Why Remedy · Why Recharge", "2. Why Family Package", Color(0xFF0284C7), Color(0xFF1D4ED8), Color.White, "flow_step_2_why", onStep2WhyRemedy),
+      FlowStep("Our Unique System", "3. Solution Remedy", Color(0xFF6A1B9A), Color(0xFFAB47BC), Color.White, "flow_step_2", onStep2SolutionRemedy),
+      FlowStep("We Are Expert", "4. About Us", Color(0xFF283593), Color(0xFF5C6BC0), Color.White, "flow_step_3", onStep3AboutUs),
+      FlowStep("Life Changing Recharge Plans", "5. Our Packages", Color(0xFF00695C), Color(0xFF26A69A), Color.White, "flow_step_4", onStep4Packages),
+      FlowStep("If U Now Ready to Better Life Press", "6. Yes, I Want Solution", Color(0xFF1B5E20), Color(0xFF43A047), Color.White, "flow_step_5", onStep5WantSolution),
+      FlowStep("We Are Not Stopping Here", "7. Surprise", Color(0xFFE65100), Color(0xFFFFB300), Color(0xFF26160E), "flow_step_6", onStep6Surprise),
+      FlowStep("Nanak Dukhiya Sabh Sansaar", "8. Conclusion", Color(0xFF4E342E), Color(0xFF8D6E63), Color.White, "flow_step_7", onStep7Conclusion),
+      FlowStep("Important Terms", "9. Disclaimer", Color(0xFF37474F), Color(0xFF607D8B), Color.White, "flow_step_8", onStep8Disclaimer),
     )
   }
 

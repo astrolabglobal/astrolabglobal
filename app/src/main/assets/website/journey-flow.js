@@ -21,6 +21,7 @@
     mode: "public",
     isAdminFn: () => false,
     onStep1: () => {},
+    onWhyRemedy: () => {},
     onStep2: () => {},
     onStep3: () => {},
     onStep4: () => {},
@@ -152,18 +153,18 @@
         box-sizing: border-box;
       }
       .jf-bar-grid {
-        max-width: 1320px;
+        max-width: 1400px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: repeat(8, minmax(128px, 1fr));
-        gap: 7px;
+        grid-template-columns: repeat(9, minmax(122px, 1fr));
+        gap: 6px;
         overflow-x: auto;
         padding-bottom: 2px;
         scrollbar-width: thin;
       }
-      @media (max-width: 1120px) {
+      @media (max-width: 1180px) {
         .jf-bar-grid {
-          grid-template-columns: repeat(4, minmax(145px, 1fr));
+          grid-template-columns: repeat(5, minmax(140px, 1fr));
         }
       }
       @media (max-width: 640px) {
@@ -226,6 +227,7 @@
       }
       .jf-step-btn:hover { transform: translateY(-1px); }
       .jf-c1 { background: linear-gradient(135deg,#c62828,#ef5350); }
+      .jf-c2why { background: linear-gradient(135deg,#0284c7,#1d4ed8); }
       .jf-c2 { background: linear-gradient(135deg,#6a1b9a,#ab47bc); }
       .jf-c3 { background: linear-gradient(135deg,#283593,#5c6bc0); }
       .jf-c4 { background: linear-gradient(135deg,#00695c,#26a69a); }
@@ -612,14 +614,15 @@
 
   function buildFlowSteps() {
     return [
-      { id: "s1", heading: "Introduction", label: "1. Your Problem Reason", cls: "jf-c1", action: () => currentCfg.onStep1() },
-      { id: "s2", heading: "Our Unique System", label: "2. Solution Remedy", cls: "jf-c2", action: () => currentCfg.onStep2() },
-      { id: "s3", heading: "We Are Expert", label: "3. About Us", cls: "jf-c3", action: () => currentCfg.onStep3() },
-      { id: "s4", heading: "Life Changing Recharge Plans", label: "4. Our Packages", cls: "jf-c4", action: () => currentCfg.onStep4() },
-      { id: "s5", heading: "If U Now Ready to Better Life Press", label: "5. Yes, I Want Solution", cls: "jf-c5", action: () => currentCfg.onStep5() },
-      { id: "s6", heading: "We Are Not Stopping Here", label: "6. Surprise", cls: "jf-c6", action: () => openSurpriseDiscountModal() },
-      { id: "s7", heading: "Nanak Dukhiya Sabh Sansaar", label: "7. Conclusion", cls: "jf-c7", action: () => openConclusionModal() },
-      { id: "s8", heading: "Important Terms", label: "8. Disclaimer", cls: "jf-c8", action: () => openDisclaimerListModal() }
+      { id: "s1", heading: "What We Offer", label: "1. Astrolabe", cls: "jf-c1", action: () => currentCfg.onStep1() },
+      { id: "s2why", heading: "Why Remedy · Why Recharge", label: "2. Why Family Package", cls: "jf-c2why", action: () => currentCfg.onWhyRemedy() },
+      { id: "s2", heading: "Our Unique System", label: "3. Solution Remedy", cls: "jf-c2", action: () => currentCfg.onStep2() },
+      { id: "s3", heading: "We Are Expert", label: "4. About Us", cls: "jf-c3", action: () => currentCfg.onStep3() },
+      { id: "s4", heading: "Life Changing Recharge Plans", label: "5. Our Packages", cls: "jf-c4", action: () => currentCfg.onStep4() },
+      { id: "s5", heading: "If U Now Ready to Better Life Press", label: "6. Yes, I Want Solution", cls: "jf-c5", action: () => currentCfg.onStep5() },
+      { id: "s6", heading: "We Are Not Stopping Here", label: "7. Surprise", cls: "jf-c6", action: () => openSurpriseDiscountModal() },
+      { id: "s7", heading: "Nanak Dukhiya Sabh Sansaar", label: "8. Conclusion", cls: "jf-c7", action: () => openConclusionModal() },
+      { id: "s8", heading: "Important Terms", label: "9. Disclaimer", cls: "jf-c8", action: () => openDisclaimerListModal() }
     ];
   }
 

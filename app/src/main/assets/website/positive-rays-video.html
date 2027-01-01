@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Astrolab△E — Unique Plan For Your Life: Havan, Jaap, Vastu &amp; Satellite Tower</title>
+  <title>Astrolab△E — 2. Solution Remedy: Kundli, Vastu, Jaap &amp; Havan</title>
   <style>
     :root {
       --bg: #160408;
@@ -114,7 +114,7 @@
     }
     .slide-pills {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 5px;
     }
     .pill {
@@ -177,10 +177,6 @@
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const W = 960, H = 720;
-
-    // Preload satellite tower image (full uncropped)
-    const satImg = new Image();
-    satImg.src = "images/god-signal.jpg";
 
     const PLANETS = [
       { en: "Sun", hi: "सूर्य", c1: "#fff4b0", c2: "#f59e0b", ray: "#ffd166" },
@@ -245,15 +241,6 @@
         enSub: "Our aim: better luck, prosperity, health, harmony & success in life",
         hiSub: "हमारा उद्देश्य: बेहतर भाग्य, समृद्धि, स्वास्थ्य, सद्भाव और जीवन में सफलता",
         voiceHi: "इन पारंपरिक वैदिक अनुष्ठानों से सकारात्मक ग्रह आशीर्वाद प्राप्त होता है। हमारा उद्देश्य आपके जीवन में बेहतर भाग्य, समृद्धि, स्वास्थ्य, सद्भाव और सफलता लाना है।"
-      },
-      {
-        durMs: 26000,
-        enTitle: "6. What We Offer & Divine Satellite Tower Signal",
-        hiTitle: "६. हम क्या प्रदान करते हैं · दिव्य सैटेलाइट टावर सिग्नल",
-        enSub: "Honesty is the best policy · Rechargeable Astro, Vastu & Scientific Jaap packages",
-        hiSub: "ईमानदारी ही सर्वोत्तम नीति है · रिचार्जेबल ज्योतिष, वास्तु व वैज्ञानिक नाम जाप पैकेज",
-        // Exact Hindi audio matching the left-side "What We Offer" box beside the Satellite Tower picture
-        voiceHi: "हम क्या प्रदान करते हैं: जिस प्रकार आप अपना बिजली का बिल, लोन की किस्त, मोबाइल और टीवी रिचार्ज तथा मासिक स्कूल फीस भरते हैं, उसी प्रकार हमने एस्ट्रोलेब ट्रायंगल ऑफ लाइफ के समय-आधारित रिचार्जेबल उपाय पैकेज प्रस्तुत किए हैं — पहला ज्योतिष, दूसरा वास्तु, और तीसरा अद्वितीय वैज्ञानिक नाम जाप तकनीक। इनका उद्देश्य धन, आध्यात्मिक जीवन, पारिवारिक संबंधों में उन्नति, कर्ज से मुक्ति और तनाव व नकारात्मकता को दूर करने में ईमानदार सहयोग देना है। ईमानदारी ही सर्वोत्तम नीति है। एस्ट्रोलेब ईश्वर नहीं है, बल्कि परम शक्ति की कृपा से बनाया गया एक प्रयास है। ईश्वर आपको आशीर्वाद दें।"
       }
     ];
     const TOTAL_SLIDES = SLIDE_META.length;
@@ -652,120 +639,6 @@
       ctx.restore();
     }
 
-    function drawWrapped(text, cx, startY, maxW, lineH) {
-      const words = text.split(" ");
-      let line = "", y = startY;
-      for (const w of words) {
-        const test = line ? line + " " + w : w;
-        if (ctx.measureText(test).width > maxW && line) {
-          ctx.fillText(line, cx, y);
-          line = w;
-          y += lineH;
-        } else {
-          line = test;
-        }
-      }
-      if (line) ctx.fillText(line, cx, y);
-    }
-
-    function drawOfferAndTowerSlide(t) {
-      drawRays(710, 295, t, 0.52);
-
-      // Left box: exact details from the "What We Offer" card beside the Satellite Tower picture
-      ctx.save();
-      const bx = 38, by = 86, bw = 442, bh = 444;
-      const og = ctx.createLinearGradient(bx, by, bx, by + bh);
-      og.addColorStop(0, "#10214a");
-      og.addColorStop(1, "#1b3668");
-      ctx.fillStyle = og;
-      ctx.strokeStyle = "#f5c76b";
-      ctx.lineWidth = 3;
-      roundRect(ctx, bx, by, bw, bh, 16);
-      ctx.fill(); ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffe28a";
-      ctx.font = "900 26px 'Segoe UI', sans-serif";
-      ctx.fillText("WHAT WE OFFER", bx + bw / 2, by + 38);
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = "700 15px 'Segoe UI', sans-serif";
-      ctx.fillText("हम क्या प्रदान करते हैं (रिचार्जेबल समाधान पैकेज)", bx + bw / 2, by + 66);
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "600 15.5px 'Segoe UI', sans-serif";
-      drawWrapped(
-        "Like electricity bill, loan instalments, mobile / TV recharge & monthly school fees — we offer time-based rechargeable remedy packages:",
-        bx + bw / 2, by + 110, bw - 38, 22
-      );
-
-      // 3 pillars strip
-      ctx.fillStyle = "rgba(245,199,107,0.16)";
-      ctx.strokeStyle = "#f5c76b";
-      ctx.lineWidth = 1.6;
-      roundRect(ctx, bx + 20, by + 178, bw - 40, 88, 12);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fde68a";
-      ctx.font = "800 16px 'Segoe UI', sans-serif";
-      ctx.fillText("1. Astro (Kundli)  ·  2. Vastu (16 Zones)", bx + bw / 2, by + 206);
-      ctx.fillText("3. Unique Scientific Naam Jaap", bx + bw / 2, by + 230);
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = "600 13.5px 'Segoe UI', sans-serif";
-      ctx.fillText("Money · Spiritual Growth · Relations · Debt-Free · Peace", bx + bw / 2, by + 252);
-
-      // Honesty motto bar
-      ctx.fillStyle = "#d97706";
-      roundRect(ctx, bx + 20, by + 282, bw - 40, 42, 10);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "900 13.5px 'Segoe UI', sans-serif";
-      ctx.fillText("HONESTY IS THE BEST POLICY · ईमानदारी ही सर्वोत्तम नीति है", bx + bw / 2, by + 303);
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "600 14.5px 'Segoe UI', sans-serif";
-      drawWrapped(
-        "Astrolab△E is not God, but created with the blessing of the Ultimate. With sincere effort we guide families toward the right path.",
-        bx + bw / 2, by + 354, bw - 42, 22
-      );
-
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = "900 20px 'Segoe UI', sans-serif";
-      ctx.fillText("May God Bless You 🙏", bx + bw / 2, by + 422);
-      ctx.restore();
-
-      // Right box: FULL UNCROPPED Satellite Tower pic (contain fit)
-      const tx = 498, ty = 86, tw = 424, th = 444;
-      ctx.save();
-      ctx.fillStyle = "#091529";
-      roundRect(ctx, tx, ty, tw, th, 16);
-      ctx.fill();
-      ctx.clip();
-      if (satImg.complete && satImg.naturalWidth > 0) {
-        const ir = satImg.naturalWidth / satImg.naturalHeight;
-        const br = tw / th;
-        let dw, dh, dx, dy;
-        if (ir > br) { dw = tw - 12; dh = dw / ir; dx = tx + 6; dy = ty + (th - dh) / 2; }
-        else { dh = th - 12; dw = dh * ir; dx = tx + (tw - dw) / 2; dy = ty + 6; }
-        ctx.drawImage(satImg, dx, dy, dw, dh);
-      } else {
-        ctx.fillStyle = "#ffe28a";
-        ctx.font = "700 18px 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("Divine Satellite Tower", tx + tw / 2, ty + th / 2);
-      }
-      // Gentle cosmic shimmer ring
-      const pulse = 0.25 + 0.2 * Math.sin(t * 3.5);
-      ctx.strokeStyle = `rgba(96,165,250,${pulse.toFixed(2)})`;
-      ctx.lineWidth = 4;
-      roundRect(ctx, tx + 4, ty + 4, tw - 8, th - 8, 14);
-      ctx.stroke();
-      ctx.restore();
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 3;
-      roundRect(ctx, tx, ty, tw, th, 16);
-      ctx.stroke();
-    }
-
     function drawCaptionCard(slideIdx) {
       const m = SLIDE_META[slideIdx];
       const lang = langSel.value;
@@ -776,9 +649,10 @@
       roundRect(ctx, 36, 548, W - 72, 144, 18);
       ctx.fill(); ctx.stroke();
 
+      const dotsStart = W / 2 - ((TOTAL_SLIDES - 1) * 12);
       for (let i = 0; i < TOTAL_SLIDES; i++) {
         ctx.fillStyle = i === slideIdx ? "#f5c76b" : "rgba(245,199,107,0.28)";
-        ctx.beginPath(); ctx.arc(W / 2 - 60 + i * 24, 570, i === slideIdx ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(dotsStart + i * 24, 570, i === slideIdx ? 6 : 4, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.textAlign = "center";
@@ -857,7 +731,7 @@
           ctx.textAlign = "center";
           ctx.fillText(lang === "hi" ? m.hi : m.en, mx, my + 39);
         });
-      } else if (slideIdx === 4) {
+      } else {
         drawRays(W / 2, 265, t, 1.15);
         drawRashiWheel(315, 250, 138, 104, t * 0.25);
         drawPaperKundali(315, 250, 138);
@@ -868,8 +742,6 @@
           const px = 160 + idx * ((W - 320) / 8);
           drawPlanetOrb(px, 495 + Math.sin(t * 2.8 + idx) * 4, 15, p);
         });
-      } else {
-        drawOfferAndTowerSlide(t);
       }
       ctx.restore();
 
@@ -984,7 +856,7 @@
       exporting = true;
       exportBtn.disabled = true;
       exportBtn.textContent = "⏳ Creating video...";
-      statusTxt.textContent = `Recording ${Math.round(TOTAL_MS / 1000)}-second 6-slide video (keep tab open)...`;
+      if (statusTxt) statusTxt.textContent = `Recording ${Math.round(TOTAL_MS / 1000)}-second 5-slide video (keep tab open)...`;
 
       const stream = canvas.captureStream(30);
       const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
@@ -998,7 +870,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `astrolabe-unique-plan-havan-tower-${langSel.value}.webm`;
+        a.download = `astrolabe-solution-remedy-${langSel.value}.webm`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1006,7 +878,7 @@
         exporting = false;
         exportBtn.disabled = false;
         exportBtn.textContent = "⬇ Download Video";
-        statusTxt.textContent = "✓ 6-slide video downloaded! Ready to share.";
+        if (statusTxt) statusTxt.textContent = "✓ 5-slide video downloaded! Ready to share.";
       };
 
       const startWall = performance.now();
