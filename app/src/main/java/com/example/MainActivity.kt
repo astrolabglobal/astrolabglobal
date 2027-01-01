@@ -878,6 +878,8 @@ private fun AstrolabeApp(
               onResolveGiftBonusTicket = viewModel::resolveGiftBonusTicket,
               onClearAndSeedTestData = viewModel::clearAndSeedFullTestData,
               onClearAllRecords = viewModel::clearAllMasterDbRecords,
+              onCreateReconTestAndrToWeb = viewModel::createReconTestOnAndroid,
+              onCheckReconTestWebToAndr = viewModel::checkReconTestFromWebOnAndroid,
               onOpenWebsite = { currentSectionName = AppSection.WEBSITE.name },
               onBackHome = { currentSectionName = AppSection.HOME.name },
             )

@@ -1538,6 +1538,84 @@ class AstroViewModel(
     }
   }
 
+  fun createReconTestOnAndroid(onDone: (String) -> Unit = {}) {
+    if (!isParentMode) {
+      onDone("Owner access required.")
+      return
+    }
+    viewModelScope.launch {
+      val now = System.currentTimeMillis()
+      val cal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+      val stamp = String.format(
+        java.util.Locale.US,
+        "%02d%02d%02d",
+        cal.get(java.util.Calendar.HOUR_OF_DAY),
+        cal.get(java.util.Calendar.MINUTE),
+        cal.get(java.util.Calendar.SECOND),
+      )
+      val testName = "chk cr-andr--displ-w #$stamp"
+      val email = currentUserEmail.trim().lowercase().ifBlank { com.example.cloud.PARENT_ADMIN_EMAIL }
+      val entry = WaitingListEntity(
+        personName = testName,
+        birthDetails = "Reconciliation Test (Android -> Web) · #$stamp",
+        packageId = "starter",
+        packageTitle = "1. Starter Pack · 2 Weeks",
+        priceLabel = "Test",
+        durationDays = 14,
+        phoneNumber = "9999900002",
+        whatsappNumber = "9999900002",
+        emailAddress = email,
+        registeredAtMillis = now,
+        isConfirmed = false,
+        concernsSummary = "chk cr-andr--displ-w",
+        notes = "RECON_TEST|FROM=ANDROID|STAMP=$stamp",
+        paymentReference = "",
+      )
+      repository.addWaitingListEntry(entry)
+      val pushRes = cloudSync?.submitMasterDbEntry(entry)
+      if (pushRes != null && pushRes.isSuccess) {
+        publishMasterCommandSafe("SYNC_NOW", "Reconciliation test $testName")
+        val msg = "PASS Created \"$testName\" on Android & Cloud — click \"chk cr-andr--displ-w\" on Web Master DB!"
+        syncStatusFlow.value = msg
+        onDone(msg)
+      } else {
+        val err = pushRes?.exceptionOrNull()?.message ?: "cloud unavailable"
+        val msg = "Saved locally, but Cloud push failed: $err"
+        cloudErrorFlow.value = msg
+        onDone(msg)
+      }
+    }
+  }
+
+  fun checkReconTestFromWebOnAndroid(onDone: (String) -> Unit = {}) {
+    if (!isParentMode || cloudSync == null || currentUserId.isBlank()) {
+      onDone("Sign in as Owner first.")
+      return
+    }
+    viewModelScope.launch {
+      val fetch = cloudSync.fetchMasterDbOnce(currentUserId, isParentMode, currentUserEmail)
+      if (fetch.isFailure) {
+        val msg = "Check failed: ${fetch.exceptionOrNull()?.message ?: "check network"}"
+        cloudErrorFlow.value = msg
+        onDone(msg)
+        return@launch
+      }
+      val docs = fetch.getOrThrow()
+      cloudMasterDbFlow.value = docs
+      val hits = docs.filter {
+        it.personName.contains("chk cr-w--displ-andr", ignoreCase = true) ||
+          it.notes.contains("RECON_TEST|FROM=WEB", ignoreCase = true)
+      }
+      val msg = if (hits.isNotEmpty()) {
+        "PASS: Found ${hits.size} Web test record(s) on Android DB — latest: \"${hits.first().personName}\""
+      } else {
+        "Not found yet on Android DB. Click \"chk cr-w--displ-andr\" on Web Master DB first, then tap this button again."
+      }
+      syncStatusFlow.value = msg
+      onDone(msg)
+    }
+  }
+
   fun updateSettings(settings: AstroSettings) {
     viewModelScope.launch {
       repository.updateSettings(settings)

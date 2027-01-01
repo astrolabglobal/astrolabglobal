@@ -187,6 +187,8 @@ fun WaitingListScreen(
   onResolveGiftBonusTicket: (ticketId: String, paymentUpiRefNo: String, (GiftBonusTicket) -> Unit) -> Unit = { _, _, _ -> },
   onClearAndSeedTestData: ((String) -> Unit) -> Unit = {},
   onClearAllRecords: ((String) -> Unit) -> Unit = {},
+  onCreateReconTestAndrToWeb: ((String) -> Unit) -> Unit = {},
+  onCheckReconTestWebToAndr: ((String) -> Unit) -> Unit = {},
   onOpenWebsite: () -> Unit = {},
   onBackHome: () -> Unit = {},
   modifier: Modifier = Modifier,
@@ -213,6 +215,7 @@ fun WaitingListScreen(
   var showEmfEnergyTestDialog by remember { mutableStateOf(false) }
   var showSeedConfirmDialog by remember { mutableStateOf(false) }
   var showClearAllConfirmDialog by remember { mutableStateOf(false) }
+  var reconTestStatus by remember { mutableStateOf("") }
   var showTestAccountsDialog by remember { mutableStateOf(false) }
   var advancedKundliTarget by remember { mutableStateOf<Pair<com.example.astrology.AdvancedKundliReport, String>?>(null) }
   var isSeedingData by remember { mutableStateOf(false) }
@@ -548,6 +551,68 @@ fun WaitingListScreen(
                   overflow = TextOverflow.Ellipsis,
                 )
               }
+            }
+            Text(
+              text = "Reconciliation Test (Android <-> Web)",
+              style = MaterialTheme.typography.labelSmall,
+              color = ChampagneGold,
+              fontWeight = FontWeight.Bold,
+            )
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Button(
+                onClick = {
+                  reconTestStatus = "Creating test record on Android & Cloud..."
+                  onCreateReconTestAndrToWeb { msg -> reconTestStatus = msg }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = TrineTeal, contentColor = Color.White),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("recon_test_andr_to_web_btn"),
+              ) {
+                Text(
+                  text = "chk cr-andr--displ-w",
+                  style = MaterialTheme.typography.labelSmall,
+                  fontWeight = FontWeight.Bold,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+              OutlinedButton(
+                onClick = {
+                  reconTestStatus = "Checking Cloud DB for Web test record..."
+                  onCheckReconTestWebToAndr { msg -> reconTestStatus = msg }
+                },
+                border = BorderStroke(1.2.dp, ChampagneGold.copy(alpha = 0.85f)),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("recon_test_web_to_andr_btn"),
+              ) {
+                Text(
+                  text = "chk cr-w--displ-andr",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = ChampagneGold,
+                  fontWeight = FontWeight.Bold,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+            }
+            if (reconTestStatus.isNotBlank()) {
+              Text(
+                text = reconTestStatus,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (reconTestStatus.startsWith("PASS")) PaymentGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold,
+              )
             }
           }
         }

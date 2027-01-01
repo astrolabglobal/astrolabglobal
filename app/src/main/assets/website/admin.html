@@ -1231,6 +1231,12 @@
             <button class="btn btn-sm btn-red" id="unseed100Btn" type="button" onclick="handleUnseed100()">🧹 Clear All (Web + Cloud + Mobile)</button>
             <button class="btn btn-sm btn-red" id="clearCloudDbBtn" type="button" onclick="handleClearCloudDb()">☁ Clear Cloud DB</button>
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px;border-top:1px dashed #d6b66a;">
+            <strong style="font-size:0.74rem;color:#5c3522;">🧪 RECONCILIATION TEST:</strong>
+            <button class="btn btn-sm btn-blue" id="chkWebToAndrBtn" type="button" onclick="chkCreateWebDisplayAndroid()">chk cr-w--displ-andr</button>
+            <button class="btn btn-sm btn-outline" id="chkAndrToWebBtn" type="button" onclick="chkVerifyAndroidDisplayWeb()">chk cr-andr--displ-w</button>
+            <span id="reconTestStatusLine" style="font-size:0.74rem;font-weight:700;color:#4e342e;word-break:break-word;"></span>
+          </div>
         </div>
         <div class="clock-banner">
           <div>
@@ -3909,6 +3915,91 @@
         updateCloudSyncBanner();
         console.error("syncSeedToCloud failed:", err);
         toast("Cloud sync failed: " + (err?.code || err?.message || "unknown error"));
+      }
+    };
+    function _setReconStatus(text, ok) {
+      const el = $("reconTestStatusLine");
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = ok === true ? "#14532d" : ok === false ? "#9a3412" : "#4e342e";
+    }
+    window.chkCreateWebDisplayAndroid = async () => {
+      if (!isAdmin || !currentUser) return toast("Sign in as Owner first.");
+      const now = new Date();
+      const stamp = now.toTimeString().slice(0, 8).replace(/:/g, "");
+      const docId = `recon_web_${Date.now()}`;
+      const email = String(currentUser.email || "888healthcaresystems@gmail.com").trim().toLowerCase();
+      const testName = `chk cr-w--displ-andr #${stamp}`;
+      _setReconStatus("Creating test record on Web & Cloud...", null);
+      try {
+        const payload = {
+          userId: String(currentUser.uid || "").slice(0, 128),
+          ownerEmail: email.slice(0, 200),
+          personName: testName.slice(0, 120),
+          birthDetails: `Reconciliation Test (Web → Android) · ${now.toLocaleString("en-IN")}`.slice(0, 400),
+          packageId: "starter",
+          packageTitle: "1. Starter Pack · 2 Weeks",
+          priceLabel: "Test",
+          durationDays: 14,
+          phoneNumber: "9999900001",
+          whatsappNumber: "9999900001",
+          emailAddress: email.slice(0, 200),
+          concernsSummary: "chk cr-w--displ-andr",
+          notes: `RECON_TEST|FROM=WEB|STAMP=${stamp}`,
+          paymentReference: "",
+          gpayNumber: String(D.GPAY_NUMBER || "9855892912").slice(0, 40),
+          paymentConfirmed: false,
+          paymentConfirmedAtMillis: 0,
+          confirmed: false,
+          confirmedAtMillis: 0,
+          registeredAtMillis: Date.now(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+        await setDoc(doc(db, "master_db", docId), payload);
+        await publishMasterCommand("SYNC_NOW", `Reconciliation test ${testName}`);
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        updateCloudSyncBanner();
+        const msg = `✅ Created "${testName}" on Web & Cloud — tap "chk cr-w--displ-andr" on Android Master DB to confirm!`;
+        _setReconStatus(msg, true);
+        toast(msg);
+      } catch (err) {
+        const msg = `❌ Failed: ${err?.code || err?.message || "check connection"}`;
+        _setReconStatus(msg, false);
+        toast(msg);
+      }
+    };
+    window.chkVerifyAndroidDisplayWeb = async () => {
+      if (!isAdmin || !currentUser) return toast("Sign in as Owner first.");
+      _setReconStatus("Checking Cloud DB for Android test record...", null);
+      try {
+        const snap = await getDocs(collection(db, "master_db"));
+        const allDocs = snap.docs.map((d) => ({ id: d.id, cloud: true, ...d.data() }));
+        cloudEntries = allDocs.sort((a, b) => Number(b.registeredAtMillis || 0) - Number(a.registeredAtMillis || 0));
+        reconcileMasterRecordsFromCloud();
+        cloudSyncState = "connected";
+        cloudSyncError = "";
+        cloudLastSyncAt = Date.now();
+        renderAll();
+        const hits = cloudEntries.filter((e) =>
+          String(e.personName || "").toLowerCase().includes("chk cr-andr--displ-w") ||
+          String(e.notes || "").includes("RECON_TEST|FROM=ANDROID")
+        );
+        if (hits.length > 0) {
+          const msg = `✅ PASS: Found ${hits.length} Android test record(s) on Web DB — latest: "${hits[0].personName}"`;
+          _setReconStatus(msg, true);
+          toast(msg);
+        } else {
+          const msg = '⏳ Not found yet on Web DB. Tap "chk cr-andr--displ-w" on Android Master DB first, then click this button again.';
+          _setReconStatus(msg, false);
+          toast(msg);
+        }
+      } catch (err) {
+        const msg = `❌ Check failed: ${err?.code || err?.message || "check connection"}`;
+        _setReconStatus(msg, false);
+        toast(msg);
       }
     };
     window.forceReconcileCloudDb = async (broadcastToMobile = false) => {
