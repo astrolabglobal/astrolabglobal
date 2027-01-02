@@ -473,7 +473,14 @@
       .sbc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:#f4faf7;border:1.5px solid #99d5c0;border-radius:12px;padding:11px;}
       .sbc-fld{display:flex;flex-direction:column;gap:3px;}
       .sbc-fld label{font-size:0.7rem;font-weight:800;color:#065f46;text-transform:uppercase;}
-      .sbc-fld input,.sbc-fld select{padding:6px 8px;border:1.5px solid #a7d5c3;border-radius:8px;font-size:0.82rem;background:#fff;color:#26160e;font-weight:700;}
+      .sbc-fld input,.sbc-fld select{padding:6px 8px;border:1.5px solid #a7d5c3;border-radius:8px;font-size:0.82rem;background:#fff;color:#26160e;font-weight:700;width:100%;box-sizing:border-box;}
+      .sbc-city-wrap{position:relative;grid-column:span 2;}
+      @media(max-width:520px){.sbc-city-wrap{grid-column:span 1;}}
+      .sbc-city-dd{position:absolute;top:calc(100% + 2px);left:0;right:0;max-height:240px;overflow-y:auto;background:#fff;border:2px solid #065f46;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,0.22);z-index:60;display:none;}
+      .sbc-city-dd.open{display:block;}
+      .sbc-city-opt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #e5e7eb;background:#fff;color:#1e293b;font-size:0.8rem;font-weight:700;cursor:pointer;min-height:40px;}
+      .sbc-city-opt:hover,.sbc-city-opt:focus{background:#ecfdf5;outline:none;}
+      .sbc-city-opt small{color:#047857;font-weight:700;white-space:nowrap;font-size:0.7rem;}
       .sbc-subtabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid #e5e1dc;padding-bottom:8px;}
       .sbc-stab{min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid #c4bdb6;background:#fff;color:#26160e;font-size:0.79rem;font-weight:800;cursor:pointer;}
       .sbc-stab.active{background:#065f46;border-color:#ffd54f;color:#ffd54f;}
@@ -754,7 +761,8 @@
     _lastState = st;
     const entries = getMasterEntries();
     const presets = getPresets();
-    const cityOpts = (global.AstrolabeCities?.LIST || []).slice(0, 120).map((c) => `<option value="${esc(c.label)}"></option>`).join("");
+    const allCities = global.AstrolabeCities?.LIST || [];
+    const cityOpts = allCities.map((c) => `<option value="${esc(c.label)}"></option>`).join("");
 
     host.innerHTML = `<div class="sbc-wrap">
       <div class="sbc-hdr">
@@ -793,7 +801,7 @@
         <div class="sbc-fld"><label>Native / Brand Name</label><input id="sbcName" value="${esc(_cfg.name)}" /></div>
         <div class="sbc-fld"><label>Birth Date</label><input id="sbcBDate" type="date" value="${esc(_cfg.birthDate)}" /></div>
         <div class="sbc-fld"><label>Birth Time</label><input id="sbcBTime" type="time" value="${esc(_cfg.birthTime)}" /></div>
-        <div class="sbc-fld"><label>City</label><input id="sbcCity" list="sbcCityList" value="${esc(_cfg.city)}" /><datalist id="sbcCityList">${cityOpts}</datalist></div>
+        <div class="sbc-fld sbc-city-wrap"><label>City (${allCities.length} India &amp; World Cities)</label><input id="sbcCity" list="sbcCityList" autocomplete="off" value="${esc(_cfg.city)}" placeholder="Search any city..." /><datalist id="sbcCityList">${cityOpts}</datalist><div id="sbcCityDd" class="sbc-city-dd"></div></div>
         <div class="sbc-fld"><label>TZ Min (IST=330)</label><input id="sbcTz" type="number" value="${esc(_cfg.tz)}" /></div>
         <div class="sbc-fld"><label>Transit Date</label><input id="sbcTDate" type="date" value="${esc(_cfg.transitDate)}" /></div>
         <div class="sbc-fld"><label>Transit Time</label><input id="sbcTTime" type="time" value="${esc(_cfg.transitTime)}" /></div>
@@ -855,10 +863,47 @@
       if (presets[idx]) { _cfg = Object.assign({}, _cfg, presets[idx]); render(); }
     };
     const cityIn = document.getElementById("sbcCity");
-    if (cityIn) cityIn.onchange = () => {
-      const hit = global.AstrolabeCities?.findByLabel?.(cityIn.value);
-      if (hit) document.getElementById("sbcTz").value = hit.tz;
+    const cityDd = document.getElementById("sbcCityDd");
+    const applyCityHit = (hit) => {
+      if (!hit) return;
+      _cfg.city = hit.label;
+      _cfg.lat = hit.lat;
+      _cfg.lon = hit.lon;
+      _cfg.tz = hit.tz;
+      if (cityIn) cityIn.value = hit.label;
+      const tzEl = document.getElementById("sbcTz");
+      if (tzEl) tzEl.value = hit.tz;
+      if (cityDd) cityDd.classList.remove("open");
     };
+    const renderCityDd = (q) => {
+      if (!cityDd) return;
+      const matches = global.AstrolabeCities?.search
+        ? global.AstrolabeCities.search(q, 540, "all")
+        : allCities.filter((c) => c.label.toLowerCase().includes(String(q || "").toLowerCase()));
+      const shown = matches.slice(0, 120);
+      if (!shown.length) {
+        cityDd.innerHTML = `<div style="padding:10px;font-size:0.78rem;color:#64748b;">No matching city found. You can still type custom name &amp; TZ.</div>`;
+      } else {
+        cityDd.innerHTML = shown.map((c, idx) => `<button type="button" class="sbc-city-opt" data-idx="${idx}"><span>${esc(c.label)}</span><small>${global.AstrolabeCities?.formatTz ? global.AstrolabeCities.formatTz(c.tz) : "TZ " + c.tz}</small></button>`).join("")
+          + (matches.length > shown.length ? `<div style="padding:6px 10px;font-size:0.72rem;color:#065f46;background:#f0fdf4;text-align:center;font-weight:700;">Showing top ${shown.length} of ${matches.length} — keep typing to narrow down.</div>` : "");
+        cityDd.querySelectorAll(".sbc-city-opt").forEach((btn) => {
+          btn.onmousedown = (ev) => {
+            ev.preventDefault();
+            applyCityHit(shown[Number(btn.dataset.idx)]);
+          };
+        });
+      }
+      cityDd.classList.add("open");
+    };
+    if (cityIn) {
+      cityIn.onfocus = () => renderCityDd(cityIn.value === _cfg.city ? "" : cityIn.value);
+      cityIn.oninput = () => renderCityDd(cityIn.value);
+      cityIn.onblur = () => setTimeout(() => cityDd && cityDd.classList.remove("open"), 160);
+      cityIn.onchange = () => {
+        const hit = global.AstrolabeCities?.findByLabel?.(cityIn.value);
+        if (hit) applyCityHit(hit);
+      };
+    }
   }
 
   function printReport() {
