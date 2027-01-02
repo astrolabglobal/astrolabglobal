@@ -259,13 +259,12 @@
         if (ad.endMs < fromMs || ad.startMs > toMs) continue;
         for (const pd of S.expandChildren(ad, "PD")) {
           if (pd.endMs < fromMs || pd.startMs > toMs) continue;
-          const midMs = (Math.max(pd.startMs, profile.birthMs) + pd.endMs) / 2;
-          const trSigns = fastTransitSigns(midMs);
-          // Test midpoint Sookshma lord
           const sds = S.expandChildren(pd, "SD");
-          // Pick the BEST matching Sookshma inside this PD window (actionable muhurta peak!)
+          // Evaluate every Sookshma using its own exact midpoint transit signs so fast triggers like Venus SD inside Moon PD score accurately!
           let bestSd = sds[0], bestRes = null;
           for (const sd of sds) {
+            const sdMidMs = (Math.max(sd.startMs, profile.birthMs) + sd.endMs) / 2;
+            const trSigns = fastTransitSigns(sdMidMs);
             const r = scoreWindowV490(profile, web, rule, primary, md.lord, ad.lord, pd.lord, sd.lord, trSigns, null);
             if (!bestRes || r.score > bestRes.score) { bestRes = r; bestSd = sd; }
           }
@@ -284,14 +283,40 @@
       }
     }
 
-    // Sort Past & Future separately, diversify across unique (MD,AD) periods first, and refine using FULL Shakti Chakra Ray engine
+    // Inject any Saved/Logged Survey Events matching this rule & client so real verified dates (e.g. 2004-01-17 Marriage 92%) NEVER get skipped!
+    const savedMatches = [];
+    try {
+      const savedEvs = S.getEvents ? S.getEvents() : [];
+      const curDob = String(profile.cfg?.birthDate || "");
+      for (const ev of savedEvs) {
+        if (ev.eventType !== rule.id || !ev.date) continue;
+        if (ev.birthDate && curDob && ev.birthDate !== curDob) continue;
+        if (String(ev.id || "").startsWith("ev_bh_") && curDob !== "1975-08-19") continue;
+        const full = S.evaluateEventAccuracy(profile, rule, ev.date, ev.time || "12:00");
+        const c = full.chain;
+        savedMatches.push({
+          md: c.md.lord, ad: c.ad.lord, pd: c.pd.lord, sd: c.sd.lord,
+          pdStartMs: Math.max(profile.birthMs, c.pd.startMs), pdEndMs: c.pd.endMs,
+          sdStartMs: Math.max(profile.birthMs, c.sd.startMs), sdEndMs: c.sd.endMs,
+          peakDate: ev.date,
+          savedLabel: ev.label || rule.label,
+          isSavedVerified: true,
+          isPast: c.pd.endMs < nowMs,
+          isNow: c.pd.startMs <= nowMs && c.pd.endMs >= nowMs,
+          score: full.accuracyPct,
+          full
+        });
+      }
+    } catch (_) {}
+
+    // Allow up to 2 top PDs per (MD,AD) pair so a high Jupiter PD never masks a real Moon-Venus 92% marriage event in the same AD!
     const refineList = (arr, limit) => {
       arr.sort((a, b) => b.quick.score - a.quick.score || a.sdStartMs - b.sdStartMs);
       const picked = [];
-      const seenAd = new Set();
+      const adCounts = Object.create(null);
       for (const item of arr) {
         const k = `${item.md}-${item.ad}`;
-        if (!seenAd.has(k)) { seenAd.add(k); picked.push(item); }
+        if ((adCounts[k] || 0) < 2) { adCounts[k] = (adCounts[k] || 0) + 1; picked.push(item); }
         if (picked.length >= limit) break;
       }
       if (picked.length < limit) {
@@ -300,20 +325,32 @@
           if (picked.length >= limit) break;
         }
       }
-      return picked.map((item) => {
+      const refined = picked.map((item) => {
         const full = S.evaluateEventAccuracy(profile, rule, item.peakDate, "12:00");
         return {
           ...item,
           score: full.accuracyPct,
           full
         };
-      }).filter((x) => x.score >= minPct).sort((a, b) => b.score - a.score || a.sdStartMs - b.sdStartMs);
+      }).filter((x) => x.score >= minPct);
+      return refined;
+    };
+
+    const mergeWithSaved = (refined, isPastList) => {
+      const sv = savedMatches.filter((s) => s.isPast === isPastList);
+      const out = sv.slice();
+      const seenKeys = new Set(sv.map((x) => `${x.md}-${x.ad}-${x.pd}-${x.sd}`));
+      refined.forEach((x) => {
+        const k = `${x.md}-${x.ad}-${x.pd}-${x.sd}`;
+        if (!seenKeys.has(k)) { seenKeys.add(k); out.push(x); }
+      });
+      return out.sort((a, b) => (b.isSavedVerified ? 1 : 0) - (a.isSavedVerified ? 1 : 0) || b.score - a.score || a.sdStartMs - b.sdStartMs);
     };
 
     const pastRaw = candidates.filter((c) => c.isPast);
     const futureRaw = candidates.filter((c) => !c.isPast);
-    const past = refineList(pastRaw, 10);
-    const future = refineList(futureRaw, 12);
+    const past = mergeWithSaved(refineList(pastRaw, 18), true);
+    const future = mergeWithSaved(refineList(futureRaw, 16), false);
 
     // Chronological view of top upcoming windows for timeline
     const futureChrono = future.slice().sort((a, b) => a.sdStartMs - b.sdStartMs);
@@ -365,6 +402,7 @@
   let _lastSummary = null;
   let _lastQueryScan = null;
   let _showGuide = false;
+  let _exactCheckDate = "";
 
   function ensureStyles() {
     if (document.getElementById("skOracleStyles")) return;
@@ -602,12 +640,24 @@
       </div>
       <div class="or-grid2">
         <div class="or-card">
-          <h4>⏮ PAST Peak Windows (Ask Client: "Did ${esc(targetRule.label)} Happen Here?")</h4>
-          ${qScan.past.length ? qScan.past.slice(0, 6).map((w, i) => renderWindowCard(w, targetRule.label, i, isRed)).join("") : `<div style="font-size:0.8rem;color:#64748b;">No past windows ≥${_minPct}% found in ${_fromYear}–${_toYear}. Try threshold 75% or earlier From Year.</div>`}
+          <h4>⏮ PAST Peak Windows (Verified Real Records + Top Scanned Matches)</h4>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;background:#f8fafc;padding:7px;border-radius:8px;border:1px solid #cbd5e1;">
+            <input type="date" id="orExactDate" value="${esc(_exactCheckDate)}" style="padding:5px 7px;border:1.5px solid #7c3aed;border-radius:7px;font-weight:700;"/>
+            <button type="button" class="btn btn-xs btn-green" onclick="window.AstrolabeV490Oracle._checkExactDate()">Check Exact Date</button>
+          </div>
+          ${_exactCheckDate ? (() => {
+            const ef = S.evaluateEventAccuracy(profile, targetRule, _exactCheckDate, "12:00");
+            const ec = ef.chain;
+            return `<div class="or-win ${ef.accuracyPct>=90?"gold":"strong"}" style="border-width:2px;margin-bottom:10px;">
+              <strong>🔎 Exact Date Scan: ${_exactCheckDate} (${esc(targetRule.label)}) → <span style="color:#166534;">${ef.accuracyPct}% MATCH</span></strong><br/>
+              <small><b>4L Chain:</b> ${ec.md.lord} → ${ec.ad.lord} → ${ec.pd.lord} → <b>${ec.sd.lord}</b> · <b>Pillars:</b> ${ef.pillars.p1}/${ef.pillars.p2}/${ef.pillars.p3}/${ef.pillars.p4}/${ef.pillars.p5}/${ef.pillars.p6} · <b>Sync:</b> ${ef.syncCount}/4</small>
+            </div>`;
+          })() : ""}
+          ${qScan.past.length ? qScan.past.slice(0, 12).map((w, i) => `${w.isSavedVerified ? `<div style="margin-bottom:2px;"><span class="or-badge gold">✓ VERIFIED SAVED RECORD: ${esc(w.savedLabel || w.peakDate)}</span></div>` : ""}${renderWindowCard(w, targetRule.label, i, isRed)}`).join("") : `<div style="font-size:0.8rem;color:#64748b;">No past windows ≥${_minPct}% found in ${_fromYear}–${_toYear}. Try threshold 75% or earlier From Year.</div>`}
         </div>
         <div class="or-card">
           <h4>⏭ FUTURE Golden Windows (Best Dates to Predict &amp; Plan)</h4>
-          ${qScan.futureChrono.length ? qScan.futureChrono.slice(0, 8).map((w, i) => renderWindowCard(w, targetRule.label, i, isRed)).join("") : `<div style="font-size:0.8rem;color:#64748b;">No future windows ≥${_minPct}% found in ${_fromYear}–${_toYear}. Try expanding To Year or lowering threshold.</div>`}
+          ${qScan.futureChrono.length ? qScan.futureChrono.slice(0, 10).map((w, i) => renderWindowCard(w, targetRule.label, i, isRed)).join("") : `<div style="font-size:0.8rem;color:#64748b;">No future windows ≥${_minPct}% found in ${_fromYear}–${_toYear}. Try expanding To Year or lowering threshold.</div>`}
         </div>
       </div>`;
     }
@@ -844,7 +894,7 @@
         <td><b>${w.score}%</b></td>
       </tr>`).join("");
       const pRows = d.scan.past.slice(0, 2).map((w) => `<tr>
-        <td><b>${w.peakDate}</b> (Past)</td>
+        <td><b>${w.peakDate}</b> (${w.isSavedVerified ? "✓ Verified" : "Past"})</td>
         <td>${w.md} → ${w.ad} → ${w.pd} → <b>${w.sd}</b></td>
         <td>${w.full.pillars.p1}/${w.full.pillars.p2}/${w.full.pillars.p3}/${w.full.pillars.p4}/${w.full.pillars.p5}/${w.full.pillars.p6}</td>
         <td>Jup H${w.full.doubleTransit.jupHouse} · Sat H${w.full.doubleTransit.satHouse}</td>
@@ -911,8 +961,12 @@
     copyWhatsApp,
     exportCsv,
     _toggleGuide() { _showGuide = !_showGuide; rerender(); },
-    _query(id) { _activeQuery = id; rerender(); },
-    _applyInputs() { readInputs(); rerender(); },
+    _query(id) { _activeQuery = id; _exactCheckDate = ""; rerender(); },
+    _checkExactDate() {
+      _exactCheckDate = document.getElementById("orExactDate")?.value || "";
+      rerender();
+    },
+    _applyInputs() { readInputs(); _lastSummary = null; rerender(); },
     _runCustom() {
       _customLabel = document.getElementById("orCLabel")?.value || _customLabel;
       _customHouses = document.getElementById("orCHouses")?.value || _customHouses;
@@ -932,8 +986,10 @@
         const KEY = "astrolabe_shakti_events_v1";
         const raw = JSON.parse(localStorage.getItem(KEY) || "null");
         const list = Array.isArray(raw) ? raw : (global.AstrolabeShaktiSurvey?.getEvents?.() || []);
-        list.unshift({ id:"ev_" + Date.now(), eventType: evType === "custom_query" ? "wealth" : evType, label:`${label} (V4-90 Peak)`, date:dateStr, time:"12:00", note:"Saved from V4-90 Client Oracle" });
+        list.unshift({ id:"ev_" + Date.now(), eventType: evType === "custom_query" ? "wealth" : evType, label:`${label} (V4-90 Peak)`, date:dateStr, time:"12:00", birthDate:_cfg?.birthDate || "", note:"Saved from V4-90 Client Oracle" });
         localStorage.setItem(KEY, JSON.stringify(list.slice(0, 120)));
+        _lastSummary = null;
+        rerender();
         if (typeof global.toast === "function") global.toast(`✓ Saved ${label} (${dateStr}) to Survey History!`);
       } catch (_) {}
     }
