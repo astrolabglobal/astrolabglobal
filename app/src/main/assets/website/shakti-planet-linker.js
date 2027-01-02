@@ -97,12 +97,12 @@
 
   // All 7 Output Rules (exact match to handwritten notebook Image 1 & 3)
   const OUTPUT_RULES = [
-    { id:"ind_box",      num:1, short:"Ind. Inde.",       label:"1. Ind. Inde. — Boxed Single",        example:"JU → [JU]",        hint:"Single text wrapped in its own crisp pill/box." },
-    { id:"ind_plain",    num:2, short:"Ind. (Plain)",     label:"2. Ind. — Plain (Same Text)",         example:"VE → VE",          hint:"Plain text printed cleanly with no border." },
-    { id:"inv_merged_v", num:4, short:"Inv. Merged (V)",  label:"4. Inv. Merged (V) — Vertical Stack", example:"SU SU SU → stacked ⟧", hint:"Multiple items stacked vertically inside ONE outer bracket." },
-    { id:"inv_merged_h", num:5, short:"Inv. Merged (H)",  label:"5. Inv. Merged (H) — Horiz. Bracket", example:"KE KE KE → └KE KE KE┘", hint:"Multiple items side-by-side joined by ONE shared bracket." },
-    { id:"grp_merged_v", num:6, short:"Group Merged (V)", label:"6. Group Merged (V) — Boxed Stack",   example:"VE] VE] VE] ⟧",    hint:"Each item boxed individually, stacked vertically & grouped by outer bracket." },
-    { id:"grp_merged_h", num:7, short:"Group Merged (H)", label:"7. Group Merged (H) — Boxed Row",     example:"[SU|SU|SU] ┴┴┴",   hint:"Each item divided/boxed individually & joined along a shared horizontal bar." }
+    { id:"ind_box",      num:1, short:"Ind. Inde.",       label:"1. Ind. Inde. — No Border",            example:"JU → JU",          hint:"Single planet printed cleanly with no border." },
+    { id:"ind_plain",    num:2, short:"Ind. (Plain)",     label:"2. Ind. — Plain (No Border)",          example:"VE → VE",          hint:"Plain text printed cleanly with no border." },
+    { id:"inv_merged_v", num:4, short:"Inv. Merged (V)",  label:"4. Inv. Merged (V) — No Border Stack", example:"SU SU SU → stack", hint:"Multiple planets stacked vertically with no border." },
+    { id:"inv_merged_h", num:5, short:"Inv. Merged (H)",  label:"5. Inv. Merged (H) — No Border Row",   example:"KE KE KE → row",   hint:"Multiple planets side-by-side with no border." },
+    { id:"grp_merged_v", num:6, short:"Group Merged (V)", label:"6. Group Merged (V) — Half Border",    example:"VE⌋ VE⌋ VE⌋ ⟧",    hint:"Each planet with open-top Tan half border, gaps & outer vertical bracket." },
+    { id:"grp_merged_h", num:7, short:"Group Merged (H)", label:"7. Group Merged (H) — Half Border",    example:"⌊SU⌋ ⌊SU⌋ ⌊SU⌋ ┴┴┴", hint:"Each planet with open-top Tan half border, gaps & shared horizontal bar." }
   ];
 
   const LINK_COLORS = [
@@ -289,16 +289,23 @@
   }
 
   // ==================== RENDER 1 ITEM WITH ALL 7 RULES ====================
+  function openCupPath(x, y, w, h, r) {
+    // Open-top half-box ("U" cup): top half removed cleanly, sides rise halfway up!
+    const yTop = y + h * 0.46;
+    const yBot = y + h;
+    const rr = Math.max(0, Math.min(r || 4, w * 0.22, (yBot - yTop) * 0.55));
+    return `M ${x.toFixed(1)},${yTop.toFixed(1)} L ${x.toFixed(1)},${(yBot - rr).toFixed(1)} Q ${x.toFixed(1)},${yBot.toFixed(1)} ${(x + rr).toFixed(1)},${yBot.toFixed(1)} L ${(x + w - rr).toFixed(1)},${yBot.toFixed(1)} Q ${(x + w).toFixed(1)},${yBot.toFixed(1)} ${(x + w).toFixed(1)},${(yBot - rr).toFixed(1)} L ${(x + w).toFixed(1)},${yTop.toFixed(1)}`;
+  }
+
   function renderItemSvg(it, fg, isSrc, isDest, interactive) {
     const rc = getCellRect(it.rashiIdx, it.row, it.col, it.rowSpan, it.colSpan);
     const tokens = splitTokens(it.text);
     if (!tokens.length) return { svg: "", anchor: { x: rc.cx, y: rc.cy } };
 
-    const strokeCol = isSrc ? "#2563EB" : (isDest ? "#16A34A" : fg);
-    const isLightText = fg === "#FFFFFF";
-    const pillFill = isLightText ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.72)";
+    const TAN_CLR = "#D2B48C";
+    const strokeCol = isSrc ? "#2563EB" : (isDest ? "#16A34A" : TAN_CLR);
     const hlRing = (isSrc || isDest)
-      ? `<rect x="${(rc.x + 0.8).toFixed(1)}" y="${(rc.y + 0.8).toFixed(1)}" width="${(rc.w - 1.6).toFixed(1)}" height="${(rc.h - 1.6).toFixed(1)}" rx="6" fill="none" stroke="${isSrc ? "#2563EB" : "#16A34A"}" stroke-width="3.2" stroke-dasharray="${isDest ? "5,3" : ""}"/>`
+      ? `<rect x="${(rc.x + 1.2).toFixed(1)}" y="${(rc.y + 1.2).toFixed(1)}" width="${(rc.w - 2.4).toFixed(1)}" height="${(rc.h - 2.4).toFixed(1)}" rx="6" fill="none" stroke="${isSrc ? "#2563EB" : "#16A34A"}" stroke-width="3.0"/>`
       : "";
 
     const clk = interactive
@@ -307,83 +314,78 @@
 
     let inner = "";
     const r = it.rule || "ind_box";
-    const pad = 3.0;
-    const ix = rc.x + pad, iy = rc.y + pad, iw = rc.w - pad * 2, ih = rc.h - pad * 2;
+    // Generous spacing so neighboring boxes have clean visible gaps between each other!
+    const pad = 5.5;
+    const ix = rc.x + pad, iy = rc.y + pad, iw = Math.max(8, rc.w - pad * 2), ih = Math.max(8, rc.h - pad * 2);
+    const strokeProps = `fill="none" stroke="${strokeCol}" stroke-linecap="round" stroke-linejoin="round"`;
 
     if (r === "ind_plain") {
       // #2 Ind. — plain text (exact same)
       const label = tokens.join(" ");
-      const fs = Math.min(20, Math.max(10, Math.min(ih * 0.62, (iw * 1.45) / Math.max(2, label.length))));
+      const fs = Math.min(20, Math.max(10, Math.min(ih * 0.68, (iw * 1.45) / Math.max(2, label.length))));
       inner = `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
     } else if (r === "ind_box") {
-      // #1 Ind. Inde. — single rounded bordered pill/box
+      // #1 Ind. Inde. — NO border
       const label = tokens.join(" ");
-      const fs = Math.min(18.5, Math.max(9.5, Math.min(ih * 0.56, (iw * 1.38) / Math.max(2, label.length))));
-      inner = `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="6" fill="${pillFill}" stroke="${strokeCol}" stroke-width="2.1"/>`
-        + `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
+      const fs = Math.min(20, Math.max(10, Math.min(ih * 0.68, (iw * 1.45) / Math.max(2, label.length))));
+      inner = `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
     } else if (r === "inv_merged_v") {
-      // #4 Inv. Merged (V) — 1 planet per row box, stacked vertically inside ONE shared outer bracket
+      // #4 Inv. Merged (V) — 1 planet per row box, vertical stack with NO border
       const n = tokens.length;
       const useCellBoxes = it.rowSpan >= n;
       const stepY = useCellBoxes ? rc.ch : (ih / n);
-      const fs = Math.min(16.5, Math.max(9.0, Math.min(stepY * 0.54, iw * 0.44)));
-      inner += `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="4" fill="${pillFill}" stroke="none"/>`;
-      inner += `<path d="M ${(ix + 5).toFixed(1)},${iy.toFixed(1)} L ${ix.toFixed(1)},${iy.toFixed(1)} L ${ix.toFixed(1)},${(iy + ih).toFixed(1)} L ${(ix + 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
-      inner += `<path d="M ${(ix + iw - 5).toFixed(1)},${iy.toFixed(1)} L ${(ix + iw).toFixed(1)},${iy.toFixed(1)} L ${(ix + iw).toFixed(1)},${(iy + ih).toFixed(1)} L ${(ix + iw - 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
+      const fs = Math.min(17.5, Math.max(9.5, Math.min(stepY * 0.60, iw * 0.48)));
       tokens.forEach((tk, idx) => {
         const ty = useCellBoxes ? (rc.y + rc.ch * (idx + 0.5)) : (iy + stepY * (idx + 0.5));
         inner += `<text x="${rc.cx.toFixed(1)}" y="${ty.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
     } else if (r === "inv_merged_h") {
-      // #5 Inv. Merged (H) — 1 planet per column box, side-by-side under ONE continuous underline/bracket
+      // #5 Inv. Merged (H) — 1 planet per column box, side-by-side with NO border
       const n = tokens.length;
       const useCellBoxes = it.colSpan >= n;
       const stepX = useCellBoxes ? rc.cw : (iw / n);
-      const fs = Math.min(17, Math.max(9.0, Math.min(ih * 0.56, stepX * 0.52)));
-      inner += `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="4" fill="${pillFill}" stroke="none"/>`;
-      const by = iy + ih - 1.5;
-      inner += `<path d="M ${ix.toFixed(1)},${(by - 8).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 8).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
+      const fs = Math.min(18, Math.max(9.5, Math.min(ih * 0.64, stepX * 0.56)));
       tokens.forEach((tk, idx) => {
         const tx = useCellBoxes ? (rc.x + rc.cw * (idx + 0.5)) : (ix + stepX * (idx + 0.5));
-        inner += `<text x="${tx.toFixed(1)}" y="${(rc.cy - 2).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<text x="${tx.toFixed(1)}" y="${(rc.cy + 0.5).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
     } else if (r === "grp_merged_v") {
-      // #6 Group Merged (V) — 1 planet per row box, each individually boxed + outer vertical group bracket!
+      // #6 Group Merged (V) — 1 planet per row box, each open-top Tan half-box with gaps + outer right Tan bracket!
       const n = tokens.length;
       const useCellBoxes = it.rowSpan >= n;
-      const gap = 3.0;
-      const bw = iw - 9;
-      const bh = useCellBoxes ? (rc.ch - pad * 2) : ((ih - gap * (n - 1)) / n);
-      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.56, bw * 0.46)));
+      const gap = 6.5;
+      const bw = Math.max(10, iw - 11);
+      const bh = useCellBoxes ? Math.max(10, rc.ch - pad * 2) : Math.max(8, (ih - gap * (n - 1)) / n);
+      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.60, bw * 0.46)));
       tokens.forEach((tk, idx) => {
         const ty = useCellBoxes ? (rc.y + idx * rc.ch + pad) : (iy + idx * (bh + gap));
-        inner += `<rect x="${ix.toFixed(1)}" y="${ty.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${pillFill}" stroke="${strokeCol}" stroke-width="1.8"/>`;
-        inner += `<text x="${(ix + bw / 2).toFixed(1)}" y="${(ty + bh / 2).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<path d="${openCupPath(ix, ty, bw, bh, 3.5)}" ${strokeProps} stroke-width="2.1"/>`;
+        inner += `<text x="${(ix + bw / 2).toFixed(1)}" y="${(ty + bh / 2 + 1).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
       const bx = ix + iw - 1.5;
-      inner += `<path d="M ${(bx - 5).toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${(iy + ih).toFixed(1)} L ${(bx - 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.5"/>`;
+      inner += `<path d="M ${(bx - 5).toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${(iy + ih).toFixed(1)} L ${(bx - 5).toFixed(1)},${(iy + ih).toFixed(1)}" ${strokeProps} stroke-width="2.6"/>`;
       tokens.forEach((_, idx) => {
         const midY = useCellBoxes ? (rc.y + rc.ch * (idx + 0.5)) : (iy + idx * (bh + gap) + bh / 2);
-        inner += `<line x1="${(ix + bw).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.9"/>`;
+        inner += `<line x1="${(ix + bw).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.0" stroke-linecap="round"/>`;
       });
     } else if (r === "grp_merged_h") {
-      // #7 Group Merged (H) — 1 planet per column box, each individually boxed + shared bottom group bracket bar!
+      // #7 Group Merged (H) — 1 planet per column box, each open-top Tan half-box with gaps + shared bottom Tan bar!
       const n = tokens.length;
       const useCellBoxes = it.colSpan >= n;
-      const gap = 2.5;
-      const bw = useCellBoxes ? (rc.cw - pad * 2) : ((iw - gap * (n - 1)) / n);
-      const bh = ih - 8;
-      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.56, bw * 0.54)));
+      const gap = 7.5;
+      const bw = useCellBoxes ? Math.max(10, rc.cw - pad * 2) : Math.max(8, (iw - gap * (n - 1)) / n);
+      const bh = Math.max(10, ih - 8.5);
+      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.60, bw * 0.54)));
       tokens.forEach((tk, idx) => {
         const tx = useCellBoxes ? (rc.x + idx * rc.cw + pad) : (ix + idx * (bw + gap));
-        inner += `<rect x="${tx.toFixed(1)}" y="${iy.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${pillFill}" stroke="${strokeCol}" stroke-width="1.8"/>`;
-        inner += `<text x="${(tx + bw / 2).toFixed(1)}" y="${(iy + bh / 2).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<path d="${openCupPath(tx, iy, bw, bh, 3.5)}" ${strokeProps} stroke-width="2.1"/>`;
+        inner += `<text x="${(tx + bw / 2).toFixed(1)}" y="${(iy + bh / 2 + 1).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
-      const by = iy + ih - 1.5;
-      inner += `<path d="M ${ix.toFixed(1)},${(by - 5).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 5).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.5"/>`;
+      const by = iy + ih - 1.0;
+      inner += `<path d="M ${ix.toFixed(1)},${(by - 5).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 5).toFixed(1)}" ${strokeProps} stroke-width="2.6"/>`;
       tokens.forEach((_, idx) => {
         const midX = useCellBoxes ? (rc.x + rc.cw * (idx + 0.5)) : (ix + idx * (bw + gap) + bw / 2);
-        inner += `<line x1="${midX.toFixed(1)}" y1="${(iy + bh).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.9"/>`;
+        inner += `<line x1="${midX.toFixed(1)}" y1="${(iy + bh).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.0" stroke-linecap="round"/>`;
       });
     }
 
@@ -607,39 +609,107 @@
     // Crisp white line between black Saturn Makara (9) & Kumbha (10)
     out.push(`<line x1="${(GX0 + 2).toFixed(1)}" y1="${(GY0 + 2 * CELL).toFixed(1)}" x2="${(GX0 + CELL - 2).toFixed(1)}" y2="${(GY0 + 2 * CELL).toFixed(1)}" stroke="#FFFFFF" stroke-width="2.2"/>`);
 
-    // 9. LINK LINES LAYER (Smart Cubic Bezier curved from Center-Below Joint + Left / Right Curve!)
+    // 9. LINK LINES LAYER
+    //   Pass 1: Planet → Planet ALWAYS links FROM BELOW ONLY (bottom-center → bottom-center arc below both boxes)
+    //   Pass 2: Planet → Pada branches directly FROM THE EXACT CENTER of the Planet-to-Planet link when linked!
+    //   All lines rendered cleanly SOLID (no dashed lines).
     if (showLinks && _state.links.length) {
       out.push(`<g class="skpl-links">`);
-      const srcCounts = Object.create(null);
-      const srcSeen = Object.create(null);
-      _state.links.forEach((lk) => { srcCounts[lk.srcId] = (srcCounts[lk.srcId] || 0) + 1; });
+      const planetLinks = _state.links.filter((lk) => lk.destType === "planet");
+      const padaLinks = _state.links.filter((lk) => lk.destType === "pada");
+      const linkMidByItem = Object.create(null); // itemId -> { x, y } center of its Planet→Planet link
 
-      _state.links.forEach((lk) => {
+      const bezierMid = (p0x, p0y, c1x, c1y, c2x, c2y, p3x, p3y) => ({
+        x: (p0x + 3 * c1x + 3 * c2x + p3x) / 8,
+        y: (p0y + 3 * c1y + 3 * c2y + p3y) / 8
+      });
+
+      const drawLinkPath = (dPath, col, sw, mEnd) => {
+        out.push(`<path d="${dPath}" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="${(sw + 2.6).toFixed(1)}" stroke-linecap="round"/>`);
+        out.push(`<path d="${dPath}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" ${mEnd ? `marker-end="${mEnd}"` : ""}/>`);
+      };
+
+      // ---- PASS 1: PLANET → PLANET (BELOW ONLY!) ----
+      planetLinks.forEach((lk, idx) => {
         const a = itemAnchors[lk.srcId];
-        if (!a) return;
-        let b = null;
-        if (lk.destType === "planet") {
-          b = itemAnchors[lk.destId];
-        } else if (lk.destType === "pada") {
-          b = padaAnchors[lk.padaIdx];
-        }
-        if (!b) return;
-        const sibIdx = srcSeen[lk.srcId] || 0;
-        srcSeen[lk.srcId] = sibIdx + 1;
-        const sibCount = srcCounts[lk.srcId] || 1;
-        const fanOffset = (sibIdx - (sibCount - 1) / 2) * 34;
-
+        const b = itemAnchors[lk.destId];
+        if (!a || !b) return;
         const col = lk.color || "#D2B48C";
         const sw = Number(lk.width) || 3.0;
-        const dash = lk.dashed ? ` stroke-dasharray="10,6"` : "";
         const mEnd = markerFor(col);
         const mode = lk.curveMode || (lk.curved === false ? "straight" : "auto");
 
-        // Always start from the exact CENTER-BELOW joint of the planet / group bracket!
+        // ALWAYS attach BOTH source & destination FROM BELOW (bottom-center joints!)
         const sx = a.bottomX ?? a.x;
         const sy = a.bottomY ?? a.y;
-        const tx = lk.destType === "planet" ? (b.topX ?? b.x) : b.x;
-        const ty = lk.destType === "planet" ? (b.topY ?? b.y) : b.y;
+        const tx = b.bottomX ?? b.x;
+        const ty = b.bottomY ?? b.y;
+        const dx = tx - sx, dy = ty - sy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const dip = Math.min(165, Math.max(66, dist * 0.34)) + (idx % 3) * 14;
+        const bow = Math.min(165, Math.max(58, dist * 0.32));
+
+        let dPath, midPt;
+        if (mode === "straight") {
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          midPt = { x: (sx + tx) / 2, y: (sy + ty) / 2 };
+        } else if (mode === "left") {
+          const sideX = Math.min(sx, tx) - bow;
+          const cp1x = sideX, cp1y = sy + dip * 0.72;
+          const cp2x = sideX, cp2y = ty + dip * 0.72;
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
+        } else if (mode === "right") {
+          const sideX = Math.max(sx, tx) + bow;
+          const cp1x = sideX, cp1y = sy + dip * 0.72;
+          const cp2x = sideX, cp2y = ty + dip * 0.72;
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
+        } else {
+          // AUTO & BELOW: graceful solid U-curve dipping BELOW BOTH boxes!
+          const belowY = Math.max(sy, ty) + dip;
+          const cp1x = sx, cp1y = belowY;
+          const cp2x = tx, cp2y = belowY;
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
+        }
+
+        // Store exact center of this Planet→Planet link so Pada links branch straight from here!
+        if (!linkMidByItem[lk.srcId]) linkMidByItem[lk.srcId] = midPt;
+        if (!linkMidByItem[lk.destId]) linkMidByItem[lk.destId] = midPt;
+
+        drawLinkPath(dPath, col, sw, mEnd);
+        out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${Math.max(4.6, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
+        out.push(`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${Math.max(4.6, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
+        if (lk.note) {
+          out.push(`<text x="${midPt.x.toFixed(1)}" y="${(midPt.y - 9).toFixed(1)}" font-family="${FONT_LATIN}" font-size="13" font-weight="bold" fill="${col}" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" text-anchor="middle">${esc(lk.note)}</text>`);
+        }
+      });
+
+      // ---- PASS 2: PLANET → PADA (BRANCHES FROM CENTER OF PLANET LINK IF LINKED!) ----
+      const pCounts = Object.create(null);
+      const pSeen = Object.create(null);
+      padaLinks.forEach((lk) => { pCounts[lk.srcId] = (pCounts[lk.srcId] || 0) + 1; });
+
+      padaLinks.forEach((lk) => {
+        const a = itemAnchors[lk.srcId];
+        const b = padaAnchors[lk.padaIdx];
+        if (!a || !b) return;
+        const sibIdx = pSeen[lk.srcId] || 0;
+        pSeen[lk.srcId] = sibIdx + 1;
+        const sibCount = pCounts[lk.srcId] || 1;
+        const fanOffset = (sibIdx - (sibCount - 1) / 2) * 32;
+
+        const col = lk.color || "#D2B48C";
+        const sw = Number(lk.width) || 3.0;
+        const mEnd = markerFor(col);
+        const mode = lk.curveMode || (lk.curved === false ? "straight" : "auto");
+
+        // Use EXACT CENTER of Planet→Planet link if this planet is linked to another planet!
+        const linkCenter = linkMidByItem[lk.srcId];
+        const sx = linkCenter ? linkCenter.x : (a.bottomX ?? a.x);
+        const sy = linkCenter ? linkCenter.y : (a.bottomY ?? a.y);
+        const tx = b.x, ty = b.y;
         const dx = tx - sx, dy = ty - sy;
         const dist = Math.hypot(dx, dy) || 1;
         const bow = Math.min(185, Math.max(58, dist * 0.34));
@@ -668,7 +738,6 @@
           dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
           lx = (sx + tx) / 2; ly = deepY - 14;
         } else {
-          // AUTO: always leaves straight DOWN from bottom-center joint, then curves LEFT / RIGHT / BELOW naturally!
           if (dy >= -25) {
             const cp1x = sx + fanOffset * 0.35;
             const cp1y = sy + drop;
@@ -677,7 +746,6 @@
             dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
             lx = (cp1x + cp2x) / 2; ly = (cp1y + cp2y) / 2;
           } else {
-            // Destination is above: dip cleanly from bottom-center joint, sweep Left (if dx<0) or Right (if dx>=0)!
             const dir = dx < -10 ? -1 : 1;
             const sideAmt = Math.min(150, Math.max(58, Math.abs(dx) * 0.38)) + (dir * fanOffset * 0.45);
             const cp1x = sx + dir * sideAmt;
@@ -688,15 +756,13 @@
             lx = (cp1x + cp2x) / 2; ly = (cp1y + cp2y) / 2;
           }
         }
-        // Subtle dark outline underneath so Tan curves pop cleanly on White, Black, Red & Yellow!
-        out.push(`<path d="${dPath}" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="${(sw + 2.6).toFixed(1)}" stroke-linecap="round"/>`);
-        out.push(`<path d="${dPath}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}"${dash} stroke-linecap="round" ${mEnd ? `marker-end="${mEnd}"` : ""}/>`);
-        // Clean joint dot directly at the bottom-center bracket joint
-        out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${Math.max(4.6, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
-        if (lk.destType === "pada") {
-          out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="${col}" stroke-width="${(sw * 0.9).toFixed(1)}" stroke-dasharray="5,4" opacity="0.85"/>`);
-          out.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${Math.max(5.5, sw * 1.9).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
-        }
+
+        drawLinkPath(dPath, col, sw, mEnd);
+        // Clean solid junction dot (bigger hub dot when branching from center of Planet→Planet link!)
+        out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(linkCenter ? Math.max(6.2, sw * 2.1) : Math.max(4.6, sw * 1.6)).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
+        // SOLID extension line into the target Navamsha Pada ring (no dashed!)
+        out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`);
+        out.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${Math.max(5.5, sw * 1.9).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
         if (lk.note) {
           out.push(`<text x="${lx.toFixed(1)}" y="${(ly - 8).toFixed(1)}" font-family="${FONT_LATIN}" font-size="13" font-weight="bold" fill="${col}" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" text-anchor="middle">${esc(lk.note)}</text>`);
         }
@@ -842,10 +908,11 @@
       { id:"xl1", srcId:"ex_me1", destType:"pada",   destId:"",       padaIdx:101, color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
       { id:"xl2", srcId:"ex_me1", destType:"pada",   destId:"",       padaIdx:105, color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
       { id:"xl3", srcId:"ex_aq1", destType:"pada",   destId:"",       padaIdx:92,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
-      { id:"xl4", srcId:"ex_aq2", destType:"pada",   destId:"",       padaIdx:94,  color:"#D2B48C", width:3.0, dashed:true,  curved:true, note:"" },
+      { id:"xl4", srcId:"ex_aq2", destType:"pada",   destId:"",       padaIdx:94,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
       { id:"xl5", srcId:"ex_cp1", destType:"pada",   destId:"",       padaIdx:85,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
       { id:"xl6", srcId:"ex_cp4", destType:"pada",   destId:"",       padaIdx:82,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
       { id:"xl7", srcId:"ex_vi3", destType:"planet", destId:"ex_li1", padaIdx:-1,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl7p", srcId:"ex_vi3", destType:"pada",  destId:"",       padaIdx:54,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
       { id:"xl8", srcId:"ex_le2", destType:"pada",   destId:"",       padaIdx:40,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" }
     ];
     _srcItemId = "ex_me1";
