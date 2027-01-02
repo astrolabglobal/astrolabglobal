@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -887,9 +888,9 @@ class LaunchReadinessUiTest {
     composeTestRule.waitForIdle()
 
     composeTestRule.onNodeWithTag("home_life_journey_card").assertExists()
-    composeTestRule.onNodeWithText("Driver = Your Kundli").assertExists()
-    composeTestRule.onNodeWithText("Your Vehicle = Vastu").assertExists()
-    composeTestRule.onNodeWithText("Road = Your This Life\n/ Past Karmas").assertExists()
+    composeTestRule.onNodeWithContentDescription(
+      "Your Life Journey Success: Vehicle is Vastu, Driver is Your Kundli, Road is Your This Life / Past Karmas",
+    ).assertExists()
     composeTestRule.onNodeWithText("Person → Your Kundli").assertDoesNotExist()
     composeTestRule.onNodeWithText("Vehicle → Your Vastu").assertDoesNotExist()
 
@@ -1727,7 +1728,7 @@ class LaunchReadinessUiTest {
     composeTestRule.onNodeWithTag("sample_pdf_document_sheet").assertExists()
     composeTestRule.onNodeWithTag("sample_pdf_file_heading").assertExists()
     composeTestRule.onNodeWithText("SAMPLE FILE · नमूना फ़ाइल", substring = true).assertExists()
-    composeTestRule.onNodeWithText("SAMPLE_Numerology_LoShu_Grid.pdf", substring = true).assertExists()
+    composeTestRule.onNodeWithText("samplenumerology.pdf", substring = true).assertExists()
     composeTestRule.onNodeWithTag("sample_report_open_full_button").assertDoesNotExist()
   }
 }
