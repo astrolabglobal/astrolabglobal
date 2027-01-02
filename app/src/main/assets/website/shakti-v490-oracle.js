@@ -18,8 +18,8 @@
   const DAY_MS = 86400000;
 
   const DOMAIN_META = {
-    marriage:      { icon:"💍", short:"Marriage",      primary:[7],    remedy:"Activate South-West / North-West bedroom harmony, keep Venus clean & clutter-free, light pure ghee lamp on Fridays.", tip:"Check both partner charts with V4-90 for mutual 90%+ overlap before fixing muhurta." },
-    kids_birth:    { icon:"👶", short:"Kids / Birth",  primary:[5,9],  remedy:"Strengthen East & North-East (Jupiter zone), avoid heavy storage in NE corner, place yellow flowers or Guru yantra.", tip:"Look for Guru–Shani Double Transit hitting H5/H9 together with Purva Phalguni/Jupiter link." },
+    marriage:      { icon:"💍", short:"Marriage",      primary:[7],    primeAge:[21,35], remedy:"Activate South-West / North-West bedroom harmony, keep Venus clean & clutter-free, light pure ghee lamp on Fridays.", tip:"Check both partner charts with V4-90 for mutual 90%+ overlap before fixing muhurta." },
+    kids_birth:    { icon:"👶", short:"Kids / Birth",  primary:[5,9],  primeAge:[22,40], remedy:"Strengthen East & North-East (Jupiter zone), avoid heavy storage in NE corner, place yellow flowers or Guru yantra.", tip:"Look for Guru–Shani Double Transit hitting H5/H9 together with Purva Phalguni/Jupiter link." },
     job_promotion: { icon:"💼", short:"Job / Career",  primary:[10],   remedy:"Energize North (career flow) and East (Sun authority), keep work desk facing North or East with bright clean light.", tip:"Use top 90%+ PD windows to switch jobs, pitch salary hike, or launch key career moves." },
     property:      { icon:"🏠", short:"Property",      primary:[4],    remedy:"Balance South-West (stability/Mars-Earth) and South-East kitchen fire; avoid water leaks in SW corner.", tip:"Verify title deeds during non-retrograde Mercury sub-periods inside a ≥85% Property window." },
     wealth:        { icon:"💰", short:"Wealth / Biz",  primary:[2,11], remedy:"Open North (Kubera/Kuber cashflow) & SE (Agni liquidity); place locker in SW opening toward North.", tip:"Scale business marketing, investment, or new product launches inside 90%+ Wealth windows." },
@@ -253,10 +253,14 @@
     const nowMs = Date.now();
     const candidates = [];
 
+    const ageAt = (ms) => Math.max(0, Math.round(((ms - profile.birthMs) / (365.2425 * DAY_MS)) * 10) / 10);
+    const adEraMap = Object.create(null);
+
     for (const md of mds) {
       if (md.endMs < fromMs || md.startMs > toMs) continue;
       for (const ad of S.expandChildren(md, "AD")) {
         if (ad.endMs < fromMs || ad.startMs > toMs) continue;
+        const adKey = `${md.lord}-${ad.lord}-${Math.round(ad.startMs / DAY_MS)}`;
         for (const pd of S.expandChildren(ad, "PD")) {
           if (pd.endMs < fromMs || pd.startMs > toMs) continue;
           const sds = S.expandChildren(pd, "SD");
@@ -269,15 +273,47 @@
             if (!bestRes || r.score > bestRes.score) { bestRes = r; bestSd = sd; }
           }
           if (bestRes && bestRes.score >= Math.max(68, minPct - 4)) {
-            candidates.push({
+            const peakMs = (Math.max(profile.birthMs, bestSd.startMs) + bestSd.endMs) / 2;
+            const cand = {
               md:md.lord, ad:ad.lord, pd:pd.lord, sd:bestSd.lord,
               pdStartMs: Math.max(profile.birthMs, pd.startMs), pdEndMs: pd.endMs,
               sdStartMs: Math.max(profile.birthMs, bestSd.startMs), sdEndMs: bestSd.endMs,
-              peakDate: fmtDate((Math.max(profile.birthMs, bestSd.startMs) + bestSd.endMs) / 2, profile.tz),
+              adStartMs: Math.max(profile.birthMs, ad.startMs), adEndMs: ad.endMs,
+              peakDate: fmtDate(peakMs, profile.tz),
+              ageYears: ageAt(peakMs),
               isPast: pd.endMs < nowMs,
               isNow: pd.startMs <= nowMs && pd.endMs >= nowMs,
               quick: bestRes
-            });
+            };
+            candidates.push(cand);
+
+            if (bestRes.score >= Math.max(85, minPct)) {
+              let era = adEraMap[adKey];
+              if (!era) {
+                era = {
+                  md: md.lord, ad: ad.lord,
+                  adStartMs: Math.max(profile.birthMs, ad.startMs), adEndMs: ad.endMs,
+                  firstMs: cand.sdStartMs, lastMs: cand.sdEndMs,
+                  ageMin: ageAt(Math.max(profile.birthMs, ad.startMs)),
+                  ageMax: ageAt(ad.endMs),
+                  peakScore: bestRes.score, peakDate: cand.peakDate,
+                  peakPd: pd.lord, peakSd: bestSd.lord,
+                  goldenPds: 0,
+                  isPast: ad.endMs < nowMs,
+                  matchedSaved: []
+                };
+                adEraMap[adKey] = era;
+              }
+              era.goldenPds += 1;
+              if (cand.sdStartMs < era.firstMs) era.firstMs = cand.sdStartMs;
+              if (cand.sdEndMs > era.lastMs) era.lastMs = cand.sdEndMs;
+              if (bestRes.score > era.peakScore) {
+                era.peakScore = bestRes.score;
+                era.peakDate = cand.peakDate;
+                era.peakPd = pd.lord;
+                era.peakSd = bestSd.lord;
+              }
+            }
           }
         }
       }
@@ -294,18 +330,26 @@
         if (String(ev.id || "").startsWith("ev_bh_") && curDob !== "1975-08-19") continue;
         const full = S.evaluateEventAccuracy(profile, rule, ev.date, ev.time || "12:00");
         const c = full.chain;
-        savedMatches.push({
+        const evMidMs = (Math.max(profile.birthMs, c.sd.startMs) + c.sd.endMs) / 2;
+        const svItem = {
           md: c.md.lord, ad: c.ad.lord, pd: c.pd.lord, sd: c.sd.lord,
           pdStartMs: Math.max(profile.birthMs, c.pd.startMs), pdEndMs: c.pd.endMs,
           sdStartMs: Math.max(profile.birthMs, c.sd.startMs), sdEndMs: c.sd.endMs,
+          adStartMs: Math.max(profile.birthMs, c.ad.startMs), adEndMs: c.ad.endMs,
           peakDate: ev.date,
+          ageYears: ageAt(evMidMs),
           savedLabel: ev.label || rule.label,
           isSavedVerified: true,
           isPast: c.pd.endMs < nowMs,
           isNow: c.pd.startMs <= nowMs && c.pd.endMs >= nowMs,
           score: full.accuracyPct,
           full
-        });
+        };
+        savedMatches.push(svItem);
+        const adKey = `${c.md.lord}-${c.ad.lord}-${Math.round(c.ad.startMs / DAY_MS)}`;
+        if (adEraMap[adKey]) {
+          adEraMap[adKey].matchedSaved.push({ date: ev.date, score: full.accuracyPct, label: svItem.savedLabel, pd: c.pd.lord, sd: c.sd.lord });
+        }
       }
     } catch (_) {}
 
@@ -352,11 +396,13 @@
     const past = mergeWithSaved(refineList(pastRaw, 18), true);
     const future = mergeWithSaved(refineList(futureRaw, 16), false);
 
+    const adEras = Object.values(adEraMap).sort((a, b) => a.adStartMs - b.adStartMs);
+
     // Chronological view of top upcoming windows for timeline
     const futureChrono = future.slice().sort((a, b) => a.sdStartMs - b.sdStartMs);
 
     return {
-      rule, primary, past, future, futureChrono,
+      rule, primary, past, future, futureChrono, adEras, savedMatches,
       scannedCandidates: candidates.length,
       goldenCount: past.filter((x) => x.score >= 90).length + future.filter((x) => x.score >= 90).length
     };
@@ -474,7 +520,7 @@
     const badgeTxt = isRed ? `⚠ ${item.score}% CAUTION` : `${item.score}% · ${t.label}`;
     return `<div class="or-win ${cardCls}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <strong>#${idx + 1} · Peak: ${item.peakDate} <span style="font-weight:600;color:#475569;">(SD: ${fmtDate(item.sdStartMs, _lastProfile.tz)} → ${fmtDate(item.sdEndMs, _lastProfile.tz)})</span></strong>
+        <strong>#${idx + 1} · Peak: ${item.peakDate}${item.ageYears != null ? ` · <span style="color:#7c2d12;">Age ${item.ageYears}y</span>` : ""} <span style="font-weight:600;color:#475569;">(SD: ${fmtDate(item.sdStartMs, _lastProfile.tz)} → ${fmtDate(item.sdEndMs, _lastProfile.tz)})</span></strong>
         <span class="or-badge ${badgeCls}">${badgeTxt}</span>
       </div>
       <div style="margin-top:4px;">
@@ -638,6 +684,35 @@
           <b>💡 Consultation Tip:</b> ${esc(dm.tip)}
         </div>
       </div>
+      ${qScan.adEras && qScan.adEras.length ? (() => {
+        const pa = dm.primeAge;
+        const higherCount = qScan.savedMatches.length
+          ? qScan.past.filter((w) => !w.isSavedVerified && w.score > qScan.savedMatches[0].score).length
+          : 0;
+        return `<div class="or-card" style="border:1.8px solid #d97706;background:#fffbeb;">
+          <h4 style="color:#92400e;border-bottom-color:#fde68a;">🧭 Blind Scan Reconciliation — Chronological Antardasha Eras (${qScan.scannedCandidates} PDs Scanned)</h4>
+          <div style="font-size:0.76rem;color:#78350f;margin-bottom:6px;">
+            ${qScan.savedMatches.length
+              ? `Exact PDF Score for <b>${esc(qScan.savedMatches[0].peakDate)}</b> = <b>${qScan.savedMatches[0].score}%</b> (${qScan.savedMatches[0].md}→${qScan.savedMatches[0].ad}→${qScan.savedMatches[0].pd}→${qScan.savedMatches[0].sd}). In a pure blind score-only sort, <b>${higherCount}</b> other past windows scored higher (up to ${qScan.past.filter(w=>!w.isSavedVerified)[0]?.score || 98}%), which is why grouping chronologically by Antardasha &amp; Age immediately exposes the true event corridor below.`
+              : `Grouped chronologically by <b>MD → AD</b> and native age so high scores in later years never hide an earlier prime-age corridor.`}
+          </div>
+          <div style="overflow-x:auto;"><table class="or-tbl">
+            <thead><tr><th>MD → AD Era</th><th>Era Dates</th><th>Age</th><th>Golden PDs</th><th>Best Blind Peak</th><th>Reconciliation Status</th></tr></thead>
+            <tbody>${qScan.adEras.slice(0, 14).map((er) => {
+              const isPrime = pa && er.ageMax >= pa[0] && er.ageMin <= pa[1];
+              const hasSaved = er.matchedSaved && er.matchedSaved.length;
+              return `<tr style="${hasSaved ? "background:#dcfce7;font-weight:700;" : (isPrime ? "background:#fef9c3;" : "")}">
+                <td><b>${er.md} → ${er.ad}</b></td>
+                <td>${fmtMonthYear(er.adStartMs, profile.tz)} – ${fmtMonthYear(er.adEndMs, profile.tz)}</td>
+                <td>${er.ageMin}–${er.ageMax}y${isPrime ? " <span class=\"or-badge ok\">Prime</span>" : ""}</td>
+                <td>${er.goldenPds}</td>
+                <td>${er.peakDate} (<b>${er.peakScore}%</b> · ${er.peakPd}›${er.peakSd})</td>
+                <td>${hasSaved ? er.matchedSaved.map((m) => `<span class="or-badge gold">✓ ${m.date} (${m.score}% · ${m.pd}›${m.sd})</span>`).join(" ") : (er.isPast ? (isPrime ? "Verify w/ client" : "Past era") : "Future era")}</td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table></div>
+        </div>`;
+      })() : ""}
       <div class="or-grid2">
         <div class="or-card">
           <h4>⏮ PAST Peak Windows (Verified Real Records + Top Scanned Matches)</h4>
