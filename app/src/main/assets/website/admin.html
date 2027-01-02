@@ -23,6 +23,7 @@
   <script src="shakti-chakra.js?v=20270102c"></script>
   <script src="shakti-dasha-survey.js?v=20270102c"></script>
   <script src="shakti-v490-oracle.js?v=20270102c"></script>
+  <script src="shakti-planet-linker.js?v=20270102"></script>
   <script src="lal-kitab-palmistry.js?v=20270101"></script>
   <script src="master-pipeline-ui.js"></script>
   <script src="journey-flow.js?v=20270101b"></script>
@@ -1735,6 +1736,10 @@
               <span>🎯 V4-90 Client Oracle</span>
               <small style="font-size:0.7rem;font-weight:700;opacity:0.95;color:#fef3c7;">90% Past/Future · Red Alerts · Life % PDF</small>
             </button>
+            <button type="button" id="swBtnLinker" class="btn" style="min-height:54px;font-size:0.96rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(135deg,#1e3a8a,#4c1d95);color:#ffd54f;border:2.5px solid #ffd54f;" onclick="openSoftwareModule('linker')">
+              <span>🔗 4×3 Feeder &amp; Linker</span>
+              <small style="font-size:0.7rem;font-weight:700;opacity:0.95;color:#fef3c7;">7 Rules · Planet-to-Planet &amp; 9-Pada Lines</small>
+            </button>
           </div>
         </div>
         <div class="card" id="softwareAppHost" style="padding:12px;"></div>
@@ -2596,19 +2601,21 @@
 
     let _activeSoftwareMod = "";
     window.openSoftwareModule = (mod) => {
-      _activeSoftwareMod = mod === "sbc" ? "sbc" : mod === "lk" ? "lk" : mod === "wheel" ? "wheel" : mod === "shakti" ? "shakti" : mod === "v490" ? "v490" : "kp";
+      _activeSoftwareMod = mod === "sbc" ? "sbc" : mod === "lk" ? "lk" : mod === "wheel" ? "wheel" : mod === "shakti" ? "shakti" : mod === "v490" ? "v490" : mod === "linker" ? "linker" : "kp";
       const btnKp = $("swBtnKp");
       const btnSbc = $("swBtnSbc");
       const btnLk = $("swBtnLk");
       const btnWheel = $("swBtnWheel");
       const btnShakti = $("swBtnShakti");
       const btnV490 = $("swBtnV490");
+      const btnLinker = $("swBtnLinker");
       if (btnKp) btnKp.style.boxShadow = _activeSoftwareMod === "kp" ? "0 0 0 3px #ffd54f" : "none";
       if (btnSbc) btnSbc.style.boxShadow = _activeSoftwareMod === "sbc" ? "0 0 0 3px #a7f3d0" : "none";
       if (btnLk) btnLk.style.boxShadow = _activeSoftwareMod === "lk" ? "0 0 0 3px #fecaca" : "none";
       if (btnWheel) btnWheel.style.boxShadow = _activeSoftwareMod === "wheel" ? "0 0 0 3px #ddd6fe" : "none";
       if (btnShakti) btnShakti.style.boxShadow = _activeSoftwareMod === "shakti" ? "0 0 0 3px #ffd54f" : "none";
       if (btnV490) btnV490.style.boxShadow = _activeSoftwareMod === "v490" ? "0 0 0 3px #86efac" : "none";
+      if (btnLinker) btnLinker.style.boxShadow = _activeSoftwareMod === "linker" ? "0 0 0 3px #93c5fd" : "none";
       const host = $("softwareAppHost");
       if (!host) return;
       if (_activeSoftwareMod === "kp") {
@@ -2623,6 +2630,9 @@
       } else if (_activeSoftwareMod === "v490") {
         if (window.AstrolabeV490Oracle) window.AstrolabeV490Oracle.mount("softwareAppHost");
         else host.innerHTML = `<div class="notice err">V4-90 Client Oracle could not load. Please refresh the page.</div>`;
+      } else if (_activeSoftwareMod === "linker") {
+        if (window.AstrolabeShaktiLinker) window.AstrolabeShaktiLinker.mount("softwareAppHost");
+        else host.innerHTML = `<div class="notice err">Shakti 4×3 Feeder &amp; Linker module could not load. Please refresh the page.</div>`;
       } else if (_activeSoftwareMod === "wheel") {
         host.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <strong style="color:#4c1d95;">🌀 Nakshatra–Hindi Mantra–Navamsha–Rashi Wheel</strong>

@@ -621,6 +621,7 @@
     if (_subTab === "wheel") return renderWheelView(st);
     if (_subTab === "survey") return `<div id="skSurveyHost"></div>`;
     if (_subTab === "oracle") return `<div id="skOracleHost"></div>`;
+    if (_subTab === "linker") return `<div id="skLinkerHost"></div>`;
 
     if (_subTab === "sensitive") {
       return `<div class="sk-card">
@@ -853,6 +854,7 @@
         ${[
           ["wheel","🔥 Live Shakti Wheel & Rays"],
           ["oracle","🎯 V4-90 Client Oracle"],
+          ["linker","🔗 4×3 Feeder & Linker"],
           ["survey","📜 Birth Chart · Dasha & Survey"],
           ["sensitive","🎯 16 Sensitive Points & Tara"],
           ["table","📋 Planet Light / Vedha Table"],
@@ -933,6 +935,9 @@
     if (_subTab === "oracle" && global.AstrolabeV490Oracle?.renderInto) {
       const oHost = document.getElementById("skOracleHost");
       if (oHost) global.AstrolabeV490Oracle.renderInto(oHost, _cfg);
+    }
+    if (_subTab === "linker" && global.AstrolabeShaktiLinker?.mount) {
+      global.AstrolabeShaktiLinker.mount("skLinkerHost");
     }
   }
 
