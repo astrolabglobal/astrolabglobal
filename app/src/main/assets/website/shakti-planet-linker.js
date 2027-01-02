@@ -97,7 +97,7 @@
 
   // All 7 Output Rules (exact match to handwritten notebook Image 1 & 3)
   const OUTPUT_RULES = [
-    { id:"ind_box",      num:1, short:"Ind. Inde.",       label:"1. Ind. Inde. — No Border",            example:"JU → JU",          hint:"Single planet printed cleanly with no border." },
+    { id:"ind_box",      num:1, short:"Ind. Inde.",       label:"1. Ind. Inde. — Half Border",          example:"JU → ⌊JU⌋",        hint:"Single planet on base color with open-top Tan half border." },
     { id:"ind_plain",    num:2, short:"Ind. (Plain)",     label:"2. Ind. — Plain (No Border)",          example:"VE → VE",          hint:"Plain text printed cleanly with no border." },
     { id:"inv_merged_v", num:4, short:"Inv. Merged (V)",  label:"4. Inv. Merged (V) — No Border Stack", example:"SU SU SU → stack", hint:"Multiple planets stacked vertically with no border." },
     { id:"inv_merged_h", num:5, short:"Inv. Merged (H)",  label:"5. Inv. Merged (H) — No Border Row",   example:"KE KE KE → row",   hint:"Multiple planets side-by-side with no border." },
@@ -325,10 +325,11 @@
       const fs = Math.min(20, Math.max(10, Math.min(ih * 0.68, (iw * 1.45) / Math.max(2, label.length))));
       inner = `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
     } else if (r === "ind_box") {
-      // #1 Ind. Inde. — NO border
+      // #1 Ind. Inde. — base color + open-top Tan half border (top half deleted)
       const label = tokens.join(" ");
-      const fs = Math.min(20, Math.max(10, Math.min(ih * 0.68, (iw * 1.45) / Math.max(2, label.length))));
-      inner = `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
+      const fs = Math.min(18.5, Math.max(9.5, Math.min(ih * 0.62, (iw * 1.38) / Math.max(2, label.length))));
+      inner = `<path d="${openCupPath(ix, iy, iw, ih, 4.5)}" ${strokeProps} stroke-width="2.4"/>`
+        + `<text x="${rc.cx.toFixed(1)}" y="${(rc.cy + 1).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
     } else if (r === "inv_merged_v") {
       // #4 Inv. Merged (V) — 1 planet per row box, vertical stack with NO border
       const n = tokens.length;
