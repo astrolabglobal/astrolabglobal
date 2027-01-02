@@ -303,7 +303,7 @@
     if (!tokens.length) return { svg: "", anchor: { x: rc.cx, y: rc.cy } };
 
     const isDarkBg = fg === "#FFFFFF" || bg === "#000000" || bg === "#DC2626";
-    const TAN_CLR = isDarkBg ? "#D2A875" : "#5C3A1B";
+    const TAN_CLR = isDarkBg ? "#E3C39A" : "#C69C6D";
     const textClr = isDarkBg ? "#FFFFFF" : "#000000";
     const strokeCol = isSrc ? "#1D4ED8" : (isDest ? "#15803D" : TAN_CLR);
     const hlRing = (isSrc || isDest)
@@ -561,6 +561,7 @@
 
     // 8. Inner 12 Square Rashi Boxes (4 ROWS × 3 COLUMNS inside EVERY Rashi!)
     const itemAnchors = {};
+    const itemRects = [];
     GRID_CELLS.forEach(([col, row, ridx]) => {
       const rx = GX0 + col * CELL, ry = GY0 + row * CELL;
       const [, bg, fg] = LORDS[RASHI_LORDS[ridx]];
@@ -606,6 +607,7 @@
       _state.items.filter((it) => it.rashiIdx === ridx).forEach((it) => {
         const res = renderItemSvg(it, fg, it.id === _srcItemId, it.id === _destItemId, interactive, bg);
         itemAnchors[it.id] = res.anchor;
+        if (res.rect) itemRects.push({ id: it.id, rashiIdx: ridx, x: res.rect.x, y: res.rect.y, w: res.rect.w, h: res.rect.h });
         out.push(res.svg);
       });
     });
@@ -628,19 +630,84 @@
         y: (p0y + 3 * c1y + 3 * c2y + p3y) / 8
       });
 
-      const drawLinkPath = (dPath, col, sw, mEnd) => {
-        out.push(`<path d="${dPath}" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="${(sw + 2.6).toFixed(1)}" stroke-linecap="round"/>`);
-        out.push(`<path d="${dPath}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" ${mEnd ? `marker-end="${mEnd}"` : ""}/>`);
+      const evalQuad = (x0, y0, cx, cy, x1, y1, t) => {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * x0 + 2 * mt * t * cx + t * t * x1,
+          y: mt * mt * y0 + 2 * mt * t * cy + t * t * y1
+        };
       };
 
-      // ---- PASS 1: PLANET → PLANET (BELOW ONLY, VERY LOW-BEND LINE-TYPE!) ----
+      const evalCubic = (x0, y0, c1x, c1y, c2x, c2y, x1, y1, t) => {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * mt * x0 + 3 * mt * mt * t * c1x + 3 * mt * t * t * c2x + t * t * t * x1,
+          y: mt * mt * mt * y0 + 3 * mt * mt * t * c1y + 3 * mt * t * t * c2y + t * t * t * y1
+        };
+      };
+
+      const drawLinkPath = (dPath, col, sw) => {
+        out.push(`<path d="${dPath}" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="${(sw + 2.6).toFixed(1)}" stroke-linecap="round"/>`);
+        out.push(`<path d="${dPath}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`);
+      };
+
+      // Score candidate curve: heavily penalize cutting ANY other planet box, mildly prefer lowest gentle bend
+      const pickBestCurve = (candidates, ignoreIds, sx, sy, tx, ty, sw) => {
+        const pad = Math.max(5.5, sw * 1.4 + 2.5);
+        const obstacles = itemRects.filter((rc) => !ignoreIds.has(rc.id));
+        const dx = tx - sx, dy = ty - sy;
+        const chord = Math.hypot(dx, dy) || 1;
+        let best = candidates[0];
+        let bestScore = Infinity;
+
+        for (const cand of candidates) {
+          let hits = 0;
+          let nearPen = 0;
+          let maxDev = 0;
+          let arcLen = 0;
+          let prev = { x: sx, y: sy };
+          let outRashiPen = 0;
+          const steps = 48;
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            const p = cand.evalFn(t);
+            arcLen += Math.hypot(p.x - prev.x, p.y - prev.y);
+            prev = p;
+            if (i < steps) {
+              const dev = Math.abs((p.x - sx) * dy - (p.y - sy) * dx) / chord;
+              if (dev > maxDev) maxDev = dev;
+              if (Math.hypot(p.x - sx, p.y - sy) > 6 && Math.hypot(p.x - tx, p.y - ty) > 6) {
+                for (let j = 0; j < obstacles.length; j++) {
+                  const ob = obstacles[j];
+                  if (p.x >= ob.x - pad && p.x <= ob.x + ob.w + pad && p.y >= ob.y - pad && p.y <= ob.y + ob.h + pad) {
+                    hits++;
+                    break;
+                  }
+                  if (p.x >= ob.x - pad - 6 && p.x <= ob.x + ob.w + pad + 6 && p.y >= ob.y - pad - 6 && p.y <= ob.y + ob.h + pad + 6) {
+                    nearPen += 6;
+                  }
+                }
+              }
+              const rad = Math.hypot(p.x - CX, p.y - CY);
+              if (rad > R_RASHI_IN + 18) outRashiPen += (rad - (R_RASHI_IN + 18)) * 0.6;
+            }
+          }
+          const score = hits * 5000 + nearPen + outRashiPen + maxDev * 0.9 + Math.max(0, arcLen - chord) * 0.35 + (cand.bias || 0);
+          if (score < bestScore) {
+            bestScore = score;
+            best = cand;
+          }
+        }
+        return best;
+      };
+
+      // ---- PASS 1: PLANET → PLANET (BELOW ONLY, LOW-BEND & OBSTACLE-FREE!) ----
       planetLinks.forEach((lk, idx) => {
         const a = itemAnchors[lk.srcId];
         const b = itemAnchors[lk.destId];
         if (!a || !b) return;
         const col = lk.color || "#D2B48C";
         const sw = Number(lk.width) || 3.0;
-        const mEnd = markerFor(col);
         const mode = lk.curveMode || (lk.curved === false ? "straight" : "auto");
 
         // ALWAYS attach BOTH source & destination FROM BELOW (bottom-center joints!)
@@ -650,40 +717,55 @@
         const ty = b.bottomY ?? b.y;
         const dx = tx - sx, dy = ty - sy;
         const dist = Math.hypot(dx, dy) || 1;
-        // Very low, sleek line-type bend (no deep U-loop!)
         const dip = Math.min(34, Math.max(14, dist * 0.08)) + (idx % 3) * 4;
         const bow = Math.min(30, Math.max(12, dist * 0.07));
+        // Check ALL planet boxes including src & dest so line never cuts back across its own text!
+        const ignoreIds = new Set();
 
-        let dPath, midPt;
+        const mkCubic = (c1x, c1y, c2x, c2y, bias) => ({
+          dPath: `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`,
+          midPt: bezierMid(sx, sy, c1x, c1y, c2x, c2y, tx, ty),
+          evalFn: (t) => evalCubic(sx, sy, c1x, c1y, c2x, c2y, tx, ty, t),
+          bias: bias || 0
+        });
+
+        let chosen;
         if (mode === "straight") {
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          midPt = { x: (sx + tx) / 2, y: (sy + ty) / 2 };
+          chosen = {
+            dPath: `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`,
+            midPt: { x: (sx + tx) / 2, y: (sy + ty) / 2 },
+            evalFn: (t) => ({ x: sx + dx * t, y: sy + dy * t })
+          };
         } else if (mode === "left") {
           const sideX = Math.min(sx, tx) - bow;
-          const cp1x = sideX, cp1y = sy + (dy * 0.33) + dip * 0.35;
-          const cp2x = sideX, cp2y = ty - (dy * 0.33) + dip * 0.35;
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
+          chosen = mkCubic(sideX, sy + (dy * 0.33) + dip * 0.35, sideX, ty - (dy * 0.33) + dip * 0.35, 0);
         } else if (mode === "right") {
           const sideX = Math.max(sx, tx) + bow;
-          const cp1x = sideX, cp1y = sy + (dy * 0.33) + dip * 0.35;
-          const cp2x = sideX, cp2y = ty - (dy * 0.33) + dip * 0.35;
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
+          chosen = mkCubic(sideX, sy + (dy * 0.33) + dip * 0.35, sideX, ty - (dy * 0.33) + dip * 0.35, 0);
         } else {
-          // AUTO & BELOW: very low gentle curve below both boxes (line-type!)
-          const midY = Math.max(sy, ty) + dip;
-          const cp1x = sx + dx * 0.25, cp1y = midY;
-          const cp2x = tx - dx * 0.25, cp2y = midY;
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
+          // AUTO & BELOW: prefer low gentle curve below both boxes, dip lower only if any planet blocks!
+          const cands = [];
+          const baseY = Math.max(sy, ty) + dip;
+          [0, 26, 56, 90, 130, 175].forEach((extra, k) => {
+            const my = baseY + extra;
+            cands.push(mkCubic(sx + dx * 0.25, my, tx - dx * 0.25, my, k * 2));
+          });
+          // Also allow clean side detours below if needed
+          [40, 85, 135].forEach((side) => {
+            const lx = Math.min(sx, tx) - side;
+            const rx = Math.max(sx, tx) + side;
+            cands.push(mkCubic(lx, sy + 28, lx, ty + 28, 30));
+            cands.push(mkCubic(rx, sy + 28, rx, ty + 28, 30));
+          });
+          chosen = pickBestCurve(cands, ignoreIds, sx, sy, tx, ty, sw);
         }
 
+        const { dPath, midPt } = chosen;
         // Store exact center of this Planet→Planet link so Pada links branch straight from here!
         if (!linkMidByItem[lk.srcId]) linkMidByItem[lk.srcId] = midPt;
         if (!linkMidByItem[lk.destId]) linkMidByItem[lk.destId] = midPt;
 
-        drawLinkPath(dPath, col, sw, mEnd);
+        drawLinkPath(dPath, col, sw);
         out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${Math.max(4.6, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
         out.push(`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${Math.max(4.6, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
         if (lk.note) {
@@ -691,7 +773,7 @@
         }
       });
 
-      // ---- PASS 2: PLANET → PADA (ALL UNIFORM SAME FORMAT, VERY LOW-BEND LINE-TYPE!) ----
+      // ---- PASS 2: PLANET → PADA (UNIFORM LOW-BEND, AUTO-ROUTES AROUND ALL PLANETS INCLUDING SOURCE!) ----
       const pCounts = Object.create(null);
       const pSeen = Object.create(null);
       padaLinks.forEach((lk) => { pCounts[lk.srcId] = (pCounts[lk.srcId] || 0) + 1; });
@@ -707,43 +789,130 @@
 
         const col = lk.color || "#D2B48C";
         const sw = Number(lk.width) || 3.0;
-        const mEnd = markerFor(col);
         const mode = lk.curveMode || (lk.curved === false ? "straight" : "auto");
 
-        // Use EXACT CENTER of Planet→Planet link if this planet is linked to another planet!
+        // Use EXACT CENTER of Planet→Planet link if linked; otherwise prefer bottom-center and allow any clear edge!
         const linkCenter = linkMidByItem[lk.srcId];
-        const sx = linkCenter ? linkCenter.x : (a.bottomX ?? a.x);
-        const sy = linkCenter ? linkCenter.y : (a.bottomY ?? a.y);
         const tx = b.x, ty = b.y;
-        const dx = tx - sx, dy = ty - sy;
-        const dist = Math.hypot(dx, dy) || 1;
-        // Unit normal for a uniform, subtle line-type bend on EVERY Planet→Pada link
-        const nx = -dy / dist, ny = dx / dist;
-        const baseBend = Math.min(20, Math.max(8, dist * 0.05));
-        const mx0 = (sx + tx) / 2, my0 = (sy + ty) / 2;
+        const ignoreIds = new Set();
+        const srcRect = itemRects.find((rc) => rc.id === lk.srcId);
+        const startAnchors = linkCenter
+          ? [{ x: linkCenter.x, y: linkCenter.y, bias: 0 }]
+          : [
+              { x: a.bottomX ?? a.x, y: a.bottomY ?? a.y, bias: 0 },
+              { x: a.leftX ?? a.x,   y: a.leftY ?? a.y,   bias: 10 },
+              { x: a.rightX ?? a.x,  y: a.rightY ?? a.y,  bias: 10 },
+              { x: a.topX ?? a.x,    y: a.topY ?? a.y,    bias: 14 }
+            ];
 
-        let dPath, lx, ly;
+        let chosen = null;
         if (mode === "straight") {
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          lx = mx0; ly = my0;
+          const st = startAnchors[0];
+          const dx0 = tx - st.x, dy0 = ty - st.y;
+          chosen = {
+            sx: st.x, sy: st.y,
+            dPath: `M ${st.x.toFixed(1)},${st.y.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`,
+            lx: (st.x + tx) / 2, ly: (st.y + ty) / 2,
+            evalFn: (t) => ({ x: st.x + dx0 * t, y: st.y + dy0 * t })
+          };
         } else {
-          // ONE uniform gentle quadratic curve format for all Pada links!
-          let bend = baseBend + fanOffset;
-          if (mode === "left" && nx > 0) bend = -Math.abs(bend);
-          else if (mode === "right" && nx < 0) bend = -Math.abs(bend);
-          else if (mode === "below" && ny < 0) bend = -Math.abs(bend);
-          const cpx = mx0 + nx * bend;
-          const cpy = my0 + ny * bend;
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} Q ${cpx.toFixed(1)},${cpy.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          lx = (sx + 2 * cpx + tx) / 4;
-          ly = (sy + 2 * cpy + ty) / 4;
+          const allCands = [];
+          startAnchors.forEach((sa) => {
+            const ax = sa.x, ay = sa.y, abias = sa.bias;
+            const dx = tx - ax, dy = ty - ay;
+            const dist = Math.hypot(dx, dy) || 1;
+            const nx = -dy / dist, ny = dx / dist;
+            const baseBend = Math.min(20, Math.max(8, dist * 0.05));
+            const mx0 = (ax + tx) / 2, my0 = (ay + ty) / 2;
+
+            const mkQ = (cpx, cpy, bias) => ({
+              sx: ax, sy: ay,
+              dPath: `M ${ax.toFixed(1)},${ay.toFixed(1)} Q ${cpx.toFixed(1)},${cpy.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`,
+              lx: (ax + 2 * cpx + tx) / 4,
+              ly: (ay + 2 * cpy + ty) / 4,
+              evalFn: (t) => evalQuad(ax, ay, cpx, cpy, tx, ty, t),
+              bias: abias + (bias || 0)
+            });
+            const mkC = (c1x, c1y, c2x, c2y, bias) => {
+              const mp = bezierMid(ax, ay, c1x, c1y, c2x, c2y, tx, ty);
+              return {
+                sx: ax, sy: ay,
+                dPath: `M ${ax.toFixed(1)},${ay.toFixed(1)} C ${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`,
+                lx: mp.x, ly: mp.y,
+                evalFn: (t) => evalCubic(ax, ay, c1x, c1y, c2x, c2y, tx, ty, t),
+                bias: abias + (bias || 0)
+              };
+            };
+
+            const prefBend = baseBend + fanOffset;
+            const dirSign = (mode === "left" && nx > 0) || (mode === "right" && nx < 0) || (mode === "below" && ny < 0) ? -1 : 1;
+            allCands.push(mkQ(mx0 + nx * Math.abs(prefBend) * dirSign, my0 + ny * Math.abs(prefBend) * dirSign, 0));
+            allCands.push(mkQ(mx0 - nx * Math.abs(prefBend) * dirSign, my0 - ny * Math.abs(prefBend) * dirSign, 3));
+            [32, 54, 80, 112, 150, 195, 245, 300].forEach((bAmt, k) => {
+              allCands.push(mkQ(mx0 + nx * bAmt, my0 + ny * bAmt, 8 + k * 4));
+              allCands.push(mkQ(mx0 - nx * bAmt, my0 - ny * bAmt, 8 + k * 4));
+            });
+            if (srcRect) {
+              const exitY = ay + 24;
+              allCands.push(mkC(ax - Math.max(36, srcRect.w * 0.6), exitY, srcRect.x - 24, ty, 6));
+              allCands.push(mkC(ax + Math.max(36, srcRect.w * 0.6), exitY, srcRect.x + srcRect.w + 24, ty, 6));
+            }
+            const minX = Math.min(ax, tx), maxX = Math.max(ax, tx);
+            const minY = Math.min(ay, ty), maxY = Math.max(ay, ty);
+            [28, 68, 118, 175].forEach((clr, k) => {
+              allCands.push(mkC(ax + dx * 0.22, maxY + clr, tx - dx * 0.22, maxY + clr, 14 + k * 5));
+              allCands.push(mkC(ax + dx * 0.22, minY - clr, tx - dx * 0.22, minY - clr, 18 + k * 5));
+              allCands.push(mkC(minX - clr, ay + dy * 0.22, minX - clr, ty - dy * 0.22, 18 + k * 5));
+              allCands.push(mkC(maxX + clr, ay + dy * 0.22, maxX + clr, ty - dy * 0.22, 18 + k * 5));
+            });
+          });
+          // Run pickBestCurve per startAnchor using its own sx, sy, then pick overall lowest score
+          const pad = Math.max(5.5, sw * 1.4 + 2.5);
+          const obstacles = itemRects.filter((rc) => !ignoreIds.has(rc.id));
+          let bestScore = Infinity;
+          for (const cand of allCands) {
+            const dxC = tx - cand.sx, dyC = ty - cand.sy;
+            const chordC = Math.hypot(dxC, dyC) || 1;
+            let hits = 0, nearPen = 0, maxDev = 0, arcLen = 0, outRashiPen = 0;
+            let prev = { x: cand.sx, y: cand.sy };
+            const steps = 48;
+            for (let i = 1; i <= steps; i++) {
+              const t = i / steps;
+              const p = cand.evalFn(t);
+              arcLen += Math.hypot(p.x - prev.x, p.y - prev.y);
+              prev = p;
+              if (i < steps) {
+                const dev = Math.abs((p.x - cand.sx) * dyC - (p.y - cand.sy) * dxC) / chordC;
+                if (dev > maxDev) maxDev = dev;
+                if (Math.hypot(p.x - cand.sx, p.y - cand.sy) > 6 && Math.hypot(p.x - tx, p.y - ty) > 6) {
+                  for (let j = 0; j < obstacles.length; j++) {
+                    const ob = obstacles[j];
+                    if (p.x >= ob.x - pad && p.x <= ob.x + ob.w + pad && p.y >= ob.y - pad && p.y <= ob.y + ob.h + pad) {
+                      hits++;
+                      break;
+                    }
+                    if (p.x >= ob.x - pad - 6 && p.x <= ob.x + ob.w + pad + 6 && p.y >= ob.y - pad - 6 && p.y <= ob.y + ob.h + pad + 6) {
+                      nearPen += 6;
+                    }
+                  }
+                }
+                const rad = Math.hypot(p.x - CX, p.y - CY);
+                if (rad > R_RASHI_IN + 18) outRashiPen += (rad - (R_RASHI_IN + 18)) * 0.6;
+              }
+            }
+            const sc = hits * 5000 + nearPen + outRashiPen + maxDev * 0.9 + Math.max(0, arcLen - chordC) * 0.35 + (cand.bias || 0);
+            if (sc < bestScore) { bestScore = sc; chosen = cand; }
+          }
         }
 
-        drawLinkPath(dPath, col, sw, mEnd);
+        const { sx, sy, dPath, lx, ly } = chosen;
+        drawLinkPath(dPath, col, sw);
         // Clean uniform solid junction dot (hub dot when branching from center of Planet→Planet link!)
         out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(linkCenter ? Math.max(6.2, sw * 2.1) : Math.max(4.6, sw * 1.6)).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
-        // Uniform SOLID extension line into the target Navamsha Pada ring
-        out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`);
+        // BOLD solid extension line going past the Rashi ring into the target Navamsha Pada ring
+        const extSw = Math.max(4.6, sw * 1.55);
+        out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="rgba(15,23,42,0.45)" stroke-width="${(extSw + 2.4).toFixed(1)}" stroke-linecap="round"/>`);
+        out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="${col}" stroke-width="${extSw.toFixed(1)}" stroke-linecap="round"/>`);
         out.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${Math.max(5.5, sw * 1.9).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
         if (lk.note) {
           out.push(`<text x="${lx.toFixed(1)}" y="${(ly - 8).toFixed(1)}" font-family="${FONT_LATIN}" font-size="13" font-weight="bold" fill="${col}" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" text-anchor="middle">${esc(lk.note)}</text>`);
