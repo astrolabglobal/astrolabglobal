@@ -297,15 +297,17 @@
     return `M ${x.toFixed(1)},${yTop.toFixed(1)} L ${x.toFixed(1)},${(yBot - rr).toFixed(1)} Q ${x.toFixed(1)},${yBot.toFixed(1)} ${(x + rr).toFixed(1)},${yBot.toFixed(1)} L ${(x + w - rr).toFixed(1)},${yBot.toFixed(1)} Q ${(x + w).toFixed(1)},${yBot.toFixed(1)} ${(x + w).toFixed(1)},${(yBot - rr).toFixed(1)} L ${(x + w).toFixed(1)},${yTop.toFixed(1)}`;
   }
 
-  function renderItemSvg(it, fg, isSrc, isDest, interactive) {
+  function renderItemSvg(it, fg, isSrc, isDest, interactive, bg) {
     const rc = getCellRect(it.rashiIdx, it.row, it.col, it.rowSpan, it.colSpan);
     const tokens = splitTokens(it.text);
     if (!tokens.length) return { svg: "", anchor: { x: rc.cx, y: rc.cy } };
 
-    const TAN_CLR = "#D2B48C";
-    const strokeCol = isSrc ? "#2563EB" : (isDest ? "#16A34A" : TAN_CLR);
+    const isDarkBg = fg === "#FFFFFF" || bg === "#000000" || bg === "#DC2626";
+    const TAN_CLR = isDarkBg ? "#D2A875" : "#5C3A1B";
+    const textClr = isDarkBg ? "#FFFFFF" : "#000000";
+    const strokeCol = isSrc ? "#1D4ED8" : (isDest ? "#15803D" : TAN_CLR);
     const hlRing = (isSrc || isDest)
-      ? `<rect x="${(rc.x + 1.2).toFixed(1)}" y="${(rc.y + 1.2).toFixed(1)}" width="${(rc.w - 2.4).toFixed(1)}" height="${(rc.h - 2.4).toFixed(1)}" rx="6" fill="none" stroke="${isSrc ? "#2563EB" : "#16A34A"}" stroke-width="3.0"/>`
+      ? `<rect x="${(rc.x + 1.2).toFixed(1)}" y="${(rc.y + 1.2).toFixed(1)}" width="${(rc.w - 2.4).toFixed(1)}" height="${(rc.h - 2.4).toFixed(1)}" rx="6" fill="none" stroke="${isSrc ? "#1D4ED8" : "#15803D"}" stroke-width="3.4"/>`
       : "";
 
     const clk = interactive
@@ -318,75 +320,76 @@
     const pad = 5.5;
     const ix = rc.x + pad, iy = rc.y + pad, iw = Math.max(8, rc.w - pad * 2), ih = Math.max(8, rc.h - pad * 2);
     const strokeProps = `fill="none" stroke="${strokeCol}" stroke-linecap="round" stroke-linejoin="round"`;
+    const txtProps = `font-family="${FONT_LATIN}" font-weight="900" fill="${textClr}" text-anchor="middle" dominant-baseline="central"`;
 
     if (r === "ind_plain") {
-      // #2 Ind. — plain text (exact same)
+      // #2 Ind. — plain text (base color only, NO border)
       const label = tokens.join(" ");
-      const fs = Math.min(20, Math.max(10, Math.min(ih * 0.68, (iw * 1.45) / Math.max(2, label.length))));
-      inner = `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
+      const fs = Math.min(22, Math.max(11, Math.min(ih * 0.72, (iw * 1.52) / Math.max(2, label.length))));
+      inner = `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" ${txtProps} font-size="${fs.toFixed(1)}">${esc(label)}</text>`;
     } else if (r === "ind_box") {
-      // #1 Ind. Inde. — base color + open-top Tan half border (top half deleted)
+      // #1 Ind. Inde. — base color + dark bold open-top Tan half border (top half deleted)
       const label = tokens.join(" ");
-      const fs = Math.min(18.5, Math.max(9.5, Math.min(ih * 0.62, (iw * 1.38) / Math.max(2, label.length))));
-      inner = `<path d="${openCupPath(ix, iy, iw, ih, 4.5)}" ${strokeProps} stroke-width="2.4"/>`
-        + `<text x="${rc.cx.toFixed(1)}" y="${(rc.cy + 1).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
+      const fs = Math.min(20.5, Math.max(10.5, Math.min(ih * 0.67, (iw * 1.44) / Math.max(2, label.length))));
+      inner = `<path d="${openCupPath(ix, iy, iw, ih, 4.5)}" ${strokeProps} stroke-width="3.6"/>`
+        + `<text x="${rc.cx.toFixed(1)}" y="${(rc.cy + 1).toFixed(1)}" ${txtProps} font-size="${fs.toFixed(1)}">${esc(label)}</text>`;
     } else if (r === "inv_merged_v") {
       // #4 Inv. Merged (V) — 1 planet per row box, vertical stack with NO border
       const n = tokens.length;
       const useCellBoxes = it.rowSpan >= n;
       const stepY = useCellBoxes ? rc.ch : (ih / n);
-      const fs = Math.min(17.5, Math.max(9.5, Math.min(stepY * 0.60, iw * 0.48)));
+      const fs = Math.min(19.5, Math.max(10.5, Math.min(stepY * 0.65, iw * 0.52)));
       tokens.forEach((tk, idx) => {
         const ty = useCellBoxes ? (rc.y + rc.ch * (idx + 0.5)) : (iy + stepY * (idx + 0.5));
-        inner += `<text x="${rc.cx.toFixed(1)}" y="${ty.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<text x="${rc.cx.toFixed(1)}" y="${ty.toFixed(1)}" ${txtProps} font-size="${fs.toFixed(1)}">${esc(tk)}</text>`;
       });
     } else if (r === "inv_merged_h") {
       // #5 Inv. Merged (H) — 1 planet per column box, side-by-side with NO border
       const n = tokens.length;
       const useCellBoxes = it.colSpan >= n;
       const stepX = useCellBoxes ? rc.cw : (iw / n);
-      const fs = Math.min(18, Math.max(9.5, Math.min(ih * 0.64, stepX * 0.56)));
+      const fs = Math.min(20, Math.max(10.5, Math.min(ih * 0.68, stepX * 0.60)));
       tokens.forEach((tk, idx) => {
         const tx = useCellBoxes ? (rc.x + rc.cw * (idx + 0.5)) : (ix + stepX * (idx + 0.5));
-        inner += `<text x="${tx.toFixed(1)}" y="${(rc.cy + 0.5).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<text x="${tx.toFixed(1)}" y="${(rc.cy + 0.5).toFixed(1)}" ${txtProps} font-size="${fs.toFixed(1)}">${esc(tk)}</text>`;
       });
     } else if (r === "grp_merged_v") {
-      // #6 Group Merged (V) — 1 planet per row box, each open-top Tan half-box with gaps + outer right Tan bracket!
+      // #6 Group Merged (V) — 1 planet per row box, each dark bold open-top Tan half-box with gaps + outer right Tan bracket!
       const n = tokens.length;
       const useCellBoxes = it.rowSpan >= n;
       const gap = 6.5;
       const bw = Math.max(10, iw - 11);
       const bh = useCellBoxes ? Math.max(10, rc.ch - pad * 2) : Math.max(8, (ih - gap * (n - 1)) / n);
-      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.60, bw * 0.46)));
+      const fs = Math.min(18, Math.max(9.5, Math.min(bh * 0.65, bw * 0.50)));
       tokens.forEach((tk, idx) => {
         const ty = useCellBoxes ? (rc.y + idx * rc.ch + pad) : (iy + idx * (bh + gap));
-        inner += `<path d="${openCupPath(ix, ty, bw, bh, 3.5)}" ${strokeProps} stroke-width="2.1"/>`;
-        inner += `<text x="${(ix + bw / 2).toFixed(1)}" y="${(ty + bh / 2 + 1).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<path d="${openCupPath(ix, ty, bw, bh, 3.5)}" ${strokeProps} stroke-width="3.2"/>`;
+        inner += `<text x="${(ix + bw / 2).toFixed(1)}" y="${(ty + bh / 2 + 1).toFixed(1)}" ${txtProps} font-size="${fs.toFixed(1)}">${esc(tk)}</text>`;
       });
       const bx = ix + iw - 1.5;
-      inner += `<path d="M ${(bx - 5).toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${(iy + ih).toFixed(1)} L ${(bx - 5).toFixed(1)},${(iy + ih).toFixed(1)}" ${strokeProps} stroke-width="2.6"/>`;
+      inner += `<path d="M ${(bx - 5).toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${(iy + ih).toFixed(1)} L ${(bx - 5).toFixed(1)},${(iy + ih).toFixed(1)}" ${strokeProps} stroke-width="3.8"/>`;
       tokens.forEach((_, idx) => {
         const midY = useCellBoxes ? (rc.y + rc.ch * (idx + 0.5)) : (iy + idx * (bh + gap) + bh / 2);
-        inner += `<line x1="${(ix + bw).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.0" stroke-linecap="round"/>`;
+        inner += `<line x1="${(ix + bw).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="3.0" stroke-linecap="round"/>`;
       });
     } else if (r === "grp_merged_h") {
-      // #7 Group Merged (H) — 1 planet per column box, each open-top Tan half-box with gaps + shared bottom Tan bar!
+      // #7 Group Merged (H) — 1 planet per column box, each dark bold open-top Tan half-box with gaps + shared bottom Tan bar!
       const n = tokens.length;
       const useCellBoxes = it.colSpan >= n;
       const gap = 7.5;
       const bw = useCellBoxes ? Math.max(10, rc.cw - pad * 2) : Math.max(8, (iw - gap * (n - 1)) / n);
       const bh = Math.max(10, ih - 8.5);
-      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.60, bw * 0.54)));
+      const fs = Math.min(18, Math.max(9.5, Math.min(bh * 0.65, bw * 0.58)));
       tokens.forEach((tk, idx) => {
         const tx = useCellBoxes ? (rc.x + idx * rc.cw + pad) : (ix + idx * (bw + gap));
-        inner += `<path d="${openCupPath(tx, iy, bw, bh, 3.5)}" ${strokeProps} stroke-width="2.1"/>`;
-        inner += `<text x="${(tx + bw / 2).toFixed(1)}" y="${(iy + bh / 2 + 1).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
+        inner += `<path d="${openCupPath(tx, iy, bw, bh, 3.5)}" ${strokeProps} stroke-width="3.2"/>`;
+        inner += `<text x="${(tx + bw / 2).toFixed(1)}" y="${(iy + bh / 2 + 1).toFixed(1)}" ${txtProps} font-size="${fs.toFixed(1)}">${esc(tk)}</text>`;
       });
       const by = iy + ih - 1.0;
-      inner += `<path d="M ${ix.toFixed(1)},${(by - 5).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 5).toFixed(1)}" ${strokeProps} stroke-width="2.6"/>`;
+      inner += `<path d="M ${ix.toFixed(1)},${(by - 5).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 5).toFixed(1)}" ${strokeProps} stroke-width="3.8"/>`;
       tokens.forEach((_, idx) => {
         const midX = useCellBoxes ? (rc.x + rc.cw * (idx + 0.5)) : (ix + idx * (bw + gap) + bw / 2);
-        inner += `<line x1="${midX.toFixed(1)}" y1="${(iy + bh).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.0" stroke-linecap="round"/>`;
+        inner += `<line x1="${midX.toFixed(1)}" y1="${(iy + bh).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${strokeCol}" stroke-width="3.0" stroke-linecap="round"/>`;
       });
     }
 
@@ -601,7 +604,7 @@
 
       // Render fed planet items inside this Rashi
       _state.items.filter((it) => it.rashiIdx === ridx).forEach((it) => {
-        const res = renderItemSvg(it, fg, it.id === _srcItemId, it.id === _destItemId, interactive);
+        const res = renderItemSvg(it, fg, it.id === _srcItemId, it.id === _destItemId, interactive, bg);
         itemAnchors[it.id] = res.anchor;
         out.push(res.svg);
       });
@@ -630,7 +633,7 @@
         out.push(`<path d="${dPath}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" ${mEnd ? `marker-end="${mEnd}"` : ""}/>`);
       };
 
-      // ---- PASS 1: PLANET → PLANET (BELOW ONLY!) ----
+      // ---- PASS 1: PLANET → PLANET (BELOW ONLY, VERY LOW-BEND LINE-TYPE!) ----
       planetLinks.forEach((lk, idx) => {
         const a = itemAnchors[lk.srcId];
         const b = itemAnchors[lk.destId];
@@ -647,8 +650,9 @@
         const ty = b.bottomY ?? b.y;
         const dx = tx - sx, dy = ty - sy;
         const dist = Math.hypot(dx, dy) || 1;
-        const dip = Math.min(165, Math.max(66, dist * 0.34)) + (idx % 3) * 14;
-        const bow = Math.min(165, Math.max(58, dist * 0.32));
+        // Very low, sleek line-type bend (no deep U-loop!)
+        const dip = Math.min(34, Math.max(14, dist * 0.08)) + (idx % 3) * 4;
+        const bow = Math.min(30, Math.max(12, dist * 0.07));
 
         let dPath, midPt;
         if (mode === "straight") {
@@ -656,21 +660,21 @@
           midPt = { x: (sx + tx) / 2, y: (sy + ty) / 2 };
         } else if (mode === "left") {
           const sideX = Math.min(sx, tx) - bow;
-          const cp1x = sideX, cp1y = sy + dip * 0.72;
-          const cp2x = sideX, cp2y = ty + dip * 0.72;
+          const cp1x = sideX, cp1y = sy + (dy * 0.33) + dip * 0.35;
+          const cp2x = sideX, cp2y = ty - (dy * 0.33) + dip * 0.35;
           dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
           midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
         } else if (mode === "right") {
           const sideX = Math.max(sx, tx) + bow;
-          const cp1x = sideX, cp1y = sy + dip * 0.72;
-          const cp2x = sideX, cp2y = ty + dip * 0.72;
+          const cp1x = sideX, cp1y = sy + (dy * 0.33) + dip * 0.35;
+          const cp2x = sideX, cp2y = ty - (dy * 0.33) + dip * 0.35;
           dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
           midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
         } else {
-          // AUTO & BELOW: graceful solid U-curve dipping BELOW BOTH boxes!
-          const belowY = Math.max(sy, ty) + dip;
-          const cp1x = sx, cp1y = belowY;
-          const cp2x = tx, cp2y = belowY;
+          // AUTO & BELOW: very low gentle curve below both boxes (line-type!)
+          const midY = Math.max(sy, ty) + dip;
+          const cp1x = sx + dx * 0.25, cp1y = midY;
+          const cp2x = tx - dx * 0.25, cp2y = midY;
           dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
           midPt = bezierMid(sx, sy, cp1x, cp1y, cp2x, cp2y, tx, ty);
         }
@@ -687,7 +691,7 @@
         }
       });
 
-      // ---- PASS 2: PLANET → PADA (BRANCHES FROM CENTER OF PLANET LINK IF LINKED!) ----
+      // ---- PASS 2: PLANET → PADA (ALL UNIFORM SAME FORMAT, VERY LOW-BEND LINE-TYPE!) ----
       const pCounts = Object.create(null);
       const pSeen = Object.create(null);
       padaLinks.forEach((lk) => { pCounts[lk.srcId] = (pCounts[lk.srcId] || 0) + 1; });
@@ -699,7 +703,7 @@
         const sibIdx = pSeen[lk.srcId] || 0;
         pSeen[lk.srcId] = sibIdx + 1;
         const sibCount = pCounts[lk.srcId] || 1;
-        const fanOffset = (sibIdx - (sibCount - 1) / 2) * 32;
+        const fanOffset = (sibIdx - (sibCount - 1) / 2) * 10;
 
         const col = lk.color || "#D2B48C";
         const sw = Number(lk.width) || 3.0;
@@ -713,55 +717,32 @@
         const tx = b.x, ty = b.y;
         const dx = tx - sx, dy = ty - sy;
         const dist = Math.hypot(dx, dy) || 1;
-        const bow = Math.min(185, Math.max(58, dist * 0.34));
-        const drop = Math.min(110, Math.max(42, dist * 0.24));
+        // Unit normal for a uniform, subtle line-type bend on EVERY Planet→Pada link
+        const nx = -dy / dist, ny = dx / dist;
+        const baseBend = Math.min(20, Math.max(8, dist * 0.05));
+        const mx0 = (sx + tx) / 2, my0 = (sy + ty) / 2;
 
         let dPath, lx, ly;
         if (mode === "straight") {
           dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          lx = (sx + tx) / 2; ly = (sy + ty) / 2;
-        } else if (mode === "left") {
-          const sideX = Math.min(sx, tx) - bow - Math.abs(fanOffset * 0.5);
-          const cp1x = sideX, cp1y = sy + drop * 0.7;
-          const cp2x = sideX, cp2y = ty + (dy >= 0 ? -drop * 0.45 : drop * 0.55);
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          lx = sideX; ly = (sy + ty) / 2;
-        } else if (mode === "right") {
-          const sideX = Math.max(sx, tx) + bow + Math.abs(fanOffset * 0.5);
-          const cp1x = sideX, cp1y = sy + drop * 0.7;
-          const cp2x = sideX, cp2y = ty + (dy >= 0 ? -drop * 0.45 : drop * 0.55);
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          lx = sideX; ly = (sy + ty) / 2;
-        } else if (mode === "below") {
-          const deepY = Math.max(sy, ty) + Math.min(180, Math.max(76, dist * 0.36)) + Math.abs(fanOffset * 0.4);
-          const cp1x = sx + fanOffset * 0.6, cp1y = deepY;
-          const cp2x = tx - fanOffset * 0.4, cp2y = deepY;
-          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-          lx = (sx + tx) / 2; ly = deepY - 14;
+          lx = mx0; ly = my0;
         } else {
-          if (dy >= -25) {
-            const cp1x = sx + fanOffset * 0.35;
-            const cp1y = sy + drop;
-            const cp2x = tx - Math.sign(dx || 1) * Math.min(54, Math.abs(dx) * 0.22) + fanOffset * 0.45;
-            const cp2y = ty - Math.min(82, Math.max(28, Math.abs(dy) * 0.28));
-            dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-            lx = (cp1x + cp2x) / 2; ly = (cp1y + cp2y) / 2;
-          } else {
-            const dir = dx < -10 ? -1 : 1;
-            const sideAmt = Math.min(150, Math.max(58, Math.abs(dx) * 0.38)) + (dir * fanOffset * 0.45);
-            const cp1x = sx + dir * sideAmt;
-            const cp1y = sy + Math.max(48, drop * 0.85);
-            const cp2x = tx + dir * Math.min(72, Math.max(26, sideAmt * 0.45));
-            const cp2y = ty + Math.max(36, Math.abs(dy) * 0.24);
-            dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
-            lx = (cp1x + cp2x) / 2; ly = (cp1y + cp2y) / 2;
-          }
+          // ONE uniform gentle quadratic curve format for all Pada links!
+          let bend = baseBend + fanOffset;
+          if (mode === "left" && nx > 0) bend = -Math.abs(bend);
+          else if (mode === "right" && nx < 0) bend = -Math.abs(bend);
+          else if (mode === "below" && ny < 0) bend = -Math.abs(bend);
+          const cpx = mx0 + nx * bend;
+          const cpy = my0 + ny * bend;
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} Q ${cpx.toFixed(1)},${cpy.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          lx = (sx + 2 * cpx + tx) / 4;
+          ly = (sy + 2 * cpy + ty) / 4;
         }
 
         drawLinkPath(dPath, col, sw, mEnd);
-        // Clean solid junction dot (bigger hub dot when branching from center of Planet→Planet link!)
+        // Clean uniform solid junction dot (hub dot when branching from center of Planet→Planet link!)
         out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(linkCenter ? Math.max(6.2, sw * 2.1) : Math.max(4.6, sw * 1.6)).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
-        // SOLID extension line into the target Navamsha Pada ring (no dashed!)
+        // Uniform SOLID extension line into the target Navamsha Pada ring
         out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`);
         out.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${Math.max(5.5, sw * 1.9).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
         if (lk.note) {
