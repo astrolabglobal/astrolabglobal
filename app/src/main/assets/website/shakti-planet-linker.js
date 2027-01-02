@@ -106,6 +106,8 @@
   ];
 
   const LINK_COLORS = [
+    ["#D2B48C", "Tan (Default)"],
+    ["#A67B5B", "Dark Tan"],
     ["#111827", "Black"],
     ["#DC2626", "Red"],
     ["#16A34A", "Green"],
@@ -226,11 +228,12 @@
   function emptyState() {
     return {
       title: "Shakti Chakra Planet Linker Chart",
-      showGrid: true,
+      showGrid: false,
+      gridV: 2,
       showLinks: true,
       centerImage: "",
       items: [],   // { id, rashiIdx, row, col, rowSpan, colSpan, rule, text }
-      links: []    // { id, srcId, destType:'planet'|'pada', destId, padaIdx, color, width, dashed, curved, note }
+      links: []    // { id, srcId, destType:'planet'|'pada', destId, padaIdx, color, width, dashed, curved, curveMode, note }
     };
   }
 
@@ -238,7 +241,9 @@
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (raw && Array.isArray(raw.items) && Array.isArray(raw.links)) {
-        return Object.assign(emptyState(), raw);
+        const merged = Object.assign(emptyState(), raw);
+        if (raw.gridV !== 2) { merged.showGrid = false; merged.gridV = 2; }
+        return merged;
       }
     } catch (_) {}
     return emptyState();
@@ -267,10 +272,11 @@
   let _srcItemId = "";
   let _destItemId = "";
   let _padaFilterRashi = 11; // Which Rashi's 9 padas to display in Option B
-  let _linkColor = "#111827";
-  let _linkWidth = 2.6;
+  let _linkColor = "#D2B48C";
+  let _linkWidth = 3.0;
   let _linkDashed = false;
   let _linkCurved = true;
+  let _linkCurveMode = "auto"; // "auto" | "below" | "left" | "right" | "straight"
   let _linkNote = "";
   let _showAll108 = false;
   let _statusMsg = "";
@@ -316,73 +322,88 @@
       inner = `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="6" fill="${pillFill}" stroke="${strokeCol}" stroke-width="2.1"/>`
         + `<text x="${rc.cx.toFixed(1)}" y="${rc.cy.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
     } else if (r === "inv_merged_v") {
-      // #4 Inv. Merged (V) — vertical stack inside ONE shared outer bracket (top/right/bottom/left)
+      // #4 Inv. Merged (V) — 1 planet per row box, stacked vertically inside ONE shared outer bracket
       const n = tokens.length;
-      const stepY = ih / n;
-      const fs = Math.min(16, Math.max(8.5, Math.min(stepY * 0.72, iw * 0.44)));
+      const useCellBoxes = it.rowSpan >= n;
+      const stepY = useCellBoxes ? rc.ch : (ih / n);
+      const fs = Math.min(16.5, Math.max(9.0, Math.min(stepY * 0.54, iw * 0.44)));
       inner += `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="4" fill="${pillFill}" stroke="none"/>`;
-      // Shared outer U/bracket frame on right & left edges
-      inner += `<path d="M ${(ix + 5).toFixed(1)},${iy.toFixed(1)} L ${ix.toFixed(1)},${iy.toFixed(1)} L ${ix.toFixed(1)},${(iy + ih).toFixed(1)} L ${(ix + 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.2"/>`;
-      inner += `<path d="M ${(ix + iw - 5).toFixed(1)},${iy.toFixed(1)} L ${(ix + iw).toFixed(1)},${iy.toFixed(1)} L ${(ix + iw).toFixed(1)},${(iy + ih).toFixed(1)} L ${(ix + iw - 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.2"/>`;
+      inner += `<path d="M ${(ix + 5).toFixed(1)},${iy.toFixed(1)} L ${ix.toFixed(1)},${iy.toFixed(1)} L ${ix.toFixed(1)},${(iy + ih).toFixed(1)} L ${(ix + 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
+      inner += `<path d="M ${(ix + iw - 5).toFixed(1)},${iy.toFixed(1)} L ${(ix + iw).toFixed(1)},${iy.toFixed(1)} L ${(ix + iw).toFixed(1)},${(iy + ih).toFixed(1)} L ${(ix + iw - 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
       tokens.forEach((tk, idx) => {
-        const ty = iy + stepY * (idx + 0.5);
+        const ty = useCellBoxes ? (rc.y + rc.ch * (idx + 0.5)) : (iy + stepY * (idx + 0.5));
         inner += `<text x="${rc.cx.toFixed(1)}" y="${ty.toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
     } else if (r === "inv_merged_h") {
-      // #5 Inv. Merged (H) — horizontal side-by-side under ONE continuous underline/bracket
+      // #5 Inv. Merged (H) — 1 planet per column box, side-by-side under ONE continuous underline/bracket
       const n = tokens.length;
-      const stepX = iw / n;
-      const fs = Math.min(17, Math.max(8.5, Math.min(ih * 0.62, stepX * 0.55)));
+      const useCellBoxes = it.colSpan >= n;
+      const stepX = useCellBoxes ? rc.cw : (iw / n);
+      const fs = Math.min(17, Math.max(9.0, Math.min(ih * 0.56, stepX * 0.52)));
       inner += `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="4" fill="${pillFill}" stroke="none"/>`;
-      // Continuous shared bottom bracket with short vertical end ticks (exact Image 1 #5 style!)
       const by = iy + ih - 1.5;
-      inner += `<path d="M ${ix.toFixed(1)},${(by - 8).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 8).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.3"/>`;
+      inner += `<path d="M ${ix.toFixed(1)},${(by - 8).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 8).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
       tokens.forEach((tk, idx) => {
-        const tx = ix + stepX * (idx + 0.5);
+        const tx = useCellBoxes ? (rc.x + rc.cw * (idx + 0.5)) : (ix + stepX * (idx + 0.5));
         inner += `<text x="${tx.toFixed(1)}" y="${(rc.cy - 2).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
     } else if (r === "grp_merged_v") {
-      // #6 Group Merged (V) — each planet individually boxed + outer vertical group bracket tying them together!
+      // #6 Group Merged (V) — 1 planet per row box, each individually boxed + outer vertical group bracket!
       const n = tokens.length;
-      const gap = 2.5;
-      const bw = iw - 8;
-      const bh = (ih - gap * (n - 1)) / n;
-      const fs = Math.min(15, Math.max(8.0, Math.min(bh * 0.66, bw * 0.44)));
+      const useCellBoxes = it.rowSpan >= n;
+      const gap = 3.0;
+      const bw = iw - 9;
+      const bh = useCellBoxes ? (rc.ch - pad * 2) : ((ih - gap * (n - 1)) / n);
+      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.56, bw * 0.46)));
       tokens.forEach((tk, idx) => {
-        const ty = iy + idx * (bh + gap);
-        inner += `<rect x="${ix.toFixed(1)}" y="${ty.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${pillFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+        const ty = useCellBoxes ? (rc.y + idx * rc.ch + pad) : (iy + idx * (bh + gap));
+        inner += `<rect x="${ix.toFixed(1)}" y="${ty.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${pillFill}" stroke="${strokeCol}" stroke-width="1.8"/>`;
         inner += `<text x="${(ix + bw / 2).toFixed(1)}" y="${(ty + bh / 2).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
-      // Outer right-side group tie bracket joining every inner box together
       const bx = ix + iw - 1.5;
-      inner += `<path d="M ${(bx - 5).toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${(iy + ih).toFixed(1)} L ${(bx - 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
+      inner += `<path d="M ${(bx - 5).toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${iy.toFixed(1)} L ${bx.toFixed(1)},${(iy + ih).toFixed(1)} L ${(bx - 5).toFixed(1)},${(iy + ih).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.5"/>`;
       tokens.forEach((_, idx) => {
-        const midY = iy + idx * (bh + gap) + bh / 2;
-        inner += `<line x1="${(ix + bw).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.8"/>`;
+        const midY = useCellBoxes ? (rc.y + rc.ch * (idx + 0.5)) : (iy + idx * (bh + gap) + bh / 2);
+        inner += `<line x1="${(ix + bw).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.9"/>`;
       });
     } else if (r === "grp_merged_h") {
-      // #7 Group Merged (H) — each planet divided/boxed individually + shared bottom group bracket bar!
+      // #7 Group Merged (H) — 1 planet per column box, each individually boxed + shared bottom group bracket bar!
       const n = tokens.length;
-      const gap = 2.0;
-      const bw = (iw - gap * (n - 1)) / n;
-      const bh = ih - 7;
-      const fs = Math.min(15.5, Math.max(8.0, Math.min(bh * 0.62, bw * 0.56)));
+      const useCellBoxes = it.colSpan >= n;
+      const gap = 2.5;
+      const bw = useCellBoxes ? (rc.cw - pad * 2) : ((iw - gap * (n - 1)) / n);
+      const bh = ih - 8;
+      const fs = Math.min(16, Math.max(8.5, Math.min(bh * 0.56, bw * 0.54)));
       tokens.forEach((tk, idx) => {
-        const tx = ix + idx * (bw + gap);
-        inner += `<rect x="${tx.toFixed(1)}" y="${iy.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${pillFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+        const tx = useCellBoxes ? (rc.x + idx * rc.cw + pad) : (ix + idx * (bw + gap));
+        inner += `<rect x="${tx.toFixed(1)}" y="${iy.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${pillFill}" stroke="${strokeCol}" stroke-width="1.8"/>`;
         inner += `<text x="${(tx + bw / 2).toFixed(1)}" y="${(iy + bh / 2).toFixed(1)}" font-family="${FONT_LATIN}" font-size="${fs.toFixed(1)}" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central">${esc(tk)}</text>`;
       });
-      // Outer shared bottom horizontal group tie bar connecting every compartment
       const by = iy + ih - 1.5;
-      inner += `<path d="M ${ix.toFixed(1)},${(by - 5).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 5).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.4"/>`;
+      inner += `<path d="M ${ix.toFixed(1)},${(by - 5).toFixed(1)} L ${ix.toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${by.toFixed(1)} L ${(ix + iw).toFixed(1)},${(by - 5).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="2.5"/>`;
       tokens.forEach((_, idx) => {
-        const midX = ix + idx * (bw + gap) + bw / 2;
-        inner += `<line x1="${midX.toFixed(1)}" y1="${(iy + bh).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.8"/>`;
+        const midX = useCellBoxes ? (rc.x + rc.cw * (idx + 0.5)) : (ix + idx * (bw + gap) + bw / 2);
+        inner += `<line x1="${midX.toFixed(1)}" y1="${(iy + bh).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.9"/>`;
       });
     }
 
     const svg = `<g${clk}>${hlRing}<rect x="${rc.x.toFixed(1)}" y="${rc.y.toFixed(1)}" width="${rc.w.toFixed(1)}" height="${rc.h.toFixed(1)}" fill="transparent"/>${inner}</g>`;
-    return { svg, anchor: { x: rc.cx, y: rc.cy }, rect: rc };
+    return {
+      svg,
+      anchor: {
+        x: rc.cx,
+        y: rc.cy,
+        bottomX: rc.cx,
+        bottomY: rc.y + rc.h - 2.0,
+        leftX: rc.x + 2.0,
+        leftY: rc.cy,
+        rightX: rc.x + rc.w - 2.0,
+        rightY: rc.cy,
+        topX: rc.cx,
+        topY: rc.y + 2.0
+      },
+      rect: rc
+    };
   }
 
   // ==================== BUILD FULL INTERACTIVE SHAKTI PLANET LINKER SVG ====================
@@ -539,25 +560,39 @@
       const [, bg, fg] = LORDS[RASHI_LORDS[ridx]];
       const isSelR = ridx === _selectedRashi;
       const isLightText = fg === "#FFFFFF";
-      const gridLineCol = isLightText ? "rgba(255,255,255,0.28)" : "rgba(15,23,42,0.22)";
+      const gridLineCol = isLightText ? "#FFFFFF" : "#0F172A";
+      const gridLineOp = isLightText ? "0.78" : "0.62";
       const rClk = interactive ? ` onclick="window.AstrolabeShaktiLinker._selectRashi(${ridx})" style="cursor:pointer;"` : "";
 
       // Rashi base fill
-      out.push(`<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${CELL.toFixed(1)}" height="${CELL.toFixed(1)}" fill="${bg}" stroke="${isSelR ? "#2563EB" : "#0F172A"}" stroke-width="${isSelR ? 5.2 : 3.0}"${rClk}/>`);
+      out.push(`<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${CELL.toFixed(1)}" height="${CELL.toFixed(1)}" fill="${bg}" stroke="${isSelR ? "#2563EB" : "#0F172A"}" stroke-width="${isSelR ? 5.2 : 3.2}"${rClk}/>`);
 
       // Sleek top header strip with Rashi # & Name (big readable!)
       out.push(`<text x="${(rx + CELL / 2).toFixed(1)}" y="${(ry + 14.5).toFixed(1)}" font-family="${FONT_LATIN}" font-size="16" font-weight="bold" fill="${fg}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${ridx + 1} ${esc(RASHI_NAMES[ridx])}</text>`);
-      out.push(`<line x1="${(rx + 2).toFixed(1)}" y1="${(ry + HEADER_H).toFixed(1)}" x2="${(rx + CELL - 2).toFixed(1)}" y2="${(ry + HEADER_H).toFixed(1)}" stroke="${gridLineCol}" stroke-width="1.3"/>`);
+      if (showGrid) {
+        out.push(`<line x1="${(rx + 2).toFixed(1)}" y1="${(ry + HEADER_H).toFixed(1)}" x2="${(rx + CELL - 2).toFixed(1)}" y2="${(ry + HEADER_H).toFixed(1)}" stroke="${gridLineCol}" stroke-width="1.8" stroke-opacity="${gridLineOp}"/>`);
+      }
 
-      // 4 Rows × 3 Columns clickable cells inside each Rashi box!
+      // 4 Rows × 3 Columns CRISP table grid lines + clickable cells inside each Rashi box!
+      const gx = rx + PAD_X, gy = ry + HEADER_H + PAD_Y;
+      const gw = CELL - PAD_X * 2, gh = CELL - HEADER_H - PAD_Y * 2;
+      if (showGrid) {
+        out.push(`<rect x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" width="${gw.toFixed(1)}" height="${gh.toFixed(1)}" fill="none" stroke="${gridLineCol}" stroke-width="2.2" stroke-opacity="${gridLineOp}" pointer-events="none"/>`);
+        for (let vc = 1; vc < 3; vc++) {
+          const lx = gx + (gw / 3) * vc;
+          out.push(`<line x1="${lx.toFixed(1)}" y1="${gy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${(gy + gh).toFixed(1)}" stroke="${gridLineCol}" stroke-width="2.0" stroke-opacity="${gridLineOp}" pointer-events="none"/>`);
+        }
+        for (let hr = 1; hr < 4; hr++) {
+          const ly = gy + (gh / 4) * hr;
+          out.push(`<line x1="${gx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(gx + gw).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${gridLineCol}" stroke-width="2.0" stroke-opacity="${gridLineOp}" pointer-events="none"/>`);
+        }
+      }
       for (let gr = 0; gr < 4; gr++) {
         for (let gc = 0; gc < 3; gc++) {
           const cr = getCellRect(ridx, gr, gc, 1, 1);
           const isActiveCell = interactive && ridx === _selectedRashi && gr === _selRow && gc === _selCol && _mode === "fill";
-          const strokeCell = isActiveCell ? "#2563EB" : (showGrid ? gridLineCol : "none");
-          const swCell = isActiveCell ? 2.6 : 0.9;
           const cellClk = interactive ? ` onclick="event.stopPropagation();window.AstrolabeShaktiLinker._clickCell(${ridx},${gr},${gc})" style="cursor:pointer;"` : "";
-          out.push(`<rect x="${cr.x.toFixed(1)}" y="${cr.y.toFixed(1)}" width="${cr.w.toFixed(1)}" height="${cr.h.toFixed(1)}" fill="${isActiveCell ? "rgba(37,99,235,0.16)" : "transparent"}" stroke="${strokeCell}" stroke-width="${swCell}"${cellClk}/>`);
+          out.push(`<rect x="${cr.x.toFixed(1)}" y="${cr.y.toFixed(1)}" width="${cr.w.toFixed(1)}" height="${cr.h.toFixed(1)}" fill="${isActiveCell ? "rgba(37,99,235,0.20)" : "transparent"}" stroke="${isActiveCell ? "#2563EB" : "none"}" stroke-width="${isActiveCell ? 3.2 : 0}"${cellClk}/>`);
         }
       }
 
@@ -572,10 +607,14 @@
     // Crisp white line between black Saturn Makara (9) & Kumbha (10)
     out.push(`<line x1="${(GX0 + 2).toFixed(1)}" y1="${(GY0 + 2 * CELL).toFixed(1)}" x2="${(GX0 + CELL - 2).toFixed(1)}" y2="${(GY0 + 2 * CELL).toFixed(1)}" stroke="#FFFFFF" stroke-width="2.2"/>`);
 
-    // 9. LINK LINES LAYER (Planet-to-Planet & Planet-to-9-Padas!)
+    // 9. LINK LINES LAYER (Smart Cubic Bezier curved from Center-Below Joint + Left / Right Curve!)
     if (showLinks && _state.links.length) {
       out.push(`<g class="skpl-links">`);
-      _state.links.forEach((lk, idx) => {
+      const srcCounts = Object.create(null);
+      const srcSeen = Object.create(null);
+      _state.links.forEach((lk) => { srcCounts[lk.srcId] = (srcCounts[lk.srcId] || 0) + 1; });
+
+      _state.links.forEach((lk) => {
         const a = itemAnchors[lk.srcId];
         if (!a) return;
         let b = null;
@@ -585,33 +624,80 @@
           b = padaAnchors[lk.padaIdx];
         }
         if (!b) return;
-        const col = lk.color || "#111827";
-        const sw = Number(lk.width) || 2.6;
+        const sibIdx = srcSeen[lk.srcId] || 0;
+        srcSeen[lk.srcId] = sibIdx + 1;
+        const sibCount = srcCounts[lk.srcId] || 1;
+        const fanOffset = (sibIdx - (sibCount - 1) / 2) * 34;
+
+        const col = lk.color || "#D2B48C";
+        const sw = Number(lk.width) || 3.0;
         const dash = lk.dashed ? ` stroke-dasharray="10,6"` : "";
         const mEnd = markerFor(col);
-        let dPath;
-        if (lk.curved !== false) {
-          // Smooth quadratic curve bending subtly so parallel links stay legible!
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-          const bend = (idx % 2 === 0 ? 1 : -1) * Math.min(58, dist * 0.14);
-          const nx = -dy / dist, ny = dx / dist;
-          dPath = `M ${a.x.toFixed(1)},${a.y.toFixed(1)} Q ${(mx + nx * bend).toFixed(1)},${(my + ny * bend).toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+        const mode = lk.curveMode || (lk.curved === false ? "straight" : "auto");
+
+        // Always start from the exact CENTER-BELOW joint of the planet / group bracket!
+        const sx = a.bottomX ?? a.x;
+        const sy = a.bottomY ?? a.y;
+        const tx = lk.destType === "planet" ? (b.topX ?? b.x) : b.x;
+        const ty = lk.destType === "planet" ? (b.topY ?? b.y) : b.y;
+        const dx = tx - sx, dy = ty - sy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const bow = Math.min(185, Math.max(58, dist * 0.34));
+        const drop = Math.min(110, Math.max(42, dist * 0.24));
+
+        let dPath, lx, ly;
+        if (mode === "straight") {
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          lx = (sx + tx) / 2; ly = (sy + ty) / 2;
+        } else if (mode === "left") {
+          const sideX = Math.min(sx, tx) - bow - Math.abs(fanOffset * 0.5);
+          const cp1x = sideX, cp1y = sy + drop * 0.7;
+          const cp2x = sideX, cp2y = ty + (dy >= 0 ? -drop * 0.45 : drop * 0.55);
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          lx = sideX; ly = (sy + ty) / 2;
+        } else if (mode === "right") {
+          const sideX = Math.max(sx, tx) + bow + Math.abs(fanOffset * 0.5);
+          const cp1x = sideX, cp1y = sy + drop * 0.7;
+          const cp2x = sideX, cp2y = ty + (dy >= 0 ? -drop * 0.45 : drop * 0.55);
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          lx = sideX; ly = (sy + ty) / 2;
+        } else if (mode === "below") {
+          const deepY = Math.max(sy, ty) + Math.min(180, Math.max(76, dist * 0.36)) + Math.abs(fanOffset * 0.4);
+          const cp1x = sx + fanOffset * 0.6, cp1y = deepY;
+          const cp2x = tx - fanOffset * 0.4, cp2y = deepY;
+          dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+          lx = (sx + tx) / 2; ly = deepY - 14;
         } else {
-          dPath = `M ${a.x.toFixed(1)},${a.y.toFixed(1)} L ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+          // AUTO: always leaves straight DOWN from bottom-center joint, then curves LEFT / RIGHT / BELOW naturally!
+          if (dy >= -25) {
+            const cp1x = sx + fanOffset * 0.35;
+            const cp1y = sy + drop;
+            const cp2x = tx - Math.sign(dx || 1) * Math.min(54, Math.abs(dx) * 0.22) + fanOffset * 0.45;
+            const cp2y = ty - Math.min(82, Math.max(28, Math.abs(dy) * 0.28));
+            dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+            lx = (cp1x + cp2x) / 2; ly = (cp1y + cp2y) / 2;
+          } else {
+            // Destination is above: dip cleanly from bottom-center joint, sweep Left (if dx<0) or Right (if dx>=0)!
+            const dir = dx < -10 ? -1 : 1;
+            const sideAmt = Math.min(150, Math.max(58, Math.abs(dx) * 0.38)) + (dir * fanOffset * 0.45);
+            const cp1x = sx + dir * sideAmt;
+            const cp1y = sy + Math.max(48, drop * 0.85);
+            const cp2x = tx + dir * Math.min(72, Math.max(26, sideAmt * 0.45));
+            const cp2y = ty + Math.max(36, Math.abs(dy) * 0.24);
+            dPath = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+            lx = (cp1x + cp2x) / 2; ly = (cp1y + cp2y) / 2;
+          }
         }
-        // Subtle white halo underneath for razor contrast across dark Saturn & bright Rashis!
-        out.push(`<path d="${dPath}" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="${(sw + 2.4).toFixed(1)}" stroke-linecap="round"/>`);
+        // Subtle dark outline underneath so Tan curves pop cleanly on White, Black, Red & Yellow!
+        out.push(`<path d="${dPath}" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="${(sw + 2.6).toFixed(1)}" stroke-linecap="round"/>`);
         out.push(`<path d="${dPath}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}"${dash} stroke-linecap="round" ${mEnd ? `marker-end="${mEnd}"` : ""}/>`);
-        out.push(`<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${Math.max(4.5, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
+        // Clean joint dot directly at the bottom-center bracket joint
+        out.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${Math.max(4.6, sw * 1.6).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`);
         if (lk.destType === "pada") {
-          // Highlight tick into Navamsha pada ring
           out.push(`<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${b.outerX.toFixed(1)}" y2="${b.outerY.toFixed(1)}" stroke="${col}" stroke-width="${(sw * 0.9).toFixed(1)}" stroke-dasharray="5,4" opacity="0.85"/>`);
           out.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${Math.max(5.5, sw * 1.9).toFixed(1)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8"/>`);
         }
         if (lk.note) {
-          const lx = (a.x + b.x) / 2, ly = (a.y + b.y) / 2;
           out.push(`<text x="${lx.toFixed(1)}" y="${(ly - 8).toFixed(1)}" font-family="${FONT_LATIN}" font-size="13" font-weight="bold" fill="${col}" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" text-anchor="middle">${esc(lk.note)}</text>`);
         }
       });
@@ -622,26 +708,48 @@
   }
 
   // ==================== ITEM & LINK MUTATIONS ====================
+  function autoSpanForRule(ruleId, tokenCount, row, col) {
+    const n = Math.max(1, Number(tokenCount) || 1);
+    if (ruleId === "inv_merged_h" || ruleId === "grp_merged_h") {
+      return { rowSpan: 1, colSpan: Math.max(1, Math.min(3 - col, n)) };
+    }
+    if (ruleId === "inv_merged_v" || ruleId === "grp_merged_v") {
+      return { rowSpan: Math.max(1, Math.min(4 - row, n)), colSpan: 1 };
+    }
+    return { rowSpan: 1, colSpan: 1 };
+  }
+
   function upsertItem() {
+    const rawVal = (typeof document !== "undefined" && document.getElementById("skplText")?.value) ?? _inputText;
+    _inputText = rawVal;
     const tokens = splitTokens(_inputText);
     if (!tokens.length) { _statusMsg = "Type at least one planet code (e.g. JU, VE, SU SU SU)."; rerender(); return; }
-    const text = tokens.join(" ");
-    const existingIdx = _state.items.findIndex((x) => x.rashiIdx === _selectedRashi && x.row === _selRow && x.col === _selCol);
-    if (existingIdx >= 0) {
-      Object.assign(_state.items[existingIdx], {
-        rowSpan: _rowSpan, colSpan: _colSpan, rule: _selectedRule, text
-      });
-      _srcItemId = _state.items[existingIdx].id;
-      _statusMsg = `✓ Updated ${RASHI_NAMES[_selectedRashi]} (R${_selRow + 1}C${_selCol + 1}) → ${text}`;
-    } else {
-      const id = "pl_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999);
-      _state.items.push({
-        id, rashiIdx: _selectedRashi, row: _selRow, col: _selCol,
-        rowSpan: _rowSpan, colSpan: _colSpan, rule: _selectedRule, text
-      });
-      _srcItemId = id;
-      _statusMsg = `✓ Added ${text} in ${RASHI_NAMES[_selectedRashi]} (R${_selRow + 1}C${_selCol + 1}) using Rule #${OUTPUT_RULES.find(r=>r.id===_selectedRule)?.num}`;
+    const isGroupRule = ["inv_merged_h","grp_merged_h","inv_merged_v","grp_merged_v"].includes(_selectedRule);
+    // When Group/Merged is selected, automatically place 1 planet in 1 box and 2nd planet in next box!
+    if (isGroupRule && tokens.length > 1) {
+      const sp = autoSpanForRule(_selectedRule, tokens.length, _selRow, _selCol);
+      _rowSpan = sp.rowSpan;
+      _colSpan = sp.colSpan;
     }
+    const text = tokens.join(" ");
+    // Clear any cells cleanly overlapped by this group's boxes so no stale text stacks underneath
+    const r0 = _selRow, r1 = _selRow + _rowSpan - 1;
+    const c0 = _selCol, c1 = _selCol + _colSpan - 1;
+    const existingIdx = _state.items.findIndex((x) => x.rashiIdx === _selectedRashi && x.row === _selRow && x.col === _selCol);
+    const keepId = existingIdx >= 0 ? _state.items[existingIdx].id : ("pl_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999));
+    _state.items = _state.items.filter((x) => {
+      if (x.id === keepId || x.rashiIdx !== _selectedRashi) return true;
+      const xr1 = x.row + (x.rowSpan || 1) - 1;
+      const xc1 = x.col + (x.colSpan || 1) - 1;
+      const overlaps = !(x.row > r1 || xr1 < r0 || x.col > c1 || xc1 < c0);
+      return !overlaps;
+    });
+    const newItem = { id: keepId, rashiIdx: _selectedRashi, row: _selRow, col: _selCol, rowSpan: _rowSpan, colSpan: _colSpan, rule: _selectedRule, text };
+    const idxNow = _state.items.findIndex((x) => x.id === keepId);
+    if (idxNow >= 0) _state.items[idxNow] = newItem; else _state.items.push(newItem);
+    _srcItemId = keepId;
+    const ruleNum = OUTPUT_RULES.find((r) => r.id === _selectedRule)?.num || 1;
+    _statusMsg = `✓ Placed ${text} in ${RASHI_NAMES[_selectedRashi]} (R${_selRow + 1}C${_selCol + 1}${(_rowSpan > 1 || _colSpan > 1) ? ` · span ${_rowSpan}×${_colSpan} boxes (1 planet/box)` : ""}) — Rule #${ruleNum}`;
     persistState();
     rerender();
   }
@@ -682,7 +790,8 @@
         color: _linkColor,
         width: _linkWidth,
         dashed: _linkDashed,
-        curved: _linkCurved,
+        curved: _linkCurveMode !== "straight",
+        curveMode: _linkCurveMode,
         note: _linkNote.trim()
       });
       if (destType === "pada") {
@@ -730,14 +839,14 @@
       mk("ex_aq2", 10, 2, 1, 1, 1, "ind_box",      "ME")
     ];
     _state.links = [
-      { id:"xl1", srcId:"ex_me1", destType:"pada",   destId:"",       padaIdx:101, color:"#111827", width:2.6, dashed:false, curved:true, note:"" },
-      { id:"xl2", srcId:"ex_me1", destType:"pada",   destId:"",       padaIdx:105, color:"#111827", width:2.6, dashed:false, curved:true, note:"" },
-      { id:"xl3", srcId:"ex_aq1", destType:"pada",   destId:"",       padaIdx:92,  color:"#111827", width:2.6, dashed:false, curved:true, note:"" },
-      { id:"xl4", srcId:"ex_aq2", destType:"pada",   destId:"",       padaIdx:94,  color:"#2563EB", width:2.4, dashed:true,  curved:true, note:"" },
-      { id:"xl5", srcId:"ex_cp1", destType:"pada",   destId:"",       padaIdx:85,  color:"#DC2626", width:2.6, dashed:false, curved:true, note:"" },
-      { id:"xl6", srcId:"ex_cp4", destType:"pada",   destId:"",       padaIdx:82,  color:"#16A34A", width:2.6, dashed:false, curved:true, note:"" },
-      { id:"xl7", srcId:"ex_vi3", destType:"planet", destId:"ex_li1", padaIdx:-1,  color:"#7C3AED", width:2.8, dashed:false, curved:true, note:"" },
-      { id:"xl8", srcId:"ex_le2", destType:"pada",   destId:"",       padaIdx:40,  color:"#D97706", width:2.6, dashed:false, curved:true, note:"" }
+      { id:"xl1", srcId:"ex_me1", destType:"pada",   destId:"",       padaIdx:101, color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl2", srcId:"ex_me1", destType:"pada",   destId:"",       padaIdx:105, color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl3", srcId:"ex_aq1", destType:"pada",   destId:"",       padaIdx:92,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl4", srcId:"ex_aq2", destType:"pada",   destId:"",       padaIdx:94,  color:"#D2B48C", width:3.0, dashed:true,  curved:true, note:"" },
+      { id:"xl5", srcId:"ex_cp1", destType:"pada",   destId:"",       padaIdx:85,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl6", srcId:"ex_cp4", destType:"pada",   destId:"",       padaIdx:82,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl7", srcId:"ex_vi3", destType:"planet", destId:"ex_li1", padaIdx:-1,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" },
+      { id:"xl8", srcId:"ex_le2", destType:"pada",   destId:"",       padaIdx:40,  color:"#D2B48C", width:3.0, dashed:false, curved:true, note:"" }
     ];
     _srcItemId = "ex_me1";
     _selectedRashi = 11;
@@ -771,8 +880,8 @@
         const padaIdx = Math.max(0, Math.min(107, Math.floor(normDeg(lon) / (360 / 108))));
         _state.links.push({
           id: "bcl_" + abbr, srcId: id, destType: "pada", destId: "", padaIdx,
-          color: meta.rayColor === "green" ? "#16A34A" : (meta.rayColor === "red" ? "#DC2626" : "#111827"),
-          width: 2.3, dashed: false, curved: true, note: ""
+          color: "#D2B48C",
+          width: 3.0, dashed: false, curved: true, note: ""
         });
       });
       _statusMsg = `✓ Imported ${cfg.name}'s 9 natal planets & auto-linked each to its exact Pada!`;
@@ -817,9 +926,9 @@
       .skpl-pada-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px;}
       .skpl-pada-btn{min-height:44px;border:1.8px solid #94a3b8;border-radius:8px;background:#fff;font-size:0.7rem;font-weight:800;cursor:pointer;padding:4px;color:#0f172a;}
       .skpl-pada-btn.linked{background:#dcfce7;border-color:#16a34a;color:#14532d;}
-      .skpl-tbl{width:100%;border-collapse:collapse;font-size:0.76rem;}
-      .skpl-tbl th{background:#4c1d95;color:#ffd54f;padding:6px 5px;text-align:left;}
-      .skpl-tbl td{padding:5px;border:1px solid #e2e8f0;vertical-align:middle;}
+      .skpl-tbl{width:100%;border-collapse:collapse;font-size:0.76rem;border:2px solid #334155;}
+      .skpl-tbl th{background:#4c1d95;color:#ffd54f;padding:6px 6px;text-align:left;border:1.5px solid #334155;}
+      .skpl-tbl td{padding:5px 6px;border:1.5px solid #475569;vertical-align:middle;}
       .skpl-note{background:#fef3c7;border-left:4px solid #d97706;padding:6px 10px;border-radius:7px;font-size:0.78rem;color:#78350f;font-weight:700;}
     `;
     document.head.appendChild(s);
@@ -835,16 +944,30 @@
       return `<button type="button" class="skpl-rbtn ${_selectedRashi === idx ? "active" : ""}" style="background:${bg};color:${fg};" onclick="window.AstrolabeShaktiLinker._selectRashi(${idx})">${idx + 1} ${rn}</button>`;
     }).join("");
 
-    // 4×3 mini matrix for the currently selected Rashi
+    // 4×3 mini matrix for the currently selected Rashi (shows 1 planet per box across spanned groups!)
     const matrixCells = [];
     for (let gr = 0; gr < 4; gr++) {
       for (let gc = 0; gc < 3; gc++) {
-        const hit = _state.items.find((it) => it.rashiIdx === _selectedRashi && it.row === gr && it.col === gc);
+        const hit = _state.items.find((it) =>
+          it.rashiIdx === _selectedRashi &&
+          gr >= it.row && gr < it.row + (it.rowSpan || 1) &&
+          gc >= it.col && gc < it.col + (it.colSpan || 1)
+        );
+        let cellTxt = "Empty";
+        let rNum = "";
+        if (hit) {
+          rNum = OUTPUT_RULES.find((o) => o.id === hit.rule)?.num || 1;
+          const tks = splitTokens(hit.text);
+          const isHoriz = hit.rule === "inv_merged_h" || hit.rule === "grp_merged_h";
+          const isVert = hit.rule === "inv_merged_v" || hit.rule === "grp_merged_v";
+          if (isHoriz && (hit.colSpan || 1) > 1) cellTxt = tks[gc - hit.col] || "";
+          else if (isVert && (hit.rowSpan || 1) > 1) cellTxt = tks[gr - hit.row] || "";
+          else cellTxt = hit.text;
+        }
         const isAct = gr === _selRow && gc === _selCol;
-        const rNum = hit ? (OUTPUT_RULES.find((o) => o.id === hit.rule)?.num || 1) : "";
         matrixCells.push(`<button type="button" class="skpl-mcell ${hit ? "filled" : ""} ${isAct ? "active" : ""}" onclick="window.AstrolabeShaktiLinker._clickCell(${_selectedRashi},${gr},${gc})">
           <small style="opacity:0.65;">R${gr + 1}·C${gc + 1}</small>
-          <span>${hit ? `${esc(hit.text)} <b style="color:#4c1d95;">#${rNum}</b>` : "Empty"}</span>
+          <span>${hit ? `${esc(cellTxt)} <b style="color:#4c1d95;">#${rNum}</b>` : "Empty"}</span>
         </button>`);
       }
     }
@@ -887,11 +1010,17 @@
         const pi = getPadaInfo(lk.padaIdx);
         dLbl = `Pada → <b>${pi.rashiName} · ${pi.nakName} P${pi.padaNum}</b> (Nav ${pi.navSign})`;
       }
+      const cMode = lk.curveMode || (lk.curved === false ? "straight" : "auto");
       return `<tr>
         <td>#${idx + 1}</td>
         <td>${sLbl}</td>
         <td>${dLbl}</td>
-        <td><span style="display:inline-block;width:18px;height:6px;background:${lk.color};border-radius:3px;"></span> ${lk.dashed ? "Dashed" : "Solid"} ${lk.curved !== false ? "Curved" : "Straight"}</td>
+        <td>
+          <span style="display:inline-block;width:14px;height:6px;background:${lk.color};border-radius:3px;vertical-align:middle;"></span>
+          <select style="padding:2px 4px;border-radius:5px;border:1px solid #94a3b8;font-size:0.71rem;" onchange="window.AstrolabeShaktiLinker._setLinkCurve('${esc(lk.id)}', this.value)">
+            ${[["auto","Auto Curve"],["below","Below Center"],["left","Left Curve"],["right","Right Curve"],["straight","Straight"]].map(([m,l]) => `<option value="${m}" ${cMode===m?"selected":""}>${l}</option>`).join("")}
+          </select>
+        </td>
         <td><button type="button" class="btn btn-xs btn-red" onclick="window.AstrolabeShaktiLinker._delLink('${esc(lk.id)}')">✕</button></td>
       </tr>`;
     }).join("");
@@ -1007,7 +1136,9 @@
                 ${[2.0, 2.6, 3.4, 4.4].map(w => `<option value="${w}" ${_linkWidth===w?"selected":""}>${w}px</option>`).join("")}
               </select>
               <label style="font-size:0.73rem;font-weight:700;"><input type="checkbox" ${_linkDashed?"checked":""} onchange="window.AstrolabeShaktiLinker._setLinkOpt('dashed', this.checked)"/> Dashed</label>
-              <label style="font-size:0.73rem;font-weight:700;"><input type="checkbox" ${_linkCurved?"checked":""} onchange="window.AstrolabeShaktiLinker._setLinkOpt('curved', this.checked)"/> Curved</label>
+              <select id="skplCurveMode" style="padding:5px;border-radius:7px;border:1.5px solid #94a3b8;" onchange="window.AstrolabeShaktiLinker._setLinkOpt('curveMode', this.value)">
+                ${[["auto","Curve: Auto (Below/L/R)"],["below","Curve: Center Below"],["left","Curve: Left Side"],["right","Curve: Right Side"],["straight","Straight Line"]].map(([m,l]) => `<option value="${m}" ${_linkCurveMode===m?"selected":""}>${l}</option>`).join("")}
+              </select>
               <input id="skplLNote" value="${esc(_linkNote)}" placeholder="Label (optional)" style="width:110px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.73rem;" onchange="window.AstrolabeShaktiLinker._setLinkOpt('note', this.value)"/>
               <button type="button" class="btn btn-xs btn-blue" onclick="window.AstrolabeShaktiLinker._linkBoxToBox()">+ Join A (Planet→Planet)</button>
             </div>
@@ -1118,7 +1249,7 @@
     const w = window.open("", "_blank", "width=960,height=860");
     if (!w) { alert("Allow popups to print PDF."); return; }
     w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(_state.title)}</title>
-      <style>body{font-family:Segoe UI,Arial,sans-serif;padding:14px;color:#0f172a;} table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px;} th{background:#4c1d95;color:#ffd54f;padding:5px;text-align:left;} td{border:1px solid #cbd5e1;padding:4px;} @media print{button{display:none;}}</style>
+      <style>body{font-family:Segoe UI,Arial,sans-serif;padding:14px;color:#0f172a;} table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px;border:2px solid #334155;} th{background:#4c1d95;color:#ffd54f;padding:5px;text-align:left;border:1.5px solid #334155;} td{border:1.5px solid #475569;padding:4px;} @media print{button{display:none;}}</style>
       </head><body>
       <button onclick="window.print()" style="float:right;padding:8px 14px;font-weight:bold;background:#ffd54f;border:1px solid #1e1b4b;border-radius:8px;cursor:pointer;">🖨 Print / Save A4 PDF</button>
       <h2 style="margin:0 0 6px;color:#4c1d95;">${esc(_state.title)}</h2>
@@ -1206,10 +1337,19 @@
       _inputText = (cur.trim() ? cur.trim() + " " : "") + code;
       const el = document.getElementById("skplText");
       if (el) el.value = _inputText;
+      const sp = autoSpanForRule(_selectedRule, splitTokens(_inputText).length, _selRow, _selCol);
+      _rowSpan = sp.rowSpan; _colSpan = sp.colSpan;
+      const rSel = document.getElementById("skplRSpan"); if (rSel) rSel.value = String(_rowSpan);
+      const cSel = document.getElementById("skplCSpan"); if (cSel) cSel.value = String(_colSpan);
     },
-    _clearInput() { _inputText = ""; const el = document.getElementById("skplText"); if (el) el.value = ""; },
+    _clearInput() { _inputText = ""; _rowSpan = 1; _colSpan = 1; const el = document.getElementById("skplText"); if (el) el.value = ""; },
     _setSpan(axis, v) { if (axis === "r") _rowSpan = Number(v) || 1; else _colSpan = Number(v) || 1; },
-    _setRule(id) { _selectedRule = id; rerender(); },
+    _setRule(id) {
+      _selectedRule = id;
+      const sp = autoSpanForRule(id, splitTokens(_inputText).length, _selRow, _selCol);
+      _rowSpan = sp.rowSpan; _colSpan = sp.colSpan;
+      rerender();
+    },
     _upsert: upsertItem,
     _delItem: deleteItem,
     _delLink(id) { _state.links = _state.links.filter((l) => l.id !== id); persistState(); rerender(); },
@@ -1230,10 +1370,18 @@
     },
     _setLinkOpt(k, v) {
       if (k === "color") _linkColor = v;
-      else if (k === "width") _linkWidth = Number(v) || 2.6;
+      else if (k === "width") _linkWidth = Number(v) || 3.0;
       else if (k === "dashed") _linkDashed = !!v;
       else if (k === "curved") _linkCurved = !!v;
+      else if (k === "curveMode") { _linkCurveMode = String(v || "auto"); _linkCurved = _linkCurveMode !== "straight"; }
       else if (k === "note") _linkNote = String(v || "");
+    },
+    _setLinkCurve(id, mode) {
+      const lk = _state.links.find((x) => x.id === id);
+      if (!lk) return;
+      lk.curveMode = mode;
+      lk.curved = mode !== "straight";
+      persistState(); rerender();
     },
     _setPadaRashi(v) { _padaFilterRashi = Number(v); rerender(); },
     _toggle108(v) { _showAll108 = !!v; rerender(); },
