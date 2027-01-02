@@ -376,6 +376,7 @@
     const zone16For = (d) => ZONES16[Math.floor(((normDeg(d) + 11.25) % 360) / 22.5)] || "N";
 
     const qs = new URLSearchParams(location.search);
+    const fromMobileSameDevice = qs.get("from") === "mobile";
     let phone10 = normPhone(qs.get("phone") || "");
     let clientName = (qs.get("name") || "").trim();
     let houseLabel = (qs.get("label") || "").trim();
@@ -780,7 +781,28 @@
       const allDone = done.length === items.length;
       await writeSession({ status: allDone ? "COMPLETED" : "COMPASS_READY", activeItemId: "", activeItemLabel: "" });
       saveLocalBackup();
-      toast(allDone ? "✅ All degrees saved! PC can now generate report." : `💾 Saved ${done.length}/${items.length} degrees to PC.`);
+      if (allDone && fromMobileSameDevice) {
+        toast("✅ All degrees saved! Opening your Vastu Report…");
+        setTimeout(() => {
+          window.location.href = `admin.html?importCompass=1&autoGen=1&phone=${encodeURIComponent(phone10)}`;
+        }, 350);
+        return;
+      }
+      if (allDone) {
+        toast("✅ All degrees synced to PC! Returning options shown below.");
+        const ret = document.getElementById("mobileReturnBanner");
+        if (!ret) {
+          const b = document.createElement("div");
+          b.id = "mobileReturnBanner";
+          b.style.cssText = "background:#e8f5e9;border:2px solid #1b8a4e;border-radius:12px;padding:10px;text-align:center;margin-top:8px;display:flex;flex-direction:column;gap:6px;";
+          b.innerHTML = `<strong style="color:#1b5e20;font-size:0.86rem;">✅ All ${done.length} degrees synced to your PC!</strong>
+            <a class="btn btn-green btn-sm" href="admin.html?importCompass=1&autoGen=1&phone=${encodeURIComponent(phone10)}">📄 Open Report on This Phone →</a>`;
+          document.getElementById("itemsCard")?.appendChild(b);
+          b.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      } else {
+        toast(`💾 Saved ${done.length}/${items.length} degrees to PC.`);
+      }
     };
 
     renderTut();

@@ -1720,6 +1720,10 @@
               <span>📕 Lal Kitab &amp; Palmistry</span>
               <small style="font-size:0.7rem;font-weight:700;opacity:0.9;">Teva · Varshaphal · 9 Rins · Hand Photo Verify</small>
             </button>
+            <button type="button" id="swBtnWheel" class="btn" style="min-height:54px;font-size:0.96rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#4c1d95;color:#fff;border:2.5px solid #ddd6fe;" onclick="openSoftwareModule('wheel')">
+              <span>🌀 Nakshatra–Rashi Wheel</span>
+              <small style="font-size:0.7rem;font-weight:700;opacity:0.9;">Lord Colors · Mantras · 108 Aligned · PNG/PDF</small>
+            </button>
           </div>
         </div>
         <div class="card" id="softwareAppHost" style="padding:12px;"></div>
@@ -2581,13 +2585,15 @@
 
     let _activeSoftwareMod = "";
     window.openSoftwareModule = (mod) => {
-      _activeSoftwareMod = mod === "sbc" ? "sbc" : mod === "lk" ? "lk" : "kp";
+      _activeSoftwareMod = mod === "sbc" ? "sbc" : mod === "lk" ? "lk" : mod === "wheel" ? "wheel" : "kp";
       const btnKp = $("swBtnKp");
       const btnSbc = $("swBtnSbc");
       const btnLk = $("swBtnLk");
+      const btnWheel = $("swBtnWheel");
       if (btnKp) btnKp.style.boxShadow = _activeSoftwareMod === "kp" ? "0 0 0 3px #ffd54f" : "none";
       if (btnSbc) btnSbc.style.boxShadow = _activeSoftwareMod === "sbc" ? "0 0 0 3px #a7f3d0" : "none";
       if (btnLk) btnLk.style.boxShadow = _activeSoftwareMod === "lk" ? "0 0 0 3px #fecaca" : "none";
+      if (btnWheel) btnWheel.style.boxShadow = _activeSoftwareMod === "wheel" ? "0 0 0 3px #ddd6fe" : "none";
       const host = $("softwareAppHost");
       if (!host) return;
       if (_activeSoftwareMod === "kp") {
@@ -2596,6 +2602,12 @@
       } else if (_activeSoftwareMod === "sbc") {
         if (window.AstrolabeSbcSoft) window.AstrolabeSbcSoft.mount("softwareAppHost");
         else host.innerHTML = `<div class="notice err">Sarva Bhadra Chakra module could not load. Please refresh the page.</div>`;
+      } else if (_activeSoftwareMod === "wheel") {
+        host.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong style="color:#4c1d95;">🌀 Nakshatra–Mantra–Navamsha–Rashi Wheel</strong>
+          <a href="nakshatra-wheel.html?v=20270102" target="_blank" rel="noopener" class="btn btn-gold" style="min-height:40px;padding:6px 12px;text-decoration:none;">↗ Open Full Screen</a>
+        </div>
+        <iframe src="nakshatra-wheel.html?v=20270102" title="Nakshatra Rashi Navamsha Wheel" style="width:100%;height:780px;border:2px solid #d4a33b;border-radius:12px;background:#1c130d;"></iframe>`;
       } else {
         if (window.AstrolabeLkPalm) window.AstrolabeLkPalm.mount("softwareAppHost");
         else host.innerHTML = `<div class="notice err">Lal Kitab &amp; Palmistry module could not load. Please refresh the page.</div>`;
@@ -7716,6 +7728,10 @@
         clearInterval(vtGuideTutTimer);
         vtGuideTutTimer = null;
       }
+      if (typeof window._closeWizLocalCompass === "function") {
+        try { window._closeWizLocalCompass(); } catch (_) {}
+        window._closeWizLocalCompass = null;
+      }
       const el = document.getElementById("vastuSubOverlay");
       if (el) el.remove();
     };
@@ -7873,9 +7889,22 @@
       const activePhoneForCompass = normPhone10(window._autoImportCompassPhone || prePhone);
       const savedCmp = PTc ? PTc.getSavedCompassData(activePhoneForCompass) : null;
       if (window._autoImportCompassOnce) {
+        const shouldAutoGen = Boolean(window._autoGenCompassOnce);
         window._autoImportCompassOnce = false;
+        window._autoGenCompassOnce = false;
         window._autoImportCompassPhone = "";
-        if (savedCmp) applyCompassPayload(savedCmp, true);
+        if (savedCmp && applyCompassPayload(savedCmp, true) && shouldAutoGen) {
+          setTimeout(() => {
+            const reqOk = [$("vtName"), $("vtHouse"), $("vtRoad"), $("vtCity"), $("vtPhone")].every((el) => el && el.value.trim().length > 0);
+            if (reqOk) {
+              const f = $("vtForm");
+              if (f && typeof f.requestSubmit === "function") f.requestSubmit();
+              else if (f) f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+            } else {
+              toast("✓ Degrees loaded! Please fill required address details and tap Generate Report.");
+            }
+          }, 260);
+        }
       } else if (savedCmp && activePhoneForCompass.length >= 10 && $("vtCompassSavedStatus")) {
         $("vtCompassSavedStatus").style.color = "#ffe28a";
         $("vtCompassSavedStatus").textContent = `Saved compass data available for ${activePhoneForCompass} (${savedCmp.items.length} item(s)).`;
@@ -7990,11 +8019,30 @@
         return arr;
       };
 
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "")
+        || (typeof window.matchMedia === "function" && window.matchMedia("(max-width: 768px)").matches && ("ontouchstart" in window));
+      const saveVtDraftNow = (digits) => {
+        try {
+          sessionStorage.setItem("astrolabe_vt_draft_v1", JSON.stringify({
+            name: $("vtName")?.value || "",
+            house: $("vtHouse")?.value || "",
+            floor: $("vtFloor")?.value || "Ground Floor",
+            road: $("vtRoad")?.value || "",
+            city: $("vtCity")?.value || "Chandigarh",
+            state: $("vtState")?.value || "Punjab",
+            country: $("vtCountry")?.value || "India",
+            phone: ($("vtPhone")?.value || digits || "").trim(),
+            prmMode: vtPrmMode,
+            prmId: $("vtPrmId")?.value || ""
+          }));
+        } catch (_) {}
+      };
       const wiz = {
+        mode: isMobileDevice ? "MOBILE_LOCAL" : "PC_SYNC",
         phone: normPhone10(initialPhoneDigits || $("vtPhone")?.value || ""),
         sessionId: "",
         connected: false,
-        mobileConnected: false,
+        mobileConnected: isMobileDevice,
         pcReady: false,
         status: "WAITING",
         activeItemId: "",
@@ -8002,6 +8050,148 @@
         tutIdx: 0,
         tutPlaying: false,
         tutVisible: true
+      };
+      let localCmpListener = null;
+      const closeLocalCompass = () => {
+        if (localCmpListener) {
+          try { window.removeEventListener("deviceorientationabsolute", localCmpListener, true); } catch (_) {}
+          try { window.removeEventListener("deviceorientation", localCmpListener, true); } catch (_) {}
+          localCmpListener = null;
+        }
+        const m = document.getElementById("vtWizLocalCompass");
+        if (m) m.remove();
+      };
+      window._closeWizLocalCompass = closeLocalCompass;
+      const openLocalCompassForWizItem = (it) => {
+        closeLocalCompass();
+        const def = D.VASTU_ITEM_TYPES.find((t) => t.id === it.typeId) || { titleEn: it.label, titleHi: it.labelHi || "", guideNoteEn: "" };
+        let curDeg = it.degree !== "" && !isNaN(Number(it.degree)) ? (((Number(it.degree) % 360) + 360) % 360) : 90;
+        let isBal = true, isAcc = false, hasSensor = false, pitch = 0, roll = 0, sInit = false, sAz = curDeg;
+        const wrap = document.createElement("div");
+        wrap.id = "vtWizLocalCompass";
+        wrap.style.cssText = "position:fixed;inset:0;z-index:10090;background:rgba(15,10,8,0.82);display:flex;align-items:center;justify-content:center;padding:12px;";
+        wrap.innerHTML = `<div style="width:100%;max-width:410px;max-height:92vh;overflow-y:auto;background:#fffdf9;border:2.5px solid #ffd54f;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:9px;align-items:center;">
+          <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div><strong style="font-size:1rem;color:#26160e;">${esc(it.label)}</strong><div style="font-size:0.74rem;color:#6d4c41;font-weight:700;">${esc(it.labelHi || "")}</div></div>
+            <button type="button" class="btn btn-xs btn-outline" id="vwlcClose">✕</button>
+          </div>
+          <div style="width:100%;background:#fff8e1;border:1px solid #d97706;border-radius:9px;padding:6px 9px;font-size:0.74rem;color:#4e342e;">${esc(def.guideNoteEn || "Stand at the center of your home facing the item, hold phone flat (±12°).")}</div>
+          <div id="vwlcRing" style="width:196px;height:196px;border-radius:50%;border:6px solid #c62828;background:radial-gradient(circle,#fff,#f3e5cc);position:relative;display:flex;align-items:center;justify-content:center;">
+            <div id="vwlcRose" style="position:absolute;inset:7px;border-radius:50%;transition:transform 0.08s linear;">
+              <span style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-weight:900;color:#c62828;">N</span>
+              <span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-weight:800;color:#2b160d;">E</span>
+              <span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-weight:800;color:#2b160d;">S</span>
+              <span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-weight:800;color:#2b160d;">W</span>
+            </div>
+            <div id="vwlcBubbleRing" style="width:74px;height:74px;border-radius:50%;border:2px solid #c62828;background:rgba(198,40,40,0.1);display:flex;align-items:center;justify-content:center;position:relative;z-index:2;">
+              <div id="vwlcDot" style="width:16px;height:16px;border-radius:50%;background:#c62828;transition:transform 0.08s linear;"></div>
+            </div>
+          </div>
+          <div id="vwlcRead" style="font-size:1.55rem;font-weight:900;color:#26160e;text-align:center;">${Math.round(curDeg)}° · ${esc(D.zoneForDegree(curDeg)?.code || "E")}</div>
+          <div id="vwlcStatus" class="badge b-yellow">Tap Start Live Compass or enter degree below</div>
+          <button type="button" class="btn btn-sm btn-blue" id="vwlcStart" style="width:100%;">📡 Start Live Compass</button>
+          <div style="width:100%;display:grid;grid-template-columns:1fr auto;gap:7px;">
+            <input type="number" id="vwlcMan" class="input" min="0" max="359" inputmode="numeric" value="${Math.round(curDeg)}" placeholder="0–359°" />
+            <button type="button" class="btn btn-sm btn-outline" id="vwlcManBtn">Set °</button>
+          </div>
+          <button type="button" class="btn btn-green" id="vwlcSave" style="width:100%;min-height:48px;font-size:0.95rem;">✅ Save Degree to Item</button>
+        </div>`;
+        document.body.appendChild(wrap);
+        const upd = () => {
+          const d = Math.round(((curDeg % 360) + 360) % 360);
+          const z = D.zoneForDegree(d)?.code || "N";
+          const g = def.isEntryGate ? D.entryGateForDegree(d) : null;
+          const ok = hasSensor ? (isBal && isAcc) : true;
+          const ring = document.getElementById("vwlcRing");
+          const rose = document.getElementById("vwlcRose");
+          const br = document.getElementById("vwlcBubbleRing");
+          const dot = document.getElementById("vwlcDot");
+          const rd = document.getElementById("vwlcRead");
+          const st = document.getElementById("vwlcStatus");
+          if (ring) ring.style.borderColor = ok ? "#1b8a4e" : "#c62828";
+          if (rose) rose.style.transform = `rotate(${-d}deg)`;
+          if (br) br.style.borderColor = isBal ? "#1b8a4e" : "#c62828";
+          if (dot) {
+            dot.style.background = isBal ? "#1b8a4e" : "#c62828";
+            const bx = Math.max(-1, Math.min(1, roll / 25)) * 24;
+            const by = Math.max(-1, Math.min(1, pitch / 25)) * 24;
+            dot.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
+          }
+          if (rd) rd.textContent = `${d}° · ${z}${g ? " · Gate " + g.code : ""}`;
+          if (st) {
+            st.className = "badge " + (ok ? "b-green" : "b-red");
+            st.textContent = hasSensor
+              ? (ok ? `● GREEN · Level (±12°) Pitch ${Math.round(pitch)}° Roll ${Math.round(roll)}°` : `● RED · Hold Flat! Pitch ${Math.round(pitch)}° Roll ${Math.round(roll)}°`)
+              : "● Manual / Ready";
+          }
+        };
+        const onOri = (ev) => {
+          hasSensor = true;
+          pitch = typeof ev.beta === "number" ? ev.beta : 0;
+          roll = typeof ev.gamma === "number" ? ev.gamma : 0;
+          isBal = Math.abs(pitch) <= 12 && Math.abs(roll) <= 12;
+          let raw = null;
+          if (typeof ev.webkitCompassHeading === "number" && !isNaN(ev.webkitCompassHeading)) {
+            raw = ev.webkitCompassHeading;
+            const acc = typeof ev.webkitCompassAccuracy === "number" ? ev.webkitCompassAccuracy : -1;
+            isAcc = acc >= 0 && acc <= 30;
+          } else if (typeof ev.alpha === "number" && !isNaN(ev.alpha)) {
+            raw = (360 - ev.alpha) % 360;
+            isAcc = true;
+          }
+          if (raw != null) {
+            const n = ((raw % 360) + 360) % 360;
+            if (!sInit) { sAz = n; sInit = true; }
+            else {
+              let delta = n - sAz;
+              if (delta > 180) delta -= 360;
+              if (delta < -180) delta += 360;
+              sAz = ((sAz + delta * 0.22) % 360 + 360) % 360;
+            }
+            curDeg = sAz;
+          }
+          upd();
+        };
+        const startOri = async () => {
+          if (typeof DeviceOrientationEvent === "undefined") { toast("No compass sensor — type degree manually."); return; }
+          try {
+            if (typeof DeviceOrientationEvent.requestPermission === "function") {
+              const res = await DeviceOrientationEvent.requestPermission();
+              if (res !== "granted") { toast("Allow Motion permission to use live compass."); return; }
+            }
+            if (!localCmpListener) {
+              localCmpListener = onOri;
+              window.addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", localCmpListener, true);
+            }
+            const sb = document.getElementById("vwlcStart");
+            if (sb) sb.textContent = "📡 Compass Live (Hold Flat)";
+          } catch (_) { toast("Live sensor unavailable — type degree manually."); }
+        };
+        document.getElementById("vwlcClose").onclick = closeLocalCompass;
+        document.getElementById("vwlcStart").onclick = startOri;
+        document.getElementById("vwlcManBtn").onclick = () => {
+          const v = Number(document.getElementById("vwlcMan").value);
+          if (!isNaN(v)) { curDeg = ((v % 360) + 360) % 360; hasSensor = false; isBal = true; isAcc = true; upd(); }
+        };
+        document.getElementById("vwlcSave").onclick = async () => {
+          const d = Math.round(((curDeg % 360) + 360) % 360);
+          it.degree = String(d);
+          it.zone = D.zoneForDegree(d)?.code || "";
+          it.accuracyOk = hasSensor ? (isBal && isAcc) : true;
+          syncItemsBackToForm();
+          if (window.AstrolabPhoneTools && wiz.phone.length === 10) {
+            window.AstrolabPhoneTools.saveCompassSnapshot(
+              wiz.items.filter((x) => x.degree !== "").map((x) => ({ typeId: x.typeId, degree: x.degree })),
+              $("vtHouse")?.value || "", wiz.phone
+            );
+          }
+          closeLocalCompass();
+          if (wiz.phone.length === 10) await writeWizardSession({ status: "COMPASS_READY", activeItemId: "", activeItemLabel: "" });
+          renderWizard();
+          toast(`✅ Saved ${d}° (${it.zone}) for ${it.label}`);
+        };
+        upd();
+        startOri();
       };
 
       const stopTutTimer = () => {
@@ -8085,32 +8275,53 @@
         const mUrl = wiz.phone.length === 10 ? buildMobileCompassUrl(wiz.phone) : "";
         const waMsg = `Namaste! Tap this link on your mobile phone to connect live with PC and take your home Vastu degrees (${wiz.phone}): ${mUrl}`;
         const waHref = wiz.phone.length === 10 ? `https://wa.me/91${wiz.phone}?text=${encodeURIComponent(waMsg)}` : "#";
-        const reconciled = wiz.connected && wiz.pcReady;
+        const isLocalMobile = wiz.mode === "MOBILE_LOCAL";
+        const reconciled = isLocalMobile ? wiz.pcReady : (wiz.connected && wiz.pcReady);
         const total = wiz.items.length;
         const doneCount = wiz.items.filter((x) => x.degree !== "" && !isNaN(Number(x.degree))).length;
         const allDone = total > 0 && doneCount === total;
         const curStep = VASTU_PAPER_STEPS[wiz.tutIdx] || VASTU_PAPER_STEPS[0];
 
-        const step1Html = `<div style="border:2px solid ${wiz.connected ? "#1b8a4e" : "#d97706"};background:${wiz.connected ? "#f0fdf4" : "#fffbf2"};border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-            <strong style="font-size:0.9rem;color:#26160e;">Step 1 · Connect PC with Saved Mobile No.</strong>
-            <span class="badge ${wiz.mobileConnected ? "b-green" : (wiz.connected ? "b-yellow" : "b-red")}">${wiz.mobileConnected ? "✅ Mobile Connected" : (wiz.connected ? "⏳ Waiting for Mobile…" : "Not Connected")}</span>
+        const modeSwitchHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#f5efe6;border:1px solid #d6c5b3;border-radius:10px;padding:6px 8px;">
+          <small style="font-weight:800;color:#5c3522;">${isLocalMobile ? "📱 Mobile Phone Mode (Compass on this phone)" : "💻 PC ↔ Mobile Sync Mode"}</small>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-xs ${isLocalMobile ? "btn-gold" : "btn-outline"}" id="vtWizModeMob">📱 This Phone</button>
+            <button type="button" class="btn btn-xs ${!isLocalMobile ? "btn-gold" : "btn-outline"}" id="vtWizModePc">💻 PC ↔ Mobile</button>
           </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
-            <input id="vtWizPhoneInput" class="input" type="tel" inputmode="numeric" maxlength="15" placeholder="Saved 10-digit Mobile No." value="${esc(wiz.phone)}" style="flex:1;min-width:170px;" />
-            <button type="button" class="btn btn-sm btn-green" id="vtWizConnectBtn">${wiz.connected ? "↻ Reconnect" : "🔗 Connect PC & Mobile"}</button>
-          </div>
-          ${wiz.connected ? `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;">
-            <small style="color:#475569;font-weight:700;">Send/open this link on your mobile phone (with saved no. <strong>${esc(wiz.phone)}</strong>):</small>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="btn btn-xs btn-green" href="${waHref}" target="_blank" rel="noopener">📲 Send to Mobile (WhatsApp)</a>
-              <button type="button" class="btn btn-xs btn-outline" id="vtWizCopyBtn">📋 Copy Link</button>
-              <a class="btn btn-xs btn-blue" href="${mUrl}" target="_blank" rel="noopener">📱 Open Compass Here</a>
-            </div>
-          </div>` : ""}
         </div>`;
 
-        const step2Html = wiz.connected ? `<div style="border:2px solid ${wiz.pcReady ? "#1b8a4e" : "#1565c0"};background:${wiz.pcReady ? "#e8f5e9" : "#e3f2fd"};border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        const step1Html = isLocalMobile
+          ? `<div style="border:2px solid #1b8a4e;background:#f0fdf4;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <strong style="font-size:0.9rem;color:#1b5e20;">Step 1 · Confirm Mobile No. &amp; Run Live Compass</strong>
+                <span class="badge b-green">📱 Ready on Phone</span>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <input id="vtWizPhoneInput" class="input" type="tel" inputmode="numeric" maxlength="15" placeholder="Saved 10-digit Mobile No." value="${esc(wiz.phone)}" style="flex:1;min-width:165px;" />
+                <button type="button" class="btn btn-sm ${wiz.pcReady ? "btn-green" : "btn-blue"}" id="vtWizRunLiveBtn">${wiz.pcReady ? "✅ Live Compass Active" : "📡 Run Live Compass"}</button>
+              </div>
+              <small style="color:#334155;font-size:0.72rem;">You are on a mobile phone — no PC link needed! Tap <strong>Run Live Compass</strong> to view the tutorial and take every item's degree directly here.</small>
+            </div>`
+          : `<div style="border:2px solid ${wiz.connected ? "#1b8a4e" : "#d97706"};background:${wiz.connected ? "#f0fdf4" : "#fffbf2"};border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <strong style="font-size:0.9rem;color:#26160e;">Step 1 · Connect PC with Saved Mobile No.</strong>
+                <span class="badge ${wiz.mobileConnected ? "b-green" : (wiz.connected ? "b-yellow" : "b-red")}">${wiz.mobileConnected ? "✅ Mobile Connected" : (wiz.connected ? "⏳ Waiting for Mobile…" : "Not Connected")}</span>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <input id="vtWizPhoneInput" class="input" type="tel" inputmode="numeric" maxlength="15" placeholder="Saved 10-digit Mobile No." value="${esc(wiz.phone)}" style="flex:1;min-width:170px;" />
+                <button type="button" class="btn btn-sm btn-green" id="vtWizConnectBtn">${wiz.connected ? "↻ Reconnect" : "🔗 Connect PC & Mobile"}</button>
+              </div>
+              ${wiz.connected ? `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;">
+                <small style="color:#475569;font-weight:700;">Send/open this link on your mobile phone (with saved no. <strong>${esc(wiz.phone)}</strong>):</small>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a class="btn btn-xs btn-green" href="${waHref}" target="_blank" rel="noopener">📲 Send to Mobile (WhatsApp)</a>
+                  <button type="button" class="btn btn-xs btn-outline" id="vtWizCopyBtn">📋 Copy Link</button>
+                  <button type="button" class="btn btn-xs btn-blue" id="vtWizOpenHereBtn">📱 Open Full Compass Here</button>
+                </div>
+              </div>` : ""}
+            </div>`;
+
+        const step2Html = (!isLocalMobile && wiz.connected) ? `<div style="border:2px solid ${wiz.pcReady ? "#1b8a4e" : "#1565c0"};background:${wiz.pcReady ? "#e8f5e9" : "#e3f2fd"};border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
             <strong style="font-size:0.9rem;color:${wiz.pcReady ? "#1b5e20" : "#0d47a1"};">Step 2 · ${wiz.pcReady ? "Live Compass Reconciled!" : (wiz.mobileConnected ? "Mobile Connected — Press Run Live Compass" : "Ready? Press Run Live Compass")}</strong>
             <div style="font-size:0.74rem;color:#334155;">${wiz.pcReady ? "Tutorial & Vastu items are open on both PC and phone." : "This activates the live compass sync and opens the tutorial & items popup on both PC and phone."}</div>
@@ -8123,8 +8334,8 @@
             <strong style="color:#ffd54f;font-size:0.86rem;">🎬 Tutorial Video: How to Take Degrees</strong>
             <button type="button" class="btn btn-xs btn-outline" id="vtWizToggleTutBtn" style="background:#26345d;color:#ffd54f;border-color:#ffd54f;">${wiz.tutVisible ? "Hide" : "Show"}</button>
           </div>
-          ${wiz.tutVisible ? `<div style="display:grid;grid-template-columns:130px 1fr;gap:9px;align-items:center;">
-            <img src="${esc(curStep.img)}" alt="${esc(curStep.title)}" style="width:100%;height:96px;object-fit:cover;border-radius:9px;border:1.5px solid #ffd54f;background:#0c1226;" />
+          ${wiz.tutVisible ? `<div style="display:grid;grid-template-columns:120px 1fr;gap:9px;align-items:center;">
+            <img src="${esc(curStep.img)}" alt="${esc(curStep.title)}" style="width:100%;height:92px;object-fit:cover;border-radius:9px;border:1.5px solid #ffd54f;background:#0c1226;" />
             <div style="display:flex;flex-direction:column;gap:4px;">
               <strong style="color:#ffd54f;font-size:0.82rem;">${esc(curStep.title)}</strong>
               <small style="color:#e2e8f0;font-size:0.72rem;line-height:1.35;">${esc(curStep.body)}</small>
@@ -8140,8 +8351,8 @@
         const itemsHtml = reconciled ? `<div style="border:2px solid #5c3522;border-radius:12px;padding:11px;background:#fff;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
             <div>
-              <strong style="font-size:0.92rem;color:#880e4f;">Step 3 · Vastu Items (Synced with Mobile Phone)</strong>
-              <div style="font-size:0.73rem;color:#1b8a4e;font-weight:800;">${doneCount} / ${total} degrees taken${allDone ? " — All complete!" : " · Click 'Degree' to pop live compass on phone"}</div>
+              <strong style="font-size:0.92rem;color:#880e4f;">${isLocalMobile ? "Step 2 · Vastu Items (Tap 'Degree' to Measure)" : "Step 3 · Vastu Items (Synced with Mobile Phone)"}</strong>
+              <div style="font-size:0.73rem;color:#1b8a4e;font-weight:800;">${doneCount} / ${total} degrees taken${allDone ? " — All complete!" : (isLocalMobile ? " · Opens live compass right here" : " · Click 'Degree' to pop live compass on phone")}</div>
             </div>
             <select id="vtWizAddItemSel" class="input" style="width:auto;max-width:190px;min-height:36px;padding:4px 8px;font-size:0.75rem;">
               <option value="">+ Add Vastu Item...</option>
@@ -8154,7 +8365,7 @@
           <div style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;padding-right:3px;">
             ${wiz.items.map((it) => {
               const hasDeg = it.degree !== "" && !isNaN(Number(it.degree));
-              const isMeasuring = wiz.status === "MEASURING" && wiz.activeItemId === it.uid;
+              const isMeasuring = !isLocalMobile && wiz.status === "MEASURING" && wiz.activeItemId === it.uid;
               const zTxt = hasDeg ? (D.zoneForDegree(it.degree)?.code || "") : "";
               return `<div style="border:1.5px solid ${isMeasuring ? "#1565c0" : (hasDeg ? "#1b8a4e" : "#d6c5b3")};background:${isMeasuring ? "#e3f2fd" : (hasDeg ? "#f0fdf4" : "#fffbf5")};border-radius:10px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                 <div style="min-width:140px;flex:1;">
@@ -8179,7 +8390,17 @@
           </div>
         </div>` : "";
 
-        container.innerHTML = step1Html + step2Html + tutHtml + itemsHtml;
+        container.innerHTML = modeSwitchHtml + step1Html + step2Html + tutHtml + itemsHtml;
+
+        const mMobBtn = document.getElementById("vtWizModeMob");
+        if (mMobBtn) mMobBtn.onclick = () => { wiz.mode = "MOBILE_LOCAL"; renderWizard(); };
+        const mPcBtn = document.getElementById("vtWizModePc");
+        if (mPcBtn) mPcBtn.onclick = () => { wiz.mode = "PC_SYNC"; renderWizard(); };
+        const openHereBtn = document.getElementById("vtWizOpenHereBtn");
+        if (openHereBtn) openHereBtn.onclick = () => {
+          saveVtDraftNow(wiz.phone);
+          window.location.href = `${mUrl}&from=mobile`;
+        };
 
         // Wire controls
         const connectBtn = document.getElementById("vtWizConnectBtn");
@@ -8233,11 +8454,18 @@
 
         const runBtn = document.getElementById("vtWizRunLiveBtn");
         if (runBtn) runBtn.onclick = async () => {
+          const inp = document.getElementById("vtWizPhoneInput");
+          if (inp) {
+            const d = normPhone10(inp.value);
+            if (d.length === 10) { wiz.phone = d; if ($("vtPhone")) $("vtPhone").value = d; }
+          }
           wiz.pcReady = true;
           wiz.status = "COMPASS_READY";
-          await writeWizardSession({ pcReady: true, status: "COMPASS_READY", activeItemId: "", activeItemLabel: "" });
+          if (!isLocalMobile || wiz.phone.length === 10) {
+            await writeWizardSession({ pcReady: true, status: "COMPASS_READY", activeItemId: "", activeItemLabel: "" });
+          }
           renderWizard();
-          toast("📡 Live Compass activated — tutorial & items open on PC and phone!");
+          toast(isLocalMobile ? "📡 Live Compass ready! Tap Degree beside each item." : "📡 Live Compass activated — tutorial & items open on PC and phone!");
         };
 
         const togTut = document.getElementById("vtWizToggleTutBtn");
@@ -8275,6 +8503,10 @@
             const uid = b.getAttribute("data-wiz-trigger");
             const it = wiz.items.find((x) => x.uid === uid);
             if (!it) return;
+            if (isLocalMobile) {
+              openLocalCompassForWizItem(it);
+              return;
+            }
             await writeWizardSession({ status: "MEASURING", activeItemId: it.uid, activeItemLabel: it.label, activeDeg: it.degree !== "" ? Number(it.degree) : -1 });
             renderWizard();
             toast(`📱 Live compass popped up on mobile for ${it.label}!`);
@@ -9074,6 +9306,7 @@
       const _q = new URLSearchParams(window.location.search);
       if (_q.get("importCompass") === "1") {
         window._autoImportCompassOnce = true;
+        window._autoGenCompassOnce = _q.get("autoGen") === "1";
         window._autoImportCompassPhone = _q.get("phone") || "";
         setTimeout(() => { if (typeof openVastuTreatmentForm === "function") openVastuTreatmentForm(); }, 450);
       } else if (_q.get("importPalm") === "1") {
