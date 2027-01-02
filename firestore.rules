@@ -228,5 +228,50 @@ service cloud.firestore {
       allow create, update: if isAdmin() && isValidId(controlDocId) && isValidMasterCommand(incoming());
       allow delete: if isAdmin() && isValidId(controlDocId);
     }
+
+    function isValidCompassSessionId(id) {
+      return id is string && id.matches('^cs_[0-9]{10}$');
+    }
+
+    function isValidCompassSession(data) {
+      return data.keys().hasAll([
+               'sessionId', 'phone', 'clientName', 'houseLabel', 'status',
+               'pcReady', 'mobileConnected', 'activeItemId', 'activeItemLabel',
+               'activeDeg', 'items', 'updatedBy', 'updatedAtMillis', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'sessionId', 'phone', 'clientName', 'houseLabel', 'status',
+               'pcReady', 'mobileConnected', 'activeItemId', 'activeItemLabel',
+               'activeDeg', 'items', 'updatedBy', 'updatedAtMillis', 'updatedAt'
+             ]) &&
+             isValidCompassSessionId(data.sessionId) &&
+             data.phone is string && data.phone.matches('^[0-9]{10}$') &&
+             data.clientName is string && data.clientName.size() <= 120 &&
+             data.houseLabel is string && data.houseLabel.size() <= 160 &&
+             data.status in ['WAITING', 'CONNECTED', 'COMPASS_READY', 'MEASURING', 'COMPLETED'] &&
+             data.pcReady is bool &&
+             data.mobileConnected is bool &&
+             data.activeItemId is string && data.activeItemId.size() <= 80 &&
+             data.activeItemLabel is string && data.activeItemLabel.size() <= 160 &&
+             data.activeDeg is number && data.activeDeg >= -1 && data.activeDeg <= 360 &&
+             data.items is list && data.items.size() <= 60 &&
+             data.updatedBy in ['PC', 'MOBILE'] &&
+             data.updatedAtMillis is int && data.updatedAtMillis >= 0 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Ephemeral PC <-> Mobile live Vastu compass degree sync keyed by exact saved 10-digit phone session ID (no listing allowed)
+    match /compass_sessions/{sessionId} {
+      allow list: if false;
+      allow get: if isValidCompassSessionId(sessionId);
+      allow create: if isValidCompassSessionId(sessionId) &&
+                       isValidCompassSession(incoming()) &&
+                       incoming().sessionId == sessionId;
+      allow update: if isValidCompassSessionId(sessionId) &&
+                       isValidCompassSession(incoming()) &&
+                       incoming().sessionId == existing().sessionId &&
+                       incoming().phone == existing().phone;
+      allow delete: if isAdmin() && isValidCompassSessionId(sessionId);
+    }
   }
 }
