@@ -70,6 +70,8 @@
     { id:"property", label:"Property / Home", houses:[4,11,12], karakas:["Mars","Venus","Moon","Saturn"], rayPref:"green", requireSubLink:false },
     { id:"wealth", label:"Wealth / Business Gain", houses:[2,6,10,11], karakas:["Jupiter","Mercury","Venus"], rayPref:"green", requireSubLink:false },
     { id:"health_alert", label:"Health / Surgery / Alert", houses:[1,6,8,12], karakas:["Saturn","Mars","Rahu","Ketu"], rayPref:"red", requireSubLink:false },
+    { id:"accident_alert", label:"Accidents / Injury Alert", houses:[1,4,6,8,12], karakas:["Mars","Rahu","Saturn","Ketu"], rayPref:"red", requireSubLink:false },
+    { id:"mishap_alert", label:"Mishappening / Loss / Setback", houses:[2,6,8,12], karakas:["Rahu","Saturn","Ketu","Mars"], rayPref:"red", requireSubLink:false },
     { id:"travel", label:"Foreign Travel / Shift", houses:[3,9,12], karakas:["Rahu","Moon","Venus"], rayPref:"any", requireSubLink:false }
   ];
 
@@ -255,7 +257,14 @@
   function getRules() {
     try {
       const raw = JSON.parse(localStorage.getItem(RULES_KEY) || "null");
-      if (Array.isArray(raw) && raw.length) return raw;
+      if (Array.isArray(raw) && raw.length) {
+        const ids = new Set(raw.map((r) => r.id));
+        const merged = raw.slice();
+        DEFAULT_RULES.forEach((d) => {
+          if (!ids.has(d.id)) merged.push(Object.assign({}, d, { houses: d.houses.slice(), karakas: d.karakas.slice() }));
+        });
+        return merged;
+      }
     } catch (_) {}
     return DEFAULT_RULES.map((r) => Object.assign({}, r, { houses: r.houses.slice(), karakas: r.karakas.slice() }));
   }
@@ -281,6 +290,8 @@
     property: [4],
     wealth: [2, 11],
     health_alert: [6, 8],
+    accident_alert: [6, 8],
+    mishap_alert: [8, 12],
     travel: [9, 12]
   };
 

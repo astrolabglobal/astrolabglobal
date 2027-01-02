@@ -620,6 +620,7 @@
   function renderSubView(st) {
     if (_subTab === "wheel") return renderWheelView(st);
     if (_subTab === "survey") return `<div id="skSurveyHost"></div>`;
+    if (_subTab === "oracle") return `<div id="skOracleHost"></div>`;
 
     if (_subTab === "sensitive") {
       return `<div class="sk-card">
@@ -851,6 +852,7 @@
       <div class="sk-subtabs">
         ${[
           ["wheel","🔥 Live Shakti Wheel & Rays"],
+          ["oracle","🎯 V4-90 Client Oracle"],
           ["survey","📜 Birth Chart · Dasha & Survey"],
           ["sensitive","🎯 16 Sensitive Points & Tara"],
           ["table","📋 Planet Light / Vedha Table"],
@@ -928,6 +930,10 @@
       const sHost = document.getElementById("skSurveyHost");
       if (sHost) global.AstrolabeShaktiSurvey.renderInto(sHost, _cfg);
     }
+    if (_subTab === "oracle" && global.AstrolabeV490Oracle?.renderInto) {
+      const oHost = document.getElementById("skOracleHost");
+      if (oHost) global.AstrolabeV490Oracle.renderInto(oHost, _cfg);
+    }
   }
 
   function printReport() {
@@ -976,6 +982,7 @@
     _shift: shiftTransitDays,
     _runNameCheck() { const el = document.getElementById("skNameCheckInput"); _customNameCheck = el ? el.value : ""; render(); },
     _jumpToDate(dateStr) { if (dateStr) _cfg.transitDate = dateStr; _subTab = "wheel"; render(); },
+    _getCfg() { return Object.assign({}, _cfg); },
     buildShaktiWheelSvg
   };
 })(typeof window !== "undefined" ? window : globalThis);
