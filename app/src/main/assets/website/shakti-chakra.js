@@ -467,11 +467,11 @@
 
   let _cfg = {
     name: "Bhuvnesh",
-    birthDate: "1990-05-14",
-    birthTime: "08:30",
-    city: "Chandigarh, Chandigarh (UT), India",
-    lat: 30.7333,
-    lon: 76.7794,
+    birthDate: "1975-08-19",
+    birthTime: "14:55",
+    city: "Hoshiarpur, Punjab, India",
+    lat: 31.5143,
+    lon: 75.9115,
     tz: 330,
     transitDate: todayStr(),
     transitTime: nowTimeStr(),
@@ -619,6 +619,7 @@
 
   function renderSubView(st) {
     if (_subTab === "wheel") return renderWheelView(st);
+    if (_subTab === "survey") return `<div id="skSurveyHost"></div>`;
 
     if (_subTab === "sensitive") {
       return `<div class="sk-card">
@@ -850,6 +851,7 @@
       <div class="sk-subtabs">
         ${[
           ["wheel","🔥 Live Shakti Wheel & Rays"],
+          ["survey","📜 Birth Chart · Dasha & Survey"],
           ["sensitive","🎯 16 Sensitive Points & Tara"],
           ["table","📋 Planet Light / Vedha Table"],
           ["namecheck","👤 Name / Sound Checker"],
@@ -921,6 +923,11 @@
         if (hit) applyCityHit(hit);
       };
     }
+
+    if (_subTab === "survey" && global.AstrolabeShaktiSurvey?.renderInto) {
+      const sHost = document.getElementById("skSurveyHost");
+      if (sHost) global.AstrolabeShaktiSurvey.renderInto(sHost, _cfg);
+    }
   }
 
   function printReport() {
@@ -968,6 +975,7 @@
     _clickRashi(ridx) { _selectedRashi = (_selectedRashi === ridx ? -1 : ridx); _selectedPlanet = ""; _selectedNak27 = -1; render(); },
     _shift: shiftTransitDays,
     _runNameCheck() { const el = document.getElementById("skNameCheckInput"); _customNameCheck = el ? el.value : ""; render(); },
+    _jumpToDate(dateStr) { if (dateStr) _cfg.transitDate = dateStr; _subTab = "wheel"; render(); },
     buildShaktiWheelSvg
   };
 })(typeof window !== "undefined" ? window : globalThis);
